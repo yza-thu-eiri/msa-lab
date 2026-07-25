@@ -1,6 +1,6 @@
 {
   "name": "msa_lab_seed",
-  "version": "1.0.1",
+  "version": "0.2.0",
   "strategy": "clean_seed_selective_contract_reuse",
   "official_repo": "MiniMax-AI/MSA",
   "official_repo_commit": "e2ebe7656649f619af0ad1d457b534283034655e",
@@ -21,10 +21,11 @@
     "CUDA FP32 training",
     "CUDA FP16 training with GradScaler",
     "CUDA BF16 training",
-    "checkpoint resume smoke"
+    "checkpoint resume smoke",
+    "exact restart regression"
   ],
   "cpu_validation": {
-    "pytest": "10 passed",
+    "pytest": "10 passed (seed creation baseline)",
     "compileall": "passed",
     "dense_overfit_eval_accuracy": 1.0,
     "dense_overfit_eval_loss": "<1e-4"
