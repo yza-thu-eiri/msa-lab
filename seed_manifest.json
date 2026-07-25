@@ -1,0 +1,26 @@
+{
+  "name": "msa_lab_seed",
+  "version": "0.2.0",
+  "strategy": "clean_seed_selective_contract_reuse",
+  "official_repo": "MiniMax-AI/MSA",
+  "official_repo_commit": "e2ebe7656649f619af0ad1d457b534283034655e",
+  "msa_learning_surfaces_implemented": [],
+  "ordinary_project_scaffold": [
+    "dense causal GQA backend",
+    "tiny causal LM",
+    "train/eval/generate",
+    "metrics",
+    "checkpoint/resume compatibility",
+    "RNG and data generator state",
+    "run manifest",
+    "mixed precision scaffold",
+    "per-layer backend and aux plumbing"
+  ],
+  "a4000_validation": "pending",
+  "cpu_validation": {
+    "pytest": "10 passed",
+    "compileall": "passed",
+    "dense_overfit_eval_accuracy": 1.0,
+    "dense_overfit_eval_loss": "<1e-4"
+  }
+}
