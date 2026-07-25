@@ -1,6 +1,8 @@
-# Seed v0.2 validation
+# Seed v1.0 validation
 
-Creation environment:
+## CPU baseline
+
+Creation and validation environment:
 
 - Python 3.13.5;
 - PyTorch 2.10.0 CPU;
@@ -16,7 +18,7 @@ python -m compileall -q src
 passed
 ```
 
-Dense project closure:
+## Dense project closure
 
 ```text
 configs/dense_overfit.json
@@ -25,7 +27,26 @@ eval_accuracy = 1.0
 eval_loss < 1e-4
 ```
 
-Covered:
+## A4000 adoption validation
+
+Environment:
+
+- Python 3.12.13
+- PyTorch 2.11.0+cu128
+- CUDA runtime 12.8
+- Triton 3.6.0
+- NVIDIA RTX A4000
+
+Passed:
+
+- CUDA FP32 training;
+- CUDA FP16 training with GradScaler;
+- CUDA BF16 training;
+- exact checkpoint/resume smoke;
+- eval checkpoint loading;
+- autoregressive generation.
+
+## Covered
 
 - configuration and GQA validation;
 - dense GQA O/LSE vs independent manual Reference;
@@ -34,13 +55,13 @@ Covered:
 - metrics extras and run manifest;
 - checkpoint/resume step and token continuity;
 - resume incompatibility rejection;
-- dense overfit closure.
+- dense overfit closure;
+- A4000 smoke validation.
 
-Still pending:
+## Remaining learning surfaces
 
-- A4000/CUDA smoke;
-- CUDA FP16/BF16;
-- Triton;
-- all MSA learning surfaces;
-- exact restart trajectory on GPU;
-- distributed training.
+- all MSA algorithm components;
+- Triton MSA kernels;
+- distributed training;
+- sparse routing and support selection;
+- manual sparse backward.
