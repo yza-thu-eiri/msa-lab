@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -70,6 +71,36 @@ def test_resume_rejects_model_change(tmp_path: Path) -> None:
         ),
     )
     with pytest.raises(ValueError, match="model configuration"):
+        train(changed)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("learning_rate", 1e-3),
+        ("weight_decay", 0.1),
+        ("grad_clip", 0.5),
+    ],
+)
+def test_resume_rejects_optimizer_contract_change(
+    tmp_path: Path,
+    field: str,
+    value: float,
+) -> None:
+    first_cfg = tiny_config(tmp_path / "first", steps=1)
+    first = train(first_cfg)
+    changed_train = replace(
+        first_cfg.train,
+        **{
+            field: value,
+            "steps": 1,
+            "run_dir": str(tmp_path / f"changed-{field}"),
+            "resume_from": str(first.checkpoint_path),
+        },
+    )
+    changed = ExperimentConfig(model=first_cfg.model, train=changed_train)
+
+    with pytest.raises(ValueError, match=field):
         train(changed)
 
 

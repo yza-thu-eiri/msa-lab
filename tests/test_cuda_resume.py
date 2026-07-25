@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 import pytest
 import torch
@@ -42,15 +43,41 @@ def cuda_config(
     )
 
 
+def assert_nested_exact(actual: Any, expected: Any, path: str) -> None:
+    if isinstance(actual, torch.Tensor):
+        assert isinstance(expected, torch.Tensor), path
+        assert actual.shape == expected.shape, path
+        assert actual.dtype == expected.dtype, path
+        assert torch.equal(actual, expected), path
+        return
+
+    if isinstance(actual, dict):
+        assert isinstance(expected, dict), path
+        assert actual.keys() == expected.keys(), path
+        for key in actual:
+            assert_nested_exact(actual[key], expected[key], f"{path}.{key}")
+        return
+
+    if isinstance(actual, (list, tuple)):
+        assert type(actual) is type(expected), path
+        assert len(actual) == len(expected), path
+        for index, (actual_item, expected_item) in enumerate(zip(actual, expected)):
+            assert_nested_exact(actual_item, expected_item, f"{path}[{index}]")
+        return
+
+    assert actual == expected, path
+
+
 @pytest.mark.skipif(
     not torch.cuda.is_available(),
     reason="CUDA is required for the GPU checkpoint-resume regression test",
 )
-def test_cuda_checkpoint_resume_restores_cpu_generator_states(
+def test_cuda_exact_restart_matches_uninterrupted_training(
     tmp_path: Path,
 ) -> None:
-    first = train(cuda_config(tmp_path / "first", steps=1))
+    uninterrupted = train(cuda_config(tmp_path / "uninterrupted", steps=2))
 
+    first = train(cuda_config(tmp_path / "first", steps=1))
     resumed = train(
         cuda_config(
             tmp_path / "resumed",
@@ -59,5 +86,31 @@ def test_cuda_checkpoint_resume_restores_cpu_generator_states(
         )
     )
 
-    assert resumed.final_step == 2
-    assert resumed.tokens_seen == 8
+    assert uninterrupted.final_step == resumed.final_step == 2
+    assert uninterrupted.tokens_seen == resumed.tokens_seen == 8
+
+    uninterrupted_checkpoint = torch.load(
+        uninterrupted.checkpoint_path,
+        map_location="cpu",
+        weights_only=False,
+    )
+    resumed_checkpoint = torch.load(
+        resumed.checkpoint_path,
+        map_location="cpu",
+        weights_only=False,
+    )
+
+    for field in (
+        "model",
+        "optimizer",
+        "scheduler",
+        "scaler",
+        "trainer_state",
+        "rng_state",
+        "data_generator_state",
+    ):
+        assert_nested_exact(
+            resumed_checkpoint[field],
+            uninterrupted_checkpoint[field],
+            field,
+        )

@@ -1,9 +1,9 @@
 # Learner Dashboard
 
 ```yaml
-course_baseline: V1.4-execution-ready
-repository_seed: msa_lab_seed_v0.1
-current_node: PRE-ENTRY-AUDIT-COMPLETE
+course_baseline: V1.5-seed-hardened
+repository_seed: msa_lab_seed_v1.0
+current_node: SEED-HARDENING-COMPLETE
 next_node: ENTRY-P1
 formal_learning_started: false
 ```
@@ -16,8 +16,9 @@ Use this repository as the single evolving engineering asset for Phases 1–4.
 
 - No MSA core algorithm has been implemented.
 - The dense training scaffold is available and tested.
-- The next formal action is still the Phase 1 entry calibration.
-- Before any local exercise, the web lesson must declare the learning surface.
+- A4000 adoption validation is complete.
+- The next formal action is Phase 1 entry calibration.
+- Each chapter must produce one repository increment, regression tests, and evidence.
 
 ## Repository rule
 

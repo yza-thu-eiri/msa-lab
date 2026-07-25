@@ -105,9 +105,23 @@ def assert_resume_compatible(current: ExperimentConfig, saved: dict[str, Any]) -
     saved_cfg = ExperimentConfig.from_dict(saved)
     if current.model != saved_cfg.model:
         raise ValueError("resume model configuration differs from checkpoint")
-    fields = ("seed", "device", "dtype", "batch_size", "seq_len")
+
+    # These fields determine the actual data stream or optimizer trajectory and
+    # therefore must remain identical across an exact resume. Operational fields
+    # such as steps, run_dir, logging cadence and checkpoint cadence may change.
+    fields = (
+        "seed",
+        "device",
+        "dtype",
+        "batch_size",
+        "seq_len",
+        "learning_rate",
+        "weight_decay",
+        "grad_clip",
+    )
     mismatches = [
-        name for name in fields
+        name
+        for name in fields
         if getattr(current.train, name) != getattr(saved_cfg.train, name)
     ]
     if mismatches:
