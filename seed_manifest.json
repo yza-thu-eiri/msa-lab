@@ -1,6 +1,6 @@
 {
   "name": "msa_lab_seed",
-  "version": "0.2.0",
+  "version": "1.0.1",
   "strategy": "clean_seed_selective_contract_reuse",
   "official_repo": "MiniMax-AI/MSA",
   "official_repo_commit": "e2ebe7656649f619af0ad1d457b534283034655e",
@@ -16,7 +16,13 @@
     "mixed precision scaffold",
     "per-layer backend and aux plumbing"
   ],
-  "a4000_validation": "pending",
+  "a4000_validation": "passed",
+  "gpu_validation": [
+    "CUDA FP32 training",
+    "CUDA FP16 training with GradScaler",
+    "CUDA BF16 training",
+    "checkpoint resume smoke"
+  ],
   "cpu_validation": {
     "pytest": "10 passed",
     "compileall": "passed",
