@@ -25,6 +25,19 @@ def test_current_block_keeps_only_causal_prefix() -> None:
     )
 
 
+def test_partial_last_block_clips_to_sequence_length() -> None:
+    # N=10, Bk=4: final block 2 contains only tokens 8,9.
+    block_ids = torch.zeros((1, 10, 1, 1), dtype=torch.int64)
+    block_ids[0, 9, 0, 0] = 2
+
+    mask = block_ids_to_group_mask(block_ids, seq_len=10, block_size=4)
+
+    assert torch.equal(
+        torch.where(mask[0, 9, 0])[0],
+        torch.tensor([8, 9]),
+    )
+
+
 def test_two_gqa_groups_can_have_different_support() -> None:
     block_ids = torch.zeros((1, 6, 2, 2), dtype=torch.int64)
     block_ids[..., 1] = -1
@@ -60,17 +73,31 @@ def test_future_only_block_is_a_semantic_noop_when_other_support_exists() -> Non
 
 
 @pytest.mark.parametrize(
-    ("block_ids", "match"),
+    ("block_ids", "seq_len", "block_size", "match"),
     [
-        (torch.tensor([[[[0, 0]]]], dtype=torch.int64), "duplicate"),
-        (torch.tensor([[[[0, 2]]]], dtype=torch.int64), "range"),
-        (torch.tensor([[[[-1, 0]]]], dtype=torch.int64), "padding"),
-        (torch.tensor([[[[-2, -1]]]], dtype=torch.int64), "padding|negative"),
+        (torch.tensor([[[[0, 0]]]], dtype=torch.int64), 1, 1, "duplicate"),
+        (torch.tensor([[[[0, 2]]]], dtype=torch.int64), 1, 1, "range"),
+        (torch.tensor([[[[-1, 0]]]], dtype=torch.int64), 1, 1, "padding"),
+        (torch.tensor([[[[-2, -1]]]], dtype=torch.int64), 1, 1, "padding|negative"),
+        (torch.full((1, 1, 1, 2), -1, dtype=torch.int64), 1, 1, "empty|selection|support"),
+        (torch.zeros((1, 2, 1), dtype=torch.int64), 2, 1, "rank|shape"),
+        (torch.zeros((1, 1, 1, 1), dtype=torch.float32), 1, 1, "dtype|integer"),
+        (torch.zeros((1, 0, 1, 1), dtype=torch.int64), 0, 1, "seq_len|positive"),
+        (torch.zeros((1, 1, 1, 1), dtype=torch.int64), 1, 0, "block_size|positive"),
     ],
 )
-def test_reject_invalid_raw_metadata(block_ids: torch.Tensor, match: str) -> None:
+def test_reject_invalid_raw_metadata(
+    block_ids: torch.Tensor,
+    seq_len: int,
+    block_size: int,
+    match: str,
+) -> None:
     with pytest.raises(ValueError, match=match):
-        validate_fixed_block_ids(block_ids, seq_len=1, block_size=1)
+        validate_fixed_block_ids(
+            block_ids,
+            seq_len=seq_len,
+            block_size=block_size,
+        )
 
 
 def test_reject_shape_mismatch() -> None:
