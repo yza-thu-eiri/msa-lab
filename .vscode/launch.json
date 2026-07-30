@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "P1-C01: line-by-line Tensor lab",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "learning_debug.phase1.p1_c01_tensor_lab",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": true
+    }
+  ]
+}
