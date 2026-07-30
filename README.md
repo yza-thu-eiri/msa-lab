@@ -1,16 +1,44 @@
 # msa_lab
 
-`msa_lab` is a learning-first repository that grows from a verified dense causal GQA baseline toward MiniMax Sparse Attention References, training integration, GPU kernels, and production-oriented mechanisms.
+`msa_lab` is a learner-first repository that grows from a verified dense causal GQA baseline toward MiniMax Sparse Attention References, training integration, GPU kernels, and production-oriented mechanisms.
 
-The learner writes the first attempt. Tests, debugger inputs, task cards, and Codex guidance then move that attempt through progressively stronger engineering gates.
+The learner writes the first attempt. Tests, debugger inputs, task cards, and Codex guidance then improve it one engineering dimension at a time.
 
-## Current branch
+## Branch model
+
+| Branch | Role | Normal rule |
+|---|---|---|
+| `main` | Stable dense GQA baseline | Keep reproducible; do not develop active learning checkpoints directly here |
+| `learn/p1-c01-c02` | Active Phase 1 learning branch | Current C01 work; C02 prepared but blocked by C01 |
+
+The learning branch is based on `main`. Current checkpoint work remains on the learning branch until the learner explicitly requests promotion or merge after the relevant gate is confirmed.
+
+Always verify before work:
+
+```bash
+git branch --show-current
+```
+
+For the current exercise, the expected result is:
 
 ```text
 learn/p1-c01-c02
 ```
 
-Current learning order:
+## Single navigation path
+
+```text
+README.md
+→ docs/course_context/CURRENT_STATE.md
+→ docs/course_context/CONTEXT_ROUTING.md
+→ docs/learning/COACHING_PROTOCOL.md
+→ docs/learning/PHASE1_CODE_TASKS.md
+→ active task card
+```
+
+Fresh source, terminal output, and debugger observations provide evidence. `CURRENT_STATE.md` is the single branch-local progress pointer.
+
+## Current learning order
 
 ```text
 P1-C01 fixed block IDs
@@ -19,81 +47,57 @@ P1-C01 fixed block IDs
 → later Phase 1 References
 ```
 
-The authoritative routing pointer is:
-
-```text
-docs/course_context/CURRENT_STATE.md
-```
-
-Fresh source code and test output always override a stale status note.
-
 ## Start a coding session
 
 From the repository root:
 
 ```bash
 git switch learn/p1-c01-c02
-git pull --ff-only
+git pull --ff-only origin learn/p1-c01-c02
+git branch --show-current
 python -m pytest -q
 ```
 
-Then read, in order:
-
-```text
-AGENTS.md
-docs/course_context/CURRENT_STATE.md
-docs/learning/COACHING_PROTOCOL.md
-docs/learning/PHASE1_CODE_TASKS.md
-the active task card
-```
-
-In VS Code, use the tasks and debug profiles under `.vscode/` rather than constructing long pytest commands repeatedly.
+Then use the tasks and debug profiles under `.vscode/`.
 
 ## Repository lanes
 
 | Path | Purpose | Normal rule |
 |---|---|---|
 | `src/msa_lab/` | Real implementation | learner-owned source |
-| `tests/` | Dense seed regression suite | must remain green |
-| `learning_tasks/` | Chapter acceptance contracts | read-only during exercises |
+| `tests/` | Dense baseline | must remain green |
+| `learning_tasks/` | Chapter acceptance contracts | read-only; inspect progressively |
 | `learning_debug/` | Deterministic debugger drivers | may fail while learning |
-| `learning_transfer/` | Optional next-maturity checks | run after core acceptance |
-| `docs/learning/` | Task cards, hints, review protocol | read only as routed |
-| `docs/course_context/` | Current state and context routing | compact pointer, not proof |
+| `learning_transfer/` | Next-maturity checks | optional after the core gate |
+| `docs/learning/` | Task cards, hints, coaching protocol | read only as routed |
+| `docs/course_context/` | Branch-local state and routing | compact control plane |
 
-## Four validation levels
+## Validation ladder
 
 ```text
-1. diagnostic case      exposes the current bug
-2. chapter acceptance   proves the current semantic contract
-3. repository baseline  proves dense infrastructure still works
-4. transfer check       exposes the next robustness concern
+diagnostic case
+→ chapter acceptance
+→ compile and dense baseline
+→ optional transfer check
 ```
 
-A transfer failure does not erase a completed semantic checkpoint. It identifies the next engineering improvement.
+A transfer failure does not erase a completed semantic checkpoint. It identifies later PyTorch robustness work and prevents calling the module production-ready.
 
 ## Learning-to-production ladder
 
-Each exercise is reviewed in this order:
-
 ```text
-semantics
-→ contract and failure behavior
-→ readable Reference structure
+semantic correctness
+→ public contract
+→ readable Reference
 → PyTorch/device/dtype/numerics
-→ performance and allocations
-→ production mapping
+→ cost and allocation awareness
+→ general production principle
+→ MiniMax-specific mapping
 ```
 
-The current Phase 1 target is a clear and trustworthy semantic Reference, not a fused kernel. Production concerns are introduced only when they clarify the next step.
+The current Phase 1 target is a trustworthy semantic Reference, not a fused kernel.
 
-See:
-
-```text
-docs/learning/COACHING_PROTOCOL.md
-```
-
-## Dense foundation already available
+## Dense foundation
 
 - small dense causal GQA language model;
 - attention backend interface;
@@ -103,7 +107,7 @@ docs/learning/COACHING_PROTOCOL.md
 - checkpoint/resume and RNG restoration;
 - CPU regression tests and an A4000 validation path.
 
-## Quick baseline commands
+## Baseline commands
 
 ```bash
 python -m pip install -e '.[dev]'
@@ -112,4 +116,4 @@ python -m pytest -q
 python -m msa_lab.training.cli --config configs/dense_smoke.json
 ```
 
-GPU smoke runs, profilers, and benchmarks are evidence-producing tasks and should only be reported after they are actually run on the stated hardware.
+GPU smoke runs, profilers, and benchmarks are evidence-producing tasks. Report them only after they run on the stated hardware.
