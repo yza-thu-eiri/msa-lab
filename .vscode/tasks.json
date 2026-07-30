@@ -11,6 +11,36 @@
       "problemMatcher": []
     },
     {
+      "label": "P1-C01: diagnostic pytest cases",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c01_debug_cases.py"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C01: mixed support diagnostic",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_mixed_support_matrix"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
       "label": "P1-C01: input-contract tests",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python",
