@@ -107,38 +107,52 @@ def block_ids_to_group_mask(
     storage order that a later gathered Reference will use.
     """
     # TODO(C01-B): validate raw block IDs, expand blocks to key-token support.
+    B, N, Hkv, _ = block_ids.shape
     mask = torch.zeros(
-        block_ids.shape[0],
-        block_ids.shape[1],
-        block_ids.shape[2],
-        block_ids.shape[1],
-        dtype = torch.bool,
-        device= block_ids.device
+        B, N, Hkv, seq_len,
+        dtype=torch.bool,
+        device=block_ids.device
     )
 
     # [B, N, Hkv, Ksel] = [B, N, Hkv, Ksel] * C
     token_ids = block_ids * block_size 
 
     # [B, N, Hkv, Ksel, block_size] = [B, N, Hkv, Ksel, 1] + [block_size]
-    token_ids = token_ids[:, None] + torch.arange(block_size)
+    # : -> ...: means end of dimention
+    token_ids = token_ids[..., None] + torch.arange(block_size)
 
     # [B, N, Hkv, Ksel*block_size]
-    token_ids.flatten(-2)
+    # not in-place!
+    token_ids = token_ids.flatten(-2)
 
     # [N] -> [1, N, 1, 1]
-    query_idx = torch.arange(seq_len)
-    query_idx[None, :, None, None]
+    query_idx = torch.arange(seq_len, device=block_ids.device)
+    # not in-place!
+    query_idx = query_idx[None, :, None, None]
 
     # [B, N, Hkv, Ksel*block_size]
-    visible = token_ids < query_idx
+    visible = (token_ids >= 0) & (token_ids < seq_len) & (token_ids <= query_idx)
 
-    # B, N, Hkv, Ksel*block_size] -> [B, N, Hkv, N]
-    mask.scatter(
-        dim=-1,
-        index=visible,
-        value=True
+    # limit elements within [0, seq_len - 1], replace negative paddings as 0
+    safe_token_ids = token_ids.clamp(0, seq_len - 1)
+
+    # counts stands for ids which marked at least once as valid 
+    counts = torch.zeros(
+        B, N, Hkv, seq_len,
+        dtype=torch.int32,
+        device=block_ids.device,
     )
+
+    # paddings are replaced as 0, and marked as false, can add safely
+    # B, N, Hkv, Ksel*block_size] -> [B, N, Hkv, N]
+    counts.scatter_add_(
+        dim=-1,
+        index=safe_token_ids,
+        src=visible.to(torch.int32),
+    )
+
+    mask = counts > 0
 
 
     # TODO(C01-C): intersect with k <= q and reject empty effective support.
-    raise NotImplementedError("P1-C01: block_ids_to_group_mask is not implemented")
+    return mask
