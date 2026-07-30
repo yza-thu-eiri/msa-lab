@@ -12,13 +12,55 @@ The learner should do the first meaningful reasoning and implementation. Codex s
 learner states the intended semantics
 → learner writes a first attempt
 → run one narrow diagnostic or acceptance test
-→ Codex reviews the first blocking issue
+→ Codex gives a compact problem map
+→ Codex expands only the first blocking issue
 → learner explains or patches it
 → rerun the narrow test
 → review the next maturity dimension
 ```
 
 Do not collapse this loop into a complete implementation unless the learner explicitly requests the answer.
+
+## Problem-map rule
+
+At the start of a review, Codex should briefly identify the relevant issue categories and their order, for example:
+
+```text
+1. semantic blocker
+2. public-contract blocker
+3. readability refinement
+4. PyTorch robustness
+5. efficiency concern
+6. production mapping
+```
+
+Then expand only category 1's first blocker. The map gives orientation; it is not permission to overwhelm the learner with a full audit.
+
+## Authorization scope
+
+A clear implementation authorization may cover one current checkpoint rather than one single line edit.
+
+Within that checkpoint, Codex may proceed through several small patches without asking for renewed authorization, provided that it:
+
+- keeps the checkpoint boundary unchanged;
+- makes one coherent patch at a time;
+- reports the exact change and observed validation after each patch;
+- does not silently add another checkpoint, refactor, dependency change, progress update, commit, or push.
+
+A new checkpoint or chapter requires new authorization.
+
+## Test-visibility policy
+
+Acceptance tests are authoritative contracts but are not default answer sheets.
+
+For the learner's first attempt:
+
+1. read the task card and source skeleton;
+2. let the learner reason and implement without reading detailed assertions;
+3. run the narrow test;
+4. after a failure, inspect only the relevant test or assertion needed to diagnose the observed behavior.
+
+Codex may read acceptance tests earlier when the learner explicitly asks, when reviewing an already-written implementation, or when the exact public contract cannot otherwise be established. Never copy the independent test Oracle into learner source.
 
 ## Maturity gates
 
@@ -51,6 +93,8 @@ A Reference may allocate more memory than production code. Clarity is the priori
 - Are broadcasting, contiguity, autograd, and numerical behavior understood?
 - Does the implementation avoid accidental Python/Tensor synchronization when it matters?
 
+Transfer checks normally live here. A Gate P failure may remain deferred while the next semantic chapter begins, provided it is recorded and the completed chapter is not called production-ready.
+
 ### Gate E — Efficiency awareness
 
 - Which tensors dominate memory?
@@ -60,7 +104,12 @@ A Reference may allocate more memory than production code. Clarity is the priori
 
 Do not optimize blindly. First write down the cost and the invariant that must be preserved.
 
-### Gate M — MiniMax production mapping
+### Gate M — Production mapping
+
+Use two steps:
+
+1. explain the general production-grade sparse-attention principle;
+2. map that principle to the MiniMax paper or official public implementation when the corresponding source and phase are active.
 
 Only after the earlier gates:
 
@@ -73,11 +122,12 @@ Only after the earlier gates:
 
 For one review turn, Codex should normally provide:
 
-1. one **fix now** issue;
-2. at most one **next refinement**;
-3. one explicitly **deferred production concern**.
+1. a compact problem map;
+2. one expanded **fix now** issue;
+3. at most one **next refinement**;
+4. one explicitly **deferred production concern**.
 
-Do not list every possible defect in an early attempt. A long review is useful only when the learner asks for a comprehensive audit.
+A long, fully expanded review is appropriate only when the learner explicitly requests a comprehensive audit.
 
 ## Hint ladder
 
@@ -108,7 +158,8 @@ wrong meaning
 → hard-to-follow semantics
 → device/dtype/numerical issue
 → avoidable cost
-→ production mechanism
+→ general production principle
+→ MiniMax-specific mechanism
 ```
 
 Do not rewrite merely because the code is not elegant. First establish whether it is semantically correct and explain the tradeoff of the current form.
@@ -130,12 +181,31 @@ Examples:
 | Python loops validate metadata | acceptable initially; later discuss synchronization/vectorization |
 | Kernel tile size or register pressure | production-only until the Triton phase |
 
+## Progress-state rule
+
+After a gate actually passes, Codex should propose the exact progress change. It must wait for learner confirmation before editing `CURRENT_STATE.md`, dashboards, phase summaries, or completion markers.
+
+## Webpage handoff
+
+Codex is responsible for code-local work: implementation attempts, syntax, tests, debugger observations, and local design review.
+
+After a module or chapter gate is confirmed, Codex should explicitly recommend returning to the webpage GPT. The handoff should state:
+
+- what the code exercise established;
+- which mathematical or paper concept should be studied next;
+- which transfer or production concerns remain deferred;
+- what evidence is needed before the next code module starts.
+
+Codex should not automatically begin the next code module after this handoff unless the learner explicitly asks to continue locally.
+
 ## Completion standard
 
-A chapter is complete only when:
+A chapter's core gate is complete when:
 
 - its acceptance tests pass;
 - the dense repository baseline still passes;
 - the learner can explain the central shape and invariant;
 - any transfer failures are recorded as the next maturity concern rather than hidden;
 - Codex clearly separates observed results from expected results.
+
+Transfer checks may remain unresolved without blocking the next semantic chapter, unless the active task card explicitly promotes a transfer property into the core gate. Such a chapter is complete at the current learning level, not production-ready.

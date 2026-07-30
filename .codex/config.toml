@@ -1,6 +1,6 @@
 #:schema https://developers.openai.com/codex/config-schema.json
 
-# Project-scoped defaults. Codex loads this file only after the repository is trusted.
+# Project-scoped defaults. Loaded only after the repository is trusted.
 model = "gpt-5.6-sol"
 model_reasoning_effort = "high"
 plan_mode_reasoning_effort = "high"
@@ -11,11 +11,7 @@ approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 web_search = "live"
 
+# Keep this learning workflow single-threaded and branch-state driven.
 [features]
-memories = true
-multi_agent = true
-
-[memories]
-generate_memories = true
-use_memories = true
-disable_on_external_context = false
+memories = false
+multi_agent = false

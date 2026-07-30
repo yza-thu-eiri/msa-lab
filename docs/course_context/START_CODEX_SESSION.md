@@ -3,24 +3,23 @@
 Paste this into a new Codex thread opened at the repository root:
 
 ```text
-Do not edit any files.
+Do not edit files or switch branches.
 
-Read AGENTS.md, docs/course_context/CURRENT_STATE.md,
-docs/course_context/CONTEXT_ROUTING.md, and
-docs/learning/COACHING_PROTOCOL.md.
+First run `git branch --show-current` and compare it with the branch declared in docs/course_context/CURRENT_STATE.md. If they differ, stop and report the mismatch.
 
-Then inspect only the active P1-C01 task card, the current support.py implementation,
-and the P1-C01 acceptance tests.
+Then read AGENTS.md, docs/course_context/CURRENT_STATE.md, docs/course_context/CONTEXT_ROUTING.md, docs/learning/COACHING_PROTOCOL.md, docs/learning/PHASE1_CODE_TASKS.md, and only the active task card.
 
-Do not open hint files yet.
+Inspect the current learner-owned source attempt. Do not open hint files. Do not read detailed acceptance-test assertions unless an already observed failure requires one specific assertion.
 
 Report:
-1. the current learning gate and its completion criterion;
-2. what is confirmed from code versus what still requires a test;
-3. the first blocking issue in my current attempt only;
-4. why that issue matters semantically;
-5. the smallest debugger observation or pytest command that can confirm it;
-6. one production concern that should explicitly be deferred.
+1. branch and current gate;
+2. a compact ordered problem map;
+3. confirmed code evidence versus unverified behavior;
+4. only the first blocking issue in detail;
+5. the smallest pytest or debugger observation that can confirm it;
+6. one next refinement;
+7. one deferred production concern;
+8. whether this module is ready for a webpage-GPT handoff.
 
 Do not modify code. Do not provide a full replacement function. Do not infer test results.
 ```
