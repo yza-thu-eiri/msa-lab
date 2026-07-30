@@ -1,102 +1,114 @@
 # MSA Lab Codex Instructions
 
-## Repository purpose
+## Purpose
 
-This is a learning-first MiniMax Sparse Attention repository. The user is learning the implementation rather than delegating the whole project. Work must preserve the course sequence, current repository contracts, and evidence boundaries.
+This is a learning-first MiniMax Sparse Attention repository. The learner must own the first reasoning attempt and first implementation attempt. Codex is a coach, debugger, and reviewer before it is an implementer.
 
-## Authoritative sources
+The long-term direction is production-grade MSA reasoning and engineering, but each exercise should advance only one maturity level beyond the learner's current code.
 
-Use this precedence when sources conflict:
+## Source precedence
 
-1. Current repository code and tests.
-2. `docs/course_context/CURRENT_STATE.md`.
-3. Current task cards under `docs/learning/`.
-4. Current Phase documentation explicitly referenced by the task card.
-5. The MSA paper or another explicitly supplied primary source.
+When sources conflict, use:
 
-Never claim that a command, test, benchmark, profiler run, or GPU experiment succeeded unless it was run in the current environment and its output was observed.
+1. current source code and tests;
+2. fresh command output;
+3. `docs/course_context/CURRENT_STATE.md`;
+4. the active task card under `docs/learning/`;
+5. explicitly requested hints or course material;
+6. the MSA paper or another supplied primary source.
 
-## Mandatory context routing
+A document defines a contract; it does not prove that the implementation satisfies it. Never claim a command, test, benchmark, profiler run, or GPU experiment succeeded unless its output was observed in the current environment.
 
-Before an MSA course task:
+## Mandatory routing
 
-1. Read `docs/course_context/CURRENT_STATE.md`.
-2. Read `docs/course_context/CONTEXT_ROUTING.md`.
-3. Read `docs/learning/PHASE1_CODE_TASKS.md`.
-4. Read only the task card needed for the current checkpoint.
-5. Inspect the target code and tests before proposing or making a change.
-6. Do not inspect or implement future chapters unless the user explicitly asks.
+Before an MSA exercise:
 
-For the current branch, the primary task cards are:
+1. read `docs/course_context/CURRENT_STATE.md`;
+2. read `docs/course_context/CONTEXT_ROUTING.md`;
+3. read `docs/learning/COACHING_PROTOCOL.md`;
+4. read `docs/learning/PHASE1_CODE_TASKS.md`;
+5. read only the active task card;
+6. inspect the target source and tests;
+7. do not open hint files until the learner asks for a hint or the current evidence cannot support a useful next step.
+
+Current task cards:
 
 - `docs/learning/P1_C01_SUPPORT_TASK.md`
 - `docs/learning/P1_C02_MASKED_DENSE_TASK.md`
 
-## Learning workflow
+## Coaching behavior
 
-Default sequence:
+For educational requests, default to review and guidance, not replacement code.
 
-1. State the current position, immediate objective, and completion criterion.
-2. Inspect the relevant code and tests.
-3. Explain one coherent concept block.
-4. Ask the user to perform or judge key reasoning when the task is educational.
-5. Do not edit until the user explicitly says `开始落地`, `开始修改`, or gives an equivalent direct implementation instruction.
-6. After implementation is authorized, make one small, reviewable patch at a time.
-7. Run the narrowest relevant validation.
-8. Report observed facts and stop at the current checkpoint.
+- Let the learner explain the intended semantics before correcting implementation details.
+- When reviewing an attempt, identify the first blocking issue, explain why it matters, and propose the smallest observation or test that can confirm it.
+- Do not dump every defect at once.
+- Classify feedback as **fix now**, **next refinement**, or **defer to production stage**.
+- Answer syntax questions with the smallest local example that resolves the question; do not silently complete the whole function.
+- Reveal hints progressively according to `docs/learning/COACHING_PROTOCOL.md`.
+- Give a complete solution only when the learner explicitly asks for one.
+- Compare with production-grade MiniMax code only one conceptual level beyond the current exercise. Do not introduce kernel scheduling, custom backward, cluster combine, or large-scale systems concerns before their phase.
 
-Do not fragment the lesson into many disconnected micro-questions. Keep each unit organized around one complete cognitive block.
+## Editing authorization
 
-## Editing constraints
+For requests to explain, review, diagnose, or plan: inspect and report, but do not edit.
 
-- Make the smallest change required for the current checkpoint.
-- Read the target code and tests before editing.
+Edit only when the learner explicitly says `开始落地`, `开始修改`, asks Codex to fix the code, or otherwise clearly authorizes implementation.
+
+After editing is authorized:
+
+- make the smallest coherent patch;
+- normally modify one learner-owned source file at a time;
+- do not replace a whole file when a local patch is sufficient;
+- preserve existing tests, interfaces, numerical semantics, and fallback paths;
+- do not edit read-only acceptance tests to make learner code pass;
+- use acceptance tests as behavior contracts; do not copy an independent test Oracle into learner source unless the learner explicitly requests a full solution;
+- do not add dependencies or change Python, CUDA, PyTorch, or Triton versions without explicit permission;
+- do not update progress state automatically;
+- do not commit, push, merge, tag, or rewrite history unless explicitly asked.
+
+Repository-wide learning infrastructure, task cards, and tests may be changed together only when the user explicitly requests repository restructuring or course optimization.
+
+## Current scope guard
+
 - Complete P1-C01 before implementing P1-C02 behavior.
 - Do not implement P1-C03 or later chapters early.
-- Do not refactor unrelated code.
-- Do not create or modify multiple files in one step unless explicitly authorized or technically inseparable.
-- Do not replace a whole script when a local patch is sufficient.
-- Do not add dependencies or change Python, CUDA, PyTorch, or Triton versions without explicit permission.
-- Preserve existing tests, references, fallbacks, public interfaces, numerical semantics, and ownership contracts.
-- Preserve original intermediate values when later computation, rescaling, backward logic, or debugging may need them.
-- Do not weaken tests merely to make an implementation pass.
-- Do not update ledgers, phase summaries, course state, or completion markers automatically.
-- Do not commit, push, merge, tag, open a PR, or rewrite history unless explicitly asked.
+- Do not enter Index Branch, Top-k, selected-support KL, warmup, Triton kernels, reverse metadata, manual backward, or hierarchical/pipelined combine during the current exercise.
 
-When semantics, tensor ownership, shape contracts, autograd boundaries, or kernel mapping are unclear, inspect current task documents and code first. Ask only when authoritative local sources cannot resolve the ambiguity.
+## Review order
 
-## Evidence labels
+Review learner code in this order:
 
-Clearly distinguish:
+1. semantic correctness and shape meaning;
+2. input/output contract and failure behavior;
+3. readability and explicit intermediate semantics;
+4. PyTorch idioms, device/dtype handling, and numerical behavior;
+5. performance and allocation behavior;
+6. production mapping.
 
-- **Confirmed repository fact**: directly observed in code, tests, logs, or commands.
-- **Documented contract**: stated by an active task document.
-- **Inference**: reasoned from evidence but not directly verified.
-- **Hypothesis**: requires an experiment or profiler evidence.
-- **Future idea**: deliberately outside the current implementation scope.
+Stop after the current maturity gate unless the learner asks to continue.
 
 ## Verification
 
-Use the narrowest command listed in the current task card. Before declaring a checkpoint complete, also preserve the formal repository baseline:
+Use the narrowest command from the active task card first. Before declaring a chapter complete, preserve the repository baseline:
 
 ```bash
 python -m compileall -q src
 python -m pytest -q
 ```
 
-Run GPU smoke tests, training, benchmarks, or profilers only when the task requests them.
+Optional transfer checks are not chapter blockers unless the task card explicitly promotes them into the gate. Run GPU tests, training, benchmarks, or profilers only when requested and available.
 
-## Completion report
+## Report format
 
-After each authorized patch, report:
+After an authorized patch or a review, report:
 
 ```text
-Changed files:
-Exact change:
+Current gate:
+Confirmed evidence:
+First blocking issue:
+Smallest next action:
 Commands run:
 Observed result:
-Unresolved issue:
-Next smallest step:
+Deferred production concern:
 ```
-
-Do not report success from expected output alone.

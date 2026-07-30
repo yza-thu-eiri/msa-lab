@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "MSA: formal baseline tests",
+      "label": "MSA: baseline tests",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python",
       "args": ["-m", "pytest", "-q"],
@@ -11,15 +11,41 @@
       "problemMatcher": []
     },
     {
-      "label": "P1-C01: diagnostic pytest cases",
+      "label": "MSA: compile source",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "compileall", "-q", "src"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C01: validator contract",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python",
       "args": [
         "-m",
         "pytest",
         "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c01_debug_cases.py"
+        "learning_tasks/phase1/test_p1_c01_support.py",
+        "-k",
+        "reject_invalid_raw_metadata or reject_shape_mismatch"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C01: public boundary validation",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "learning_tasks/phase1/test_p1_c01_support.py",
+        "-k",
+        "group_mask_entrypoint"
       ],
       "options": {"cwd": "${workspaceFolder}"},
       "group": "test",
@@ -41,23 +67,22 @@
       "problemMatcher": []
     },
     {
-      "label": "P1-C01: input-contract tests",
+      "label": "P1-C01: diagnostic suite",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python",
       "args": [
         "-m",
         "pytest",
         "-q",
-        "learning_tasks/phase1/test_p1_c01_support.py",
-        "-k",
-        "reject"
+        "-s",
+        "learning_debug/phase1/test_p1_c01_debug_cases.py"
       ],
       "options": {"cwd": "${workspaceFolder}"},
       "group": "test",
       "problemMatcher": []
     },
     {
-      "label": "P1-C01: all support tests",
+      "label": "P1-C01: acceptance",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python",
       "args": ["-m", "pytest", "-q", "learning_tasks/phase1/test_p1_c01_support.py"],
@@ -66,7 +91,57 @@
       "problemMatcher": []
     },
     {
-      "label": "P1-C02: masked-dense tests",
+      "label": "P1-C01: transfer checks",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "pytest", "-q", "learning_transfer/phase1/test_p1_c01_transfer.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C01: core gate",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "P1-C01: acceptance",
+        "MSA: compile source",
+        "MSA: baseline tests"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C02: validation subset",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "learning_tasks/phase1/test_p1_c02_masked_dense.py",
+        "-k",
+        "reject"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C02: diagnostic suite",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c02_debug_cases.py"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C02: acceptance",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python",
       "args": ["-m", "pytest", "-q", "learning_tasks/phase1/test_p1_c02_masked_dense.py"],
@@ -75,12 +150,14 @@
       "problemMatcher": []
     },
     {
-      "label": "MSA: compile source",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "args": ["-m", "compileall", "-q", "src"],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
+      "label": "P1-C02: core gate",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "P1-C01: acceptance",
+        "P1-C02: acceptance",
+        "MSA: compile source",
+        "MSA: baseline tests"
+      ],
       "problemMatcher": []
     }
   ]

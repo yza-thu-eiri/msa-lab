@@ -1,92 +1,90 @@
-# Phase 1 正确性实践包｜代码任务板
+# Phase 1 Correctness Practice Board
 
-## 总目标
+## Goal
 
-建立两套数学等价、实现路径不同的 fixed-selection Main Reference：
+Build independent, mathematically equivalent References for fixed-selection sparse attention before any performance kernel is attempted.
 
 ```text
 selected block IDs
-→ C01: effective token support
-→ C02: masked-dense semantic Oracle
-→ C03: gathered sparse Reference（暂锁定）
-→ C04: numerics / gradients（暂锁定）
+→ C01 effective causal token support
+→ C02 masked-dense semantic Oracle
+→ C03 gathered sparse Reference
+→ C04 numerics and gradients
 ```
 
-它们将在 Phase 3 给 Triton kernel 判卷。
+The learner owns the first implementation. Task cards define behavior and checkpoints; acceptance tests judge the contract; hint files are opened only when requested.
 
-## 当前仓库边界
+## Current status
 
-现有 seed 已提供：
+| Chapter | Status | Learner-owned source | Primary proof |
+|---|---|---|---|
+| P1-C01 Support Contract | ACTIVE | `src/msa_lab/contracts/support.py` | C01 acceptance + baseline |
+| P1-C02 Masked-dense Oracle | PREPARED / BLOCKED | `src/msa_lab/reference/masked_dense.py` | C02 acceptance + baseline |
+| P1-C03 Gathered Reference | LOCKED | not active | future task card |
+| P1-C04 Numerics/Gradients | LOCKED | not active | future task card |
+| P1-C05 GPU facts | LOCKED | not active | evidence task |
 
-- `Q [B,N,Hq,D]`、`K/V [B,N,Hkv,D]` 的 dense causal GQA；
-- backend 接口；
-- O/LSE 基线；
-- CPU/A4000 训练闭环。
+`CURRENT_STATE.md` is the authoritative routing pointer. Code and fresh test output remain the authoritative evidence.
 
-本实践包只接收已经投影完成的 Q/K/V，不处理 Norm、RoPE、output projection 或训练路由。
+## Fixed notation
 
-## 状态板
-
-| 章节 | 状态 | 本轮产物 |
-|---|---|---|
-| P1-C01 Support Contract | READY | strict validation + group mask + golden cases |
-| P1-C02 Masked-dense Oracle | BLOCKED BY C01 | explicit GQA scores + mask + O/LSE |
-| P1-C03 Gathered Reference | LOCKED | 不提前实现 |
-| P1-C04 Numerics/Gradients | LOCKED | 不提前实现 |
-| P1-C05 GPU Facts | LOCKED | 不提前实现 |
-
-## 固定符号
-
-| 符号 | 含义 |
+| Symbol | Meaning |
 |---|---|
 | `B` | batch size |
-| `N`, `Nq`, `Nk` | sequence/query/key token 数；本轮 `Nq = Nk = N` |
-| `Hq` | Q head 数 |
-| `Hkv` | KV head 数，也是 GQA group 数 |
-| `G = Hq / Hkv` | 每个 KV group 服务的 Q heads 数 |
-| `D` | head dimension；本轮 `Dqk = Dv = D` |
-| `Bk` / `block_size` | 每个 key block 的 token 数 |
-| `Ksel` | 每个 query/group 的固定 block slot 数 |
+| `N`, `Nq`, `Nk` | sequence/query/key token count; current work uses causal self-attention |
+| `Hq` | query-head count |
+| `Hkv` | KV-head count and GQA-group count |
+| `G = Hq / Hkv` | query heads served by one KV group |
+| `D` | head dimension |
+| `Bk` / `block_size` | tokens per key block |
+| `Ksel` | fixed selected-block slots per query/group |
 
-## 固定 Selection 表示
-
-```text
-block_ids [B,N,Hkv,Ksel] int64
-```
-
-本实践包约定：
-
-- `-1` 表示尾部 padding；
-- valid ID 可以任意排列，数学结果必须与排列无关；
-- duplicate、越界、非尾部 padding、empty effective support 均 strict reject；
-- Main Branch 不去重、不补 local block、不做 Top-k。
-
-注意：Phase 2 起的正式 canonical adapter 会进一步要求 valid IDs 升序；本轮不能用“升序”掩盖 order-invariance property。
-
-## 工作节奏
-
-每个 checkpoint 按以下循环：
+Canonical Phase-1 metadata:
 
 ```text
-读任务卡
-→ 只实现一个 TODO 段
-→ 运行单个测试或单个 test class
-→ 在 debugger 观察 shape / dtype / mask
-→ 记录第一处失败
-→ 小 patch
-→ 目标测试通过
-→ 再跑正式全量 pytest
+block_ids [B,N,Hkv,Ksel] integer
 ```
 
-## 验收口径
+Current rules:
 
-每章完成后必须记录：
+- `-1` is tail padding;
+- valid block IDs may be in any order;
+- duplicates, out-of-range IDs, non-tail padding, and empty raw selection are rejected;
+- future-only selected blocks are allowed only when another selected block leaves non-empty causal support;
+- the Main Reference does not sort, deduplicate, insert a local block, or run Top-k.
 
-- changed files；
-- exact commands；
-- tests passed/failed；
-- 观察到的关键 shape；
-- 第一个真实 bug；
-- 仍未验证的假设。
+## Exercise loop
 
-模板见 `docs/learning/TASK_REPORT_TEMPLATE.md`。
+```text
+read contract
+→ explain one example row by hand
+→ write one checkpoint attempt
+→ run one diagnostic or narrow acceptance subset
+→ inspect the first failure
+→ request only the needed hint level
+→ patch locally
+→ pass chapter acceptance
+→ pass compile and dense baseline
+→ optionally run transfer checks
+```
+
+## Validation lanes
+
+| Lane | Meaning | Can fail during learning? |
+|---|---|---|
+| `learning_debug/` | deterministic debugger inputs | yes |
+| `learning_tasks/` | chapter acceptance contract | yes, until checkpoint complete |
+| `tests/` | dense seed regression | should remain green |
+| `learning_transfer/` | next-maturity robustness probes | yes; not a core blocker |
+
+## Chapter exit report
+
+Record:
+
+- current gate and checkpoint;
+- changed learner-owned source;
+- exact commands and observed results;
+- key tensor shapes and one hand-checked row;
+- first real bug and its cause;
+- one next robustness concern;
+- one production concern deliberately deferred.

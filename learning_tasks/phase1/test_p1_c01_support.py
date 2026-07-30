@@ -100,6 +100,31 @@ def test_reject_invalid_raw_metadata(
         )
 
 
+@pytest.mark.parametrize(
+    ("block_ids", "seq_len", "block_size", "match"),
+    [
+        (torch.tensor([[[[0, 0]]]], dtype=torch.int64), 1, 1, "duplicate"),
+        (torch.tensor([[[[-1, 0]]]], dtype=torch.int64), 1, 1, "padding"),
+        (torch.tensor([[[[0, 2]]]], dtype=torch.int64), 1, 1, "range"),
+        (torch.zeros((1, 1, 1, 1), dtype=torch.float32), 1, 1, "dtype|integer"),
+    ],
+)
+def test_group_mask_entrypoint_rejects_invalid_raw_metadata(
+    block_ids: torch.Tensor,
+    seq_len: int,
+    block_size: int,
+    match: str,
+) -> None:
+    # The public operation must enforce its own input contract. Callers should not
+    # be able to bypass validation by forgetting a separate validator call.
+    with pytest.raises(ValueError, match=match):
+        block_ids_to_group_mask(
+            block_ids,
+            seq_len=seq_len,
+            block_size=block_size,
+        )
+
+
 def test_reject_shape_mismatch() -> None:
     block_ids = torch.zeros((1, 2, 1, 1), dtype=torch.int64)
     with pytest.raises(ValueError, match="query|shape|sequence"):

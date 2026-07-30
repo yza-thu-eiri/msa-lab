@@ -1,212 +1,165 @@
-# MSA LAB 调试方式｜pytest + 断点
+# VS Code Debug Workflow — pytest + Real Implementation
 
-## 核心原则
+## Core rule
 
-学习阶段直接调试真实实现：
-
-```text
-pytest 准备诊断输入
-→ 调用 src/msa_lab/ 下的真实函数
-→ 在真实函数中命中断点
-→ F10 逐行执行
-→ 在 Variables / Watch / Debug Console 中观察 Tensor
-```
-
-不再复制 `support.py` 的实现到独立 Tensor 实验台。Notebook 只作为临时 API 草稿纸，不作为正式调试入口。
-
-## 两类测试必须区分
-
-### 1. 诊断测试
-
-位置：
+Debug the real learner-owned function through deterministic pytest drivers:
 
 ```text
-learning_debug/phase1/test_p1_c01_debug_cases.py
+pytest creates a diagnostic input
+→ calls the real function under src/msa_lab/
+→ debugger stops inside learner code
+→ inspect shapes, values, dtype, and device
+→ identify the first incorrect semantic transition
 ```
 
-用途：
+Do not maintain a second copied implementation in a notebook or scratch file.
 
-- 为 debugger 准备充分暴露问题的确定性输入；
-- 同时覆盖多个 batch、query、GQA group 和 Ksel slot；
-- 暴露广播轴错误、跨 group 污染、跨 batch 污染、partial block 越界、padding 处理、future-only block、block order 和 empty-support reduction 问题；
-- 允许当前实现尚未完成、测试暂时失败。
+## Test lanes
 
-这些测试是调试驱动器，不替代正式验收。
+| Lane | Purpose | Expected status during work |
+|---|---|---|
+| `learning_debug/` | high-information breakpoint drivers | may fail |
+| `learning_tasks/` | read-only chapter contract | fails until chapter is complete |
+| `tests/` | dense repository baseline | should stay green |
+| `learning_transfer/` | next robustness concern | optional and may fail |
 
-### 2. 正式验收测试
+## VS Code setup
 
-位置：
+The repository provides:
 
 ```text
-learning_tasks/phase1/test_p1_c01_support.py
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
 ```
 
-用途：
-
-- 固化 P1-C01 合同；
-- 完成 checkpoint 后判断是否通过；
-- 学习过程中保持只读。
-
-## 当前主诊断输入
-
-`test_debug_mixed_support_matrix` 使用：
+The selected interpreter is expected at:
 
 ```text
-B=2
-N=11
-Hkv=3
-Ksel=4
-block_size=4
-n_blocks=3
+${workspaceFolder}/.venv/bin/python
 ```
 
-Block 对应关系：
+The Test Explorer discovers only the stable `tests/` lane by default. Learning and transfer suites are run through named tasks so an expected exercise failure is not confused with a broken dense baseline.
 
-```text
-block 0 -> tokens 0,1,2,3
-block 1 -> tokens 4,5,6,7
-block 2 -> tokens 8,9,10   # partial final block
-```
+## P1-C01 debugger path
 
-同一个输入中包含：
-
-- 默认 tail padding `[0,-1,-1,-1]`；
-- `[1,2,-1,-1]` 的 causal prefix；
-- `[2,0,-1,-1]` 的乱序 block；
-- `[2,1,0,-1]` 的三个 selected blocks；
-- future-only block 与有效 block 共存；
-- 两个 batch；
-- 三个 GQA groups；
-- 最后一个 partial block。
-
-## VS Code 使用
-
-1. 打开：
+Open:
 
 ```text
 src/msa_lab/contracts/support.py
 ```
 
-2. 在准备观察的真实代码行左侧设置断点。
-
-3. 打开 **Run and Debug**，选择：
+Recommended launch profiles:
 
 ```text
-P1-C01 pytest debug: mixed support matrix
+P1-C01 debug: mixed support matrix
+P1-C01 debug: block order invariance
+P1-C01 debug: all-future empty row
+P1-C01 debug: formal acceptance
 ```
 
-4. 按 `F5`。pytest 会构造输入并调用真实 `support.py`。
-
-5. 命中断点后使用：
-
-```text
-F10        执行当前行
-F11        进入函数
-Shift+F11  跳出函数
-F5         继续到下一个断点
-```
-
-## 推荐 Watch 表达式
-
-函数入口：
+Useful observations, adapted to your variable names:
 
 ```python
 block_ids.shape
 block_ids.dtype
 block_ids.device
 block_ids[0, 5, 0]
-block_ids[0, 9, 1]
-block_ids[1, 3, 0]
-block_ids[1, 10, 2]
+tuple(token_ids.shape)
+token_ids.device
+tuple(query_positions.shape)
+torch.where(group_mask[0, 5, 0])[0]
+group_mask.any(dim=-1)
 ```
 
-根据自己的实现逐步增加：
+Ask semantic questions while stepping:
+
+- Which input row produced this candidate token?
+- Is this dimension batch, query, group, slot, offset, or key?
+- Can padding write a true value after clamping?
+- Which axis is reduced when checking an empty row?
+- Was every temporary created on the input device?
+
+## P1-C02 debugger path
+
+Open only after C01 passes:
+
+```text
+src/msa_lab/reference/masked_dense.py
+```
+
+Prepared launch profiles:
+
+```text
+P1-C02 debug: grouped score layout
+P1-C02 debug: asymmetric group support
+P1-C02 debug: invalid GQA ratio
+```
+
+Useful observations:
 
 ```python
-tuple(token_ids.shape)
-token_ids[0, 5, 0]
-tuple(query_positions.shape)
-tuple(key_positions.shape)
-tuple(selected_token_mask.shape)
-torch.where(selected_token_mask[0, 5, 0])[0]
+q.shape
+k.shape
+v.shape
+h_q
+h_kv
+group_size
+tuple(q_grouped.shape)
+tuple(scores.shape)
 tuple(group_mask.shape)
-torch.where(group_mask[0, 5, 0])[0]
+tuple(head_mask.shape)
+tuple(probs.shape)
+tuple(output_grouped.shape)
+tuple(lse_grouped.shape)
 ```
 
-变量名可以不同，但必须能够回答每一步的语义和 shape。
+Before every `permute`, `unsqueeze`, or `reshape`, write the semantic axis order on paper or in a temporary comment. After the operation, verify it in Variables or Watch.
 
-## 调试顺序
+## Named task progression
 
-### 主流程
+For C01:
 
 ```text
-P1-C01 pytest debug: mixed support matrix
+P1-C01: validator contract
+→ P1-C01: public boundary validation
+→ P1-C01: mixed support diagnostic
+→ P1-C01: acceptance
+→ P1-C01: core gate
+→ optional P1-C01: transfer checks
 ```
 
-首先定位 shape、broadcast、padding、partial block 和 causal intersection。
-
-### 顺序不变性
+For C02:
 
 ```text
-P1-C01 pytest debug: block order invariance
+P1-C02: validation subset
+→ P1-C02: diagnostic suite
+→ P1-C02: acceptance
+→ P1-C02: core gate
 ```
 
-检查实现是否错误依赖 Ksel 存储顺序。
+## How to use Codex during debugging
 
-### Empty support
+Send only the smallest useful evidence:
 
 ```text
-P1-C01 pytest debug: all-future empty row
+Current checkpoint:
+My intended semantics:
+First failing test:
+Full traceback:
+Observed shapes/values at the breakpoint:
+My explanation:
+Requested hint level H0-H5:
 ```
 
-检查是否能在 `B=2, Hkv=3` 的矩阵中准确找到唯一的空 support 行，而不是沿错误维度归约。
+Codex should identify one blocking issue, not rewrite the whole function. Ask for a higher hint level only after trying the current one.
 
-### 诊断套件
+## Completion evidence
 
-```text
-P1-C01 pytest debug: diagnostic suite
-```
+A chapter report must distinguish:
 
-用于阶段性检查所有诊断输入。
-
-### 正式验收
-
-```text
-P1-C01 pytest debug: formal acceptance suite
-```
-
-代码接近完成后运行；正式测试仍保持只读。
-
-## 命令行等价入口
-
-主诊断用例：
-
-```bash
-python -m pytest -q -s \
-  learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_mixed_support_matrix
-```
-
-全部诊断用例：
-
-```bash
-python -m pytest -q -s learning_debug/phase1/test_p1_c01_debug_cases.py
-```
-
-正式 C01：
-
-```bash
-python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py
-```
-
-## 每次代码练习的固定交付
-
-以后每个实现任务配套提供：
-
-1. 诊断输入及其覆盖的 bug 类型；
-2. 直接调用真实实现的 pytest case；
-3. VS Code debug 配置；
-4. 建议断点位置；
-5. 推荐 Watch 表达式；
-6. 正式只读验收测试。
-
-输入规模不追求最小，而追求能明确区分正确实现与常见错误实现。
+- commands actually run;
+- observed pass/fail output;
+- the semantic invariant now understood;
+- the next transfer concern;
+- the production concern deliberately deferred.

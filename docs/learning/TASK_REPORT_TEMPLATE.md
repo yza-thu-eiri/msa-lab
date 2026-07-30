@@ -1,44 +1,73 @@
-# Phase 1 Task Report
+# Learning Task Report
 
-## 当前任务
-- chapter/checkpoint：
-- branch：
+## Position
 
-## 修改文件
-- 
+- branch:
+- chapter/checkpoint:
+- maturity gate: semantic / contract / readable Reference / PyTorch robustness / efficiency / production mapping
 
-## 实现摘要
-- 
+## Learner intent
 
-## 观察到的关键 shape
-```text
+- What I intended the code to mean:
+- One row or tensor example I calculated by hand:
 
-```
+## Changed source
 
-## 运行命令
+- learner-owned file:
+- exact local change:
+
+## Evidence
+
+### Commands actually run
+
 ```bash
 
 ```
 
-## 结果
-- targeted tests：
-- full pytest：
-- compileall：
+### Observed results
 
-## 第一个真实问题
-- 现象：
-- 根因判断：
-- 修复：
+- diagnostic:
+- chapter acceptance:
+- compile:
+- dense baseline:
+- optional transfer:
 
-## 仍未验证
+Do not record an expected result as an observed result.
+
+## Key shapes and invariants
+
+```text
+
+```
+
+- central invariant:
+- public-boundary failure behavior:
+
+## First real issue
+
+- symptom:
+- cause:
+- smallest confirming observation:
+- patch:
+
+## Review ladder
+
+- **fix now**:
+- **next refinement**:
+- **defer to production stage**:
+
+## What I can now explain
+
 - 
 
-## 发给 ChatGPT 的最小材料
+## Minimal material for Codex
+
 ```text
-当前 checkpoint：
-修改文件：
-失败测试名：
-完整 traceback：
-相关函数：
-我认为的原因：
+Current checkpoint:
+My intended semantics:
+Current function or diff:
+Failing test name:
+Full traceback:
+My explanation of the cause:
+Requested hint level (H0-H5):
 ```

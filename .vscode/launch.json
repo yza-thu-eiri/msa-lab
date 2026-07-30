@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "P1-C01 pytest debug: mixed support matrix",
+      "name": "P1-C01 debug: mixed support matrix",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -18,7 +18,7 @@
       "stopOnEntry": false
     },
     {
-      "name": "P1-C01 pytest debug: block order invariance",
+      "name": "P1-C01 debug: block order invariance",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -34,7 +34,7 @@
       "stopOnEntry": false
     },
     {
-      "name": "P1-C01 pytest debug: all-future empty row",
+      "name": "P1-C01 debug: all-future empty row",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -50,14 +50,14 @@
       "stopOnEntry": false
     },
     {
-      "name": "P1-C01 pytest debug: diagnostic suite",
+      "name": "P1-C01 debug: formal acceptance",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
       "args": [
         "-q",
         "-s",
-        "learning_debug/phase1/test_p1_c01_debug_cases.py"
+        "learning_tasks/phase1/test_p1_c01_support.py"
       ],
       "cwd": "${workspaceFolder}",
       "python": "${workspaceFolder}/.venv/bin/python",
@@ -66,14 +66,46 @@
       "stopOnEntry": false
     },
     {
-      "name": "P1-C01 pytest debug: formal acceptance suite",
+      "name": "P1-C02 debug: grouped score layout",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
       "args": [
         "-q",
         "-s",
-        "learning_tasks/phase1/test_p1_c01_support.py"
+        "learning_debug/phase1/test_p1_c02_debug_cases.py::test_debug_grouped_score_layout"
+      ],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C02 debug: asymmetric group support",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c02_debug_cases.py::test_debug_asymmetric_group_support"
+      ],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C02 debug: invalid GQA ratio",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c02_debug_cases.py::test_debug_invalid_gqa_ratio"
       ],
       "cwd": "${workspaceFolder}",
       "python": "${workspaceFolder}/.venv/bin/python",

@@ -1,12 +1,23 @@
-# Phase 1 learning surface
+# Phase 1 Support Contract
 
-This package intentionally contains no MSA support-contract implementation in seed v0.1.
+Active learner-owned implementation:
 
-The learner will define:
+```text
+src/msa_lab/contracts/support.py
+```
 
-- raw selected block IDs;
-- effective causal token support;
-- gather order;
-- valid/invalid metadata;
-- GQA group mapping;
-- golden fixtures and invariants.
+Current responsibility:
+
+```text
+fixed block IDs [B,N,Hkv,Ksel]
+→ validated raw metadata
+→ effective causal token support [B,N,Hkv,N]
+```
+
+This package defines semantic support only. It does not define gather order, sorted canonical metadata, Top-k behavior, sparse kernel layout, or production scheduling.
+
+Active task card:
+
+```text
+docs/learning/P1_C01_SUPPORT_TASK.md
+```

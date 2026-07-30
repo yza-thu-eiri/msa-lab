@@ -1,168 +1,177 @@
-# P1-C01 代码任务｜Support Contract
+# P1-C01 Code Exercise — Support Contract
 
-## 开始前
+## Boundary
 
-所有命令都从仓库根目录执行。终端已经显示 `(.venv)` 时，使用 `python`：
-
-```bash
-pwd
-git branch --show-current
-python -m pytest -q
-```
-
-当前只修改：
+Modify only:
 
 ```text
 src/msa_lab/contracts/support.py
 ```
 
-测试文件只读：
+Treat as read-only:
 
 ```text
 learning_tasks/phase1/test_p1_c01_support.py
 ```
 
-## 目标
+Use `learning_debug/phase1/test_p1_c01_debug_cases.py` only as a debugger driver. Do not copy expected values from tests into the implementation.
 
-实现：
+## Goal
+
+Implement two public functions:
 
 ```python
 validate_fixed_block_ids(...)
 block_ids_to_group_mask(...)
 ```
 
-把：
+Input metadata:
 
 ```text
 block_ids [B,N,Hkv,Ksel]
 ```
 
-转换为：
+Output semantics:
 
 ```text
 group_mask [B,N,Hkv,N] bool
 ```
 
-`group_mask[b,q,g,k] == True` 表示：对样本 `b`、query `q`、KV group `g`，key token `k` 属于 selected blocks 且满足 `k <= q`。
+`group_mask[b,q,g,k]` is true exactly when key token `k` belongs to a selected block for `(b,q,g)` and is causally visible to query `q`.
 
-## Checkpoint C01-A｜输入合同
+## Before coding
 
-只实现 `validate_fixed_block_ids`，暂时不碰第二个函数。
+For one row, write down:
 
-必须检查：
+1. the selected block IDs;
+2. the token interval represented by each block;
+3. the union of selected tokens after clipping the final partial block;
+4. the causal intersection;
+5. whether the final effective support is empty.
 
-- `block_ids` 是 rank-4 `[B,N,Hkv,Ksel]`；
-- dtype 是整数；
-- `seq_len > 0`，`block_size > 0`；
-- `block_ids.shape[1] == seq_len`；
-- `n_blocks = ceil(seq_len / block_size)`；
-- valid IDs 范围为 `[0, n_blocks)`；
-- 只允许 `-1` padding；
-- `-1` 只能出现在尾部；
-- 每个 `[b,q,g,:]` 至少有一个 valid ID；
-- 同一 `[b,q,g,:]` 内 valid IDs 唯一；
-- 不自动排序、不自动去重、不截断、不补 local block。
+Example parameters for your own calculation:
 
-先运行输入合同测试：
+```text
+N=10, block_size=4, q=5, selected blocks=[1,2]
+```
+
+Do the calculation before opening the hint file.
+
+## Checkpoint C01-A — Raw metadata contract
+
+`validate_fixed_block_ids` must reject malformed metadata instead of silently repairing it.
+
+Required invariants:
+
+- rank-4 input;
+- integer dtype;
+- positive `seq_len` and `block_size`;
+- query axis equals `seq_len`;
+- only `-1` may be used as padding;
+- padding is tail-only;
+- valid IDs are in range;
+- every row has at least one valid ID;
+- valid IDs within one row are unique;
+- valid ID order is not normalized.
+
+Narrow command:
 
 ```bash
-python -m pytest -q \
-  learning_tasks/phase1/test_p1_c01_support.py \
-  -k "reject"
+python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py -k "reject_invalid_raw_metadata or reject_shape_mismatch"
 ```
 
-建议依次处理：
+Completion question: can you explain why validation must also be enforced by the public mask-building entry point, rather than only by callers that remember to call the validator?
+
+## Checkpoint C01-B — Block IDs to selected token support
+
+Turn each valid block ID into its token interval, clip intervals at `seq_len`, and form the mathematical union for every `[b,q,g]` row.
+
+Required properties:
+
+- output token axis has length `N`;
+- final partial block is clipped;
+- selected-block order does not change the result;
+- GQA groups and batches remain independent;
+- padding contributes no token;
+- intermediate tensors follow the input device.
+
+Recommended debugger case:
+
+```bash
+python -m pytest -q -s \
+  learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_mixed_support_matrix
+```
+
+Observe, using your own variable names:
 
 ```text
-rank / dtype / scalar parameters
-→ query shape
-→ valid range / negative IDs
-→ tail padding
-→ empty raw selection
-→ duplicate
+raw block IDs
+expanded or compared token positions
+selected-token support
+device of every temporary tensor
 ```
 
-## Checkpoint C01-B｜Block → Token
+## Checkpoint C01-C — Causal support and empty rows
 
-在 `block_ids_to_group_mask` 中先调用输入校验。
+Intersect selected-token support with `k <= q` and reject any `[b,q,g]` row whose effective support is empty.
 
-对每个 valid block ID `r`：
+Required properties:
 
-```text
-start = r * block_size
-end   = min((r + 1) * block_size, seq_len)
-```
+- a current block contributes only its causal prefix;
+- a future-only block is a semantic no-op when useful support also exists;
+- all-future selection is rejected at the exact offending row level;
+- the public function enforces both raw and effective-support contracts.
 
-将 `[start, end)` 内 token 标为 selected。最后一个不完整 block 必须裁剪到 `seq_len`。
-
-此时可在 debugger 中观察：
-
-```text
-block_ids          [B,N,Hkv,Ksel]
-selected_token_mask [B,N,Hkv,N]
-```
-
-不要通过修改测试来生成 expected mask。
-
-## Checkpoint C01-C｜Causal Intersection
-
-建立：
-
-```text
-causal[q,k] = (k <= q)
-```
-
-然后：
-
-```text
-effective_mask = selected_token_mask & causal_mask
-```
-
-若任意 `[b,q,g]` 的 effective support 为空，抛出包含 `empty` 或 `support` 的明确异常。
-
-运行完整 C01：
+Narrow command:
 
 ```bash
 python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py
 ```
 
-再验证正式基线：
+## C01 gate
+
+Core gate:
 
 ```bash
+python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py
 python -m compileall -q src
 python -m pytest -q
 ```
 
-## 必须观察的 shape
+Optional next-maturity probes:
 
-```text
-block_ids           [B,N,Hkv,Ksel]
-key_positions       [N]
-query_positions     [N]
-selected_token_mask [B,N,Hkv,N]
-group_mask          [B,N,Hkv,N]
+```bash
+python -m pytest -q learning_transfer/phase1/test_p1_c01_transfer.py
 ```
 
-每次 `reshape`、`permute`、广播前后，在 debugger 中写下实际 shape，不依靠记忆猜测。
+Transfer failures do not invalidate the semantic gate. They identify the next robustness patch.
 
-## Golden cases
+## What good looks like at this stage
 
-练习测试覆盖：
+A good P1-C01 Reference is:
 
-1. current block 只保留 causal prefix；
-2. 最后一个 partial block 裁剪到 `seq_len`；
-3. 两个 GQA groups 使用不同 blocks；
-4. block ID 排列改变不改变数学 support；
-5. 加入 future-only block 不改变 support；
-6. 全 future-only 导致 empty effective support 并 reject；
-7. empty raw selection reject；
-8. duplicate / out-of-range / 非法负数 / padding 错位 reject；
-9. rank / dtype / `seq_len` / `block_size` / query shape 错误 reject。
+- mathematically exact;
+- explicit about validation and empty support;
+- readable enough to inspect in a debugger;
+- correct on CPU and deliberate about device placement;
+- independent of future storage/gather order.
 
-## C01 Exit
+It does not need to be a production metadata kernel.
 
-- C01 练习测试全过；
-- 正式全量测试仍通过；
-- 你能在 debugger 中指出 `group_mask[b,q,g,:]`；
-- 你能区分 raw block IDs、effective token set 与未来 gather order；
-- 你记录了第一个真实 bug，而不是只记录最终答案。
+## Deferred production concerns
+
+Record but do not implement yet:
+
+- eliminating dense `[B,N,Hkv,N]` materialization;
+- avoiding host synchronization in validation;
+- canonical sorted metadata adapters;
+- packed/CSR metadata;
+- kernel work assignment and combine scheduling.
+
+## Hints
+
+Do not open by default. When needed, request one level from:
+
+```text
+docs/learning/hints/P1_C01_HINTS.md
+```

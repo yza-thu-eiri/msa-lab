@@ -1,61 +1,115 @@
-# msa_lab seed v0.2
+# msa_lab
 
-`msa_lab` is a learning-first repository that will evolve continuously through MSA Phases 1–4.
+`msa_lab` is a learning-first repository that grows from a verified dense causal GQA baseline toward MiniMax Sparse Attention References, training integration, GPU kernels, and production-oriented mechanisms.
 
-## Seed decision
+The learner writes the first attempt. Tests, debugger inputs, task cards, and Codex guidance then move that attempt through progressively stronger engineering gates.
 
-This seed is built cleanly from scratch, while reusing the **proven training contracts** of the earlier
-`mini_lm_template`:
+## Current branch
 
-- train/eval closure;
-- metrics;
-- checkpoint/resume;
-- deterministic RNG capture;
-- experiment directories;
-- backend dispatch;
-- small GPU/CPU smoke runs.
+```text
+learn/p1-c01-c02
+```
 
-It does **not** copy unknown legacy implementation details, because the actual previous repository was
-not available for file-level audit in this environment.
+Current learning order:
 
-## What the seed implements
+```text
+P1-C01 fixed block IDs
+→ effective causal token support
+→ P1-C02 masked-dense semantic Oracle
+→ later Phase 1 References
+```
 
-- a small dense causal GQA language model;
-- a backend interface for attention execution;
-- a synthetic learnable next-token dataset;
-- training, metrics, checkpoint and resume scaffolding;
-- CPU tests proving the seed itself is sound;
-- empty Phase 1–4 extension packages.
+The authoritative routing pointer is:
 
-## What the seed intentionally does not implement
+```text
+docs/course_context/CURRENT_STATE.md
+```
 
-The following are learning surfaces and remain empty:
+Fresh source code and test output always override a stale status note.
 
-- block-selection/support materialization;
-- masked-dense MSA Oracle;
-- gathered sparse Main Reference;
-- Index Branch and Top-k;
-- selected-support KL;
-- MSA warmup/sparse switch;
-- Triton kernels;
-- reverse CSR/worklists/slots;
-- stable combine;
-- manual MSA backward.
+## Start a coding session
 
-These must be added chapter by chapter.
-
-## Quick start
+From the repository root:
 
 ```bash
-python -m pip install -e .[dev]
-pytest
+git switch learn/p1-c01-c02
+git pull --ff-only
+python -m pytest -q
+```
+
+Then read, in order:
+
+```text
+AGENTS.md
+docs/course_context/CURRENT_STATE.md
+docs/learning/COACHING_PROTOCOL.md
+docs/learning/PHASE1_CODE_TASKS.md
+the active task card
+```
+
+In VS Code, use the tasks and debug profiles under `.vscode/` rather than constructing long pytest commands repeatedly.
+
+## Repository lanes
+
+| Path | Purpose | Normal rule |
+|---|---|---|
+| `src/msa_lab/` | Real implementation | learner-owned source |
+| `tests/` | Dense seed regression suite | must remain green |
+| `learning_tasks/` | Chapter acceptance contracts | read-only during exercises |
+| `learning_debug/` | Deterministic debugger drivers | may fail while learning |
+| `learning_transfer/` | Optional next-maturity checks | run after core acceptance |
+| `docs/learning/` | Task cards, hints, review protocol | read only as routed |
+| `docs/course_context/` | Current state and context routing | compact pointer, not proof |
+
+## Four validation levels
+
+```text
+1. diagnostic case      exposes the current bug
+2. chapter acceptance   proves the current semantic contract
+3. repository baseline  proves dense infrastructure still works
+4. transfer check       exposes the next robustness concern
+```
+
+A transfer failure does not erase a completed semantic checkpoint. It identifies the next engineering improvement.
+
+## Learning-to-production ladder
+
+Each exercise is reviewed in this order:
+
+```text
+semantics
+→ contract and failure behavior
+→ readable Reference structure
+→ PyTorch/device/dtype/numerics
+→ performance and allocations
+→ production mapping
+```
+
+The current Phase 1 target is a clear and trustworthy semantic Reference, not a fused kernel. Production concerns are introduced only when they clarify the next step.
+
+See:
+
+```text
+docs/learning/COACHING_PROTOCOL.md
+```
+
+## Dense foundation already available
+
+- small dense causal GQA language model;
+- attention backend interface;
+- synthetic next-token task;
+- train/eval/generate closure;
+- metrics and run manifests;
+- checkpoint/resume and RNG restoration;
+- CPU regression tests and an A4000 validation path.
+
+## Quick baseline commands
+
+```bash
+python -m pip install -e '.[dev]'
+python -m compileall -q src
+python -m pytest -q
 python -m msa_lab.training.cli --config configs/dense_smoke.json
 ```
 
-## v0.2 additions
-
-- evaluation and generation commands;
-- run manifest and resume compatibility;
-- extensible trainer/metric state;
-- per-layer auxiliary outputs;
-- dense overfit config.
+GPU smoke runs, profilers, and benchmarks are evidence-producing tasks and should only be reported after they are actually run on the stated hardware.

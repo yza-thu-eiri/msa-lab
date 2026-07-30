@@ -1,204 +1,182 @@
-# P1-C02 代码任务｜Masked-dense Oracle
+# P1-C02 Code Exercise — Masked-dense Oracle
 
-## 前置条件
+## Prerequisite
 
-C01 全部通过后再开始：
+Begin only after the C01 core gate is observed passing:
 
 ```bash
 python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py
+python -m pytest -q
 ```
 
-当前只修改：
+Modify only:
 
 ```text
 src/msa_lab/reference/masked_dense.py
 ```
 
-测试文件只读：
+Treat as read-only:
 
 ```text
 learning_tasks/phase1/test_p1_c02_masked_dense.py
 ```
 
-## 目标
+The acceptance file contains an independent tiny Oracle for judging results. Use it as evidence, not as code to copy into the learner-owned implementation.
 
-实现：
+## Goal
+
+Implement a semantic Oracle:
 
 ```python
 masked_dense_gqa(q, k, v, block_ids, block_size=...)
 ```
 
-输出：
+Expected layouts:
 
 ```text
-O   [B,N,Hq,D]
-LSE [B,N,Hq]
+Q       [B,N,Hq,D]
+K, V    [B,N,Hkv,D]
+O       [B,N,Hq,D]
+LSE     [B,N,Hq]
+G       = Hq / Hkv
 ```
 
-它仍计算完整 `QKᵀ`，只通过 selected-support mask 限制可见性，因此是语义 Oracle，不是性能实现。
+The Oracle may compute dense scores. Its purpose is to express exact fixed-selection semantics independently from the gathered sparse implementation and future GPU kernels.
 
-## Checkpoint C02-A｜输入合同与显式 GQA
+## Before coding
 
-输入：
+Explain these questions in your own words:
 
-```text
-Q   [B,N,Hq,D]
-K/V [B,N,Hkv,D]
-G = Hq / Hkv
-```
+1. Why do query heads within one GQA group share K, V, and support but still produce different scores and outputs?
+2. Which axes must remain after the Q·K reduction?
+3. Which axis softmax normalizes?
+4. Why is LSE per query head rather than per KV group?
+5. Why should this Oracle avoid copying the dense backend's exact implementation path?
 
-先检查：
+## Checkpoint C02-A — Input contract and explicit GQA view
 
-- Q/K/V 都是 rank-4；
-- batch、sequence、head dimension 兼容；
-- K/V shape 一致；
-- `Hq % Hkv == 0`；
-- Q/K/V device 一致；
-- Q/K/V dtype 一致且为 floating point；
-- `block_ids` 的 B、N、Hkv 与 Q/K 对齐；
-- `block_size > 0`。
+Validate:
 
-然后：
+- rank and compatible batch/sequence/head dimensions;
+- matching K/V shapes;
+- valid `Hq / Hkv` grouping;
+- common device and floating dtype for Q/K/V;
+- metadata alignment with `B`, `N`, and `Hkv`;
+- positive block size.
 
-```text
-Q [B,N,Hq,D]
-→ Q_grouped [B,N,Hkv,G,D]
-```
+Then derive a grouped view of query heads that makes both the KV-group axis and the within-group query-head axis explicit.
 
-本 Oracle 不使用 `repeat_interleave`，避免与现有 dense backend 采用同一路径共同犯错。
-
-必须在 debugger 中确认：
+Debugger observations:
 
 ```text
 q.shape
-q_grouped.shape
-Hq == Hkv * G
+grouped-q shape
+Hq, Hkv, and G
+head ordering before and after grouping
 ```
 
-## Checkpoint C02-B｜完整 Scores
+Do not compute scores until you can map one original query-head index to `(kv_group, head_within_group)`.
 
-使用显式 GQA 点积：
+## Checkpoint C02-B — Full score tensor
 
-```python
-scores = torch.einsum("bqghd,bkgd->bghqk", q_grouped, k)
-scores = scores / sqrt(D)
-```
-
-得到：
+Compute all query-key dot products while keeping these semantic axes explicit:
 
 ```text
-scores [B,Hkv,G,Nq,Nk]
+batch, KV group, head within group, query token, key token
 ```
 
-判读规则：
+Requirements:
 
-- 同名维度对齐；
-- `d` 同时出现在输入、未出现在输出，因此沿 `d` 点积求和；
-- group `g` 严格对齐，不能跨 KV group；
-- `q`、`k` 都保留，形成每个 query 对所有 key 的 score 行。
+- reduction occurs only over head dimension `D`;
+- a query group never reads another KV group's K;
+- scale uses the Q/K head dimension;
+- output shape is confirmed in the debugger rather than assumed.
 
-## Checkpoint C02-C｜Mask 对齐
+## Checkpoint C02-C — Support-mask alignment
 
-C01 输出：
+Consume the C01 group mask and align it with the score tensor.
 
-```text
-group_mask [B,Nq,Hkv,Nk]
-```
+Requirements:
 
-变换：
+- all heads within a KV group share the same support;
+- support is broadcast only over the within-group head axis;
+- invalid scores are excluded before softmax/LSE;
+- no valid row is fully masked because C01 enforces non-empty support.
 
-```python
-head_mask = group_mask.permute(0, 2, 1, 3).unsqueeze(2)
-```
+Before coding, write the source mask axes and target score axes side by side and determine the required axis movement/insertion.
 
-得到：
+## Checkpoint C02-D — Probabilities, LSE, and value aggregation
 
-```text
-head_mask [B,Hkv,1,Nq,Nk]
-```
+Compute:
 
-含义：
+- normalized probabilities along the key axis;
+- natural-log LSE for every query head;
+- weighted value aggregation over keys.
 
-- `permute` 把 KV group 维移到和 `scores` 相同的位置；
-- `unsqueeze(2)` 新增 group 内 Q-head 维；
-- 长度 `1` 广播到 `G`，表示同组 heads 共享 support。
+Required reasoning:
 
-然后：
+- identify which axis disappears in LSE;
+- identify which axis disappears in P·V and which `D` survives;
+- understand which PyTorch operations provide stable max-shift behavior;
+- keep ordinary PyTorch autograd.
 
-```python
-invalid_mask = ~head_mask
-scores = scores.masked_fill(invalid_mask, float("-inf"))
-```
+## Checkpoint C02-E — Restore model layout
 
-## Checkpoint C02-D｜Softmax、LSE、PV
+Restore output and LSE to model-facing head order.
 
-```python
-probs = torch.softmax(scores, dim=-1)
-lse_grouped = torch.logsumexp(scores, dim=-1)
-output_grouped = torch.einsum("bghqk,bkgd->bghqd", probs, v)
-```
+Before reshaping, verify that KV-group and within-group head axes are adjacent and ordered consistently with the original `Hq` layout. A reshape does not infer semantics.
 
-Shape：
+## Acceptance coverage
 
-```text
-probs          [B,Hkv,G,Nq,Nk]
-lse_grouped    [B,Hkv,G,Nq]
-output_grouped [B,Hkv,G,Nq,D]
-```
+The chapter tests check, among other properties:
 
-注意：
+- all support equals dense causal GQA;
+- block-size-one token selection;
+- hand-written independent masks;
+- correct O/LSE shapes;
+- group sharing with head-specific outputs;
+- unselected K/V invariance;
+- selection-order and future-only no-op behavior;
+- invalid shapes, grouping, dtype, and metadata alignment.
 
-- softmax 沿 key 维归一化，但为每个 key 保留一个概率；
-- logsumexp 沿 key 维汇总，key 维消失；
-- PV 沿 key 维加权求和，key 维消失，Value 的 `D` 保留；
-- `torch.softmax` 与 `torch.logsumexp` 已隐式进行 max-shift 稳定化；
-- 本章先使用普通 PyTorch autograd，不写 manual backward。
-
-## Checkpoint C02-E｜恢复模型布局
-
-```text
-output_grouped [B,Hkv,G,N,D]
-→ permute       [B,N,Hkv,G,D]
-→ reshape       [B,N,Hq,D]
-
-lse_grouped    [B,Hkv,G,N]
-→ permute       [B,N,Hkv,G]
-→ reshape       [B,N,Hq]
-```
-
-`reshape` 不理解 head 语义；正确性来自 reshape 前已经把 `Hkv` 和 `G` 按连续 GQA 分组顺序放到相邻位置。
-
-## 练习测试覆盖
-
-1. all blocks selected = dense causal GQA；
-2. `block_size = 1` = token-selected attention；
-3. one block covers sequence = dense causal GQA；
-4. O/LSE shape 正确；
-5. 手写 mask 与独立 expanded-GQA Oracle 一致；
-6. 扰动 unselected K/V 不改变 O/LSE；
-7. 同组 heads 共享 support，但 probabilities/O/LSE 可以不同；
-8. block order permutation 不改变 O/LSE；
-9. future-only block 为语义 no-op；
-10. shape、head divisibility、dtype 与 metadata 对齐错误被拒绝。
-
-运行：
+Run:
 
 ```bash
 python -m pytest -q learning_tasks/phase1/test_p1_c02_masked_dense.py
 ```
 
-最后：
+Then preserve the repository baseline:
 
 ```bash
 python -m compileall -q src
 python -m pytest -q
 ```
 
-## 本章明确不做
+## What good looks like at this stage
 
-- gathered sparse；
-- backend registry 接入；
--模型训练接入；
-- backward 完整证明；
-- FP16/BF16 容差；
-- GPU benchmark。
+A good C02 Oracle is:
+
+- independent enough to judge later gathered or Triton paths;
+- explicit about grouped-head semantics;
+- numerically clear;
+- readable by following shapes from Q/K/V to scores, support, probabilities, O, and LSE;
+- not optimized for memory or speed.
+
+## Deferred production concerns
+
+Do not implement yet:
+
+- sparse gather or variable-length support;
+- online softmax and partial combine;
+- FP16/BF16 accumulation policy;
+- custom autograd/backward;
+- backend registry and training integration;
+- Triton/CUDA scheduling and benchmarking.
+
+## Hints
+
+Request only one level at a time from:
+
+```text
+docs/learning/hints/P1_C02_HINTS.md
+```
