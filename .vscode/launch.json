@@ -2,15 +2,84 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "P1-C01: line-by-line Tensor lab",
+      "name": "P1-C01 pytest debug: mixed support matrix",
       "type": "debugpy",
       "request": "launch",
-      "module": "learning_debug.phase1.p1_c01_tensor_lab",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_mixed_support_matrix"
+      ],
       "cwd": "${workspaceFolder}",
       "python": "${workspaceFolder}/.venv/bin/python",
       "console": "integratedTerminal",
       "justMyCode": true,
-      "stopOnEntry": true
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C01 pytest debug: block order invariance",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_block_order_invariance_over_full_matrix"
+      ],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C01 pytest debug: all-future empty row",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_all_future_row_is_found_across_batch_and_group_axes"
+      ],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C01 pytest debug: diagnostic suite",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c01_debug_cases.py"
+      ],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C01 pytest debug: formal acceptance suite",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_tasks/phase1/test_p1_c01_support.py"
+      ],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
     }
   ]
 }
