@@ -2,28 +2,49 @@
 
 ## Goal
 
-Give VS Code Codex enough durable context to coach the learner well without flooding the session with future chapters or complete solutions.
+Give VS Code Codex enough context to coach the learner without flooding the session with future chapters, acceptance-test answers, stale branch state, or complete solutions.
 
-## Authoritative layers
+## Branch routing comes first
+
+```text
+main
+→ stable dense GQA baseline
+→ no active Phase 1 checkpoint
+
+learn/p1-c01-c02
+→ active P1-C01 learning
+→ P1-C02 prepared but blocked by C01
+```
+
+Before using any branch-specific document:
+
+```bash
+git branch --show-current
+```
+
+On `learn/p1-c01-c02`, the result must match `CURRENT_STATE.md`. On `main`, do not use the learning branch's state or task cards. A mismatch is a hard stop; report it instead of switching branches automatically.
+
+## Context layers
 
 ### Execution evidence
 
-Highest priority:
+Highest priority after it is intentionally obtained:
 
-- current source code;
-- current tests;
+- current source or diff;
 - fresh terminal output;
-- debugger observations.
+- debugger observations;
+- the relevant test assertion consulted for the current failure.
 
 ### Active learning contract
 
-- `docs/course_context/CURRENT_STATE.md`
-- `docs/learning/COACHING_PROTOCOL.md`
-- `docs/learning/PHASE1_CODE_TASKS.md`
-- the current task card
+- `docs/course_context/CURRENT_STATE.md`;
+- `docs/learning/COACHING_PROTOCOL.md`;
+- `docs/learning/PHASE1_CODE_TASKS.md`;
+- the active task card.
 
 ### Optional support
 
+- detailed acceptance assertions after a first attempt or observed failure;
 - debug workflow and diagnostic cases;
 - one requested hint level;
 - transfer checks after the core gate;
@@ -31,70 +52,106 @@ Highest priority:
 
 ### Cold context
 
-The paper, future phases, kernel drafts, backward/combine materials, and full course archive remain outside routine context. Open them only when the current question genuinely requires them.
+The paper, future phases, kernel drafts, backward/combine materials, and full course archive remain outside routine context. Open them only when the current question requires them.
 
 ## Read order
 
+### First implementation attempt
+
 ```text
-AGENTS.md
+branch check
+→ AGENTS.md
 → CURRENT_STATE.md
 → COACHING_PROTOCOL.md
 → PHASE1_CODE_TASKS.md
 → active task card
-→ target source and tests
-→ optional debug material
-→ one hint level when requested
+→ target source or skeleton
+→ learner reasoning and first attempt
 ```
 
-## Routing table
+Do not read detailed acceptance assertions or hint files by default.
+
+### Review or debugging after an attempt
+
+```text
+branch check
+→ current source or diff
+→ observed failure or debugger state
+→ only the relevant assertion
+→ optional diagnostic material
+→ one requested hint level
+```
+
+## Intent routing
 
 | User intent | Required context | Do not do automatically |
 |---|---|---|
-| Think before coding | current contract and source skeleton | provide implementation |
-| Ask syntax question | exact local line and tiny API example | complete the function |
-| Review an attempt | diff/current function, failing test, current gate | edit code or list every issue |
-| Debug a failure | traceback, single diagnostic test, debugger workflow | redesign unrelated code |
-| Improve accepted code | acceptance evidence, review ladder, transfer check | jump directly to kernel design |
-| Begin C02 | confirmed C01 gate, C02 task card, C01 interface | reopen C01 design without evidence |
-| Discuss production mapping | accepted Reference and one next maturity concern | implement future phases |
+| Think before coding | task card and source skeleton | read detailed assertions or provide implementation |
+| First attempt | task card and target source | use tests as an answer sheet |
+| Syntax question | exact line and tiny API example | complete the function |
+| Review attempt | current code, observed evidence, contract | edit or expand every mapped issue |
+| Debug failure | traceback, one relevant assertion, debugger workflow | redesign unrelated code |
+| Authorized checkpoint work | active checkpoint and successive narrow tests | extend into another checkpoint |
+| Improve accepted code | acceptance evidence and transfer check | jump directly to kernel design |
+| Complete module | gate evidence and deferred concerns | automatically start the next local module |
+
+## Review policy
+
+First give a compact ordered problem map. Expand only the first blocker. Keep later issues labeled but unexpanded unless the learner asks for a comprehensive audit.
+
+## Authorization policy
+
+One explicit authorization may cover the active checkpoint through multiple small patches. Report each patch and validation step. It does not cover another checkpoint, branch change, state edit, refactor, dependency change, commit, push, or merge.
 
 ## Hint policy
 
-Hint files live under `docs/learning/hints/` and are not default context.
-
-Use only the next necessary level:
-
 ```text
-H0 contract restatement
-H1 invariant or conceptual decomposition
+H0 contract and observation
+H1 missing invariant
 H2 shape and axis guidance
-H3 relevant PyTorch API guidance
-H4 pseudocode or local patch shape
+H3 isolated PyTorch API example
+H4 pseudocode or local patch structure
 H5 complete solution, only when explicitly requested
 ```
 
-Do not reveal later levels merely because they exist in the repository.
+Hint files are not default context.
 
 ## Test lanes
 
 ```text
 learning_debug/     debugger drivers; may fail during work
-learning_tasks/     current chapter acceptance; read-only
- tests/             dense repository baseline
+learning_tasks/     read-only chapter acceptance; inspect progressively
+tests/              stable dense baseline
 learning_transfer/  optional next-maturity checks
 ```
 
-A transfer test must not silently become a chapter blocker. Promote it only through an explicit task-card update.
+A transfer failure may remain deferred when the core gate passes. Record it; do not describe the module as production-ready.
 
-## Evidence rule
+## Production-learning order
 
-A task document specifies expected behavior. A passing command establishes observed behavior. Benchmarks and profiler claims require actual measurements on the stated hardware.
+```text
+accepted semantic Reference
+→ general production principle
+→ evidence-backed MiniMax paper/public-code mapping
+→ later implementation phase
+```
 
-## Progress rule
+## Gate and progress rule
 
-A chapter unlock requires:
+A chapter core gate requires:
 
-1. the chapter acceptance command passes;
-2. compile and baseline regressions pass;
-3. the learner can explain the core shape and semantic invariant;
-4. remaining transfer or production concerns are explicitly labeled as deferred.
+1. chapter acceptance passes;
+2. compile and dense baseline pass;
+3. the learner can explain the central shape and invariant;
+4. transfer and production concerns are labeled.
+
+Afterward, propose the exact state change and wait for learner confirmation.
+
+## Webpage handoff
+
+After a module or chapter gate is confirmed, stop automatic local progression and recommend returning to the webpage GPT. Summarize:
+
+- what the code exercise established;
+- the next theory or paper mechanism;
+- deferred transfer and production concerns;
+- evidence required before the next local module.
