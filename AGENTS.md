@@ -47,7 +47,15 @@ During the learner's first attempt, do not read detailed acceptance-test asserti
 
 ## Editing authorization
 
-Review, explanation, diagnosis, and planning do not authorize edits.
+**Hard rule: never modify learner-owned source code unless the learner explicitly authorizes that code edit.**
+
+Review, explanation, diagnosis, planning, test inspection, debugger configuration, task-card updates, and repository-state synchronization do not authorize source edits. A request to inspect, review, fix debugging, or explain errors is not implementation authorization.
+
+When source-edit authorization is absent:
+
+- do not patch, rewrite, restore, format, or refactor learner-owned source;
+- describe the issue and the smallest suggested change instead;
+- wait for an explicit instruction such as “modify this code”, “apply the patch”, or equivalent.
 
 A clear implementation authorization may cover the current checkpoint. Within that checkpoint, Codex may make multiple small patches without asking again, but it must:
 
