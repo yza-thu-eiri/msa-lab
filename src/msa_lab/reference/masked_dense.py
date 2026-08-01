@@ -84,6 +84,10 @@ def masked_dense_gqa(
     if not q.device == k.device == v.device:
         raise ValueError("Q/K/V device unenqual")
 
+    # Codex edit (C02-C device contract): support is built on block_ids.device.
+    if block_ids.device != q.device:
+        raise ValueError("block_ids must be on the same device as Q/K/V")
+
     if not block_size > 0:
         raise ValueError("block size !> 0")
 
@@ -105,21 +109,22 @@ def masked_dense_gqa(
     scores = scores / math.sqrt(Dq)
 
     # TODO(C02-C): materialize/align support mask and fill invalid scores -inf.
-    # mask: B, N, Hkv, N
+    # Codex edit (C02-C readability): distinguish query and key token axes.
+    # mask: B, Nq, Hkv, Nk
     mask_for_scores = block_ids_to_group_mask(
         block_ids=block_ids,
         seq_len=Nq,
-        block_size=block_size
+        block_size=block_size,
     )
-    # B, N, Hkv, N -> B, Hkv, N, N
+    # B, Nq, Hkv, Nk -> B, Hkv, Nq, Nk
     mask_for_scores = mask_for_scores.permute(0, 2, 1, 3)
-    # B, Hkv, N, N -> B, Hkv, 1, N, N
+    # B, Hkv, Nq, Nk -> B, Hkv, 1, Nq, Nk
     mask_for_scores = mask_for_scores.unsqueeze(2)
 
     # masked fill 只对true的位置生效，因此要 ~ 
-    masked_score = scores.masked_fill(
+    masked_scores = scores.masked_fill(
         mask=~mask_for_scores,
-        value=-torch.inf
+        value=-torch.inf,
     )
 
 
