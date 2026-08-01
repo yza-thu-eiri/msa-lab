@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import torch
 
 from msa_lab.backends.base import AttentionOutput
@@ -30,33 +32,53 @@ def masked_dense_gqa(
     of expanding K/V with repeat_interleave.
     """
     # TODO(C02-A): validate shapes/device/dtype and derive B, N, Hq, Hkv, G, D.
-    try:
-        Bq, Nq, Hq, Dq = q.shape
-        Bk, Nk, Hk, Dk = k.shape
-        Bv, Nv, Hv, Dv = v.shape
-        Bb, Nb, Hb, Ksel = block_ids.shape
-    except:
+    
+    if not (
+        isinstance(q, torch.Tensor)
+        and isinstance(k, torch.Tensor)
+        and isinstance(v, torch.Tensor)
+        and isinstance(block_ids, torch.Tensor)
+    ):
+        raise ValueError("Q/K/V/block_ids must be torch.Tensor objects")
+
+    if not (
+        q.ndim == 4
+        and k.ndim == 4
+        and v.ndim == 4
+        and block_ids.ndim == 4
+    ):
         raise ValueError("Q/K/V/block_ids rank error")
+    
+    # Codex edit (C02-A readability): name each head axis by its semantic role.
+    Bq, Nq, Hq, Dq = q.shape
+    Bk, Nk, Hkv_k, Dk = k.shape
+    Bv, Nv, Hkv_v, Dv = v.shape
+    Bb, Nb, Hkv_meta, Ksel = block_ids.shape
 
-
-    if not [Bk, Nk, Hk, Dk] == [Bv, Nv, Hv, Dv]:
+    if not [Bk, Nk, Hkv_k, Dk] == [Bv, Nv, Hkv_v, Dv]:
         raise ValueError("KV shape unequal")
 
     if not [Bq, Nq, Dq] == [Bk, Nk, Dk]:
         raise ValueError("Q/K shape unequal in B, N, D ")
 
-    if not [Bk, Nk, Hk] == [Bb, Nb, Hb]:
+    # Codex edit (C02-B safety): scaled dot-product attention requires D > 0.
+    if Dq <= 0:
+        raise ValueError("Q/K/V head dimension must be positive")
+
+    if not [Bk, Nk, Hkv_k] == [Bb, Nb, Hkv_meta]:
         raise ValueError("block_ids shape unequal in B, N, H ")
 
-    if (Hk > 0 and Hq % Hk == 0):
-        G = Hq // Hk
+    if (Hkv_k > 0 and Hq > 0 and Hq % Hkv_k == 0):
+        G = Hq // Hkv_k
     else:
         raise ValueError("GQA dimension invalid")
 
-    if not q.type == k.type == v.type == torch.tensor:
-        raise ValueError("Q/K/V not tensor")
-
-    if not q.dtype == k.dtype == v.dtype:
+    if not (
+        q.is_floating_point()
+        and k.is_floating_point()
+        and v.is_floating_point()
+        and q.dtype == k.dtype == v.dtype
+    ):
         raise ValueError("Q/K/V datatype unenqual")
 
     if not q.device == k.device == v.device:
@@ -64,16 +86,41 @@ def masked_dense_gqa(
 
     if not block_size > 0:
         raise ValueError("block size !> 0")
-    # TODO(C02-A): reshape Q to [B, N, Hkv, G, D].
 
+    
+    # TODO(C02-A): reshape Q to [B, N, Hkv, G, D].
+    q_grouped = q.reshape(Bq, Nq, Hkv_k, G, Dq)
 
 
     # TODO(C02-B): compute full scaled scores [B, Hkv, G, Nq, Nk].
 
+    # Codex edit (C02-B readability): preserve source layouts and name score views.
+    # B, Nq, Hkv, G, D -> B, Hkv, G, Nq, D
+    q_for_scores = q_grouped.permute(0, 2, 3, 1, 4)
+    # B, Nk, Hkv, D -> B, Hkv, 1, D, Nk
+    k_for_scores = k.permute(0, 2, 3, 1).unsqueeze(2)
 
+    # (B, Hkv, G) [Nq, D] @ [D, Nk] -> (B, Hkv, G) [Nq, Nk]
+    scores = q_for_scores @ k_for_scores
+    scores = scores / math.sqrt(Dq)
 
     # TODO(C02-C): materialize/align support mask and fill invalid scores -inf.
+    # mask: B, N, Hkv, N
+    mask_for_scores = block_ids_to_group_mask(
+        block_ids=block_ids,
+        seq_len=Nq,
+        block_size=block_size
+    )
+    # B, N, Hkv, N -> B, Hkv, N, N
+    mask_for_scores = mask_for_scores.permute(0, 2, 1, 3)
+    # B, Hkv, N, N -> B, Hkv, 1, N, N
+    mask_for_scores = mask_for_scores.unsqueeze(2)
 
+    # masked fill 只对true的位置生效，因此要 ~ 
+    masked_score = scores.masked_fill(
+        mask=~mask_for_scores,
+        value=-torch.inf
+    )
 
 
     # TODO(C02-D): compute probabilities, natural-log LSE, and P @ V.
