@@ -2,7 +2,22 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "P1-C02-A: input contract",
+      "name": "P1-C01 gate: formal acceptance",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_tasks/phase1/test_p1_c01_support.py"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C02 active: input contract",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -12,36 +27,6 @@
         "learning_tasks/phase1/test_p1_c02_masked_dense.py",
         "-k",
         "reject"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "stopOnEntry": false
-    },
-    {
-      "name": "P1-C02: diagnostic suite",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": [
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c02_debug_cases.py"
-      ],
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "stopOnEntry": false
-    },
-    {
-      "name": "P1-C02 gate: formal acceptance",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": [
-        "-q",
-        "-s",
-        "learning_tasks/phase1/test_p1_c02_masked_dense.py"
       ],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
