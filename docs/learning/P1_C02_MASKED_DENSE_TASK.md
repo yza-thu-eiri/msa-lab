@@ -1,13 +1,42 @@
 # P1-C02 Code Exercise — Masked-dense Oracle
 
-## Prerequisite
+## Activation status
 
-Begin only after the C01 core gate is observed passing:
+P1-C02 is active on:
+
+```text
+learn/p1-c01-c02
+```
+
+The learner has explicitly reported P1-C01 completed and locally verified. The full C02 assignment is transferred to local Codex work; execute checkpoints A-E incrementally rather than treating only raw score computation as the whole task.
+
+## Webpage theory handoff
+
+The learner has already studied and understood:
+
+- `Q [B,N,Hq,D]`, `K/V [B,N,Hkv,D]`, `O [B,N,Hq,D]`, and `LSE [B,N,Hq]`;
+- contiguous GQA mapping `g(h) = floor(h / G)`, `G = Hq / Hkv`;
+- why one token has `Hq` query-head vectors and why the earlier scalar example used only `D=1` for hand calculation;
+- why heads within one KV group share K, V, and support but retain independent scores, probabilities, O, and LSE;
+- how the C01 group mask `[B,N,Hkv,N]` maps/broadcasts to query-head or grouped-score axes;
+- why masked logits use `-inf` instead of an arbitrary finite negative constant;
+- why softmax and logsumexp reduce the key-token axis;
+- why empty effective support is an invalid upstream state that C01 must reject;
+- how O and natural-log LSE are formed;
+- why an Oracle needs independent golden fixtures, dense-limit checks, invariance checks, no-op checks, and explicit fail cases.
+
+Do not repeat the full theory lesson by default. Ask the learner to state the planned shapes for the active checkpoint, then begin implementation coaching.
+
+## Prerequisite evidence
+
+The learner reports the C01 core gate was locally verified before this activation. At the start of the local session, preserve evidence by running or confirming fresh output for:
 
 ```bash
 python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py
 python -m pytest -q
 ```
+
+Do not infer success from repository state alone. If fresh local output contradicts the learner's prior report, stop C02 edits and report the regression.
 
 Modify only:
 
@@ -45,7 +74,7 @@ The Oracle may compute dense scores. Its purpose is to express exact fixed-selec
 
 ## Before coding
 
-Explain these questions in your own words:
+The webpage theory has covered the following questions. Codex should ask for a compact learner restatement only when needed for the active checkpoint, not restart a broad lecture:
 
 1. Why do query heads within one GQA group share K, V, and support but still produce different scores and outputs?
 2. Which axes must remain after the Q·K reduction?
@@ -145,9 +174,10 @@ Run:
 python -m pytest -q learning_tasks/phase1/test_p1_c02_masked_dense.py
 ```
 
-Then preserve the repository baseline:
+Then preserve the upstream chapter and repository baseline:
 
 ```bash
+python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py
 python -m compileall -q src
 python -m pytest -q
 ```
@@ -161,6 +191,27 @@ A good C02 Oracle is:
 - numerically clear;
 - readable by following shapes from Q/K/V to scores, support, probabilities, O, and LSE;
 - not optimized for memory or speed.
+
+## Chapter completion report
+
+At the end of C02, report:
+
+```text
+Branch:
+Current gate:
+Changed source:
+Checkpoint evidence A-E:
+Commands run:
+Observed results:
+Key grouped shapes:
+One hand-checked row:
+First real bug and cause:
+Next robustness concern:
+Deferred production concern:
+Webpage handoff status:
+```
+
+Do not update progress state, commit, push, merge, or begin P1-C03 without explicit learner authorization.
 
 ## Deferred production concerns
 
