@@ -106,20 +106,20 @@ def block_ids_to_group_mask(
     The result expresses mathematical support only. It does not define the
     storage order that a later gathered Reference will use.
     """
-    # TODO(C01-B): validate raw block IDs, expand blocks to key-token support.
-    B, N, Hkv, _ = block_ids.shape
-    mask = torch.zeros(
-        B, N, Hkv, seq_len,
-        dtype=torch.bool,
-        device=block_ids.device
+
+    validate_fixed_block_ids(
+        block_ids,
+        seq_len=seq_len,
+        block_size=block_size,
     )
+    B, N, Hkv, _ = block_ids.shape
 
     # [B, N, Hkv, Ksel] = [B, N, Hkv, Ksel] * C
     token_ids = block_ids * block_size 
 
     # [B, N, Hkv, Ksel, block_size] = [B, N, Hkv, Ksel, 1] + [block_size]
     # : -> ...: means end of dimention
-    token_ids = token_ids[..., None] + torch.arange(block_size)
+    token_ids = token_ids[..., None] + torch.arange(block_size, device=block_ids.device)
 
     # [B, N, Hkv, Ksel*block_size]
     # not in-place!
@@ -152,7 +152,12 @@ def block_ids_to_group_mask(
     )
 
     mask = counts > 0
+    has_support = mask.any(dim=-1)
+    empty_rows = ~has_support
 
+    if empty_rows.any():
+        raise ValueError(
+            "every query/KV-group row must have non-empty causal support"
+        )
 
-    # TODO(C01-C): intersect with k <= q and reject empty effective support.
     return mask
