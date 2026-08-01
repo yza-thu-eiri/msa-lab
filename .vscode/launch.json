@@ -2,71 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "P1-C01 debug: mixed support matrix",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": [
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_mixed_support_matrix"
-      ],
-      "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "stopOnEntry": false
-    },
-    {
-      "name": "P1-C01 debug: block order invariance",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": [
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_block_order_invariance_over_full_matrix"
-      ],
-      "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "stopOnEntry": false
-    },
-    {
-      "name": "P1-C01 debug: all-future empty row",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": [
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_all_future_row_is_found_across_batch_and_group_axes"
-      ],
-      "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "stopOnEntry": false
-    },
-    {
-      "name": "P1-C01 debug: formal acceptance",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": [
-        "-q",
-        "-s",
-        "learning_tasks/phase1/test_p1_c01_support.py"
-      ],
-      "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "stopOnEntry": false
-    },
-    {
-      "name": "P1-C02 debug: validation subset",
+      "name": "P1-C02-A: input contract",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -78,61 +14,27 @@
         "reject"
       ],
       "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
       "console": "integratedTerminal",
       "justMyCode": true,
       "stopOnEntry": false
     },
     {
-      "name": "P1-C02 debug: grouped score layout",
+      "name": "P1-C02: diagnostic suite",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
       "args": [
         "-q",
         "-s",
-        "learning_debug/phase1/test_p1_c02_debug_cases.py::test_debug_grouped_score_layout"
+        "learning_debug/phase1/test_p1_c02_debug_cases.py"
       ],
       "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
       "console": "integratedTerminal",
       "justMyCode": true,
       "stopOnEntry": false
     },
     {
-      "name": "P1-C02 debug: asymmetric group support",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": [
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c02_debug_cases.py::test_debug_asymmetric_group_support"
-      ],
-      "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "stopOnEntry": false
-    },
-    {
-      "name": "P1-C02 debug: invalid GQA ratio",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "pytest",
-      "args": [
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c02_debug_cases.py::test_debug_invalid_gqa_ratio"
-      ],
-      "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "stopOnEntry": false
-    },
-    {
-      "name": "P1-C02 debug: formal acceptance",
+      "name": "P1-C02 gate: formal acceptance",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -142,7 +44,6 @@
         "learning_tasks/phase1/test_p1_c02_masked_dense.py"
       ],
       "cwd": "${workspaceFolder}",
-      "python": "${workspaceFolder}/.venv/bin/python",
       "console": "integratedTerminal",
       "justMyCode": true,
       "stopOnEntry": false
