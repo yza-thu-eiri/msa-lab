@@ -30,78 +30,58 @@ def masked_dense_gqa(
     of expanding K/V with repeat_interleave.
     """
     # TODO(C02-A): validate shapes/device/dtype and derive B, N, Hq, Hkv, G, D.
-    named_tensors = {
-        "q": q,
-        "k": k,
-        "v": v,
-        "block_ids": block_ids,
-    }
-    for name, tensor in named_tensors.items():
-        if not isinstance(tensor, torch.Tensor):
-            raise ValueError(f"{name} must be a torch.Tensor")
-        if tensor.ndim != 4:
-            raise ValueError(
-                f"{name} must be rank-4, but got shape {tuple(tensor.shape)}"
-            )
+    try:
+        Bq, Nq, Hq, Dq = q.shape
+        Bk, Nk, Hk, Dk = k.shape
+        Bv, Nv, Hv, Dv = v.shape
+        Bb, Nb, Hb, Ksel = block_ids.shape
+    except:
+        raise ValueError("Q/K/V/block_ids rank error")
 
-    if block_size <= 0:
-        raise ValueError(f"block_size must be positive, but got {block_size}")
 
-    B, N, Hq, D = q.shape
-    Bk, Nk, Hkv, Dk = k.shape
+    if not [Bk, Nk, Hk, Dk] == [Bv, Nv, Hv, Dv]:
+        raise ValueError("KV shape unequal")
 
-    if k.shape != v.shape:
-        raise ValueError(
-            "K and V must have identical [B, N, Hkv, D] shapes, "
-            f"but got {tuple(k.shape)} and {tuple(v.shape)}"
-        )
+    if not [Bq, Nq, Dq] == [Bk, Nk, Dk]:
+        raise ValueError("Q/K shape unequal in B, N, D ")
 
-    if (B, N, D) != (Bk, Nk, Dk):
-        raise ValueError(
-            "Q and K must match in batch, sequence, and head dimension, "
-            f"but got Q {tuple(q.shape)} and K {tuple(k.shape)}"
-        )
+    if not [Bk, Nk, Hk] == [Bb, Nb, Hb]:
+        raise ValueError("block_ids shape unequal in B, N, H ")
 
-    if block_ids.shape[:3] != (B, N, Hkv):
-        raise ValueError(
-            "block_ids must align with [B, N, Hkv], "
-            f"but got {tuple(block_ids.shape)} for Q {tuple(q.shape)} "
-            f"and K {tuple(k.shape)}"
-        )
+    if (Hk > 0 and Hq % Hk == 0):
+        G = Hq // Hk
+    else:
+        raise ValueError("GQA dimension invalid")
 
-    if Hkv <= 0 or Hq % Hkv != 0:
-        raise ValueError(
-            f"GQA query-head count Hq={Hq} must be divisible by Hkv={Hkv}"
-        )
-    G = Hq // Hkv
+    if not q.type == k.type == v.type == torch.tensor:
+        raise ValueError("Q/K/V not tensor")
 
-    if not (q.is_floating_point() and k.is_floating_point() and v.is_floating_point()):
-        raise ValueError("Q/K/V must use floating-point dtypes")
+    if not q.dtype == k.dtype == v.dtype:
+        raise ValueError("Q/K/V datatype unenqual")
 
-    if not (q.dtype == k.dtype == v.dtype):
-        raise ValueError(
-            "Q/K/V must share one dtype, "
-            f"but got {q.dtype}, {k.dtype}, and {v.dtype}"
-        )
+    if not q.device == k.device == v.device:
+        raise ValueError("Q/K/V device unenqual")
 
-    if not (q.device == k.device == v.device):
-        raise ValueError(
-            "Q/K/V must share one device, "
-            f"but got {q.device}, {k.device}, and {v.device}"
-        )
-
+    if not block_size > 0:
+        raise ValueError("block size !> 0")
     # TODO(C02-A): reshape Q to [B, N, Hkv, G, D].
-    q_grouped = q.reshape(B, N, Hkv, G, D)
 
-    # Keep the grouped view named and explicit for the C02-A debugger checkpoint.
-    _ = q_grouped
+
 
     # TODO(C02-B): compute full scaled scores [B, Hkv, G, Nq, Nk].
 
+
+
     # TODO(C02-C): materialize/align support mask and fill invalid scores -inf.
+
+
 
     # TODO(C02-D): compute probabilities, natural-log LSE, and P @ V.
 
+
+
     # TODO(C02-E): restore output [B,N,Hq,D] and LSE [B,N,Hq].
+
+
 
     raise NotImplementedError("P1-C02: masked_dense_gqa is not implemented")
