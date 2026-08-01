@@ -66,6 +66,24 @@
       "stopOnEntry": false
     },
     {
+      "name": "P1-C02 debug: validation subset",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_tasks/phase1/test_p1_c02_masked_dense.py",
+        "-k",
+        "reject"
+      ],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
       "name": "P1-C02 debug: grouped score layout",
       "type": "debugpy",
       "request": "launch",
@@ -106,6 +124,22 @@
         "-q",
         "-s",
         "learning_debug/phase1/test_p1_c02_debug_cases.py::test_debug_invalid_gqa_ratio"
+      ],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C02 debug: formal acceptance",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_tasks/phase1/test_p1_c02_masked_dense.py"
       ],
       "cwd": "${workspaceFolder}",
       "python": "${workspaceFolder}/.venv/bin/python",
