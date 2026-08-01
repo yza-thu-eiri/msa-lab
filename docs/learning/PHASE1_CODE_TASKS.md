@@ -18,13 +18,15 @@ The learner owns the first implementation. Task cards define behavior and checkp
 
 | Chapter | Status | Learner-owned source | Primary proof |
 |---|---|---|---|
-| P1-C01 Support Contract | ACTIVE | `src/msa_lab/contracts/support.py` | C01 acceptance + baseline |
-| P1-C02 Masked-dense Oracle | PREPARED / BLOCKED | `src/msa_lab/reference/masked_dense.py` | C02 acceptance + baseline |
+| P1-C01 Support Contract | COMPLETE — learner locally verified | `src/msa_lab/contracts/support.py` | C01 acceptance + baseline |
+| P1-C02 Masked-dense Oracle | ACTIVE | `src/msa_lab/reference/masked_dense.py` | C02 acceptance + baseline |
 | P1-C03 Gathered Reference | LOCKED | not active | future task card |
 | P1-C04 Numerics/Gradients | LOCKED | not active | future task card |
 | P1-C05 GPU facts | LOCKED | not active | evidence task |
 
-`CURRENT_STATE.md` is the authoritative routing pointer. Code and fresh test output remain the authoritative evidence.
+`CURRENT_STATE.md` is the authoritative routing pointer. Code and fresh local test output remain the authoritative evidence.
+
+The complete P1-C02 assignment is active. Work through checkpoints A-E in order; do not reinterpret activation as authorization to implement only raw scores or to enter P1-C03.
 
 ## Fixed notation
 
