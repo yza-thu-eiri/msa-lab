@@ -32,7 +32,7 @@
       "stopOnEntry": false
     },
     {
-      "name": "P1-C03 active: gathered row",
+      "name": "P1-C03 completed: gathered row",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
@@ -40,6 +40,51 @@
         "-q",
         "-s",
         "learning_debug/phase1/test_p1_c03_debug_cases.py::test_debug_one_ragged_support_row"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C04 active: one gradient row",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c04_debug_cases.py::test_debug_one_gradient_row"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C04 boundary: one-token support",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c04_debug_cases.py::test_debug_one_token_support_boundary"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "stopOnEntry": false
+    },
+    {
+      "name": "P1-C04 gate: formal acceptance",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "-q",
+        "-s",
+        "learning_tasks/phase1/test_p1_c04_numerics_gradients.py"
       ],
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
