@@ -11,15 +11,14 @@ main
 → stable dense GQA baseline
 → no active Phase 1 checkpoint
 
-learn/p1-c01-c02
-→ completed P1-C01 and P1-C02 learning history
-→ do not continue C03 there
-
-learn/p1-c03-c04
+learn/phase1
+→ single cumulative Phase 1 learning line
 → C01 support and C02 masked-dense Oracle are completed upstream evidence
 → active P1-C03 gathered sparse Reference
 → P1-C04 remains locked
 ```
+
+Chapter progress is declared in `CURRENT_STATE.md`, not encoded in additional branch names. Legacy chapter-named branches are historical only and must not receive new work.
 
 Before using any branch-specific document:
 
@@ -27,7 +26,7 @@ Before using any branch-specific document:
 git branch --show-current
 ```
 
-On `learn/p1-c03-c04`, the result must match `CURRENT_STATE.md`. A mismatch is a hard stop; report it instead of switching branches automatically.
+On `learn/phase1`, the result must match `CURRENT_STATE.md`. A mismatch is a hard stop; report it instead of switching branches automatically.
 
 ## Context layers
 
@@ -146,7 +145,7 @@ A C03 core gate requires:
 4. the learner can trace one row from effective support through indices, gathered K/V, selected scores, O, and LSE;
 5. production concerns are labeled rather than implemented.
 
-Afterward, propose the exact state change and wait for learner confirmation before editing progress files.
+Afterward, propose the exact state change and wait for learner confirmation before editing progress files. Continue P1-C04 and later Phase 1 chapters on `learn/phase1`; do not create chapter-specific branches.
 
 ## Webpage handoff
 
