@@ -1,17 +1,22 @@
 # msa_lab
 
-`msa_lab` is a learner-first repository that grows from a verified dense causal GQA baseline toward MiniMax Sparse Attention References, training integration, GPU kernels, and production-oriented mechanisms.
+`msa_lab` is a learner-first repository that grows from a verified dense causal
+GQA baseline toward MiniMax Sparse Attention References, training integration,
+GPU kernels, and production-oriented mechanisms.
 
-The learner writes the first attempt. Tests, debugger inputs, task cards, and Codex guidance then improve it one engineering dimension at a time.
+The learner writes the first attempt. Tests, debugger inputs, task cards, and
+Codex guidance then improve it one engineering dimension at a time.
 
 ## Branch model
 
 | Branch | Role | Normal rule |
 |---|---|---|
 | `main` | Stable dense GQA baseline | Keep reproducible; do not develop active learning checkpoints directly here |
-| `learn/p1-c01-c02` | Active Phase 1 learning branch | Current C01 work; C02 prepared but blocked by C01 |
+| `learn/phase1` | Single cumulative Phase 1 learning line | Current active chapter is declared in `CURRENT_STATE.md` |
 
-The learning branch is based on `main`. Current checkpoint work remains on the learning branch until the learner explicitly requests promotion or merge after the relevant gate is confirmed.
+Legacy chapter-named branches are historical only. Current Phase 1 work remains
+on `learn/phase1` until the learner explicitly requests promotion after a gate is
+confirmed.
 
 Always verify before work:
 
@@ -22,7 +27,7 @@ git branch --show-current
 For the current exercise, the expected result is:
 
 ```text
-learn/p1-c01-c02
+learn/phase1
 ```
 
 ## Single navigation path
@@ -36,29 +41,42 @@ README.md
 → active task card
 ```
 
-Fresh source, terminal output, and debugger observations provide evidence. `CURRENT_STATE.md` is the single branch-local progress pointer.
+Fresh source, terminal output, and debugger observations provide evidence.
+`CURRENT_STATE.md` is the single branch-local progress pointer.
 
 ## Current learning order
 
 ```text
-P1-C01 fixed block IDs
-→ effective causal token support
-→ P1-C02 masked-dense semantic Oracle
-→ later Phase 1 References
+P1-C01 fixed block IDs and effective support       COMPLETE
+→ P1-C02 masked-dense semantic Oracle              COMPLETE
+→ P1-C03 gathered sparse forward Reference         COMPLETE
+→ P1-C04 numerics and manual gradients             ACTIVE
 ```
+
+P1-C04 learner-owned source:
+
+```text
+src/msa_lab/reference/gathered_sparse_backward.py
+```
+
+It is intentionally only a scaffold. The learner implements the gradient logic
+checkpoint by checkpoint.
 
 ## Start a coding session
 
 From the repository root:
 
 ```bash
-git switch learn/p1-c01-c02
-git pull --ff-only origin learn/p1-c01-c02
+git status
+git fetch origin
+git switch learn/phase1
+git pull --ff-only origin learn/phase1
 git branch --show-current
-python -m pytest -q
+.venv/bin/python -m pytest -q
 ```
 
-Then use the tasks and debug profiles under `.vscode/`.
+Read `docs/course_context/START_CODEX_SESSION.md`, then use the tasks and debug
+profiles under `.vscode/`.
 
 ## Repository lanes
 
@@ -72,16 +90,19 @@ Then use the tasks and debug profiles under `.vscode/`.
 | `docs/learning/` | Task cards, hints, coaching protocol | read only as routed |
 | `docs/course_context/` | Branch-local state and routing | compact control plane |
 
-## Validation ladder
+## P1-C04 validation ladder
 
 ```text
-diagnostic case
-→ chapter acceptance
-→ compile and dense baseline
-→ optional transfer check
+one-row diagnostic
+→ float64 manual gradients versus gathered autograd
+→ float32 gradients versus masked-dense semantic Oracle
+→ boundary and support properties
+→ C01-C03 regression and dense baseline
+→ optional CUDA FP16/BF16 transfer
 ```
 
-A transfer failure does not erase a completed semantic checkpoint. It identifies later PyTorch robustness work and prevents calling the module production-ready.
+A transfer failure does not erase a completed semantic checkpoint. It identifies
+the next robustness concern and prevents calling the module production-ready.
 
 ## Learning-to-production ladder
 
@@ -95,7 +116,8 @@ semantic correctness
 → MiniMax-specific mapping
 ```
 
-The current Phase 1 target is a trustworthy semantic Reference, not a fused kernel.
+The current Phase 1 target is a trustworthy semantic and gradient Reference, not
+a fused kernel.
 
 ## Dense foundation
 
@@ -110,10 +132,10 @@ The current Phase 1 target is a trustworthy semantic Reference, not a fused kern
 ## Baseline commands
 
 ```bash
-python -m pip install -e '.[dev]'
-python -m compileall -q src
-python -m pytest -q
-python -m msa_lab.training.cli --config configs/dense_smoke.json
+.venv/bin/python -m compileall -q src
+.venv/bin/python -m pytest -q
+.venv/bin/python -m msa_lab.training.cli --config configs/dense_smoke.json
 ```
 
-GPU smoke runs, profilers, and benchmarks are evidence-producing tasks. Report them only after they run on the stated hardware.
+GPU smoke runs, profilers, and benchmarks are evidence-producing tasks. Report
+them only after they run on the stated hardware.
