@@ -20,13 +20,13 @@ The learner owns the first implementation. Task cards define behavior and checkp
 |---|---|---|---|
 | P1-C01 Support Contract | COMPLETE — learner locally verified | `src/msa_lab/contracts/support.py` | C01 acceptance + baseline |
 | P1-C02 Masked-dense Oracle | COMPLETE — learner locally verified | `src/msa_lab/reference/masked_dense.py` | C02 acceptance + C01 + baseline |
-| P1-C03 Gathered Reference | ACTIVE | `src/msa_lab/reference/gathered_sparse.py` | C03 equivalence/property acceptance |
+| P1-C03 Gathered Reference | COMPLETE — learner locally verified | `src/msa_lab/reference/gathered_sparse.py` | C03 equivalence/property acceptance + C01/C02 + baseline |
 | P1-C04 Numerics/Gradients | PREPARED NEXT / LOCKED | not active | future task card |
 | P1-C05 GPU facts | LOCKED | not active | evidence task |
 
 `CURRENT_STATE.md` is the authoritative routing pointer. Code and fresh local test output remain the authoritative evidence.
 
-The complete P1-C03 assignment is active. Work through checkpoints A-E in order. Do not reinterpret activation as permission to enter P1-C04, optimize the Reference, or design the production GPU scheduler.
+The complete P1-C03 assignment passed its core gate. Return to the webpage GPT for P1-C04 theory; do not begin local P1-C04 code, optimize the Reference, or design the production GPU scheduler from this state.
 
 ## Fixed notation
 

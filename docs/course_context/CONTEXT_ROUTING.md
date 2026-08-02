@@ -13,9 +13,9 @@ main
 
 learn/phase1
 → single cumulative Phase 1 learning line
-→ C01 support and C02 masked-dense Oracle are completed upstream evidence
-→ active P1-C03 gathered sparse Reference
-→ P1-C04 remains locked
+→ C01, C02, and C03 are completed upstream evidence
+→ P1-C03 gathered sparse Reference core gate is confirmed
+→ P1-C04 local code remains locked pending webpage theory
 ```
 
 Chapter progress is declared in `CURRENT_STATE.md`, not encoded in additional branch names. Legacy chapter-named branches are historical only and must not receive new work.
@@ -45,6 +45,8 @@ Highest priority after it is intentionally obtained:
 - `docs/learning/COACHING_PROTOCOL.md`;
 - `docs/learning/PHASE1_CODE_TASKS.md`;
 - `docs/learning/P1_C03_GATHERED_REFERENCE_TASK.md`.
+
+These files currently record a completed C03 gate and webpage handoff rather than an active local implementation checkpoint.
 
 ### Upstream contracts
 
@@ -149,4 +151,4 @@ Afterward, propose the exact state change and wait for learner confirmation befo
 
 ## Webpage handoff
 
-After the C03 gate is confirmed, stop automatic local progression and return to the webpage GPT for P1-C04 numerics/gradient theory.
+The C03 gate is confirmed. Stop automatic local progression and return to the webpage GPT for P1-C04 numerics/gradient theory. Do not begin local P1-C04 code until the webpage handoff is complete and repository state is explicitly reactivated.

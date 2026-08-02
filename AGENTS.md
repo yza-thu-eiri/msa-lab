@@ -84,21 +84,31 @@ Do not edit acceptance tests merely to make learner code pass. Do not copy a tes
 Use the narrowest current check first. Before declaring a chapter core gate complete, run the active chapter acceptance plus completed upstream acceptance, then:
 
 ```bash
-python -m compileall -q src
-python -m pytest -q
+.venv/bin/python -m compileall -q src
+.venv/bin/python -m pytest -q
 ```
 
 `learning_tasks/` contains chapter acceptance contracts. `tests/` contains the stable dense baseline. `learning_debug/` contains focused debugger drivers. `learning_transfer/` contains optional next-maturity probes.
 
 Never claim that a command, test, benchmark, profiler run, or GPU experiment succeeded unless its output was observed in the current environment.
 
+### Python environment
+
+Run all repository Python commands through the checked-in project environment entrypoint:
+
+```bash
+.venv/bin/python
+```
+
+This includes pytest, compileall, debugger drivers, scripts, and one-off Python diagnostics. Do not use the system `python` or `python3` for repository work. If `.venv/bin/python` is missing or not executable, stop and report it; do not create an environment or install dependencies without explicit authorization.
+
 ## Active scope
 
 On `learn/phase1`:
 
-- P1-C01 and P1-C02 are completed upstream evidence;
-- P1-C03 gathered sparse Reference is active;
-- P1-C04 remains locked until the C03 gate is confirmed and webpage theory is completed;
+- P1-C01, P1-C02, and P1-C03 are completed upstream evidence;
+- the P1-C03 gathered sparse Reference core gate is confirmed by fresh local validation;
+- P1-C04 remains locally locked until its webpage theory is completed and repository state is explicitly reactivated;
 - do not enter Index Branch, Top-k, KL, warmup, padded/vectorized surrogates, packed schedulers, Triton/CUDA kernels, reverse metadata, manual backward, online-softmax kernels, multi-CTA partial combine, or hierarchical combine.
 
 After a gate passes, propose the exact progress update and wait for learner confirmation before editing state files. Continue later Phase 1 chapters on the same `learn/phase1` branch. After a chapter gate is confirmed, recommend returning to the webpage GPT instead of automatically beginning the next local chapter.
