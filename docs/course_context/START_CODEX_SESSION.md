@@ -1,13 +1,13 @@
 # First Codex Session Prompt — Active P1-C03
 
-After pulling branch `learn/p1-c03-c04`, open a new Codex thread at the repository root and paste:
+After pulling branch `learn/phase1`, open a new Codex thread at the repository root and paste:
 
 ```text
-We are starting the complete P1-C03 gathered sparse GQA Reference task on branch `learn/p1-c03-c04`.
+We are starting the complete P1-C03 gathered sparse GQA Reference task on branch `learn/phase1`.
 
 Do not edit files or switch branches yet.
 
-First run `git branch --show-current` and compare it with the branch declared in `docs/course_context/CURRENT_STATE.md`. The expected branch is exactly `learn/p1-c03-c04`. If they differ, stop and report the mismatch; do not switch automatically.
+First run `git branch --show-current` and compare it with the branch declared in `docs/course_context/CURRENT_STATE.md`. The expected branch is exactly `learn/phase1`. If they differ, stop and report the mismatch; do not switch automatically.
 
 Then read, in order:
 1. `AGENTS.md`
@@ -46,9 +46,17 @@ Do not modify code, provide a complete replacement function, update progress fil
 From an existing checkout:
 
 ```bash
+git status
 git fetch origin
-git switch learn/p1-c03-c04
-git pull --ff-only origin learn/p1-c03-c04
+git switch learn/phase1
+git pull --ff-only origin learn/phase1
 ```
 
 If the working tree contains local changes, inspect them before switching or pulling; do not discard them automatically.
+
+After migration, remove stale local tracking branches only after confirming `learn/phase1` is checked out and clean:
+
+```bash
+git branch -D learn/p1-c01-c02 learn/p1-c03-c04
+git remote prune origin
+```
