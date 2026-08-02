@@ -1,0 +1,188 @@
+# P1-C03 Code Exercise — Gathered Sparse Main Reference
+
+## Prerequisite
+
+Begin only after the learner has confirmed the P1-C02 core gate locally:
+
+```bash
+python -m pytest -q learning_tasks/phase1/test_p1_c02_masked_dense.py
+python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py
+python -m compileall -q src
+python -m pytest -q
+```
+
+Modify only:
+
+```text
+src/msa_lab/reference/gathered_sparse.py
+```
+
+Treat as read-only:
+
+```text
+learning_tasks/phase1/test_p1_c03_gathered.py
+```
+
+## Goal
+
+Implement a transparent gathered Reference:
+
+```python
+gathered_sparse_gqa(q, k, v, block_ids, block_size=...)
+```
+
+Expected layouts:
+
+```text
+Q       [B,N,Hq,D]
+K, V    [B,N,Hkv,D]
+O       [B,N,Hq,D]
+LSE     [B,N,Hq]
+G       = Hq / Hkv
+```
+
+The implementation must access only effective selected-token K/V rows for each
+`[batch, query, KV-group]` row. It must not call `masked_dense_gqa` as its
+implementation path.
+
+## Theory handoff already completed
+
+The learner already understands:
+
+- C02 computes a dense score row and masks unsupported keys;
+- C03 gathers only effective selected keys and computes a row of length `M`;
+- `M` is logically ragged across rows;
+- the Python-loop Reference is a semantic Oracle, not the production GPU path;
+- production execution can preserve block-level regularity with tile masks and
+  online softmax instead of materializing ragged GPU tensors.
+
+Do not restart that lesson by default.
+
+## Before coding
+
+Explain these questions in your own words:
+
+1. What does C03 verify that C02 does not?
+2. Why must raw block metadata be validated before canonical token ordering?
+3. Why can selected-token order change while O and LSE remain unchanged?
+4. For one `[b,q,hkv]` row, what are the shapes of Q-group, selected K/V,
+   selected scores, LSE, and output?
+5. Why is a Python loop acceptable here but not a production kernel design?
+
+## Checkpoint C03-A — Contract, support, and grouped Q
+
+- validate Q/K/V rank, shape, floating dtype, common dtype/device, positive D,
+  positive block size, and valid GQA divisibility;
+- require `block_ids` to align with `[B,N,Hkv,Ksel]` and share the device used
+  by support construction;
+- consume `block_ids_to_group_mask(...)` from C01;
+- derive grouped Q `[B,N,Hkv,G,D]`;
+- allocate output `[B,N,Hq,D]` and LSE `[B,N,Hq]` storage.
+
+Do not duplicate or weaken the C01 raw-metadata contract.
+
+## Checkpoint C03-B — Canonical effective indices and gather
+
+For each `[b, query, hkv]` row:
+
+- read the boolean effective-support row `[N]`;
+- extract exactly the `True` token positions as a one-dimensional ascending
+  index tensor `[M]`;
+- gather K and V from the same KV group into `[M,D]`;
+- do not sort, deduplicate, clip, or repair raw block IDs in C03;
+- do not gather unsupported K/V rows.
+
+Debugger observations:
+
+```text
+row mask [N]
+selected indices [M]
+gathered K [M,D]
+gathered V [M,D]
+```
+
+## Checkpoint C03-C — Selected-token attention
+
+For one row/group:
+
+```text
+Q group       [G,D]
+K selected    [M,D]
+V selected    [M,D]
+scores        [G,M]
+probabilities [G,M]
+LSE           [G]
+output        [G,D]
+```
+
+Requirements:
+
+- reduce only over D when computing QK;
+- scale by `1/sqrt(D)`;
+- normalize and compute logsumexp along the selected-key axis;
+- aggregate the same selected V ordering used by scores;
+- one-token support must produce probability 1 and output equal to selected V.
+
+## Checkpoint C03-D — Model-facing writeback
+
+- map each KV group and within-group query head back to contiguous Hq order;
+- write group output into `[B,N,Hq,D]`;
+- write group LSE into `[B,N,Hq]`;
+- preserve ordinary PyTorch autograd; do not detach or convert values to Python
+  scalars during the computation.
+
+## Checkpoint C03-E — Equivalence and properties
+
+The chapter gate requires:
+
+- gathered O/LSE match C02 masked-dense O/LSE for valid selections;
+- all-visible selection matches dense causal GQA through the C02 Oracle;
+- block-size-one behavior is correct;
+- selection-order permutation is a semantic no-op;
+- future-only selected blocks are a semantic no-op when support remains nonempty;
+- perturbing unsupported K/V does not change O/LSE;
+- one-token support returns its selected V and correct LSE;
+- invalid metadata and incompatible input contracts raise errors.
+
+## Commands
+
+First diagnostic:
+
+```bash
+python -m pytest -q -s learning_debug/phase1/test_p1_c03_debug_cases.py
+```
+
+Chapter acceptance:
+
+```bash
+python -m pytest -q learning_tasks/phase1/test_p1_c03_gathered.py
+```
+
+Core gate:
+
+```bash
+python -m pytest -q learning_tasks/phase1/test_p1_c01_support.py
+python -m pytest -q learning_tasks/phase1/test_p1_c02_masked_dense.py
+python -m pytest -q learning_tasks/phase1/test_p1_c03_gathered.py
+python -m compileall -q src
+python -m pytest -q
+```
+
+## Deferred production concerns
+
+Do not implement yet:
+
+- padded/vectorized surrogate;
+- packed/CSR metadata or length bucketing;
+- block-tiled online softmax;
+- multi-CTA partial O/LSE and combine;
+- Triton/CUDA scheduling or benchmarks;
+- custom backward or gradient equivalence work from P1-C04.
+
+## Hints
+
+Request only one level at a time from:
+
+```text
+docs/learning/hints/P1_C03_HINTS.md
+```
