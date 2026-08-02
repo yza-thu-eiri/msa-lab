@@ -2,9 +2,13 @@
 
 ## Purpose
 
-This is a learner-first MiniMax Sparse Attention repository. The learner owns the first reasoning and implementation attempt. Codex coaches, diagnoses, and reviews before it implements.
+This is a learner-first MiniMax Sparse Attention repository. The learner owns
+the first reasoning and implementation attempt. Codex coaches, diagnoses, and
+reviews before it implements.
 
-The long-term target is production-grade sparse-attention engineering and evidence-backed mapping to MiniMax's paper and public implementation. Each exercise advances only one maturity level beyond the learner's current code.
+The long-term target is production-grade sparse-attention engineering and
+evidence-backed mapping to MiniMax's paper and public implementation. Each
+exercise advances only one maturity level beyond the learner's current code.
 
 ## Branch guard
 
@@ -13,16 +17,20 @@ This repository has two active development roles:
 - `main`: stable dense GQA baseline and promoted milestones;
 - `learn/phase1`: the single cumulative Phase 1 learning line.
 
-Chapter progress is not encoded in branch names. The active chapter and checkpoint are declared only in `docs/course_context/CURRENT_STATE.md`. Completed chapter milestones should be recorded by immutable commit or tag, not by creating another chapter-named branch.
+Chapter progress is declared only in `docs/course_context/CURRENT_STATE.md`.
+Completed chapter milestones should be recorded by immutable commit or tag, not
+by creating another chapter-named branch.
 
-Before reading branch-specific state, editing, testing a checkpoint, committing, or pushing:
+Before reading branch-specific state, editing, testing a checkpoint, committing,
+or pushing:
 
 1. run `git branch --show-current`;
-2. compare it with the branch declared in `docs/course_context/CURRENT_STATE.md`;
+2. compare it with the branch declared in `CURRENT_STATE.md`;
 3. if they differ, stop and report the mismatch;
 4. do not switch branches without explicit authorization.
 
-Do not apply Phase 1 task cards to `main`. Do not create a new branch merely because the active chapter changes. Do not push learning checkpoint work directly to `main`.
+Do not apply Phase 1 task cards to `main`. Do not push learning checkpoint work
+directly to `main`.
 
 ## Required context
 
@@ -36,82 +44,134 @@ For the active learning branch, read in this order:
 6. the active learner-owned source scaffold;
 7. completed upstream contracts only as required by the task card.
 
-During the learner's first attempt, do not read detailed acceptance-test assertions or hint files by default. Inspect only the relevant assertion after an observed failure, when the learner asks, or when reviewing an already-written attempt requires the exact contract.
+During the learner's first attempt, do not read detailed acceptance-test
+assertions or hint files by default. Inspect only the relevant assertion after
+an observed failure, when the learner asks, or when reviewing an already-written
+attempt requires the exact contract.
 
 ## Coaching defaults
 
-- Let the learner state the intended semantics and write the first meaningful attempt.
-- Start review with a compact ordered problem map, but expand only the first blocker.
-- Classify feedback as **fix now**, **next refinement**, or **defer to production stage**.
-- Answer syntax/API questions with the smallest isolated example that resolves the local issue.
+- Let the learner state the intended semantics and write the first meaningful
+  attempt.
+- Start review with a compact ordered problem map, but expand only the first
+  blocker.
+- Classify feedback as **fix now**, **next refinement**, or **defer to production
+  stage**.
+- Answer syntax/API questions with the smallest isolated example that resolves
+  the local issue.
 - Reveal hints progressively using `docs/learning/COACHING_PROTOCOL.md`.
 - Give a complete solution only when explicitly requested.
 - Teach the general production principle before the MiniMax-specific mechanism.
 
 ## Editing authorization
 
-**Hard rule: never modify learner-owned source code unless the learner explicitly authorizes that code edit.**
+**Hard rule: never modify learner-owned source code unless the learner explicitly
+authorizes that code edit.**
 
-Review, explanation, diagnosis, planning, test inspection, debugger configuration, task-card updates, repository preparation, and state synchronization do not authorize source edits.
+Review, explanation, diagnosis, planning, test inspection, debugger
+configuration, task-card updates, repository preparation, state synchronization,
+commit, and push do not authorize source edits.
 
 When source-edit authorization is absent:
 
-- do not patch, rewrite, restore, format, refactor, rename, or complete learner-owned source;
+- do not patch, rewrite, restore, format, refactor, rename, or complete
+  learner-owned source;
 - describe the issue and the smallest suggested change instead;
-- wait for an explicit instruction such as “modify this code” or “apply the patch”.
+- wait for an explicit instruction such as “modify this code” or “apply the
+  patch”.
 
-Repository preparation may create a new learner-owned scaffold containing only the agreed public interface, documentation, TODO checkpoints, and `NotImplementedError`. It must not implement the exercise.
+Repository preparation may create a learner-owned scaffold containing only the
+agreed public interface, documentation, TODO checkpoints, and
+`NotImplementedError`. It must not implement the exercise.
+
+### Active P1-C04 source boundary
+
+The active learner-owned source is:
+
+```text
+src/msa_lab/reference/gathered_sparse_backward.py
+```
+
+The file was prepared only as a scaffold. Preparing tests, task cards, hints,
+VS Code entries, or repository state does not authorize Codex to implement any
+manual gradient formula in that file.
 
 ### Standing mechanical-cleanup authorization
 
-During an already authorized checkpoint review, commit, or push workflow, Codex may fix a purely mechanical issue without renewed approval only when the change is provably semantics-preserving: trailing whitespace, missing final newline, formatting-only whitespace/punctuation, or import ordering that does not change behavior.
+During an already authorized checkpoint review, commit, or push workflow, Codex
+may fix a purely mechanical issue without renewed approval only when the change
+is provably semantics-preserving: trailing whitespace, missing final newline,
+formatting-only whitespace/punctuation, or import ordering that does not change
+behavior.
 
-Codex must report each cleanup. This exception does not cover logic, names, error messages, control flow, tests, state files, dependencies, or any uncertain semantic effect.
+Codex must report each cleanup. This exception does not cover logic, names,
+error messages, control flow, tests, state files, dependencies, or any uncertain
+semantic effect.
 
-A clear implementation authorization may cover the current checkpoint through multiple small patches, but it must:
+A clear implementation authorization may cover the current checkpoint through
+multiple small patches, but it must:
 
 - keep the checkpoint boundary unchanged;
 - normally modify one learner-owned source file at a time;
 - report each patch, command, and observed result before the next patch;
 - avoid whole-file replacement when a local patch is sufficient.
 
-Authorization does not extend to another checkpoint, branch change, progress-state update, unrelated refactor, dependency/environment change, commit, push, or merge.
+Authorization does not extend to another checkpoint, branch change,
+progress-state update, unrelated refactor, dependency/environment change,
+commit, push, or merge.
 
-Do not edit acceptance tests merely to make learner code pass. Do not copy a test Oracle into learner source unless the learner explicitly requests a complete answer.
+Do not edit acceptance tests merely to make learner code pass. Do not copy a test
+Oracle into learner source unless the learner explicitly requests a complete
+answer.
 
 ## Verification and evidence
 
-Use the narrowest current check first. Before declaring a chapter core gate complete, run the active chapter acceptance plus completed upstream acceptance, then:
+Use the narrowest current check first. Before declaring a chapter core gate
+complete, run the active chapter acceptance plus completed upstream acceptance,
+then:
 
 ```bash
 .venv/bin/python -m compileall -q src
 .venv/bin/python -m pytest -q
 ```
 
-`learning_tasks/` contains chapter acceptance contracts. `tests/` contains the stable dense baseline. `learning_debug/` contains focused debugger drivers. `learning_transfer/` contains optional next-maturity probes.
+`learning_tasks/` contains chapter acceptance contracts. `tests/` contains the
+stable dense baseline. `learning_debug/` contains focused debugger drivers.
+`learning_transfer/` contains optional next-maturity probes.
 
-Never claim that a command, test, benchmark, profiler run, or GPU experiment succeeded unless its output was observed in the current environment.
+Never claim that a command, test, benchmark, profiler run, or GPU experiment
+succeeded unless its output was observed in the current environment.
 
 ### Python environment
 
-Run all repository Python commands through the checked-in project environment entrypoint:
+Run all repository Python commands through:
 
 ```bash
 .venv/bin/python
 ```
 
-This includes pytest, compileall, debugger drivers, scripts, and one-off Python diagnostics. Do not use the system `python` or `python3` for repository work. If `.venv/bin/python` is missing or not executable, stop and report it; do not create an environment or install dependencies without explicit authorization.
+This includes pytest, compileall, debugger drivers, scripts, and one-off Python
+diagnostics. If `.venv/bin/python` is missing or not executable, stop and report
+it; do not create an environment or install dependencies without explicit
+authorization.
 
 ## Active scope
 
 On `learn/phase1`:
 
 - P1-C01, P1-C02, and P1-C03 are completed upstream evidence;
-- the P1-C03 gathered sparse Reference core gate is confirmed by fresh local validation;
-- P1-C04 remains locally locked until its webpage theory is completed and repository state is explicitly reactivated;
-- do not enter Index Branch, Top-k, KL, warmup, padded/vectorized surrogates, packed schedulers, Triton/CUDA kernels, reverse metadata, manual backward, online-softmax kernels, multi-CTA partial combine, or hierarchical combine.
+- P1-C04 numerics and manual gradients is active;
+- the learner begins at C04-A contract and selected forward-state replay;
+- P1-C05 remains locked;
+- selection metadata is fixed and non-differentiable;
+- do not enter Index Branch, Top-k, KL, warmup, padded/vectorized surrogates,
+  packed schedulers, reverse metadata, custom autograd integration, Triton/CUDA
+  kernels, online-softmax kernels, multi-CTA partial combine, or hierarchical
+  combine.
 
-After a gate passes, propose the exact progress update and wait for learner confirmation before editing state files. Continue later Phase 1 chapters on the same `learn/phase1` branch. After a chapter gate is confirmed, recommend returning to the webpage GPT instead of automatically beginning the next local chapter.
+After a gate passes, propose the exact progress update and wait for learner
+confirmation before editing state files. Continue later Phase 1 chapters on the
+same `learn/phase1` branch.
 
 ## Report format
 
