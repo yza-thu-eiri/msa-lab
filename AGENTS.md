@@ -57,6 +57,20 @@ When source-edit authorization is absent:
 - describe the issue and the smallest suggested change instead;
 - wait for an explicit instruction such as “modify this code”, “apply the patch”, or equivalent.
 
+### Standing mechanical-cleanup authorization
+
+During an already authorized checkpoint review, commit, or push workflow,
+Codex may fix a purely mechanical issue without asking for renewed approval
+when the change is provably semantics-preserving. This standing authorization
+is limited to trailing whitespace, a missing final newline, formatting-only
+whitespace or punctuation, and import ordering that does not change import
+resolution or behavior.
+
+Codex must report each such cleanup and keep it within files already in the
+authorized checkpoint scope. This exception does not cover logic, names, error
+messages, control flow, tests, state files, dependencies, or any change whose
+semantic effect is uncertain; those still require explicit edit authorization.
+
 A clear implementation authorization may cover the current checkpoint. Within that checkpoint, Codex may make multiple small patches without asking again, but it must:
 
 - keep the checkpoint boundary unchanged;
