@@ -20,122 +20,10 @@
       "problemMatcher": []
     },
     {
-      "label": "P1-C01: validator contract",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "args": [
-        "-m",
-        "pytest",
-        "-q",
-        "learning_tasks/phase1/test_p1_c01_support.py",
-        "-k",
-        "reject_invalid_raw_metadata or reject_shape_mismatch"
-      ],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
-      "label": "P1-C01: public boundary validation",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "args": [
-        "-m",
-        "pytest",
-        "-q",
-        "learning_tasks/phase1/test_p1_c01_support.py",
-        "-k",
-        "group_mask_entrypoint"
-      ],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
-      "label": "P1-C01: mixed support diagnostic",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "args": [
-        "-m",
-        "pytest",
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c01_debug_cases.py::test_debug_mixed_support_matrix"
-      ],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
-      "label": "P1-C01: diagnostic suite",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "args": [
-        "-m",
-        "pytest",
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c01_debug_cases.py"
-      ],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
       "label": "P1-C01: acceptance",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python",
       "args": ["-m", "pytest", "-q", "learning_tasks/phase1/test_p1_c01_support.py"],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
-      "label": "P1-C01: transfer checks",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "args": ["-m", "pytest", "-q", "learning_transfer/phase1/test_p1_c01_transfer.py"],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
-      "label": "P1-C01: core gate",
-      "dependsOrder": "sequence",
-      "dependsOn": [
-        "P1-C01: acceptance",
-        "MSA: compile source",
-        "MSA: baseline tests"
-      ],
-      "problemMatcher": []
-    },
-    {
-      "label": "P1-C02: validation subset",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "args": [
-        "-m",
-        "pytest",
-        "-q",
-        "learning_tasks/phase1/test_p1_c02_masked_dense.py",
-        "-k",
-        "reject"
-      ],
-      "options": {"cwd": "${workspaceFolder}"},
-      "group": "test",
-      "problemMatcher": []
-    },
-    {
-      "label": "P1-C02: diagnostic suite",
-      "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python",
-      "args": [
-        "-m",
-        "pytest",
-        "-q",
-        "-s",
-        "learning_debug/phase1/test_p1_c02_debug_cases.py"
-      ],
       "options": {"cwd": "${workspaceFolder}"},
       "group": "test",
       "problemMatcher": []
@@ -150,11 +38,36 @@
       "problemMatcher": []
     },
     {
-      "label": "P1-C02: core gate",
+      "label": "P1-C03: gathered-row diagnostic",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c03_debug_cases.py"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C03: acceptance",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "pytest", "-q", "learning_tasks/phase1/test_p1_c03_gathered.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C03: core gate",
       "dependsOrder": "sequence",
       "dependsOn": [
         "P1-C01: acceptance",
         "P1-C02: acceptance",
+        "P1-C03: acceptance",
         "MSA: compile source",
         "MSA: baseline tests"
       ],
