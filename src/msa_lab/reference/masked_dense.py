@@ -129,11 +129,21 @@ def masked_dense_gqa(
 
 
     # TODO(C02-D): compute probabilities, natural-log LSE, and P @ V.
-
+    # B, Hkv, G, Nq, Nk -> B, Hkv, G, Nq, Nk(row-wise)
+    grouped_prob = torch.softmax(masked_scores, dim=-1)
+    # B, Hkv, G, Nq, Nk -> B, Hkv, G, Nq
+    grouped_LSE = torch.logsumexp(masked_scores, dim=-1)
+    # Bv, Nv, Hkv_v, Dv -> Bv, Hkv_v, Nv, Dv -> Bv, Hkv_v, 1, Nv, Dv
+    grouped_v = v.permute(0, 2, 1, 3).unsqueeze(2)
+    # [B, Hkv, G, Nq, Nk] @ Bv, Hkv_v, 1, Nv, Dv -> B, Hkv, G, Nq, Dv
+    grouped_output = grouped_prob @ grouped_v
 
 
     # TODO(C02-E): restore output [B,N,Hq,D] and LSE [B,N,Hq].
+    # B, Hkv, G, Nq, Dv -> B, Nq, Hkv, G, Dv -> B, Nq, Hq, Dv
+    output = grouped_output.permute(0, 3, 1, 2, 4).flatten(2, 3)
+    # B, Hkv, G, Nq -> B, Nq, Hkv, G -> B, Nq, Hq
+    LSE = grouped_LSE.permute(0, 3, 1, 2).flatten(2, 3)
 
 
-
-    raise NotImplementedError("P1-C02: masked_dense_gqa is not implemented")
+    return AttentionOutput(output=output, lse=LSE,)
