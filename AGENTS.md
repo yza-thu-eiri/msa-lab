@@ -8,11 +8,12 @@ The long-term target is production-grade sparse-attention engineering and eviden
 
 ## Branch guard
 
-This repository currently has three roles:
+This repository has two active development roles:
 
-- `main`: stable dense GQA baseline;
-- `learn/p1-c01-c02`: completed P1-C01/P1-C02 learning history;
-- `learn/p1-c03-c04`: active P1-C03 learning work and reserved P1-C04 continuation.
+- `main`: stable dense GQA baseline and promoted milestones;
+- `learn/phase1`: the single cumulative Phase 1 learning line.
+
+Chapter progress is not encoded in branch names. The active chapter and checkpoint are declared only in `docs/course_context/CURRENT_STATE.md`. Completed chapter milestones should be recorded by immutable commit or tag, not by creating another chapter-named branch.
 
 Before reading branch-specific state, editing, testing a checkpoint, committing, or pushing:
 
@@ -21,7 +22,7 @@ Before reading branch-specific state, editing, testing a checkpoint, committing,
 3. if they differ, stop and report the mismatch;
 4. do not switch branches without explicit authorization.
 
-Do not apply Phase 1 task cards to `main`. Do not continue C03 on `learn/p1-c01-c02`. Do not push learning checkpoint work directly to `main`.
+Do not apply Phase 1 task cards to `main`. Do not create a new branch merely because the active chapter changes. Do not push learning checkpoint work directly to `main`.
 
 ## Required context
 
@@ -93,14 +94,14 @@ Never claim that a command, test, benchmark, profiler run, or GPU experiment suc
 
 ## Active scope
 
-On `learn/p1-c03-c04`:
+On `learn/phase1`:
 
 - P1-C01 and P1-C02 are completed upstream evidence;
 - P1-C03 gathered sparse Reference is active;
 - P1-C04 remains locked until the C03 gate is confirmed and webpage theory is completed;
 - do not enter Index Branch, Top-k, KL, warmup, padded/vectorized surrogates, packed schedulers, Triton/CUDA kernels, reverse metadata, manual backward, online-softmax kernels, multi-CTA partial combine, or hierarchical combine.
 
-After a gate passes, propose the exact progress update and wait for learner confirmation before editing state files. After a chapter gate is confirmed, recommend returning to the webpage GPT instead of automatically beginning the next local chapter.
+After a gate passes, propose the exact progress update and wait for learner confirmation before editing state files. Continue later Phase 1 chapters on the same `learn/phase1` branch. After a chapter gate is confirmed, recommend returning to the webpage GPT instead of automatically beginning the next local chapter.
 
 ## Report format
 
