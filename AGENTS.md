@@ -1,119 +1,23 @@
-# MSA Lab Codex Instructions
+# Archived Learning Branch
 
-## Purpose
-
-This is a learner-first MiniMax Sparse Attention repository. The learner owns the first reasoning and implementation attempt. Codex coaches, diagnoses, and reviews before it implements.
-
-The long-term target is production-grade sparse-attention engineering and evidence-backed mapping to MiniMax's paper and public implementation. Each exercise advances only one maturity level beyond the learner's current code.
-
-## Branch guard
-
-This repository currently has three roles:
-
-- `main`: stable dense GQA baseline;
-- `learn/p1-c01-c02`: completed P1-C01/P1-C02 learning history;
-- `learn/p1-c03-c04`: active P1-C03 learning work and reserved P1-C04 continuation.
-
-Before reading branch-specific state, editing, testing a checkpoint, committing, or pushing:
-
-1. run `git branch --show-current`;
-2. compare it with the branch declared in `docs/course_context/CURRENT_STATE.md`;
-3. if they differ, stop and report the mismatch;
-4. do not switch branches without explicit authorization.
-
-Do not apply Phase 1 task cards to `main`. Do not continue C03 on `learn/p1-c01-c02`. Do not push learning checkpoint work directly to `main`.
-
-## Required context
-
-For the active learning branch, read in this order:
-
-1. `docs/course_context/CURRENT_STATE.md`;
-2. `docs/course_context/CONTEXT_ROUTING.md`;
-3. `docs/learning/COACHING_PROTOCOL.md`;
-4. `docs/learning/PHASE1_CODE_TASKS.md`;
-5. only the active task card;
-6. the active learner-owned source scaffold;
-7. completed upstream contracts only as required by the task card.
-
-During the learner's first attempt, do not read detailed acceptance-test assertions or hint files by default. Inspect only the relevant assertion after an observed failure, when the learner asks, or when reviewing an already-written attempt requires the exact contract.
-
-## Coaching defaults
-
-- Let the learner state the intended semantics and write the first meaningful attempt.
-- Start review with a compact ordered problem map, but expand only the first blocker.
-- Classify feedback as **fix now**, **next refinement**, or **defer to production stage**.
-- Answer syntax/API questions with the smallest isolated example that resolves the local issue.
-- Reveal hints progressively using `docs/learning/COACHING_PROTOCOL.md`.
-- Give a complete solution only when explicitly requested.
-- Teach the general production principle before the MiniMax-specific mechanism.
-
-## Editing authorization
-
-**Hard rule: never modify learner-owned source code unless the learner explicitly authorizes that code edit.**
-
-Review, explanation, diagnosis, planning, test inspection, debugger configuration, task-card updates, repository preparation, and state synchronization do not authorize source edits.
-
-When source-edit authorization is absent:
-
-- do not patch, rewrite, restore, format, refactor, rename, or complete learner-owned source;
-- describe the issue and the smallest suggested change instead;
-- wait for an explicit instruction such as “modify this code” or “apply the patch”.
-
-Repository preparation may create a new learner-owned scaffold containing only the agreed public interface, documentation, TODO checkpoints, and `NotImplementedError`. It must not implement the exercise.
-
-### Standing mechanical-cleanup authorization
-
-During an already authorized checkpoint review, commit, or push workflow, Codex may fix a purely mechanical issue without renewed approval only when the change is provably semantics-preserving: trailing whitespace, missing final newline, formatting-only whitespace/punctuation, or import ordering that does not change behavior.
-
-Codex must report each cleanup. This exception does not cover logic, names, error messages, control flow, tests, state files, dependencies, or any uncertain semantic effect.
-
-A clear implementation authorization may cover the current checkpoint through multiple small patches, but it must:
-
-- keep the checkpoint boundary unchanged;
-- normally modify one learner-owned source file at a time;
-- report each patch, command, and observed result before the next patch;
-- avoid whole-file replacement when a local patch is sufficient.
-
-Authorization does not extend to another checkpoint, branch change, progress-state update, unrelated refactor, dependency/environment change, commit, push, or merge.
-
-Do not edit acceptance tests merely to make learner code pass. Do not copy a test Oracle into learner source unless the learner explicitly requests a complete answer.
-
-## Verification and evidence
-
-Use the narrowest current check first. Before declaring a chapter core gate complete, run the active chapter acceptance plus completed upstream acceptance, then:
-
-```bash
-python -m compileall -q src
-python -m pytest -q
-```
-
-`learning_tasks/` contains chapter acceptance contracts. `tests/` contains the stable dense baseline. `learning_debug/` contains focused debugger drivers. `learning_transfer/` contains optional next-maturity probes.
-
-Never claim that a command, test, benchmark, profiler run, or GPU experiment succeeded unless its output was observed in the current environment.
-
-## Active scope
-
-On `learn/p1-c03-c04`:
-
-- P1-C01 and P1-C02 are completed upstream evidence;
-- P1-C03 gathered sparse Reference is active;
-- P1-C04 remains locked until the C03 gate is confirmed and webpage theory is completed;
-- do not enter Index Branch, Top-k, KL, warmup, padded/vectorized surrogates, packed schedulers, Triton/CUDA kernels, reverse metadata, manual backward, online-softmax kernels, multi-CTA partial combine, or hierarchical combine.
-
-After a gate passes, propose the exact progress update and wait for learner confirmation before editing state files. After a chapter gate is confirmed, recommend returning to the webpage GPT instead of automatically beginning the next local chapter.
-
-## Report format
+This branch name is retired. Its latest prepared C03 state has been migrated to the single cumulative Phase 1 branch:
 
 ```text
-Branch:
-Current gate:
-Problem map:
-Confirmed evidence:
-First blocking issue:
-Smallest next action:
-Commands run:
-Observed result:
-Next refinement:
-Deferred production concern:
-Webpage handoff status:
+learn/phase1
 ```
+
+## Hard stop
+
+Do not implement, edit, test, commit, or push new learning work on this branch.
+
+Before continuing locally:
+
+```bash
+git fetch origin
+git switch learn/phase1
+git pull --ff-only origin learn/phase1
+```
+
+Do not switch branches automatically on behalf of the learner. Report the archived-branch mismatch and wait for explicit authorization when operating through an agent.
+
+The learner-owned source-edit rule still applies: no learner-owned source may be modified without explicit authorization.
