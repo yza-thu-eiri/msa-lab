@@ -8,30 +8,31 @@ hardware_target: RTX A4000 16GB / SM86
 active_phase: P1
 active_chapter: P1-C02
 prepared_next_chapter: P1-C03
-current_checkpoint: P1-C02-A learner implementation planning
-status: in_progress
+current_checkpoint: P1-C02 core gate confirmed; awaiting webpage handoff
+status: complete_at_current_learning_level
 c01_gate: confirmed_by_learner_local_validation
-c02_gate: active
+c02_gate: confirmed_by_fresh_local_validation
 c02_web_theory: complete
 learning_mode: learner_first_attempt_then_incremental_review
 ```
 
 ## Current source snapshot
 
-At the latest remote review:
+At the latest local and remote review:
 
 - `validate_fixed_block_ids(...)` contains the learner implementation used by P1-C01;
 - `block_ids_to_group_mask(...)` validates raw metadata, materializes exact selected-token support, applies causal intersection, and rejects empty effective-support rows;
-- the learner explicitly reported P1-C01 completed and locally verified before activating C02;
-- `masked_dense_gqa(...)` remains a P1-C02 scaffold that raises `NotImplementedError`;
+- `masked_dense_gqa(...)` now completes checkpoints A-E and returns model-facing `O [B,N,Hq,D]` and natural-log `LSE [B,N,Hq]`;
+- the learner's first complete C02 attempt is committed as `b0a3c93` on `learn/p1-c01-c02`;
 - the C02 task card, acceptance tests, debugger cases, and hints already exist on this branch;
-- no C02 test result has yet been produced or observed.
+- fresh C02 acceptance, C01 acceptance, `compileall src`, and dense baseline commands all completed successfully in the current environment;
+- no C02 transfer probe currently exists under `learning_transfer/phase1`, so the module is complete at the current Reference-learning level but is not production-ready.
 
 The learner's local checkout and fresh command output remain authoritative.
 
 ## Webpage theory handoff
 
-P1-C02 webpage theory is complete. The learner has covered:
+P1-C02 webpage theory and the local core gate are complete. The learner has covered and implemented:
 
 1. `Q [B,N,Hq,D]`, `K/V [B,N,Hkv,D]`, and `O/LSE` layouts;
 2. contiguous GQA mapping `g(h) = floor(h / G)` with `G = Hq / Hkv`;
@@ -41,17 +42,17 @@ P1-C02 webpage theory is complete. The learner has covered:
 6. masked-dense O/LSE semantics;
 7. Oracle independence, hand-written golden fixtures, dense-limit checks, invariance checks, no-op cases, and genuine failure cases.
 
-Do not restart the full theory lesson by default. Begin local work from the C02 task card and the learner's implementation reasoning.
+Do not restart the full theory lesson by default. Return to the webpage GPT for P1-C03 gathered-reference theory before activating the next local chapter.
 
 ## Immediate objective
 
-Complete the entire P1-C02 masked-dense Oracle through checkpoints A-E in:
+Preserve the confirmed P1-C02 masked-dense Oracle and hand its evidence back to the webpage GPT:
 
 ```text
 src/msa_lab/reference/masked_dense.py
 ```
 
-Chapter scope:
+Confirmed chapter scope:
 
 1. C02-A — validate input contracts and derive an explicit grouped GQA view;
 2. C02-B — compute full scaled query-key scores while preserving semantic axes;
@@ -62,7 +63,7 @@ Chapter scope:
 7. preserve compile, C01, and dense baseline tests;
 8. record transfer and production concerns without implementing them.
 
-This is one complete local chapter handoff. Do not reduce the assignment to only raw dense scores, but still execute it checkpoint by checkpoint under the learner-first coaching protocol.
+This is a completed local chapter handoff at the current Reference-learning level. Do not activate or implement P1-C03 until the learner returns from the webpage theory handoff and explicitly requests the next local chapter.
 
 ## Read by default
 
