@@ -19,24 +19,22 @@ selected K/V。本反向过程需要重新计算这些 selected forward state，
 
 添加本说明时的进度
 ------------------
-当前已经写出 C04-A 的 public-contract 校验、selected forward-state replay
-和全局梯度存储，随后完成了无 LSE 情况下一个 ``[b, query, hkv]`` row 的
-output、softmax、scaled score 反向，以及 selected K/V 梯度的原始位置累加。
+当前已经完成 C04-A 至 C04-E：校验 public contract，重建 selected forward
+state，手写 output、softmax、可选 LSE 和 scaled score 的逐-row 反向，
+scatter-add selected K/V 梯度，恢复模型原始 Q 布局并返回完整梯度。
 
-可选 LSE 梯度路径、``grad_q_grouped`` 到模型原始 Q 布局的恢复，以及最终
-``AttentionGradients`` 返回仍未实现，因此函数末尾继续保留
-``NotImplementedError``。
+当前实现是用于验证数学语义的透明 Python-loop Reference，不是向量化或
+生产级 kernel。
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import torch
 
-from msa_lab.backends.base import AttentionOutput
 from msa_lab.contracts.support import block_ids_to_group_mask
-import math
 
 @dataclass(frozen=True)
 class AttentionGradients:
@@ -107,9 +105,8 @@ def gathered_sparse_gqa_backward(
         C04-D：反向传播 scaled Q/K score。
         C04-E：scatter-add K/V 梯度，并恢复模型侧布局。
 
-    当前 learner attempt 已包含 C04-A 的 contract、forward-state replay 和
-    全局梯度存储，以及无 LSE 情况下 C04-B 至 C04-E 的第一版逐-row 计算。
-    optional grad_lse 路径、Q 梯度布局恢复和完整梯度返回仍待实现。
+    当前 learner implementation 已完成 C04-A 至 C04-E，包括可选 grad_lse
+    路径、Q 梯度布局恢复、selected K/V scatter-add 和完整梯度返回。
     """
 
     # region C04-A1：校验 public contract。
@@ -245,6 +242,17 @@ def gathered_sparse_gqa_backward(
 
     # endregion
 
+    # region C04-C：准备可选 LSE 上游梯度
+
+    # grad_lse_grouped [B, Nq, Hkv, G]
+    #     = reshape(grad_lse [B, Nq, Hq])，其中 Hq = Hkv * G。
+    # 函数作用：reshape 只拆分 head 轴，不改变元素值和 head 线性顺序。
+    # 本步目的：让循环能够按 [b, query, hkv] 取得当前 row 的 G 个 LSE 梯度。
+    if grad_lse is not None:
+        grad_lse_grouped = grad_lse.reshape(Bq, Nq, Hkv_k, G)
+
+    # endregion
+
     # 逐个计算逻辑上长度可变的 [b, query, hkv] row。
     for b in range(Bq):
         for query in range(Nq):
@@ -353,6 +361,30 @@ def gathered_sparse_gqa_backward(
                     grad_prob_selected - softmax_dot_row
                 )
 
+                # grad_lse 为 None 时，loss 没有通过 LSE 输出传回额外梯度；
+                # 当前 output 路径得到的 grad_score_selected 保持不变。
+                if grad_lse is not None:
+                    # grad_lse_row [G]
+                    #     = grad_lse_grouped [B, Nq, Hkv, G]
+                    #       在 b、query、hkv 轴取一个位置。
+                    # 本步目的：取得当前 row 中 G 个 query heads 的 LSE 上游梯度。
+                    grad_lse_row = grad_lse_grouped[b, query, hkv, :]
+
+                    # grad_score_from_lse_selected [G, M]
+                    #     = grad_lse_row[:, None] [G, 1]
+                    #       * prob_selected [G, M]。
+                    # 函数作用：None 插入大小为 1 的 M 广播轴，乘法把每个 head
+                    # 的 LSE 梯度分配到该 softmax row 的全部 M 个 selected score。
+                    # 本步目的：利用 dLSE/dscore = probability 计算 LSE 梯度路径。
+                    grad_score_from_lse_selected = (
+                        grad_lse_row[:, None] * prob_selected
+                    )
+
+                    # grad_score_selected [G, M]
+                    #     += grad_score_from_lse_selected [G, M]。
+                    # 本步目的：合并 output 和 LSE 两条通往 selected score 的梯度。
+                    grad_score_selected += grad_score_from_lse_selected
+
                 # endregion
 
                 # region C04-D：Scaled score 反向传播
@@ -403,6 +435,19 @@ def gathered_sparse_gqa_backward(
 
                 # endregion
 
-    raise NotImplementedError(
-        "P1-C04 learner task: implement fixed-selection gathered sparse GQA backward"
+    # region C04-E：恢复模型侧 Q 布局并返回
+
+    # grad_q [B, Nq, Hq, D]
+    #     = flatten(grad_q_grouped [B, Nq, Hkv, G, D], Hkv 与 G)。
+    # 函数作用：flatten(2, 3) 合并相邻的 Hkv、G 两轴，保持 head 线性顺序。
+    # 本步目的：把内部 grouped Q 梯度恢复成 public contract 的原始 Q 布局。
+    grad_q = grad_q_grouped.flatten(2, 3)
+
+    # 返回字段 dq/dk/dv 分别对应原始 q/k/v，shape、dtype、device 均已保持一致。
+    return AttentionGradients(
+        dq=grad_q,
+        dk=grad_k,
+        dv=grad_v,
     )
+
+    # endregion
