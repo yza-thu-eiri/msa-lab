@@ -20,6 +20,12 @@ def validate_fixed_block_ids(
 
     This function must reject malformed metadata instead of silently sorting,
     deduplicating, clipping, or inserting a local block.
+
+    Review focus:
+        - raw metadata validation happens before any token expansion;
+        - one metadata row is ``[Ksel]`` after flattening ``B/N/Hkv``;
+        - boolean indexing extracts only valid non-padding block IDs;
+        - duplicate detection compares the element count before/after ``unique``.
     """
 
     # region C01-A：原始元数据约束
@@ -67,6 +73,13 @@ def validate_fixed_block_ids(
     if torch.any(block_ids >= n_blocks):
         raise ValueError("block id out of range")
 
+    # Shape:
+    # [B, N, Hkv, Ksel] -> [B*N*Hkv, Ksel]。
+    #
+    # PyTorch note:
+    # reshape 只要求结果拥有相同元素总数；这里把前三个“row identity”轴合并，
+    # 最后一轴 Ksel 保持不变。reshape 会在可能时返回 view，但不要把它理解成
+    # “永远零拷贝”；这里真正依赖的是元素逻辑顺序不变。
     metadata_rows = block_ids.reshape(-1, block_ids.shape[-1])
     for metadata_row in metadata_rows:
         seen_padding = False
@@ -76,10 +89,18 @@ def validate_fixed_block_ids(
             elif seen_padding:
                 raise ValueError("padding must be at tail")
 
+        # Shape:
+        # metadata_row [Ksel] --boolean indexing--> block_ids_valid [Kvalid]。
+        #
+        # PyTorch note:
+        # metadata_row >= 0 先生成同 shape 的 bool mask；tensor[bool_mask]
+        # 会按 True 位置抽取元素，返回一维 packed 结果，因此 padding -1 被移除。
         block_ids_valid = metadata_row[metadata_row >= 0]
         if block_ids_valid.numel() < 1:
             raise ValueError("empty selection")
 
+        # PyTorch note:
+        # unique() 返回去重后的元素；若 unique 后 numel 变小，则原 row 存在重复 ID。
         if block_ids_valid.numel() != block_ids_valid.unique().numel():
             raise ValueError("duplicate block ids") 
 
@@ -116,6 +137,13 @@ def block_ids_to_group_mask(
         5. 检查每个 row 是否至少保留一个可见 token，避免后续 attention 在
            空 support 上归一化。
 
+    Review focus:
+        - ``None`` / broadcasting 如何把 block 起点展开成 block 内 token；
+        - ``flatten`` 如何形成候选 token 轴 ``T = Ksel * block_size``；
+        - ``clamp`` 只保证 scatter index 合法，不会把非法候选修复成有效 support；
+        - ``scatter_add_`` 把候选槽位重新累计到原始 key-token 轴；
+        - ``any(dim=-1)`` 如何从 token support 判断 row 是否为空。
+
     这个函数只表达数学 support，不规定后续 gathered Reference 的存储顺序。
     """
 
@@ -128,86 +156,148 @@ def block_ids_to_group_mask(
     )
     B, N, Hkv, _ = block_ids.shape
 
-    # token_ids [B, N, Hkv, Ksel]
-    #     = block_ids [B, N, Hkv, Ksel] * block_size（标量）。
-    # 运算作用：逐元素乘法会让张量中的每个 block ID 都乘同一个标量。
-    # 本步目的：把每个 block ID 换算成该 block 的起始 token ID。
+    # Math:
+    # block_start = block_id * block_size。
+    #
+    # Shape:
+    # [B, N, Hkv, Ksel] * scalar -> [B, N, Hkv, Ksel]。
+    #
+    # Why:
+    # 先把 block ID 转成该 block 的起始 token ID，下一步再加 block 内偏移。
     token_ids = block_ids * block_size 
 
-    # token_ids [B, N, Hkv, Ksel, block_size]
-    #     = token_ids[..., None] [B, N, Hkv, Ksel, 1]
-    #     + block 内偏移 [block_size]，加法使用广播。
-    # 函数作用：torch.arange(block_size) 生成从 0 到 block_size - 1 的连续整数；
-    # [..., None] 在末尾插入大小为 1 的轴，随后加法把两个大小为 1 的轴广播开。
-    # 本步目的：把每个 block 的起始 token 展开成 block 内的全部 token ID。
+    # Shape:
+    # token_ids[..., None]
+    #     [B, N, Hkv, Ksel] -> [B, N, Hkv, Ksel, 1]
+    # offset
+    #     [block_size]
+    # broadcast result
+    #     [B, N, Hkv, Ksel, block_size]。
+    #
+    # PyTorch note:
+    # ``None`` 等价于在该位置插入一个 size=1 的轴；这里是 unsqueeze(-1)。
+    # 加法时 PyTorch 从末尾向前匹配 shape，最后的 1 与 block_size 可广播，
+    # 因而每个 block 起点都会加上 [0, ..., block_size-1] 的全部偏移。
+    # torch.arange(..., device=block_ids.device) 同时保证临时 tensor 在输入设备上。
+    #
+    # Why:
+    # 把 block-level selection 展开为 block 内所有候选 token positions。
     token_ids = token_ids[..., None] + torch.arange(block_size, device=block_ids.device)
 
-    # token_ids [B, N, Hkv, T]
-    #     = flatten(token_ids [B, N, Hkv, Ksel, block_size])。
-    # 其中 T = Ksel * block_size，表示一行中展开后的候选 token 槽位数。
-    # 函数作用：flatten(-2) 合并最后两个连续轴，不改变元素值及其线性顺序。
-    # 本步目的：把“选择槽位”和“block 内位置”合成一个候选 token 轴 T。
+    # Shape:
+    # [B, N, Hkv, Ksel, block_size]
+    #     --flatten(-2)--> [B, N, Hkv, T]，T = Ksel * block_size。
+    #
+    # PyTorch note:
+    # flatten(-2) 从倒数第 2 轴开始合并到最后一轴，保持元素逻辑顺序；
+    # 这里把“选择槽位 Ksel”和“block 内位置”合成一个候选 token 轴 T。
     token_ids = token_ids.flatten(-2)
 
     # endregion
 
     # region C01-C：因果 support 与空 row 检查
 
-    # query_idx [N] = 当前序列中所有 query 的位置编号。
-    # 函数作用：torch.arange(seq_len) 生成整数张量 [0, 1, ..., N - 1]。
-    # 本步目的：为每个 query row 准备自己的因果位置上界。
+    # Shape:
+    # query_idx [N] = [0, 1, ..., N-1]。
+    #
+    # PyTorch note:
+    # arange 生成连续整数位置；显式指定 device，避免 CPU/GPU 临时 tensor 混用。
     query_idx = torch.arange(seq_len, device=block_ids.device)
-    # query_idx [1, N, 1, 1] = query_idx [N] 增加 B、Hkv、T 广播轴。
-    # 索引作用：None 会插入大小为 1 的新轴，不复制或改变原始位置值。
-    # 本步目的：让每个 query 位置与对应行的全部候选 token 比较因果关系。
+
+    # Shape:
+    # [N] -> [1, N, 1, 1]。
+    #
+    # PyTorch note:
+    # 每个 ``None`` 都插入一个 size=1 轴，不复制元素。得到的 singleton axes
+    # 会在后面的比较中广播到 B、Hkv、T，使每个 query q 都与本 row 的全部候选
+    # token 比较 causal 条件 token_id <= q。
     query_idx = query_idx[None, :, None, None]
 
-    # visible [B, N, Hkv, T]
-    #     = token_ids [B, N, Hkv, T] 的合法范围条件
-    #     & query_idx [1, N, 1, 1] 的因果可见条件。
-    # 运算作用：比较运算逐元素产生 bool；& 对多个 bool 条件逐元素求逻辑与；
-    # query_idx 中大小为 1 的轴会自动广播到 B、Hkv、T。
-    # 本步目的：只保留没有越界、不是 padding、且不在 query 未来的 token。
+    # Math:
+    # visible = in_range & causal。
+    #
+    # Shape:
+    # token_ids [B, N, Hkv, T]
+    # query_idx [1, N, 1, 1]
+    #     -> broadcast -> visible [B, N, Hkv, T]。
+    #
+    # PyTorch note:
+    # 比较运算逐元素产生 bool tensor；``&`` 对 bool tensor 做逐元素逻辑与。
+    # query_idx 的 size=1 轴自动广播到 B、Hkv、T。
+    #
+    # Why:
+    # 过滤 padding/越界 token，同时执行 causal 条件，不允许 query 看到未来 token。
     visible = (token_ids >= 0) & (token_ids < seq_len) & (token_ids <= query_idx)
 
-    # safe_token_ids [B, N, Hkv, T]
-    #     = clamp(token_ids [B, N, Hkv, T], 0, N - 1)。
-    # scatter_add_ 要求所有 index 都合法，即使对应的 src 是 0；因此先把
-    # padding 和越界 token ID 夹到 [0, N - 1]，visible=False 保证它们仍不产生贡献。
+    # Shape:
+    # [B, N, Hkv, T] -> [B, N, Hkv, T]，只改变 index 数值范围。
+    #
+    # PyTorch note:
+    # scatter_add_ 要求 index 中每个值都落在目标轴合法范围，即使对应 src 为 0。
+    # clamp 在这里仅把 padding/越界候选临时夹到 [0, N-1]，以满足 API index contract。
+    # 它并没有“修复”这些非法候选：这些位置的 visible=False，后面转换成 src=0，
+    # 因此不会对数学 support 产生贡献。
     safe_token_ids = token_ids.clamp(0, seq_len - 1)
 
-    # counts [B, N, Hkv, N] = 为每个原始 key-token 位置分配一个计数器。
-    # 函数作用：torch.zeros 创建指定维度、dtype、device 的全零张量。
-    # 本步目的：准备按原始 token ID 累加候选槽位的可见次数。
+    # Shape:
+    # counts [B, N, Hkv, N]，最后一轴重新代表原始 key-token position。
+    #
+    # PyTorch note:
+    # torch.zeros 显式指定 shape/dtype/device；这里用 int32 是因为后面需要做计数累加。
+    #
+    # Why:
+    # 为“候选槽位 T -> 原始 token 轴 N”的 scatter accumulation 准备目标存储。
     counts = torch.zeros(
         B, N, Hkv, seq_len,
         dtype=torch.int32,
         device=block_ids.device,
     )
 
-    # counts [B, N, Hkv, N]
-    #     = scatter_add(index=safe_token_ids [B, N, Hkv, T],
-    #                   src=visible [B, N, Hkv, T])。
-    # 函数作用：scatter_add_ 根据 index 指定的目标下标，把 src 中的值累加到
-    # counts 的最后一轴；下划线表示 counts 会被原地修改，重复下标会相加。
-    # 本步目的：把展开后的候选槽位累计到对应的原始 key-token 位置。
+    # Shape:
+    # target counts        [B, N, Hkv, N]
+    # index safe_token_ids [B, N, Hkv, T]
+    # src visible          [B, N, Hkv, T]
+    #     --scatter_add over dim=-1--> counts [B, N, Hkv, N]。
+    #
+    # PyTorch note:
+    # scatter_add_(dim=-1, index, src) 可以理解为对 src 的每个候选槽位 t：
+    #     counts[..., index[..., t]] += src[..., t]
+    # ``_`` 表示原地修改 counts；如果多个候选槽位映射到同一个 token index，
+    # 它们会真正累加。visible.to(torch.int32) 把 False/True 转为 0/1 计数。
+    #
+    # Why:
+    # 把展开后的 candidate slots 映射回原始 key-token 轴，形成 token-level union。
     counts.scatter_add_(
         dim=-1,
         index=safe_token_ids,
         src=visible.to(torch.int32),
     )
 
-    # support [B, N, Hkv, N] = counts [B, N, Hkv, N] > 0。
-    # 运算作用：逐元素比较生成同维度 bool 张量。
-    # 本步目的：把计数转换成“该 token 是否属于 effective support”。
+    # Math:
+    # support = counts > 0。
+    #
+    # Shape:
+    # [B, N, Hkv, N] -> bool [B, N, Hkv, N]。
+    #
+    # Why:
+    # 这里只关心某个原始 token 是否至少收到一次有效映射，而不关心映射次数。
     support = counts > 0
-    # has_support [B, N, Hkv] = support [B, N, Hkv, N] 在 key 轴 N 上做 any。
-    # 函数作用：any(dim=-1) 归约最后一轴；只要该轴至少一个值为 True 就返回 True。
-    # 本步目的：判断每个 batch/query/KV-group row 是否至少有一个可见 token。
+
+    # Shape:
+    # support [B, N, Hkv, N] --any over key axis--> has_support [B, N, Hkv]。
+    #
+    # PyTorch note:
+    # any(dim=-1) 会归约最后一轴；该轴只要有一个 True，结果就是 True。
+    #
+    # Why:
+    # 检查每个 batch/query/KV-group row 是否至少保留一个 effective token。
     has_support = support.any(dim=-1)
-    # empty_rows [B, N, Hkv] = 对 has_support [B, N, Hkv] 逐元素取反。
-    # 运算作用：~ 对 bool 张量逐元素执行逻辑非。
-    # 本步目的：定位完全没有 effective support 的非法 row。
+
+    # Shape:
+    # [B, N, Hkv] -> [B, N, Hkv]。
+    #
+    # PyTorch note:
+    # ``~`` 对 bool tensor 做逐元素逻辑非，因此 True/False 互换。
     empty_rows = ~has_support
 
     if empty_rows.any():
