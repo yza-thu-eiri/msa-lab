@@ -40,6 +40,30 @@ def gathered_sparse_gqa(
         6. 将所有 row 的结果写回内部 grouped storage，最后把 KV-group 轴和
            组内 head 轴重新合并为模型侧 Hq 布局。
 
+    Review one-row map:
+        fixed ``[b, query, hkv]``
+
+        support_row      ``[Nk]``
+          -> where       ``selected_indices [M]``
+          -> gather K/V  ``[M,D]``
+
+        q_row            ``[G,D]``
+        k_selected       ``[M,D]``
+          -> score       ``[G,M]``
+          -> softmax     ``[G,M]``
+          -> logsumexp   ``[G]``
+
+        prob ``[G,M] @ V [M,D]``
+          -> output_row  ``[G,D]``
+
+    Review focus:
+        - ``M`` 是当前 row 的 effective support 长度，不是全局固定 Nk；
+        - ``torch.where(condition)[0]`` 把 bool support row 转成 token indices；
+        - tensor advanced indexing 在 Nk 轴选择 M 个位置，结果得到 ``[M,D]``；
+        - ``new_empty`` 继承 dtype/device，但初始值未定义，必须保证每个位置都写回；
+        - 当前 row 的 matmul 只收缩 D 或 M，不再构造完整 Nk score row；
+        - 最终 ``flatten(2,3)`` 只负责把 Hkv、G 合并回模型侧 Hq。
+
     这个函数与 C02 masked-dense Oracle 表达相同的 attention 语义，但它只为
     effective support 中的 token 计算 score 和概率。Python 循环和小型中间
     张量在当前透明 Reference 中是允许的；本函数不能调用 C02 作为实现路径。
@@ -99,29 +123,41 @@ def gathered_sparse_gqa(
     if block_size <= 0:
         raise ValueError("block_size must be positive")
 
-    # support [B, Nq, Hkv, Nk]
-    #     = C01(block_ids [B, Nq, Hkv, Ksel])。
-    # 函数作用：block_ids_to_group_mask 校验并展开 selected block，返回 bool support。
-    # 本步目的：得到每个 query/KV-group 对全部 key token 的可见性。
+    # Shape:
+    # C01(block_ids [B,Nq,Hkv,Ksel]) -> support [B,Nq,Hkv,Nk]。
+    #
+    # Why:
+    # C03 不重新解释 raw selection；直接消费 C01 已验证并 canonicalize 后的
+    # effective token support，当前 row 的 M 就来自该 bool row 中 True 的数量。
     support = block_ids_to_group_mask(
         block_ids=block_ids,
         seq_len=Nq,
         block_size=block_size,
     )
 
-    # q_grouped [B, Nq, Hkv, G, D]
-    #     = reshape(q [B, Nq, Hq, D])，其中 Hq = Hkv * G。
-    # 函数作用：reshape 保持元素总数和线性顺序不变，只重新解释张量的轴。
-    # 本步目的：把模型侧 query-head 轴拆成 KV-head 轴和组内 query-head 轴。
+    # Shape:
+    # q [B,Nq,Hq,D] -> q_grouped [B,Nq,Hkv,G,D]，Hq = Hkv * G。
+    #
+    # PyTorch note:
+    # reshape 把连续 Hq 拆成相邻的 Hkv、G 两轴；这里仍依赖原始 head 顺序
+    # h = hkv * G + g。与 C02 相同，reshape 只重解释 shape，不会自动理解 GQA。
     q_grouped = q.reshape(Bq, Nq, Hkv_k, G, Dq)
 
-    # output_grouped [B, Nq, Hkv, G, D] = 为每个逐行结果分配存储。
-    # 函数作用：new_empty 继承 q_grouped 的 dtype、device，分配未初始化张量。
-    # 本步目的：循环中每完成一个 row，就把 [G, D] 输出写到对应位置。
+    # Shape:
+    # output_grouped [B,Nq,Hkv,G,D]。
+    #
+    # PyTorch note:
+    # new_empty 从 q_grouped 继承 dtype/device，但分配出来的内存初始值未定义。
+    #
+    # Why safe here:
+    # 三重循环会完整覆盖每个合法 [b,query,hkv] row 的 [G,D] 输出，因此无需先填 0。
     output_grouped = q_grouped.new_empty((Bq, Nq, Hkv_k, G, Dq))
-    # lse_grouped [B, Nq, Hkv, G] = 为每个逐行 LSE 分配存储。
-    # 函数作用：new_empty 继承 q 的 dtype、device；内存中的初始值没有定义。
-    # 本步目的：循环会覆盖每个合法 row，因此不需要预先填零。
+
+    # Shape:
+    # lse_grouped [B,Nq,Hkv,G]。
+    #
+    # PyTorch note:
+    # q.new_empty(...) 同样继承 q 的 dtype/device，内容未初始化；循环必须覆盖全部 row。
     lse_grouped = q.new_empty((Bq, Nq, Hkv_k, G))
 
     # endregion
@@ -132,93 +168,157 @@ def gathered_sparse_gqa(
             for hkv in range(Hkv_k):
                 # region C03-B：规范有效索引与 K/V gather
 
-                # support_row [Nk]
-                #     = support [B, Nq, Hkv, Nk] 在 b、query、hkv 轴取一个位置。
-                # 索引作用：三个整数索引各移除一个轴，末尾的 : 保留完整 Nk 轴。
-                # 本步目的：得到当前 row 对全部 key token 的布尔 support。
+                # Shape:
+                # support [B,Nq,Hkv,Nk]
+                #     [b,query,hkv,:] -> support_row [Nk]。
+                #
+                # PyTorch note:
+                # integer index b/query/hkv 会删除对应轴；最后的 ``:`` 保留完整 Nk 轴。
                 support_row = support[b, query, hkv, :]
-                # selected_indices [M] = torch.where(support_row [Nk])[0]。
-                # 函数作用：单参数 torch.where 返回每个维度上 True 元素的坐标张量；
-                # 一维输入只返回单元素 tuple ([M],)，[0] 取出其中的索引张量。
-                # 本步目的：把 dense bool support 压缩为实际需要 gather 的 token 下标；
-                # M 是当前 row 中 True 的数量，不是完整 key 长度 Nk。
+
+                # Shape:
+                # support_row [Nk] -> selected_indices [M]。
+                #
+                # PyTorch note:
+                # 单参数 torch.where(condition) 返回一个 tuple，每个 tuple 元素对应
+                # condition 的一个坐标轴。一维 condition 只有一个坐标 tensor，
+                # 因此 [0] 取出所有 True token positions。M 是 True 的数量。
+                #
+                # Why:
+                # 把 dense bool support 压缩成当前 row 真正需要 gather 的 token indices。
                 selected_indices = torch.where(support_row)[0]
 
-                # k_selected [M, D]
-                #     = k [B, Nk, Hkv, D] 在 token 轴使用 selected_indices [M] gather。
-                # 索引作用：整数 b、hkv 移除对应轴；张量索引 selected_indices
-                # 在 Nk 轴执行高级索引，并保留其长度 M；末尾 : 保留 D。
-                # 本步目的：只读取当前 row 实际可见的 M 个 K token。
+                # Shape:
+                # k [B,Nk,Hkv,D]
+                #     [b, selected_indices[M], hkv, :] -> k_selected [M,D]。
+                #
+                # PyTorch note:
+                # b/hkv 是 integer indices，会删除 B/Hkv 轴；selected_indices 是
+                # 一维 tensor advanced index，在 Nk 轴选择 M 个位置并产生 M 轴；
+                # ``:`` 保留 D。因此结果是 [M,D]，而不是 [D] 或 [Nk,D]。
+                # advanced indexing 得到 gathered result，不应把它理解成普通连续 slice view。
+                #
+                # Why:
+                # 当前 row 只读取 effective support 中的 K token。
                 k_selected = k[b, selected_indices, hkv, :]
-                # v_selected [M, D]
-                #     = v [B, Nk, Hkv, D] 在 token 轴使用 selected_indices [M] gather。
-                # 索引作用：与上一行完全相同，但被索引的源张量是 V。
-                # 本步目的：用相同 token 顺序读取与 K 对齐的 M 个 V token。
+
+                # Shape:
+                # v [B,Nk,Hkv,D]
+                #     [b, selected_indices[M], hkv, :] -> v_selected [M,D]。
+                #
+                # PyTorch note:
+                # 与 K 完全相同的 advanced indexing 规则；使用同一 selected_indices
+                # 保证 K/V 的第 m 行始终对应同一个原始 token。
                 v_selected = v[b, selected_indices, hkv, :]
 
                 # endregion
 
                 # region C03-C：选中 token attention
 
-                # q_row [G, D]
-                #     = q_grouped [B, Nq, Hkv, G, D] 在 b、query、hkv 轴取一个位置。
-                # 索引作用：三个整数索引移除 B、Nq、Hkv 轴，两个 : 保留 G、D 轴。
-                # 本步目的：取出共享当前 KV head 的 G 个 query heads。
+                # Shape:
+                # q_grouped [B,Nq,Hkv,G,D]
+                #     [b,query,hkv,:,:] -> q_row [G,D]。
+                #
+                # PyTorch note:
+                # 三个 integer indices 删除 B/Nq/Hkv 轴；两个 ``:`` 保留 G、D。
+                #
+                # Why:
+                # 这 G 个 query heads 共享当前 hkv 对应的 selected K/V。
                 q_row = q_grouped[b, query, hkv, :, :]
-                # score_selected [G, M]
-                #     = q_row [G, D] @ k_selected.T [D, M]。
-                # 函数作用：transpose(-2, -1) 交换 K 的最后两个轴；@ 对 [G, D]
-                # 与 [D, M] 做矩阵乘法，并把公共轴 D 求和收缩。
-                # 本步目的：为 G 个 query heads 分别计算 M 个 selected-key 分数。
+
+                # Math:
+                # S = Q @ K^T。
+                #
+                # Shape:
+                # q_row [G,D] @ k_selected.T [D,M] -> score_selected [G,M]，收缩 D。
+                #
+                # PyTorch note:
+                # transpose(-2,-1) 交换最后两个轴，把 [M,D] 变成 [D,M]；
+                # 对二维 tensor，``@`` 就是普通矩阵乘法。
+                #
+                # Why:
+                # 每个 G query head 只对当前 selected M 个 keys 产生 score。
                 score_selected = q_row @ k_selected.transpose(-2, -1)
-                # score_selected [G, M]
-                #     = score_selected [G, M] / sqrt(D)；缩放不改变维度。
-                # 运算作用：** 0.5 计算标量平方根，除法把该标量广播到全部分数。
-                # 本步目的：使用 scaled dot-product attention 的 1/sqrt(D) 缩放。
+
+                # Math:
+                # S = S / sqrt(D)。
+                #
+                # Shape:
+                # [G,M] / scalar -> [G,M]。
+                #
+                # Why:
+                # scaled dot-product attention 的标准缩放，不改变 row 的 G/M 语义。
                 score_selected = score_selected / (Dq ** 0.5)
 
-                # prob_selected [G, M]
-                #     = softmax(score_selected [G, M], dim=M)。
-                # 函数作用：softmax(dim=-1) 在 M 轴做指数归一化，使每行概率和为 1；
-                # 输入和输出维度保持相同。
-                # 本步目的：每个 query head 只在当前选中的 M 个 key token 上归一化。
+                # Math:
+                # P = softmax(S, selected-key axis)。
+                #
+                # Shape:
+                # [G,M] -> [G,M]。
+                #
+                # PyTorch note:
+                # softmax(dim=-1) 沿 M 归一化；对每个固定 g，M 个 selected-key
+                # 概率之和为 1。G 个 query heads 彼此拥有独立 softmax rows。
                 prob_selected = torch.softmax(score_selected, dim=-1)
-                # lse_row [G] = logsumexp(score_selected [G, M], dim=M)。
-                # 函数作用：logsumexp(dim=-1) 稳定计算 log(sum(exp(x)))，并归约 M 轴。
-                # 本步目的：为每个 query head 保存自然对数 softmax 归一化常数。
+
+                # Math:
+                # LSE_g = log(sum_m exp(S[g,m]))。
+                #
+                # Shape:
+                # [G,M] --reduce M--> [G]。
+                #
+                # PyTorch note:
+                # logsumexp(dim=-1) 稳定计算自然对数归一化常数，并删除 M 轴。
                 lse_row = torch.logsumexp(score_selected, dim=-1)
 
-                # output_row [G, D]
-                #     = prob_selected [G, M] @ v_selected [M, D]。
-                # 函数作用：@ 对 [G, M] 与 [M, D] 做矩阵乘法，公共轴 M 被求和收缩。
-                # 本步目的：按概率加权求和 selected V，得到 G 个 query-head 输出。
+                # Math:
+                # O = P @ V。
+                #
+                # Shape:
+                # [G,M] @ [M,D] -> [G,D]，公共轴 M 被收缩。
+                #
+                # Why:
+                # 对当前 selected V 做概率加权求和，输出仍保留每个 query head 的 D 维向量。
                 output_row = prob_selected @ v_selected
 
                 # endregion
 
                 # region C03-D1：当前 row 写回
 
-                # output_grouped[b, query, hkv] [G, D] = output_row [G, D]。
-                # 索引作用：左侧切片选中目标张量中的一个 [G, D] row 并原地写入。
-                # 本步目的：把当前 row 的输出保存到对应 batch/query/KV-head 位置。
+                # Shape:
+                # output_grouped[b,query,hkv,:,:] [G,D] <- output_row [G,D]。
+                #
+                # PyTorch note:
+                # 左侧 slice 选中预分配 tensor 的唯一 [G,D] row；赋值会把当前结果
+                # 写入该位置。这里是唯一 ownership，所以覆盖而不是累加。
                 output_grouped[b, query, hkv, :, :] = output_row
-                # lse_grouped[b, query, hkv] [G] = lse_row [G]。
-                # 索引作用：左侧切片选中目标张量中的一个 [G] row 并原地写入。
-                # 本步目的：把当前 row 的 LSE 保存到相同位置。
+
+                # Shape:
+                # lse_grouped[b,query,hkv,:] [G] <- lse_row [G]。
+                #
+                # Why:
+                # 与 output 使用相同 [b,query,hkv] ownership 保存当前 G 个 heads 的 LSE。
                 lse_grouped[b, query, hkv, :] = lse_row
 
                 # endregion
 
     # region C03-D2：恢复模型侧布局
 
-    # output [B, Nq, Hq, D]
-    #     = flatten(output_grouped [B, Nq, Hkv, G, D], Hkv 与 G)。
-    # 函数作用：flatten(2, 3) 合并第 2、3 轴，保持元素及 head 线性顺序不变。
-    # 本步目的：把内部 Hkv、G 两个轴合并回模型侧 query-head 轴 Hq。
+    # Shape:
+    # output_grouped [B,Nq,Hkv,G,D]
+    #     --flatten(2,3)--> output [B,Nq,Hq,D]。
+    #
+    # PyTorch note:
+    # flatten(2,3) 合并相邻 Hkv、G 两轴，保持线性 head 顺序 h = hkv * G + g。
+    # 它只合并轴，不重新排列 head。
     output = output_grouped.flatten(2, 3)
-    # lse [B, Nq, Hq] = flatten(lse_grouped [B, Nq, Hkv, G], Hkv 与 G)。
-    # 函数作用：flatten(2, 3) 同样合并 LSE 的 Hkv、G 轴。
-    # 本步目的：按与 output 相同的 head 顺序恢复模型侧 LSE 布局。
+
+    # Shape:
+    # lse_grouped [B,Nq,Hkv,G]
+    #     --flatten(2,3)--> lse [B,Nq,Hq]。
+    #
+    # Why:
+    # LSE 按与 output 完全相同的 query-head 顺序恢复 public layout。
     lse = lse_grouped.flatten(2, 3)
 
     # endregion
