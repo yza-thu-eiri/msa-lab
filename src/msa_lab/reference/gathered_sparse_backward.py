@@ -109,6 +109,29 @@ def gathered_sparse_gqa_backward(
     路径、Q 梯度布局恢复、selected K/V scatter-add 和完整梯度返回。
     """
 
+    # ============================================================================
+    # C04 one-row backward map（固定 [b, query, hkv]）
+    #
+    # Forward replay:
+    #   Q [G,D], K/V [M,D]
+    #   S = Q @ K.T / sqrt(D)            -> [G,M]
+    #   P = softmax(S, dim=M)            -> [G,M]
+    #   O = P @ V                        -> [G,D]
+    #
+    # Backward:
+    #   dP = dO @ V.T                    -> [G,M]
+    #   dV = P.T @ dO                    -> [M,D]   (收缩 G)
+    #   c  = sum_M(dP * P)               -> [G,1]
+    #   dS = P * (dP - c)                -> [G,M]
+    #   optional LSE: dS += dLSE[:,None] * P
+    #   dQ = dS @ K / sqrt(D)            -> [G,D]   (收缩 M)
+    #   dK = dS.T @ Q / sqrt(D)          -> [M,D]   (收缩 G)
+    #
+    # Writeback:
+    #   dQ: 当前 query row 唯一拥有，直接写回。
+    #   dK/dV: 不同 query rows 可能命中同一原始 token，因此必须累加。
+    # ============================================================================
+
     # region C04-A1：校验 public contract。
     required_tensors = (q, k, v, block_ids, grad_output)
     if not all(isinstance(tensor, torch.Tensor) for tensor in required_tensors):
@@ -344,10 +367,18 @@ def gathered_sparse_gqa_backward(
 
                 # region C04-C：Softmax 反向传播
 
-                # softmax_dot_row [G, 1]
-                #     = sum_M(grad_prob_selected [G, M] * prob_selected [G, M])。
-                # 函数作用：先逐元素相乘，再沿 M 轴求和；keepdim=True 保留 M 轴。
-                # 本步目的：为当前 row 的每个 query head 计算 softmax 公共修正量。
+                # Math:
+                # C_g = sum_m(dP[g,m] * P[g,m])。
+                #
+                # Shape:
+                # [G,M] * [G,M] -> sum over M -> [G,1]。
+                #
+                # PyTorch note:
+                # sum(dim=-1) 会归约 M 轴；keepdim=True 不删除该轴，而是保留为 size=1，
+                # 所以结果是 [G,1]，下一步可以自然 broadcast 回 [G,M]。
+                #
+                # Why:
+                # 每个 g 都是一条独立 softmax row，因此拥有自己的公共修正量 C_g。
                 softmax_dot_row = (
                     grad_prob_selected * prob_selected
                 ).sum(dim=-1, keepdim=True)
@@ -361,8 +392,12 @@ def gathered_sparse_gqa_backward(
                     grad_prob_selected - softmax_dot_row
                 )
 
-                # grad_lse 为 None 时，loss 没有通过 LSE 输出传回额外梯度；
-                # 当前 output 路径得到的 grad_score_selected 保持不变。
+                # Review note：LSE 有两种不同角色。
+                # 1. saved forward state：例如 FlashAttention 用 LSE 在 backward 重建 P；
+                #    仅仅保存 LSE 本身不会额外产生一条到 loss 的梯度路径。
+                # 2. differentiable output：如果调用方真的传入 grad_lse = dL/dLSE，
+                #    才存在 S -> LSE -> loss 的额外路径，此时 dS_lse = dLSE[:,None] * P。
+                # 当前 Reference 已直接 replay prob_selected，所以不需要重算 LSE 值本身。
                 if grad_lse is not None:
                     # grad_lse_row [G]
                     #     = grad_lse_grouped [B, Nq, Hkv, G]
@@ -370,12 +405,16 @@ def gathered_sparse_gqa_backward(
                     # 本步目的：取得当前 row 中 G 个 query heads 的 LSE 上游梯度。
                     grad_lse_row = grad_lse_grouped[b, query, hkv, :]
 
-                    # grad_score_from_lse_selected [G, M]
-                    #     = grad_lse_row[:, None] [G, 1]
-                    #       * prob_selected [G, M]。
-                    # 函数作用：None 插入大小为 1 的 M 广播轴，乘法把每个 head
-                    # 的 LSE 梯度分配到该 softmax row 的全部 M 个 selected score。
-                    # 本步目的：利用 dLSE/dscore = probability 计算 LSE 梯度路径。
+                    # Math:
+                    # dS_lse[g,m] = dL/dLSE_g * dLSE_g/dS[g,m]
+                    #               = grad_lse_row[g] * P[g,m]。
+                    #
+                    # Shape:
+                    # grad_lse_row [G] -> [:,None] [G,1]
+                    # [G,1] * prob_selected [G,M] -> [G,M]。
+                    #
+                    # PyTorch note:
+                    # ``None`` 插入 size=1 的 M 广播轴；乘法时 [G,1] 自动 broadcast 到 [G,M]。
                     grad_score_from_lse_selected = (
                         grad_lse_row[:, None] * prob_selected
                     )
@@ -420,17 +459,30 @@ def gathered_sparse_gqa_backward(
                 # 本步目的：把当前 Q 梯度写入全局 grouped Q 梯度存储。
                 grad_q_grouped[b, query, hkv, :, :] = grad_q_row
 
-                # grad_k [B, Nk, Hkv, D] 的 M 个原始 token 位置
-                #     += grad_k_selected [M, D]。
-                # 索引作用：token_indices_selected [M] 在 Nk 轴执行高级索引，
-                # 选出当前 row 对应的 M 个原始 K token。
-                # 本步目的：累加不同 query row 对相同原始 K token 的梯度贡献。
+                # Shape:
+                # grad_k [B,Nk,Hkv,D]
+                #   [b, token_indices_selected[M], hkv, :] -> [M,D]
+                #   += grad_k_selected [M,D]。
+                #
+                # PyTorch note:
+                # integer index b/hkv 删除对应轴；tensor advanced index [M] 在 Nk 轴选择
+                # M 个原始 token 并产生 M 轴；``:`` 保留 D。当前 C01 effective support
+                # 保证同一 row 内 token index 唯一，因此这里不会出现一次 advanced-index
+                # update 内的 duplicate-index ambiguity。不同 query rows 再次命中同一 token 时，
+                # 循环会在后续 ``+=`` 中继续累加。
+                #
+                # Why:
+                # K 被不同 query rows 复用，所以不能覆盖已有梯度贡献。
                 grad_k[b, token_indices_selected, hkv, :] += grad_k_selected
 
-                # grad_v [B, Nk, Hkv, D] 的 M 个原始 token 位置
-                #     += grad_v_selected [M, D]。
-                # 索引作用：使用与 K 相同的 token_indices_selected，保证 K/V 对齐。
-                # 本步目的：累加不同 query row 对相同原始 V token 的梯度贡献。
+                # Shape:
+                # grad_v [B,Nk,Hkv,D]
+                #   [b, token_indices_selected[M], hkv, :] -> [M,D]
+                #   += grad_v_selected [M,D]。
+                #
+                # PyTorch note:
+                # advanced indexing 规则与 K 完全相同；使用同一 token_indices_selected
+                # 保证 K/V writeback 对齐。这里同样使用累加而不是覆盖。
                 grad_v[b, token_indices_selected, hkv, :] += grad_v_selected
 
                 # endregion
