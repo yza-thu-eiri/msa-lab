@@ -82,6 +82,31 @@ performance result as part of this freeze.
 Optional low-precision transfer remains deferred and is not a blocker for the
 C04 core baseline.
 
+## Legacy Phase-1 packet erratum
+
+The archived Phase-1 packet contains one stale sentence in:
+
+```text
+P1/00_PHASE1_INDEX.md
+```
+
+It lists `manual backward` under “当前不做”. That line is obsolete and must not
+be used for current routing.
+
+The same packet's newer handbook and dedicated P1-C04 chapter explicitly place
+fixed-selection numerics/LSE/gradient work in Phase 1, which matches the current
+repository task cards and completed implementation.
+
+Current authoritative interpretation:
+
+```text
+Phase 1 includes the transparent fixed-selection manual backward Reference.
+Production backward kernels/scheduling remain deferred to later phases.
+```
+
+This erratum supersedes the stale index sentence without rewriting the archived
+course packet in place.
+
 ## Freeze policy
 
 C01-C04 are now correctness References, not optimization targets.
