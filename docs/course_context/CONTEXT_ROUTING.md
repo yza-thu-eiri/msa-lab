@@ -2,9 +2,9 @@
 
 ## Goal
 
-Give VS Code Codex enough context to coach P1-C04 without flooding the session
-with future chapters, complete solutions, stale branch state, or production
-kernel material.
+Give VS Code Codex enough context to respect the frozen P1-C01 through P1-C04
+correctness baseline without flooding the session with future chapters or
+production kernel material before P1-C05 is explicitly activated.
 
 ## Branch routing comes first
 
@@ -15,13 +15,13 @@ main
 
 learn/phase1
 → single cumulative Phase 1 learning line
-→ C01, C02, and C03 are completed upstream evidence
-→ active P1-C04 numerics and manual gradients
-→ P1-C05 remains locked
+→ C01, C02, C03, C04 are completed frozen correctness evidence
+→ no chapter active immediately after the C04 freeze
+→ P1-C05 prepared as the next chapter, but not active yet
 ```
 
 Chapter progress is declared in `CURRENT_STATE.md`, not encoded in additional
-branch names. Legacy chapter-named branches are historical only.
+chapter branches. Legacy chapter-named branches are historical only.
 
 Before using branch-specific documents:
 
@@ -32,142 +32,92 @@ git branch --show-current
 On `learn/phase1`, the result must match `CURRENT_STATE.md`. A mismatch is a hard
 stop; report it instead of switching branches automatically.
 
-## Context layers
+## Context layers while C04 is frozen
 
-### Execution evidence
-
-Highest priority after intentionally obtained:
-
-- current `gathered_sparse_backward.py` source or diff;
-- fresh C04 debugger or acceptance output;
-- one traced `[b,query,hkv]` row;
-- the single acceptance assertion relevant to an observed failure.
-
-### Active learning contract
+### Authoritative course state
 
 - `docs/course_context/CURRENT_STATE.md`;
-- `docs/learning/COACHING_PROTOCOL.md`;
+- `docs/course_context/P1_C04_FREEZE.md`;
 - `docs/learning/PHASE1_CODE_TASKS.md`;
-- `docs/learning/P1_C04_NUMERICS_GRADIENTS_TASK.md`.
+- `docs/learning/COACHING_PROTOCOL.md`.
 
-### Completed upstream contracts
+### Frozen correctness baseline
 
-- `src/msa_lab/contracts/support.py` defines raw metadata validity and effective
-  causal support;
-- `src/msa_lab/reference/gathered_sparse.py` defines the selected-only forward
-  state that C04 manually differentiates;
-- `src/msa_lab/reference/masked_dense.py` is the semantic Oracle used only for
-  comparison, not as the backward implementation path.
+- `src/msa_lab/contracts/support.py` — C01 raw metadata and effective causal support;
+- `src/msa_lab/reference/masked_dense.py` — C02 semantic Oracle;
+- `src/msa_lab/reference/gathered_sparse.py` — C03 selected-only forward Reference;
+- `src/msa_lab/reference/gathered_sparse_backward.py` — C04 manual fixed-selection backward.
 
-Do not redesign completed upstream files during C04 without explicit
-authorization and fresh regression evidence.
+These files are read-only by default after the freeze. Do not redesign or
+refactor them for style, vectorization, or performance.
 
-### Optional support
+### Retrospective learning support
 
-- the focused C04 debugger drivers;
-- one requested C04 hint level;
-- one relevant C04 acceptance assertion after an observed failure;
-- C01-C03 tests when checking regressions;
-- the low-precision transfer test only after the core C04 gate.
+- `docs/learning/PYTORCH_PHASE1_NOTES.md`;
+- completed C01-C04 task cards;
+- focused debugger drivers;
+- acceptance tests when checking a specific historical property;
+- optional C04 low-precision transfer only when explicitly requested.
 
-### Cold context
+### Cold context until activation
 
 P1-C05+, Index Branch, Top-k, KL, warmup, vectorized/padded surrogates, packed
 schedulers, custom autograd integration, Triton/CUDA kernels, online softmax,
-reverse metadata, partial combine, and full course archives remain outside
-routine C04 context.
+reverse metadata, partial combine, and full production scheduling remain outside
+routine context until their course step is explicitly activated.
 
-## Read order
-
-### First C04 implementation attempt
+## Read order in the frozen handoff state
 
 ```text
 branch check
 → AGENTS.md
 → CURRENT_STATE.md
-→ COACHING_PROTOCOL.md
+→ P1_C04_FREEZE.md
 → PHASE1_CODE_TASKS.md
-→ P1_C04_NUMERICS_GRADIENTS_TASK.md
-→ gathered_sparse_backward.py scaffold
-→ gathered_sparse.py completed forward
-→ support.py completed metadata contract
-→ learner reasoning and first C04-A attempt
+→ COACHING_PROTOCOL.md
 ```
 
-Do not read C04 hints or detailed acceptance assertions by default.
+Open C01-C04 source only when:
 
-### Review or debugging after an attempt
-
-```text
-branch check
-→ current backward source or diff
-→ observed failure or debugger state
-→ only the relevant C04 assertion
-→ optional debugger driver
-→ one requested hint level
-```
+- the learner asks for retrospective review;
+- a specific property must be recalled;
+- the next active chapter explicitly uses one as baseline evidence.
 
 ## Intent routing
 
 | User intent | Required context | Do not do automatically |
 |---|---|---|
-| Think before coding | C04 task card and scaffold | open hints or write formulas into source |
-| First C04-A attempt | contract, forward source, support contract | implement later checkpoints |
-| Syntax/API question | exact line and tiny isolated API example | complete the row loop or backward |
-| Review attempt | current code, evidence, active checkpoint | edit learner source without explicit authorization |
-| Debug failure | traceback, one relevant assertion, debugger state | redesign C01-C03 |
-| Continue checkpoint | next local step after evidence | skip directly to C04-E |
-| Complete chapter | C04 core-gate evidence | automatically begin P1-C05 |
+| Review C01-C04 | frozen source + relevant notes | refactor the baseline |
+| Ask a PyTorch API question | exact line + `PYTORCH_PHASE1_NOTES.md` | rewrite the implementation |
+| Retrospective bug correction | affected source + acceptance evidence | edit without explicit reopen authorization |
+| Prepare P1-C05 | CURRENT_STATE + future C05 task card | activate or benchmark before learner says start |
+| Complete C04 freeze | freeze record + state sync | begin P1-C05 automatically |
 
-## Authorization policy
+## Frozen baseline authorization policy
 
-The hard source-edit rule in `AGENTS.md` applies. Repository preparation has
-created the C04 scaffold and read-only learning surfaces, but it has not
-authorized Codex to implement the learner's gradient logic.
+The hard source-edit rule in `AGENTS.md` applies.
 
-A user request to review, explain, inspect tests, run commands, commit scaffolds,
-or synchronize state does not authorize edits to:
+A request to review, explain, inspect tests, synchronize state, or prepare the
+next chapter does not authorize edits to the frozen C01-C04 source files.
 
-```text
-src/msa_lab/reference/gathered_sparse_backward.py
-```
+A frozen baseline may be edited only when the learner explicitly requests a
+retrospective correction or explicitly reopens it. Any such change must be
+followed by fresh regression evidence appropriate to the affected contract.
 
-unless the user explicitly asks Codex to modify that source. Even with explicit
-checkpoint authorization, work incrementally and normally one source file at a
-time.
+## Historical C04 gate
 
-## Hint policy
+The frozen C04 core gate was established by learner-local evidence that:
 
-```text
-H0 dependency and shape map
-H1 output-layer invariant
-H2 softmax-row invariant
-H3 score and scatter guidance
-H4 local pseudocode structure
-H5 complete solution, only when explicitly requested
-```
+1. C04 acceptance passed;
+2. C01, C02, and C03 acceptance remained green;
+3. compileall and dense baseline passed;
+4. one row could be traced through replayed forward state, output backward,
+   softmax/LSE backward, score backward, and original-token writeback;
+5. support-external gradients and one-token-support boundaries were explained;
+6. production concerns were explicitly deferred.
 
-## Test lanes
+## Next transition rule
 
-```text
-learning_debug/     focused C04 breakpoint drivers
-learning_tasks/     read-only C04 chapter acceptance
-C01-C03 acceptance  completed upstream regression evidence
-tests/              stable dense baseline
-learning_transfer/  optional low-precision maturity probe
-```
-
-## C04 gate and progress rule
-
-A C04 core gate requires fresh learner-local evidence that:
-
-1. C04 acceptance passes;
-2. C01, C02, and C03 acceptance remain green;
-3. compile and dense baseline pass;
-4. the learner can trace one row through replayed forward state, output
-   backward, softmax/LSE backward, score backward, and original-token writeback;
-5. support-external gradients and one-token-support boundaries are explained;
-6. production concerns are labeled rather than implemented.
-
-Afterward, propose the exact progress update and wait for learner confirmation
-before editing state files. Continue later work on `learn/phase1`.
+P1-C05 is only `prepared_next_chapter`. When the learner explicitly says to
+start or activate P1-C05, update `CURRENT_STATE.md` first and then route only the
+C05 task card and evidence surfaces required by that chapter.
