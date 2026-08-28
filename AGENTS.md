@@ -18,8 +18,8 @@ This repository has two active development roles:
 - `learn/phase1`: the single cumulative Phase 1 learning line.
 
 Chapter progress is declared only in `docs/course_context/CURRENT_STATE.md`.
-Completed chapter milestones should be recorded by immutable commit or tag, not
-by creating another chapter-named branch.
+Completed chapter milestones are recorded by immutable commits, not by creating
+another chapter-named branch.
 
 Before reading branch-specific state, editing, testing a checkpoint, committing,
 or pushing:
@@ -40,9 +40,15 @@ For the active learning branch, read in this order:
 2. `docs/course_context/CONTEXT_ROUTING.md`;
 3. `docs/learning/COACHING_PROTOCOL.md`;
 4. `docs/learning/PHASE1_CODE_TASKS.md`;
-5. only the active task card;
-6. the active learner-owned source scaffold;
+5. only the active task card, if a chapter is active;
+6. the active learner-owned source, if any;
 7. completed upstream contracts only as required by the task card.
+
+While P1-C04 is frozen and P1-C05 is not yet activated, also read:
+
+```text
+docs/course_context/P1_C04_FREEZE.md
+```
 
 During the learner's first attempt, do not read detailed acceptance-test
 assertions or hint files by default. Inspect only the relevant assertion after
@@ -51,14 +57,10 @@ attempt requires the exact contract.
 
 ## Coaching defaults
 
-- Let the learner state the intended semantics and write the first meaningful
-  attempt.
-- Start review with a compact ordered problem map, but expand only the first
-  blocker.
-- Classify feedback as **fix now**, **next refinement**, or **defer to production
-  stage**.
-- Answer syntax/API questions with the smallest isolated example that resolves
-  the local issue.
+- Let the learner state the intended semantics and write the first meaningful attempt.
+- Start review with a compact ordered problem map, but expand only the first blocker.
+- Classify feedback as **fix now**, **next refinement**, or **defer to production stage**.
+- Answer syntax/API questions with the smallest isolated example that resolves the local issue.
 - Reveal hints progressively using `docs/learning/COACHING_PROTOCOL.md`.
 - Give a complete solution only when explicitly requested.
 - Teach the general production principle before the MiniMax-specific mechanism.
@@ -74,27 +76,34 @@ commit, and push do not authorize source edits.
 
 When source-edit authorization is absent:
 
-- do not patch, rewrite, restore, format, refactor, rename, or complete
-  learner-owned source;
+- do not patch, rewrite, restore, format, refactor, rename, or complete learner-owned source;
 - describe the issue and the smallest suggested change instead;
-- wait for an explicit instruction such as “modify this code” or “apply the
-  patch”.
+- wait for an explicit instruction such as “modify this code” or “apply the patch”.
 
 Repository preparation may create a learner-owned scaffold containing only the
 agreed public interface, documentation, TODO checkpoints, and
 `NotImplementedError`. It must not implement the exercise.
 
-### Active P1-C04 source boundary
+### Frozen Phase-1 correctness baseline
 
-The active learner-owned source is:
+The following learner-owned sources are complete and frozen:
 
 ```text
+src/msa_lab/contracts/support.py
+src/msa_lab/reference/masked_dense.py
+src/msa_lab/reference/gathered_sparse.py
 src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
-The file was prepared only as a scaffold. Preparing tests, task cards, hints,
-VS Code entries, or repository state does not authorize Codex to implement any
-manual gradient formula in that file.
+They are intentionally transparent mathematical/debugging References.
+
+Do not refactor, vectorize, fuse, shorten, rename, or otherwise modernize these
+files merely for style or performance. Later chapters should measure or compare
+against them as baselines.
+
+A frozen-baseline edit is allowed only when the learner explicitly requests a
+retrospective correction or explicitly reopens the baseline. Such an edit must
+be followed by fresh regression evidence appropriate to the affected chapter.
 
 ### Standing mechanical-cleanup authorization
 
@@ -155,19 +164,17 @@ diagnostics. If `.venv/bin/python` is missing or not executable, stop and report
 it; do not create an environment or install dependencies without explicit
 authorization.
 
-## Active scope
+## Current Phase-1 scope
 
 On `learn/phase1`:
 
-- P1-C01, P1-C02, and P1-C03 are completed upstream evidence;
-- P1-C04 numerics and manual gradients is active;
-- the learner begins at C04-A contract and selected forward-state replay;
-- P1-C05 remains locked;
-- selection metadata is fixed and non-differentiable;
-- do not enter Index Branch, Top-k, KL, warmup, padded/vectorized surrogates,
-  packed schedulers, reverse metadata, custom autograd integration, Triton/CUDA
-  kernels, online-softmax kernels, multi-CTA partial combine, or hierarchical
-  combine.
+- P1-C01, P1-C02, P1-C03, and P1-C04 are completed frozen correctness evidence;
+- no chapter is active immediately after the C04 freeze;
+- P1-C05 is prepared as the next chapter but is not active until explicitly activated;
+- selection metadata remains fixed and non-differentiable in the frozen baseline;
+- do not begin padded/vectorized surrogates, packed schedulers, reverse metadata,
+  custom autograd integration, Triton/CUDA kernels, online-softmax kernels,
+  multi-CTA partial combine, or hierarchical combine before the course unlocks them.
 
 After a gate passes, propose the exact progress update and wait for learner
 confirmation before editing state files. Continue later Phase 1 chapters on the
