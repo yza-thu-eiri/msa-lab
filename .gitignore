@@ -7,5 +7,6 @@ build/
 *.egg-info/
 runs/
 evidence/runtime/
+evidence/profiler_traces/*.json
 *.pt
 *.pth
