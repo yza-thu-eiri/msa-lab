@@ -10,6 +10,8 @@ The learner should do the first meaningful reasoning and implementation. Codex s
 
 ```text
 learner states the intended semantics
+→ Codex and learner establish the top-level design and data flow
+→ define module boundaries, input/output contracts, and validation evidence
 → learner writes a first attempt
 → run one narrow diagnostic or acceptance test
 → Codex gives a compact problem map
@@ -20,6 +22,30 @@ learner states the intended semantics
 ```
 
 Do not collapse this loop into a complete implementation unless the learner explicitly requests the answer.
+
+## Top-down design gate
+
+Before asking the learner to implement an individual function in a new code
+module or experiment, Codex must first make the whole design visible. At
+minimum, establish:
+
+1. the question the module is intended to answer;
+2. the end-to-end data flow from configuration and inputs to final evidence;
+3. the result schema and which values are intermediate rather than retained;
+4. the responsibility and dependency boundary of each planned function;
+5. the correctness and measurement boundaries that must not be mixed.
+
+Only after this design is explicit should coaching enter function-level syntax
+or implementation. Checkpoints should normally correspond to one cohesive,
+independently meaningful module or experiment stage, not a sequence of tiny
+line-level assignments. Small isolated examples remain appropriate when the
+learner asks a local syntax or API question, but Codex must reconnect the answer
+to the established top-level design before advancing.
+
+When the implementation grows incrementally, Codex should periodically restate
+where the current checkpoint sits in the full data flow. If the learner can
+implement local functions but cannot explain how their inputs and outputs serve
+the final result, pause new function work and restore the top-level map first.
 
 ## Problem-map rule
 
