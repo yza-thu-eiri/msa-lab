@@ -26,6 +26,7 @@
 - Frozen Phase 1 source, benchmark/evidence surfaces, and `CURRENT_STATE.md` are byte-for-byte unchanged relative to `origin/learn/phase2`.
 - Both vendored skill packages passed dependency-free structural validation; planning shell scripts passed syntax checks and an isolated initialization smoke test.
 - Repository compileall exited successfully and the stable suite passed all 14 tests without rerunning benchmark or Profiler workloads.
+- Artifact commit `4f9a81a` was published to `origin/learn/phase2`; fully merged local branches `learn/p1-c01-c02` and `learn/p1-c03-c04` were removed while their remote archives were left intact.
 
 ### Decisions
 

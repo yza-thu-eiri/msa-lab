@@ -42,15 +42,14 @@
 
 ### Phase C: Verification, commit, and push
 
-- **Status:** in_progress
+- **Status:** complete
 - Actions taken:
   - Confirmed the frozen Phase 1 source/evidence surfaces and `CURRENT_STATE.md` are unchanged.
   - Confirmed `uv sync --extra dev --locked --dry-run` would make no changes.
   - Verified the recorded Python, package, CUDA runtime, GPU, and compute capability identity.
   - Ran compileall successfully and passed the stable pytest suite (14/14).
-- Remaining actions:
-  - Commit and push on `learn/phase2`.
-  - Delete fully merged legacy local chapter branches after publication.
+  - Committed the reproducible workspace bundle as `4f9a81a` and pushed it to `origin/learn/phase2`.
+  - Deleted the fully merged local `learn/p1-c01-c02` and `learn/p1-c03-c04` branches; remote archival refs were not changed.
 
 ---
 

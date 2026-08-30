@@ -34,10 +34,10 @@ Phase 2 repository synchronization
 
 - [x] Review the complete diff and confirm frozen Phase 1 surfaces are unchanged
 - [x] Run documentation/skill/environment validation and the stable test suite
-- [ ] Commit the artifact bundle on `learn/phase2`
-- [ ] Push `learn/phase2` to `origin`
-- [ ] Remove fully merged legacy local chapter branches
-- **Status:** in_progress
+- [x] Commit the artifact bundle on `learn/phase2` (`4f9a81a`)
+- [x] Push `learn/phase2` to `origin`
+- [x] Remove fully merged legacy local chapter branches
+- **Status:** complete
 
 ## Historical completed plan — C01–C04 naming and region refactor
 
