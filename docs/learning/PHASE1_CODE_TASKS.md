@@ -26,7 +26,7 @@ when requested.
 | P1-C02 Masked-dense Oracle | COMPLETE — FROZEN BASELINE | `src/msa_lab/reference/masked_dense.py` | C02 acceptance + C01 + baseline |
 | P1-C03 Gathered Reference | COMPLETE — FROZEN BASELINE | `src/msa_lab/reference/gathered_sparse.py` | C03 equivalence/property acceptance + C01/C02 + baseline |
 | P1-C04 Numerics/Gradients | COMPLETE — FROZEN BASELINE | `src/msa_lab/reference/gathered_sparse_backward.py` | float64/autograd + float32 semantic + boundary properties |
-| P1-C05 GPU facts | PREPARED — NOT ACTIVE | not active yet | evidence task |
+| P1-C05 GPU facts | COMPLETE — FROZEN EVIDENCE | `benchmarks/reference/benchmark_forward.py` | smoke + CUDA Events + Ksel ledger + Profiler evidence |
 
 `CURRENT_STATE.md` is the authoritative routing pointer. Code and fresh local
 test output remain the authoritative evidence.
@@ -100,16 +100,38 @@ The completed implementation is:
 src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
+## Completed P1-C05 checkpoints
+
+```text
+C05-A deterministic CUDA fixture and metadata contract
+→ C05-B three-callable forward smoke and sparse correctness pair
+→ C05-C CUDA Event timing with warmup and synchronization boundaries
+→ C05-D count/median/min/max sample summaries
+→ C05-E controlled Ksel sweep and exact effective-support ledger
+→ C05-F PyTorch Profiler tables, traces, and cost attribution
+```
+
+The completed learner-owned harness and concise evidence are:
+
+```text
+benchmarks/reference/benchmark_forward.py
+evidence/p1_c05_gpu_facts.md
+```
+
+The harness measures complete frozen callables. It does not optimize or move
+validation/support expansion outside a Reference, and it does not claim that
+the dense baseline implements ideal production GQA KV reuse.
+
 ## Validation lanes
 
-| Lane | Meaning | Role after C04 freeze |
+| Lane | Meaning | Role after Phase 1 freeze |
 |---|---|---|
 | `learning_debug/` | deterministic debugger inputs | retrospective/debug evidence |
 | `learning_tasks/` | chapter acceptance contract | frozen regression evidence |
 | `tests/` | stable dense baseline | must remain green |
 | `learning_transfer/` | optional low-precision maturity probe | optional; not a C04 core blocker |
 
-## Chapter exit record
+## Phase 1 exit record
 
 The C04 core gate established:
 
@@ -122,5 +144,15 @@ The C04 core gate established:
 - one-token-support boundary behavior;
 - compileall and dense baseline regression evidence.
 
-The next course step is P1-C05, but it remains inactive until explicitly
-activated by the learner.
+The C05 evidence gate additionally established:
+
+- deterministic CUDA smoke fixtures and legal prefix-selection metadata;
+- masked/gathered output and LSE equivalence before measurement;
+- CUDA Event timing kept separate from Profiler-instrumented spans;
+- exact `min/mean/max M` support ledgers for a controlled Ksel sweep;
+- theoretical main-FLOPs accounting kept distinct from observed latency;
+- Dense, masked-dense, and gathered execution structures attributed through
+  ATen tables and Perfetto traces;
+- explicit boundaries against production sparse-kernel claims.
+
+Phase 1 is complete and frozen. No Phase 2 chapter is prepared or active.

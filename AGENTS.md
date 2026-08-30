@@ -44,10 +44,10 @@ For the active learning branch, read in this order:
 6. the active learner-owned source, if any;
 7. completed upstream contracts only as required by the task card.
 
-While P1-C04 is frozen and P1-C05 is not yet activated, also read:
+While Phase 1 is complete and Phase 2 is not yet activated, also read:
 
 ```text
-docs/course_context/P1_C04_FREEZE.md
+docs/course_context/P1_C05_FREEZE.md
 ```
 
 During the learner's first attempt, do not read detailed acceptance-test
@@ -168,17 +168,17 @@ authorization.
 
 On `learn/phase1`:
 
-- P1-C01, P1-C02, P1-C03, and P1-C04 are completed frozen correctness evidence;
-- no chapter is active immediately after the C04 freeze;
-- P1-C05 is prepared as the next chapter but is not active until explicitly activated;
+- P1-C01 through P1-C04 are completed frozen correctness evidence;
+- P1-C05 is completed frozen GPU facts, benchmark, and profiling evidence;
+- Phase 1 is complete and no chapter is active after the C05 freeze;
 - selection metadata remains fixed and non-differentiable in the frozen baseline;
 - do not begin padded/vectorized surrogates, packed schedulers, reverse metadata,
   custom autograd integration, Triton/CUDA kernels, online-softmax kernels,
   multi-CTA partial combine, or hierarchical combine before the course unlocks them.
 
 After a gate passes, propose the exact progress update and wait for learner
-confirmation before editing state files. Continue later Phase 1 chapters on the
-same `learn/phase1` branch.
+confirmation before editing state files. A Phase 2 contract and branch policy
+must be declared explicitly before Phase 2 implementation begins.
 
 ## Report format
 

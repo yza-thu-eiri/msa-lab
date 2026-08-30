@@ -7,13 +7,14 @@ branch: learn/phase1
 hardware_target: RTX A4000 16GB / SM86
 active_phase: P1
 active_chapter: none
-prepared_next_chapter: P1-C05
-current_checkpoint: P1-C04 frozen correctness baseline
-status: p1_c04_frozen_ready_for_c05_activation
+prepared_next_chapter: none
+current_checkpoint: P1-C05 frozen GPU facts and evidence
+status: phase1_complete_frozen_ready_for_phase2_design
 c01_gate: confirmed_and_frozen
 c02_gate: confirmed_and_frozen
 c03_gate: confirmed_and_frozen
 c04_gate: confirmed_and_frozen
+c05_gate: confirmed_and_frozen
 c04_web_theory: complete
 branch_model: one_cumulative_branch_per_phase
 learning_mode: learner_first_attempt_then_incremental_review
@@ -92,32 +93,49 @@ learning_transfer/phase1/test_p1_c04_low_precision_transfer.py
 Optional low-precision transfer remains deferred and is not part of the frozen
 C04 core gate.
 
+## Frozen P1-C05 evidence
+
+P1-C05 completed the first evidence-backed comparison of the three frozen
+forward callables. Its learner-owned harness and concise evidence record are:
+
+```text
+benchmarks/reference/benchmark_forward.py
+evidence/p1_c05_gpu_facts.md
+```
+
+The gate established smoke correctness, CUDA Event timing, controlled Ksel
+support/latency scans, theoretical main-FLOPs accounting, and PyTorch
+Profiler/Perfetto cost attribution. The evidence describes the current
+transparent References and does not claim production sparse-kernel speedup.
+
 ## Immediate objective
 
-No chapter is active at this exact state. P1-C05 is prepared as the next course
-step but must not begin until the learner explicitly activates it.
+Phase 1 is complete and frozen. No chapter or Phase 2 implementation is active
+at this exact state. The next action is to design and explicitly activate a
+Phase 2 contract before implementing a higher-maturity execution strategy.
 
 Until then:
 
 - treat C01-C04 as read-only correctness References;
+- treat the C05 harness and evidence as the frozen Phase 1 performance baseline;
 - use `docs/learning/PYTORCH_PHASE1_NOTES.md` for retrospective API review;
-- do not start performance experiments or production implementation work.
+- do not begin a vectorized surrogate, scheduler, or production kernel.
 
-## Read by default while frozen
+## Read by default after the Phase 1 freeze
 
 1. `AGENTS.md`
 2. `docs/course_context/CURRENT_STATE.md`
 3. `docs/course_context/CONTEXT_ROUTING.md`
 4. `docs/learning/PHASE1_CODE_TASKS.md`
-5. `docs/course_context/P1_C04_FREEZE.md`
+5. `docs/course_context/P1_C05_FREEZE.md`
 
 Open C01-C04 source/task files only for retrospective review or when the next
 chapter explicitly requires them as baseline evidence.
 
 ## Current exclusions
 
-Until P1-C05 is explicitly activated, do not begin P1-C05 or later nodes. Do not
-implement gradients with respect to selection metadata, custom
+Until Phase 2 is explicitly designed and activated, do not implement gradients
+with respect to selection metadata, custom
 `torch.autograd.Function`, padded/vectorized surrogates, packed/CSR scheduling,
 reverse metadata, Triton/CUDA kernels, online-softmax kernels, multi-CTA partial
 combine, hierarchical combine, optimizer integration, or end-to-end sparse
@@ -128,6 +146,6 @@ support. P1-C04 does not create a duplicate-slot execution contract.
 
 ## State update rule
 
-Update this file again only when the learner explicitly activates P1-C05 or
-explicitly reopens a frozen baseline for retrospective correction. Continue all
-later Phase 1 work on `learn/phase1`.
+Update this file again only when the learner explicitly activates a Phase 2
+contract or explicitly reopens a frozen Phase 1 baseline for retrospective
+correction. Do not infer Phase 2 branch policy from the completed Phase 1 line.
