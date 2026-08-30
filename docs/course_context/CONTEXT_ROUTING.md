@@ -33,12 +33,12 @@ branch check
 -> LEARNER_CURRICULUM_PROFILE.md
 -> COACHING_PROTOCOL.md
 -> PATCH_GATE_P1_TO_P2-C01.md
--> PHASE2_CODE_TASKS.md
+-> PHASE2_CODE_TASKS.md: Phase overview + prepared/active chapter section only
 -> PYTORCH_PHASE2_NOTES.md only when API/implementation context is useful
 -> active chapter-specific source/task only after activation
 ```
 
-Do not preload all future implementation details merely because the practice board describes the whole route.
+The complete Phase 2 board remains the authoritative roadmap, but do not preload all future chapter detail into an active coding session.
 
 ## Context layers
 
@@ -47,7 +47,7 @@ Do not preload all future implementation details merely because the practice boa
 - `docs/course_context/CURRENT_STATE.md`;
 - `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`;
 - `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`;
-- `docs/learning/PHASE2_CODE_TASKS.md`;
+- Phase overview + prepared/active section of `docs/learning/PHASE2_CODE_TASKS.md`;
 - `docs/learning/COACHING_PROTOCOL.md`.
 
 ### API/implementation learning notes
@@ -254,7 +254,7 @@ Keep cold during core Phase 2 unless explicitly reopened for planning:
 
 | User intent | Required context | Do not do automatically |
 |---|---|---|
-| Review Phase 2 plan | transition + practice board + learner profile | activate a chapter |
+| Review Phase 2 plan | transition + practice-board overview + learner profile | activate a chapter |
 | Start P2-C01 | C01 flow + teaching fixture + implementation readiness | jump to helper code |
 | API question | local tensor/line + Phase 2 notes | re-teach unrelated theory |
 | Cannot start implementation | determine blocker type | insist on blank-page attempt |
