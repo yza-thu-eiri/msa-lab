@@ -1,0 +1,304 @@
+# Learner Curriculum Profile
+
+## Purpose
+
+This is a living document for the learner's personal course-design and coaching preferences across the MSA project and later technical learning projects.
+
+It is **not** a rigid teaching script. It records stable preferences, current implementation maturity, lessons from completed phases, and hypotheses that should be re-evaluated as the learner becomes more experienced.
+
+Course design should consider all important dimensions together. No single rule such as “always simplify”, “always learner-first”, “always one concept per chapter”, or “always maximize technical completeness” should dominate the curriculum at the expense of the others.
+
+## 1. Course-design objective
+
+A strong course should optimize several dimensions simultaneously:
+
+- technical correctness and completeness;
+- dependency order and conceptual continuity;
+- clear explanation logic;
+- gradual difficulty growth;
+- visible position in the whole system;
+- appropriate chapter/checkpoint granularity;
+- theory-to-code pacing;
+- implementation feasibility for the learner's current coding fluency;
+- correctness evidence and independent Oracles;
+- failure diagnosis rather than only happy-path completion;
+- engineering realism without premature production complexity;
+- performance awareness with clear phase boundaries;
+- transfer to broader systems and future projects;
+- long-term recoverability of learned code and reasoning.
+
+Different chapters may weight these dimensions differently, but important dimensions should not be ignored without an explicit reason.
+
+## 2. Current learner profile
+
+### Stronger areas
+
+The learner can often understand and verbally explain algorithmic intent before being able to implement it fluently. In Phase 1, the learner became comfortable with core GQA mapping, causal support, masked-versus-gathered attention semantics, basic FLOPs/bytes/arithmetic-intensity reasoning, CUDA Event timing, and the distinction between transparent Reference behavior and production-kernel performance.
+
+The learner benefits from symbolic derivation, shape ledgers, independent Oracles, small controlled experiments, and explaining the meaning of an implementation in their own words.
+
+### Current bottleneck
+
+Conceptual understanding and implementation fluency are not yet synchronized.
+
+A frequent state is:
+
+```text
+I understand what the algorithm should do
+-> I can describe the expected tensors
+-> but I do not yet know which PyTorch operations/APIs to combine
+-> therefore a blank-page implementation can feel impossible
+```
+
+This should be treated as an implementation-knowledge gap, not automatically as a conceptual misunderstanding.
+
+The course should distinguish at least:
+
+- concept difficulty;
+- mathematics-to-tensor correspondence difficulty;
+- PyTorch/API implementation difficulty;
+- codebase-integration difficulty;
+- new tool/domain difficulty.
+
+## 3. Preferred explanation style
+
+Explanations should be simple and direct while preserving technical completeness.
+
+The usual successful order is:
+
+```text
+why this exists
+-> what changes relative to the previous step
+-> the simplest useful data flow
+-> tensor semantics / shapes
+-> formal math where needed
+-> implementation mapping
+-> edge cases / robustness
+-> evidence and interpretation
+```
+
+This is a preferred pattern rather than a mandatory template. If a formula or API is already obvious, do not artificially expand it into several teaching steps. If a concept is counterintuitive or introduces a new system role, slow down even if the algebra is simple.
+
+When entering a new chapter, explicitly clarify:
+
+- what is retained from the previous chapter;
+- what changes in this chapter;
+- why this new module exists;
+- where its output will be consumed next.
+
+During local work, keep the current location in the end-to-end flow visible without repeatedly dumping the entire course status.
+
+## 4. Learner-first implementation: revised meaning
+
+Learner-first is valuable, but it does **not** mean blank-page-first.
+
+The learner should own the central reasoning and should participate meaningfully in the final implementation. The amount of scaffolding should adapt to the actual blocker.
+
+### If algorithm, tensor decomposition, and APIs are known
+
+The learner should implement directly and receive narrow review.
+
+### If the algorithm is understood but the APIs are not
+
+Bridge the gap explicitly:
+
+```text
+algorithm
+-> required tensor operations
+-> minimal PyTorch API examples
+-> learner combines them into the module
+```
+
+Do not re-teach the algorithm merely because the learner does not remember an API.
+
+### If the algorithm is understood but implementation decomposition is unclear
+
+First establish:
+
+```text
+input
+-> semantic intermediate states
+-> output
+```
+
+Then expose a scaffold or function boundary if useful. The learner can implement one meaningful portion at a time.
+
+### If a genuinely new engineering/tool domain appears
+
+Provide a short entry ramp before integrating it into the main project:
+
+```text
+what problem this domain solves
+-> minimal mental model
+-> minimal working example
+-> use it inside the project
+```
+
+Phase 1 Profiler work is the primary example of why a whole new domain should not be treated as a handful of new function parameters.
+
+## 5. Mathematics-to-code correspondence
+
+For mathematically structured code such as attention backward, KL construction, routing scores, or reductions, it is useful for the learner to build the correspondence progressively rather than receiving the full implementation at once.
+
+A productive pattern is:
+
+```text
+one mathematical step
+-> identify current tensors and shapes
+-> identify desired output tensor
+-> choose/learn the required PyTorch operation
+-> implement
+-> verify
+-> move to the next mathematical step
+```
+
+This preserves learner ownership while keeping the search space manageable.
+
+The purpose is not to fragment every module into tiny exercises. The whole module and its end goal must be visible before entering these local correspondences.
+
+## 6. Learning-oriented code comments
+
+Code comments are an important learning artifact for this learner.
+
+The learner often rewrites comments to translate implementation details into their own mental model. Comments should therefore help preserve the bridge between:
+
+```text
+mathematics
+<-> tensor meaning / axis ownership
+<-> PyTorch operation
+<-> concrete syntax
+```
+
+High-value comments explain one of the following:
+
+- why a code block exists mathematically;
+- what a tensor means and what its important axes represent;
+- why a shape transformation is needed for the next mathematical operation;
+- what a newly learned API does in this specific context;
+- where a local row/group/selected tensor eventually reads from or writes back to.
+
+Low-value comments that merely restate syntax, such as “reshape tensor” or “compute max”, should be avoided unless they add semantic information.
+
+After an important implementation checkpoint, a short learner-driven annotation pass may be useful so the code remains understandable after a long break.
+
+## 7. Chapter and checkpoint granularity
+
+Large chapter dependencies should follow the natural conceptual/system pipeline. Do not create a new chapter for each helper function, API, or algebraic substep.
+
+Within a chapter, checkpoints may be smaller when they represent coherent and independently understandable stages.
+
+The preferred balance is:
+
+- avoid overly fragmented work that hides the whole system;
+- avoid oversized checkpoints that combine several new concepts, unfamiliar APIs, and new engineering domains at once;
+- preserve a visible whole-module design while allowing local implementation progress.
+
+Phase 1 C01-C03 generally achieved a good balance. C04 showed that a large mathematical chapter can work if internal correspondence is staged well. C05 showed that several new tool/domain concepts can make a technically valid chapter feel much steeper than expected.
+
+## 8. New-domain and tooling ramp
+
+When a chapter introduces a truly new domain, distinguish it from learning a single new API.
+
+Examples of possible new domains include:
+
+- profiler/timeline analysis;
+- optimizer and training-state machinery;
+- checkpoint/resume semantics;
+- data cursor and RNG reproducibility;
+- distributed execution;
+- kernel programming.
+
+A new domain should normally start from the problem it solves and a minimal mental model. Advanced options, metrics, or configuration should be introduced when a concrete question requires them rather than all at once.
+
+Tools and metrics should be problem-driven. A large catalog is less useful than a diagnostic path from question to the next relevant view or metric.
+
+## 9. Evidence-driven learning
+
+A successful implementation should not be accepted only because it runs or because the final loss decreases.
+
+Whenever practical, design evidence that isolates the mechanism being learned:
+
+- hand-computable examples;
+- independent semantic Oracles;
+- property tests;
+- boundary cases;
+- autograd/reference comparisons;
+- controlled faults;
+- controlled comparisons with a written hypothesis;
+- explicit evidence boundaries describing what a measurement cannot prove.
+
+Phase 1's independent support/attention References, manual-backward comparisons, CUDA Event timing, and Profiler attribution are important positive examples.
+
+Failure diagnosis is part of the learning objective. The learner should understand how to separate semantic failure, contract failure, gradient/ownership failure, state failure, data failure, and performance/execution failure.
+
+## 10. Scope and maturity management
+
+Course content should distinguish among:
+
+- core concepts that must be mastered;
+- core implementation work that must be completed;
+- concepts that should be understood but need not be implemented yet;
+- useful enrichment or transfer exercises;
+- explicitly deferred production concerns.
+
+Do not let optional maturity work become an accidental blocker for the core phase.
+
+Likewise, do not remove important engineering/performance context merely to make a course feel simpler. Instead, explain its role and assign the appropriate depth for the current phase.
+
+Phase 1 demonstrated the value of keeping transparent References frozen even when they are slow, while deferring vectorization/fusion/kernel work to later phases.
+
+## 11. Phase 1 retrospective baseline
+
+### What worked well
+
+- The large route `support -> semantic Oracle -> gathered execution -> backward -> GPU evidence` was strong.
+- C01-C03 were generally smooth and logically progressive.
+- Independent Oracles and narrow tests built confidence before optimization.
+- Learner-first reasoning was useful when the implementation search space was manageable.
+- C04's mathematics-to-code correspondence was valuable when progressed incrementally.
+- Shape ledgers and semantic naming helped restore context after breaks.
+- CUDA Event and Profiler ultimately established a useful separation between latency measurement and execution attribution.
+- Frozen References prevented premature optimization from destroying semantic Oracles.
+
+### What created friction
+
+- C04 became substantially harder than C01-C03 because mathematical backward and concrete tensor/code implementation had to be aligned carefully.
+- The learner did not primarily struggle because the backward formula was impossible; the difficulty was controlling the step-by-step mathematics-to-code correspondence.
+- C05 theory/ledger work was relatively smooth, but Profiler introduced an entire unfamiliar domain at once. Parameters, APIs, tables, and trace analysis significantly increased the entry barrier.
+- The learner can sometimes explain the intended algorithm while being unable to write any code from a blank page because required PyTorch implementation knowledge is missing.
+- Fine-grained helper/API work can obscure the whole design when it becomes the visible structure of the lesson.
+- Important code comments written in the learner's own language materially improve understanding and future recovery.
+
+## 12. How to use this profile
+
+Before designing or revising a phase/chapter, review the curriculum across multiple dimensions rather than applying one rule mechanically.
+
+Useful review questions include:
+
+- Is the technical content complete enough for the phase objective?
+- Are prerequisites and chapter order natural?
+- Is the explanation path simple and direct?
+- Does difficulty rise reasonably across concept, implementation, and tooling dimensions?
+- Is the whole-system position visible?
+- Is implementation support appropriate for current coding fluency?
+- Are new APIs distinguished from new domains?
+- Can the learner build the math-to-code mapping rather than only copy it?
+- Will comments and notes allow the code to be understood again later?
+- Does every important mechanism have evidence that actually isolates it?
+- Are failure modes taught where useful?
+- Are optional, transfer, and production concerns correctly scoped?
+- Does the course leave reusable reasoning patterns beyond the specific algorithm?
+
+## 13. Living-document policy
+
+This profile should evolve after every major learning phase.
+
+New observations should be classified as one of:
+
+- **stable preference** — repeated across phases and likely reusable;
+- **current-skill constraint** — important now but expected to diminish with practice;
+- **successful pattern** — worked well and should be reused where relevant;
+- **failure pattern** — created avoidable friction;
+- **open hypothesis** — plausible but not yet supported by enough learning experience.
+
+Do not convert a single successful or frustrating episode into a permanent hard rule without further evidence.
