@@ -7,13 +7,33 @@ name = "msa-lab"
 version = "0.2.0"
 description = "A learning-first, continuously evolving MiniMax Sparse Attention laboratory."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 license = {text = "MIT"}
 authors = [{name = "MSA Lab Learner"}]
-dependencies = ["torch>=2.5"]
+dependencies = ["torch==2.11.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["numpy==2.5.1", "pytest==9.1.1"]
+
+[tool.uv]
+constraint-dependencies = [
+    "cuda-bindings==12.9.4",
+    "cuda-pathfinder==1.2.2",
+    "filelock==3.29.0",
+    "fsspec==2026.4.0",
+    "packaging==26.2",
+    "pygments==2.20.0",
+    "setuptools==78.1.0",
+    "typing-extensions==4.15.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
 
 [project.scripts]
 msa-lab-train = "msa_lab.training.cli:main"

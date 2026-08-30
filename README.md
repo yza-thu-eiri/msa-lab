@@ -109,6 +109,12 @@ Phase 2 should extend this infrastructure rather than create a parallel training
 
 ## Start a local Phase 2 session
 
+For a new device or a clean environment, first follow:
+
+```text
+docs/course_context/WORKSPACE_BOOTSTRAP.md
+```
+
 From an existing checkout:
 
 ```bash
