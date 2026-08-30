@@ -8,12 +8,12 @@ hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
 active_chapter: none
 prepared_next_chapter: P2-C01
-current_checkpoint: Phase 2 course contract declared from frozen Phase 1
-status: phase2_ready_for_c01_activation
+current_checkpoint: Phase 2 V2.1 curriculum prepared from frozen Phase 1 retrospective
+status: phase2_v2_1_ready_for_c01_activation
 p1_gate: complete_and_frozen
 p2_c01: prepared_not_active
 branch_model: one_cumulative_branch_per_phase
-learning_mode: top_down_design_then_learner_first_implementation
+learning_mode: top_down_design_with_adaptive_implementation_support
 ```
 
 ## Branch model
@@ -23,42 +23,36 @@ main
 -> stable dense GQA baseline and promoted milestones
 
 learn/phase1
--> frozen cumulative Phase 1 learning line
+-> frozen cumulative Phase 1 line
 -> C01-C04 correctness References + C05 GPU evidence
 
 learn/phase2
--> cumulative Phase 2 learning line
--> learned-routing and training-semantics course
+-> cumulative Phase 2 learned-routing/training-semantics line
 ```
 
-Chapter progress is declared in this file. Completed milestones are recorded by immutable commits, not by creating chapter-named branches.
+Chapter progress is declared here. Completed milestones are recorded by commits, not chapter branches.
 
-## Transition contract
-
-Phase 2 was declared from the frozen Phase 1 HEAD through:
-
-```text
-docs/course_context/PATCH_GATE_P1_TO_P2-C01.md
-docs/learning/PHASE2_CODE_TASKS.md
-```
-
-The six core chapters are:
+## Phase 2 V2.1 route
 
 ```text
 P2-C01 Index Branch + causal BlockMax
 -> P2-C02 Top-k + current-local + canonical selection
 -> P2-C03 one-layer complete MSA forward + complexity
--> P2-C04 selected-support KL + gradient ownership
+-> FORWARD HALF CLOSED
+-> P2-C04 routing KL + gradient ownership
 -> P2-C05 warmup/sparse switch + exact resume
 -> P2-C06 tiny routing training + diagnostics + multi-layer promotion
 -> GATE-P2
+
+post-Gate optional:
+P2-C07 Dense -> MSA transfer / CPT
 ```
 
-`P2-C07` dense-to-MSA continued pretraining remains optional and is not a Gate P2 blocker.
+C07 is a transfer/application extension and is not a Gate blocker.
 
 ## Frozen Phase 1 inputs
 
-The following remain read-only correctness References unless the learner explicitly reopens Phase 1 for a retrospective correction:
+Read-only correctness References unless explicitly reopened:
 
 ```text
 src/msa_lab/contracts/support.py
@@ -67,71 +61,170 @@ src/msa_lab/reference/gathered_sparse.py
 src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
-Phase 1 performance evidence remains:
+Frozen performance evidence:
 
 ```text
 benchmarks/reference/benchmark_forward.py
 evidence/p1_c05_gpu_facts.md
 ```
 
-P1-C05 established that transparent gathered execution can reduce main attention FLOPs while remaining dominated by host-driven control flow, dynamic shapes, synchronization, indexing, and tiny kernels. Phase 2 therefore does not refactor the frozen References for speed and does not use their timing as production sparse-kernel evidence.
+Phase 2 must not refactor the frozen References for speed or use their timing as production sparse-kernel evidence.
+
+## Course-design baseline
+
+Long-term learner/course preferences:
+
+```text
+docs/course_context/LEARNER_CURRICULUM_PROFILE.md
+```
+
+Phase 2 implementation/API notes:
+
+```text
+docs/learning/PYTORCH_PHASE2_NOTES.md
+```
+
+Core coaching rule:
+
+```text
+learner-first != blank-page-first
+```
+
+Before insisting on independent implementation, distinguish concept, math-to-tensor mapping, PyTorch/API, codebase-integration, and new-domain blockers. Use the minimum useful bridge while keeping the learner responsible for the central reasoning.
 
 ## Immediate objective
 
-No Phase 2 chapter is active yet. `P2-C01` is prepared as the next learning block.
+No Phase 2 chapter is active. `P2-C01` is prepared as the next learning block.
 
-When the learner explicitly starts P2-C01:
+When the learner explicitly starts C01:
 
-1. begin on the webpage with the complete Index/BlockMax problem and data flow;
-2. establish shapes, causal/block semantics, retained outputs, and evidence boundary;
-3. then begin the first local transparent PyTorch Index/BlockMax Reference checkpoint;
-4. let the learner make the first meaningful implementation attempt before Codex reveals a full solution.
+1. begin on the webpage with why Index exists and what changes relative to Phase 1;
+2. establish the C01 slice of the complete MSA flow;
+3. finalize one small Phase-wide teaching fixture for C01-C04 where practical;
+4. establish Index shapes, causal token-score/BlockMax semantics, output/consumer, and evidence boundary;
+5. check implementation readiness: concept vs tensor decomposition vs API blocker;
+6. only then begin the first local transparent PyTorch Index/BlockMax Reference checkpoint.
 
-Do not begin P2-C02 or later work automatically after C01 planning.
+Do not activate or implement P2-C02 automatically.
 
 ## Phase 2 teaching contract
 
-Use `docs/learning/COACHING_PROTOCOL.md` plus the Phase 2 transition contract.
+Use together:
 
-In particular:
+```text
+docs/course_context/LEARNER_CURRICULUM_PROFILE.md
+docs/learning/COACHING_PROTOCOL.md
+docs/course_context/PATCH_GATE_P1_TO_P2-C01.md
+docs/learning/PHASE2_CODE_TASKS.md
+```
 
-- show the whole module before helper-function syntax;
-- checkpoints are cohesive modules/experiments, not tiny API steps;
-- reuse fluent Phase 1 concepts with short recall only;
-- keep `selection -> support -> execution` visible;
-- label new tensor semantic axes on first appearance;
-- show gradient source/owner/detach/destination before local backward formulas;
-- give unfamiliar PyTorch syntax only when first reused or when actually blocking;
-- state what each experiment can and cannot prove;
-- reconnect local work to the full MSA route before advancing.
+Key Phase 2 learning constraints:
+
+- keep the whole module visible before local code work;
+- explain what stays, what changes, and why the current chapter exists;
+- reuse fluent Phase 1 concepts rather than re-teaching them;
+- keep `selection -> support -> execution` visible when routing changes;
+- support mathematics-to-tensor-to-code correspondence incrementally;
+- teach missing APIs directly when semantics are already understood;
+- use a short ramp for genuinely new engineering/tool domains;
+- allow learner-written semantic comments as a learning/recovery artifact;
+- use problem-driven metrics/tools rather than front-loading catalogs;
+- state what evidence can and cannot prove.
+
+## Phase 2 structural checkpoints
+
+### After C03
+
+Explicitly mark:
+
+```text
+FORWARD HALF CLOSED
+X -> Index -> Selection -> Main -> O/LSE
+```
+
+The next half asks how the router learns and when it controls Main.
+
+### C04
+
+Progress internally:
+
+```text
+why routing supervision
+-> teacher/student
+-> KL + reduction/lambda
+-> full-support transfer
+-> detach/ownership
+-> gradient probes
+```
+
+### C05
+
+Treat checkpoint/resume as a new engineering domain:
+
+```text
+warmup intuition
+-> minimal state machine
+-> inspect existing resume infrastructure
+-> add Phase 2 state
+-> exact resume evidence
+```
+
+### C06
+
+Use progressive diagnostics:
+
+```text
+task/oracle
+-> tiny overfit
+-> short single-layer training
+-> minimal metric spine
+-> deeper diagnostics only as needed
+-> one fault
+-> one controlled comparison
+-> multi-layer promotion
+```
+
+## Gate P2 additions
+
+Besides the core routing/training evidence, Gate P2 should include:
+
+- explicit KL reduction/lambda/support-mode contract;
+- compact experiment manifest with config/seed/mode/checkpoint/key metrics;
+- lightweight paper/official-public-code shadow for BlockMax -> Top-k -> sparse/canonical IDs;
+- no production-kernel performance claim.
+
+Optional real-text sanity and C07 transfer/CPT occur only after the core Gate when useful.
 
 ## Current execution boundary
 
-Phase 2 is a transparent PyTorch learned-routing/training-semantics phase.
+Phase 2 remains transparent PyTorch learned-routing/training semantics.
 
-Do not begin unless a later phase explicitly unlocks them:
+Do not begin unless a later phase explicitly unlocks:
 
 - Triton/CUDA sparse attention kernels;
-- packed/CSR schedulers and reverse metadata;
-- custom autograd backend integration;
+- packed/CSR schedulers/reverse metadata;
+- custom autograd backend replacement;
 - online-softmax production tiling;
-- multi-CTA/hierarchical partial combine;
+- multi-CTA/hierarchical combine;
+- large-N/low-precision production benchmarking;
 - performance-driven rewrites of Phase 1 References.
 
-No new Python environment is required; repository commands continue through `.venv/bin/python` on the existing A4000 environment.
+No new Python environment is required; repository Python continues through `.venv/bin/python` on the existing A4000 environment.
 
-## Read by default on `learn/phase2`
+## Default read order
 
 1. `AGENTS.md`
 2. `docs/course_context/CURRENT_STATE.md`
 3. `docs/course_context/CONTEXT_ROUTING.md`
-4. `docs/learning/COACHING_PROTOCOL.md`
-5. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`
-6. `docs/learning/PHASE2_CODE_TASKS.md`
-7. the active chapter-specific task/source only after activation
+4. `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`
+5. `docs/learning/COACHING_PROTOCOL.md`
+6. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`
+7. `docs/learning/PHASE2_CODE_TASKS.md`
+8. `docs/learning/PYTORCH_PHASE2_NOTES.md` when API/implementation context is active
+9. active chapter-specific source/task only after activation
 
-Open Phase 1 source/tests only when the active Phase 2 checkpoint needs them as an Oracle or compatibility contract.
+Open Phase 1 implementation/tests only when the active Phase 2 checkpoint needs them as Oracle/compatibility evidence.
 
 ## State update rule
 
-Update this file only after the learner explicitly activates/completes a chapter, changes the branch/course contract, or reopens frozen Phase 1 work. A prepared chapter is not an active chapter.
+Update this file only after explicit chapter activation/completion, course-contract change, or reopening frozen Phase 1 work. A prepared chapter is not active.
