@@ -3,149 +3,135 @@
 ```yaml
 project: MiniMax Sparse Attention reproduction and learning
 repository: yza-thu-eiri/msa-lab
-branch: learn/phase1
+branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
-active_phase: P1
+active_phase: P2
 active_chapter: none
-prepared_next_chapter: none
-current_checkpoint: P1-C05 frozen GPU facts and evidence
-status: phase1_complete_frozen_ready_for_phase2_design
-c01_gate: confirmed_and_frozen
-c02_gate: confirmed_and_frozen
-c03_gate: confirmed_and_frozen
-c04_gate: confirmed_and_frozen
-c05_gate: confirmed_and_frozen
-c04_web_theory: complete
+prepared_next_chapter: P2-C01
+current_checkpoint: Phase 2 course contract declared from frozen Phase 1
+status: phase2_ready_for_c01_activation
+p1_gate: complete_and_frozen
+p2_c01: prepared_not_active
 branch_model: one_cumulative_branch_per_phase
-learning_mode: learner_first_attempt_then_incremental_review
+learning_mode: top_down_design_then_learner_first_implementation
 ```
 
 ## Branch model
 
-`learn/phase1` is the only active Phase 1 development line. Chapter changes do
-not create new branches. This file records the active chapter and checkpoint;
-immutable commits record completed milestones.
+```text
+main
+-> stable dense GQA baseline and promoted milestones
 
-Legacy chapter-named branches are historical only and must not receive new work.
+learn/phase1
+-> frozen cumulative Phase 1 learning line
+-> C01-C04 correctness References + C05 GPU evidence
 
-## Frozen correctness baseline
+learn/phase2
+-> cumulative Phase 2 learning line
+-> learned-routing and training-semantics course
+```
 
-P1-C01 through P1-C04 are complete and frozen as the transparent correctness
-baseline:
+Chapter progress is declared in this file. Completed milestones are recorded by immutable commits, not by creating chapter-named branches.
 
-- P1-C01 defines valid raw selected-block metadata and exact effective causal token support;
-- P1-C02 provides the masked-dense GQA semantic Oracle;
-- P1-C03 provides the selected-only gathered sparse forward Reference;
-- P1-C04 provides the fixed-selection gathered sparse GQA manual backward,
-  including output, softmax, optional LSE, scaled-score, and scatter-add paths.
+## Transition contract
 
-These files remain intentionally simple mathematical/debugging References. Do
-not refactor them merely to remove Python loops, shorten the code, vectorize the
-execution, or introduce production mechanisms. Later chapters should compare
-against them rather than silently replace their role.
-
-A retrospective edit to C01-C04 requires explicit learner authorization and
-fresh regression evidence.
-
-## Confirmed P1-C04 evidence
-
-Fresh learner-local evidence previously confirmed:
-
-- 2 focused debugger cases;
-- 7 C04 acceptance cases;
-- 43 C01-C03 upstream acceptance cases;
-- full-source compileall;
-- 14 dense baseline tests.
-
-The learner's local checkout and fresh command output remain authoritative.
-Repository state commits do not substitute for local execution evidence.
-
-## P1-C04 frozen implementation
+Phase 2 was declared from the frozen Phase 1 HEAD through:
 
 ```text
+docs/course_context/PATCH_GATE_P1_TO_P2-C01.md
+docs/learning/PHASE2_CODE_TASKS.md
+```
+
+The six core chapters are:
+
+```text
+P2-C01 Index Branch + causal BlockMax
+-> P2-C02 Top-k + current-local + canonical selection
+-> P2-C03 one-layer complete MSA forward + complexity
+-> P2-C04 selected-support KL + gradient ownership
+-> P2-C05 warmup/sparse switch + exact resume
+-> P2-C06 tiny routing training + diagnostics + multi-layer promotion
+-> GATE-P2
+```
+
+`P2-C07` dense-to-MSA continued pretraining remains optional and is not a Gate P2 blocker.
+
+## Frozen Phase 1 inputs
+
+The following remain read-only correctness References unless the learner explicitly reopens Phase 1 for a retrospective correction:
+
+```text
+src/msa_lab/contracts/support.py
+src/msa_lab/reference/masked_dense.py
+src/msa_lab/reference/gathered_sparse.py
 src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
-The implementation is a transparent Python-loop manual backward for fixed
-selection. Selection metadata remains non-differentiable, and the implementation
-does not call autograd internally.
-
-Supporting frozen learning surfaces:
-
-```text
-docs/learning/P1_C04_NUMERICS_GRADIENTS_TASK.md
-docs/learning/PYTORCH_PHASE1_NOTES.md
-learning_debug/phase1/test_p1_c04_debug_cases.py
-learning_tasks/phase1/test_p1_c04_numerics_gradients.py
-learning_transfer/phase1/test_p1_c04_low_precision_transfer.py
-```
-
-## Completed P1-C04 checkpoints
-
-1. C04-A — complete: contract, grouped layouts, support, selected forward replay;
-2. C04-B — complete: output aggregation backward;
-3. C04-C — complete: softmax plus optional LSE backward;
-4. C04-D — complete: scaled score backward;
-5. C04-E — complete: original-token scatter-add and gradient return;
-6. C04-F — core evidence complete: float64/autograd, float32 semantics, boundary,
-   upstream regression, compileall, and dense baseline.
-
-Optional low-precision transfer remains deferred and is not part of the frozen
-C04 core gate.
-
-## Frozen P1-C05 evidence
-
-P1-C05 completed the first evidence-backed comparison of the three frozen
-forward callables. Its learner-owned harness and concise evidence record are:
+Phase 1 performance evidence remains:
 
 ```text
 benchmarks/reference/benchmark_forward.py
 evidence/p1_c05_gpu_facts.md
 ```
 
-The gate established smoke correctness, CUDA Event timing, controlled Ksel
-support/latency scans, theoretical main-FLOPs accounting, and PyTorch
-Profiler/Perfetto cost attribution. The evidence describes the current
-transparent References and does not claim production sparse-kernel speedup.
+P1-C05 established that transparent gathered execution can reduce main attention FLOPs while remaining dominated by host-driven control flow, dynamic shapes, synchronization, indexing, and tiny kernels. Phase 2 therefore does not refactor the frozen References for speed and does not use their timing as production sparse-kernel evidence.
 
 ## Immediate objective
 
-Phase 1 is complete and frozen. No chapter or Phase 2 implementation is active
-at this exact state. The next action is to design and explicitly activate a
-Phase 2 contract before implementing a higher-maturity execution strategy.
+No Phase 2 chapter is active yet. `P2-C01` is prepared as the next learning block.
 
-Until then:
+When the learner explicitly starts P2-C01:
 
-- treat C01-C04 as read-only correctness References;
-- treat the C05 harness and evidence as the frozen Phase 1 performance baseline;
-- use `docs/learning/PYTORCH_PHASE1_NOTES.md` for retrospective API review;
-- do not begin a vectorized surrogate, scheduler, or production kernel.
+1. begin on the webpage with the complete Index/BlockMax problem and data flow;
+2. establish shapes, causal/block semantics, retained outputs, and evidence boundary;
+3. then begin the first local transparent PyTorch Index/BlockMax Reference checkpoint;
+4. let the learner make the first meaningful implementation attempt before Codex reveals a full solution.
 
-## Read by default after the Phase 1 freeze
+Do not begin P2-C02 or later work automatically after C01 planning.
+
+## Phase 2 teaching contract
+
+Use `docs/learning/COACHING_PROTOCOL.md` plus the Phase 2 transition contract.
+
+In particular:
+
+- show the whole module before helper-function syntax;
+- checkpoints are cohesive modules/experiments, not tiny API steps;
+- reuse fluent Phase 1 concepts with short recall only;
+- keep `selection -> support -> execution` visible;
+- label new tensor semantic axes on first appearance;
+- show gradient source/owner/detach/destination before local backward formulas;
+- give unfamiliar PyTorch syntax only when first reused or when actually blocking;
+- state what each experiment can and cannot prove;
+- reconnect local work to the full MSA route before advancing.
+
+## Current execution boundary
+
+Phase 2 is a transparent PyTorch learned-routing/training-semantics phase.
+
+Do not begin unless a later phase explicitly unlocks them:
+
+- Triton/CUDA sparse attention kernels;
+- packed/CSR schedulers and reverse metadata;
+- custom autograd backend integration;
+- online-softmax production tiling;
+- multi-CTA/hierarchical partial combine;
+- performance-driven rewrites of Phase 1 References.
+
+No new Python environment is required; repository commands continue through `.venv/bin/python` on the existing A4000 environment.
+
+## Read by default on `learn/phase2`
 
 1. `AGENTS.md`
 2. `docs/course_context/CURRENT_STATE.md`
 3. `docs/course_context/CONTEXT_ROUTING.md`
-4. `docs/learning/PHASE1_CODE_TASKS.md`
-5. `docs/course_context/P1_C05_FREEZE.md`
+4. `docs/learning/COACHING_PROTOCOL.md`
+5. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`
+6. `docs/learning/PHASE2_CODE_TASKS.md`
+7. the active chapter-specific task/source only after activation
 
-Open C01-C04 source/task files only for retrospective review or when the next
-chapter explicitly requires them as baseline evidence.
-
-## Current exclusions
-
-Until Phase 2 is explicitly designed and activated, do not implement gradients
-with respect to selection metadata, custom
-`torch.autograd.Function`, padded/vectorized surrogates, packed/CSR scheduling,
-reverse metadata, Triton/CUDA kernels, online-softmax kernels, multi-CTA partial
-combine, hierarchical combine, optimizer integration, or end-to-end sparse
-training.
-
-The C01 contract rejects duplicate raw block IDs and C03 canonicalizes effective
-support. P1-C04 does not create a duplicate-slot execution contract.
+Open Phase 1 source/tests only when the active Phase 2 checkpoint needs them as an Oracle or compatibility contract.
 
 ## State update rule
 
-Update this file again only when the learner explicitly activates a Phase 2
-contract or explicitly reopens a frozen Phase 1 baseline for retrospective
-correction. Do not infer Phase 2 branch policy from the completed Phase 1 line.
+Update this file only after the learner explicitly activates/completes a chapter, changes the branch/course contract, or reopens frozen Phase 1 work. A prepared chapter is not an active chapter.
