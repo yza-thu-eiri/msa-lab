@@ -219,11 +219,11 @@ No new Python environment is required; repository Python continues through `.ven
 4. `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`
 5. `docs/learning/COACHING_PROTOCOL.md`
 6. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`
-7. `docs/learning/PHASE2_CODE_TASKS.md`
+7. Phase overview + prepared/active chapter section in `docs/learning/PHASE2_CODE_TASKS.md`
 8. `docs/learning/PYTORCH_PHASE2_NOTES.md` when API/implementation context is active
 9. active chapter-specific source/task only after activation
 
-Open Phase 1 implementation/tests only when the active Phase 2 checkpoint needs them as Oracle/compatibility evidence.
+Do not preload inactive chapter detail. Open Phase 1 implementation/tests only when the active Phase 2 checkpoint needs them as Oracle/compatibility evidence.
 
 ## State update rule
 
