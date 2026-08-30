@@ -50,6 +50,7 @@
   - Ran compileall successfully and passed the stable pytest suite (14/14).
   - Committed the reproducible workspace bundle as `4f9a81a` and pushed it to `origin/learn/phase2`.
   - Deleted the fully merged local `learn/p1-c01-c02` and `learn/p1-c03-c04` branches; remote archival refs were not changed.
+  - Performed a fresh remote clone smoke test and confirmed the branch/state, repository skills, planning memory, lockfile, and locked environment installation plan all restore correctly.
 
 ---
 

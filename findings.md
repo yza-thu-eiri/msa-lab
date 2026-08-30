@@ -27,6 +27,7 @@
 - Both vendored skill packages passed dependency-free structural validation; planning shell scripts passed syntax checks and an isolated initialization smoke test.
 - Repository compileall exited successfully and the stable suite passed all 14 tests without rerunning benchmark or Profiler workloads.
 - Artifact commit `4f9a81a` was published to `origin/learn/phase2`; fully merged local branches `learn/p1-c01-c02` and `learn/p1-c03-c04` were removed while their remote archives were left intact.
+- A fresh clone from `origin/learn/phase2` recovered the declared branch/state, both repository skills, all three planning files, and the lockfile; `uv sync --extra dev --locked --dry-run` resolved the expected Python 3.12.13 / 36-package environment including `torch==2.11.0+cu128`.
 
 ### Decisions
 
