@@ -42,7 +42,7 @@ Read in this order:
 3. `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`;
 4. `docs/learning/COACHING_PROTOCOL.md`;
 5. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`;
-6. `docs/learning/PHASE2_CODE_TASKS.md`;
+6. in `docs/learning/PHASE2_CODE_TASKS.md`, read the Phase overview plus only the prepared/active chapter section rather than preloading all future chapter detail;
 7. `docs/learning/PYTORCH_PHASE2_NOTES.md` when an API/implementation question is active;
 8. only the active chapter-specific source/task after activation;
 9. frozen Phase 1 contracts only when the active checkpoint needs them.
