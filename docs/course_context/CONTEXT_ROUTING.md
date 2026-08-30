@@ -2,136 +2,187 @@
 
 ## Goal
 
-Give VS Code Codex enough context to respect the complete frozen Phase 1
-baseline without flooding the session with Phase 2 scheduling or production
-kernel material before a new contract is explicitly activated.
+Give VS Code Codex enough context to coach the active Phase 2 learned-routing course without flooding the learner with future kernels, hidden acceptance answers, or inactive chapters.
 
 ## Branch routing comes first
 
 ```text
 main
-→ stable dense GQA baseline
-→ no active Phase 1 checkpoint
+-> stable dense GQA baseline
 
 learn/phase1
-→ single cumulative Phase 1 learning line
-→ C01-C04 frozen correctness References
-→ C05 frozen GPU facts, benchmark, and profiling evidence
-→ Phase 1 complete; no chapter active
+-> frozen Phase 1 line
+-> C01-C04 correctness References
+-> C05 GPU benchmark/profiler evidence
+
+learn/phase2
+-> cumulative Phase 2 learning line
+-> P2-C01 prepared, not active until learner explicitly starts it
 ```
 
-Chapter progress is declared in `CURRENT_STATE.md`, not encoded in additional
-chapter branches. Legacy chapter-named branches are historical only.
-
-Before using branch-specific documents:
+Before branch-specific work:
 
 ```bash
 git branch --show-current
 ```
 
-On `learn/phase1`, the result must match `CURRENT_STATE.md`. A mismatch is a hard
-stop; report it instead of switching branches automatically.
+The result must match `docs/course_context/CURRENT_STATE.md`. A mismatch is a hard stop; report it instead of switching branches automatically.
 
-## Context layers after the Phase 1 freeze
-
-### Authoritative course state
-
-- `docs/course_context/CURRENT_STATE.md`;
-- `docs/course_context/P1_C05_FREEZE.md`;
-- `docs/learning/PHASE1_CODE_TASKS.md`;
-- `docs/learning/COACHING_PROTOCOL.md`.
-
-### Frozen correctness baseline
-
-- `src/msa_lab/contracts/support.py` — C01 raw metadata and effective causal support;
-- `src/msa_lab/reference/masked_dense.py` — C02 semantic Oracle;
-- `src/msa_lab/reference/gathered_sparse.py` — C03 selected-only forward Reference;
-- `src/msa_lab/reference/gathered_sparse_backward.py` — C04 manual fixed-selection backward.
-
-These files are read-only by default. Do not redesign or refactor them for
-style, vectorization, benchmarking, or performance.
-
-### Frozen C05 evidence
-
-- `benchmarks/reference/benchmark_forward.py` — learner-owned forward harness;
-- `evidence/p1_c05_gpu_facts.md` — concise benchmark/profiler conclusions;
-- `evidence/profiler_tables/minimal_self_time_tables.txt` — minimal raw tables;
-- `evidence/profiler_traces/README.md` — local trace reproduction boundary.
-
-Large Chrome trace JSON files remain local and ignored. They explain execution
-structure but do not replace CUDA Event latency evidence.
-
-### Retrospective learning support
-
-- `docs/learning/PYTORCH_PHASE1_NOTES.md`;
-- completed C01-C04 task cards;
-- focused debugger drivers and acceptance tests for a recalled property;
-- the C05 harness and evidence when reviewing GPU facts or Profiler concepts.
-
-### Cold context until Phase 2 activation
-
-Vectorized/padded surrogates, packed/CSR schedulers, reverse metadata, custom
-autograd integration, Triton/CUDA kernels, online softmax, partial combine,
-hierarchical combine, optimizer integration, and end-to-end sparse training
-remain outside routine context until a Phase 2 contract explicitly unlocks them.
-
-## Read order in the frozen handoff state
+## Default read order on `learn/phase2`
 
 ```text
 branch check
-→ AGENTS.md
-→ CURRENT_STATE.md
-→ CONTEXT_ROUTING.md
-→ COACHING_PROTOCOL.md
-→ PHASE1_CODE_TASKS.md
-→ P1_C05_FREEZE.md
+-> AGENTS.md
+-> CURRENT_STATE.md
+-> CONTEXT_ROUTING.md
+-> COACHING_PROTOCOL.md
+-> PATCH_GATE_P1_TO_P2-C01.md
+-> PHASE2_CODE_TASKS.md
+-> active chapter-specific source/task only after activation
 ```
 
-Open frozen source only when:
+Do not preload all future implementation details merely because the Phase 2 practice board describes the full route.
 
-- the learner asks for retrospective review;
-- a specific property must be recalled;
-- a future active contract explicitly uses one as Oracle evidence.
+## Context layers
+
+### Authoritative Phase 2 course state
+
+- `docs/course_context/CURRENT_STATE.md`;
+- `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`;
+- `docs/learning/PHASE2_CODE_TASKS.md`;
+- `docs/learning/COACHING_PROTOCOL.md`.
+
+### Frozen Phase 1 semantic Oracles
+
+Read only when the active Phase 2 task needs compatibility or diagnosis:
+
+- `src/msa_lab/contracts/support.py` — raw selection and effective causal support;
+- `src/msa_lab/reference/masked_dense.py` — semantic masked-dense Oracle;
+- `src/msa_lab/reference/gathered_sparse.py` — gathered fixed-support forward Reference;
+- `src/msa_lab/reference/gathered_sparse_backward.py` — fixed-support manual backward Reference.
+
+These are read-only by default. Do not refactor them to make Phase 2 integration shorter or faster.
+
+### Frozen Phase 1 performance evidence
+
+Use only when distinguishing Reference cost from future production execution:
+
+- `benchmarks/reference/benchmark_forward.py`;
+- `evidence/p1_c05_gpu_facts.md`;
+- profiler tables/traces if the learner explicitly revisits an execution question.
+
+C05 performance issues do not authorize a Phase 2 optimization project.
+
+## Phase 2 chapter routing
+
+### Before P2-C01 activation
+
+Allowed:
+
+- explain the complete Phase 2 route;
+- review the transition/course contract;
+- discuss P2-C01 theory/top-level design when the learner says to start;
+- prepare empty learner-owned scaffolds only after the C01 design is agreed.
+
+Do not implement Index/BlockMax before activation.
+
+### P2-C01 active
+
+Context:
+
+- C01 section of `PHASE2_CODE_TASKS.md`;
+- frozen GQA/support notation only as needed;
+- learner-owned Index/BlockMax source and narrow C01 fixture.
+
+Cold context:
+
+- Top-k implementation details;
+- KL;
+- warmup/resume;
+- tiny training;
+- production kernels.
+
+### P2-C02 active
+
+Add only selection/canonicalization contracts and Phase 1 support compatibility. Keep KL/training cold.
+
+### P2-C03 active
+
+Add one-layer integration and complexity context. Fixed selection remains a control for isolating Index/selection/Main failures.
+
+### P2-C04 active
+
+Add selected-support teacher/student, LSE recall as needed, detach/ownership matrix, and gradient probes. Do not begin continuous training yet.
+
+### P2-C05 active
+
+Add the warmup/sparse state machine and existing seed checkpoint/resume infrastructure. Do not create a parallel checkpoint system.
+
+### P2-C06 active
+
+Add the synthetic routing task, routing metrics, controlled failure/comparison, and later multi-layer promotion. Only here should continuous tiny training become the main experiment.
+
+## Learner-retrospective routing rules
+
+The following Phase 1 concepts normally need only quick recall or direct reuse:
+
+- GQA `Hq/Hkv/G` mapping;
+- causal masking and key-axis softmax;
+- raw selection versus effective support;
+- masked-dense versus gathered execution;
+- basic FLOPs/bytes/arithmetic-intensity accounting;
+- CUDA Event latency and Reference-vs-production evidence boundaries.
+
+Keep these historically fragile boundaries visible:
+
+- selection versus support versus execution;
+- shape/layout/semantic-axis ownership;
+- gradient source and writeback ownership;
+- LSE as reconstruction/normalization state versus optional differentiable output;
+- mathematical GQA reuse versus physical materialization.
+
+When an unfamiliar API appears, give the smallest local example that unblocks the learner. Do not turn syntax into the chapter structure.
+
+## Test visibility
+
+Acceptance tests remain contracts, not default answer sheets.
+
+For a learner first attempt:
+
+1. read the course/chapter contract and agreed scaffold;
+2. let the learner implement without detailed acceptance assertions;
+3. run the narrow current diagnostic;
+4. inspect only the relevant assertion after an observed failure or explicit learner request.
+
+Never copy an independent Oracle into learner source merely to make a test pass.
+
+## Production boundary
+
+Keep these cold during core Phase 2 unless explicitly reopened for planning only:
+
+- vectorized/padded performance surrogates;
+- Triton/CUDA kernels;
+- packed/CSR work scheduling;
+- reverse metadata;
+- custom autograd integration;
+- online-softmax kernel tiling;
+- multi-CTA/hierarchical combine;
+- large-N/low-precision production benchmarking.
+
+Phase 2 must establish learned-routing and training semantics before Phase 3 replaces execution backends.
 
 ## Intent routing
 
 | User intent | Required context | Do not do automatically |
 |---|---|---|
-| Review C01-C04 | frozen source + relevant notes | refactor the baseline |
-| Review C05 | C05 harness + evidence + relevant trace | optimize frozen References |
-| Ask a PyTorch API question | exact line + relevant evidence | rewrite an implementation |
-| Retrospective bug correction | affected source + acceptance evidence | edit without explicit reopen authorization |
-| Plan Phase 2 | current freeze + new top-level contract | start implementation before activation |
-| Complete Phase 1 freeze | freeze record + state sync | push or begin Phase 2 automatically |
+| Review Phase 1 fact | affected frozen Reference/evidence | edit frozen Phase 1 source |
+| Review Phase 2 plan | transition + practice board | activate a chapter |
+| Start P2-C01 | whole C01 data flow + C01 contract | jump directly to helper code |
+| Review learner attempt | active source + narrow observed failure | reveal all future tests/answers |
+| Ask syntax/API question | exact local line/shape | reteach unrelated PyTorch basics |
+| Discuss performance | C05 evidence + current execution boundary | start Triton/CUDA work |
+| Complete a chapter | observed evidence + current task exit | activate the next chapter automatically |
 
-## Frozen baseline authorization policy
+## Transition rule
 
-The hard source-edit rule in `AGENTS.md` applies.
-
-A request to review, explain, inspect tests, synchronize state, or prepare a
-future phase does not authorize edits to the frozen C01-C04 source files or the
-C05 learner-owned harness.
-
-A frozen baseline may be edited only when the learner explicitly requests a
-retrospective correction or explicitly reopens it. Any such change must be
-followed by fresh regression evidence appropriate to the affected contract.
-
-## Historical Phase 1 gate
-
-The Phase 1 gate was established by learner-local evidence that:
-
-1. C01-C04 acceptance and debugger cases remained green;
-2. masked-dense and gathered forward References remained numerically equivalent;
-3. C04 manual `dQ/dK/dV` remained validated against autograd and semantic Oracles;
-4. C05 smoke, CUDA Event timing, Ksel support ledger, and Profiler paths ran;
-5. theoretical FLOPs, Reference latency, and production-kernel performance were
-   kept as distinct claims;
-6. full compile and stable dense tests passed;
-7. frozen C01-C04 blob hashes remained unchanged.
-
-## Next transition rule
-
-No next chapter is prepared. When the learner explicitly requests Phase 2,
-design the top-level contract and declare its branch policy before editing
-state or implementation files. Do not infer that Phase 2 should continue on
-`learn/phase1`.
+`P2-C01` is only prepared. When the learner explicitly starts it, update `CURRENT_STATE.md` to mark it active before learner-owned Phase 2 implementation begins. After each chapter gate, propose the exact next state and wait for learner confirmation before advancing.
