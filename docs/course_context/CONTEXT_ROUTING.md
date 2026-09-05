@@ -18,7 +18,8 @@ learn/phase1
 learn/phase2
 -> cumulative Phase 2 learning line
 -> Phase 2 V2.1 curriculum prepared
--> P2-C01 prepared, not active until explicitly started
+-> P2-C01 execution package prepared
+-> P2-C01 not active until explicitly started
 ```
 
 Before branch-specific work run `git branch --show-current`. It must match `CURRENT_STATE.md`; mismatch is a hard stop.
@@ -35,7 +36,7 @@ branch check
 -> PATCH_GATE_P1_TO_P2-C01.md
 -> PHASE2_CODE_TASKS.md: Phase overview + prepared/active chapter section only
 -> PYTORCH_PHASE2_NOTES.md only when API/implementation context is useful
--> active chapter-specific source/task only after activation
+-> active chapter-specific task/source only after activation
 ```
 
 The complete Phase 2 board remains the authoritative roadmap, but do not preload all future chapter detail into an active coding session.
@@ -49,6 +50,15 @@ The complete Phase 2 board remains the authoritative roadmap, but do not preload
 - `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`;
 - Phase overview + prepared/active section of `docs/learning/PHASE2_CODE_TASKS.md`;
 - `docs/learning/COACHING_PROTOCOL.md`.
+
+### Phase 1 handoff
+
+Use when the learner needs a compact reminder of the frozen technical baseline:
+
+- `docs/course_context/PHASE1_SUMMARY.md` — technical handoff;
+- `docs/course_context/PHASE1_LEARNING_RETROSPECTIVE.md` — learner/pacing retrospective.
+
+Do not substitute the retrospective for technical contracts or vice versa.
 
 ### API/implementation learning notes
 
@@ -100,24 +110,52 @@ C07 is not visually or semantically part of the core Gate route.
 
 ### Before P2-C01 activation
 
+Prepared local package exists:
+
+```text
+docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md
+learning_tasks/phase2/test_p2_c01_index_blockmax.py
+learning_debug/phase2/test_p2_c01_debug_cases.py
+```
+
+No learner-owned `src/msa_lab/reference/index_blockmax.py` exists yet by design.
+
 Allowed:
 
 - review Phase 2 design;
 - explain C01 theory/top-level design after the learner explicitly starts;
 - agree on the teaching fixture and implementation boundary;
-- prepare an empty scaffold only after design agreement and activation.
+- read the C01 task card after explicit start;
+- prepare the minimal learner scaffold only after design agreement and activation.
 
-Do not implement Index/BlockMax while C01 is merely prepared.
+Do not run the prepared C01 acceptance/debug files before the scaffold exists. Do not implement Index/BlockMax while C01 is merely prepared.
 
 ### P2-C01 active — Index / BlockMax
 
-Context:
+Read:
 
+- C01 section of `PHASE2_CODE_TASKS.md`;
+- `docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md`;
 - the Phase-wide teaching fixture;
-- Index shapes/score/causal BlockMax;
-- minimal PyTorch operations required for the learner's implementation.
+- only the narrow debugger needed for the current checkpoint;
+- detailed acceptance assertions only after an observed failure or explicit learner request.
 
-Treat `stopgrad(x_attn)` as a final-interface fact; defer its full ownership rationale to C04.
+Planned learner source:
+
+```text
+src/msa_lab/reference/index_blockmax.py
+```
+
+Prepared public mathematical interface:
+
+```text
+q_idx [B,N,Hkv,didx]
+k_idx [B,N,1,didx]
+-> causal token score / BlockMax
+-> Midx [B,N,Hkv,Nb]
+```
+
+Treat `stopgrad(x_attn)` and projection ownership as final-interface facts; the first C01 Reference isolates the Qidx/Kidx -> Midx mathematical scoring problem. C03 owns model-level integration, and C04 owns detach/gradient evidence.
 
 Cold:
 
@@ -254,8 +292,9 @@ Keep cold during core Phase 2 unless explicitly reopened for planning:
 
 | User intent | Required context | Do not do automatically |
 |---|---|---|
+| Review Phase 1 result | `PHASE1_SUMMARY` + affected frozen evidence | reopen/edit P1 |
 | Review Phase 2 plan | transition + practice-board overview + learner profile | activate a chapter |
-| Start P2-C01 | C01 flow + teaching fixture + implementation readiness | jump to helper code |
+| Start P2-C01 | C01 flow + task card + teaching fixture + implementation readiness | jump to helper code |
 | API question | local tensor/line + Phase 2 notes | re-teach unrelated theory |
 | Cannot start implementation | determine blocker type | insist on blank-page attempt |
 | Review learner attempt | active source + narrow failure | reveal all tests/future answers |
