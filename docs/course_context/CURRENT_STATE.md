@@ -8,7 +8,7 @@ hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
 active_chapter: none
 prepared_next_chapter: P2-C01
-current_checkpoint: Phase 2 V2.1 curriculum prepared from frozen Phase 1 retrospective
+current_checkpoint: Phase 2 V2.1 curriculum and P2-C01 execution package prepared
 status: phase2_v2_1_ready_for_c01_activation
 p1_gate: complete_and_frozen
 p2_c01: prepared_not_active
@@ -68,6 +68,12 @@ benchmarks/reference/benchmark_forward.py
 evidence/p1_c05_gpu_facts.md
 ```
 
+Compact Phase 1 handoff:
+
+```text
+docs/course_context/PHASE1_SUMMARY.md
+```
+
 Phase 2 must not refactor the frozen References for speed or use their timing as production sparse-kernel evidence.
 
 ## Course-design baseline
@@ -92,6 +98,26 @@ learner-first != blank-page-first
 
 Before insisting on independent implementation, distinguish concept, math-to-tensor mapping, PyTorch/API, codebase-integration, and new-domain blockers. Use the minimum useful bridge while keeping the learner responsible for the central reasoning.
 
+## P2-C01 prepared execution package
+
+The first chapter now has its local exercise package prepared, but **no learner-owned Phase 2 source has been created or implemented yet**.
+
+Prepared task/evidence:
+
+```text
+docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md
+learning_tasks/phase2/test_p2_c01_index_blockmax.py
+learning_debug/phase2/test_p2_c01_debug_cases.py
+```
+
+Planned learner-owned source after explicit activation and webpage design agreement:
+
+```text
+src/msa_lab/reference/index_blockmax.py
+```
+
+The prepared acceptance/debug files import that future source and therefore are not meant to run before the C01 scaffold exists. Stable root `pytest` remains unaffected because repository `testpaths` points to `tests/`.
+
 ## Immediate objective
 
 No Phase 2 chapter is active. `P2-C01` is prepared as the next learning block.
@@ -102,8 +128,9 @@ When the learner explicitly starts C01:
 2. establish the C01 slice of the complete MSA flow;
 3. finalize one small Phase-wide teaching fixture for C01-C04 where practical;
 4. establish Index shapes, causal token-score/BlockMax semantics, output/consumer, and evidence boundary;
-5. check implementation readiness: concept vs tensor decomposition vs API blocker;
-6. only then begin the first local transparent PyTorch Index/BlockMax Reference checkpoint.
+5. read the C01 task card and check implementation readiness: concept vs tensor decomposition vs API blocker;
+6. only then create the minimal learner scaffold for `src/msa_lab/reference/index_blockmax.py` and begin the transparent Reference checkpoint;
+7. use the prepared debugger first, then the acceptance contract.
 
 Do not activate or implement P2-C02 automatically.
 
@@ -221,9 +248,10 @@ No new Python environment is required; repository Python continues through `.ven
 6. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`
 7. Phase overview + prepared/active chapter section in `docs/learning/PHASE2_CODE_TASKS.md`
 8. `docs/learning/PYTORCH_PHASE2_NOTES.md` when API/implementation context is active
-9. active chapter-specific source/task only after activation
+9. `docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md` only when C01 has been explicitly started / activated
+10. active learner source plus narrow debugger/acceptance evidence only after activation
 
-Do not preload inactive chapter detail. Open Phase 1 implementation/tests only when the active Phase 2 checkpoint needs them as Oracle/compatibility evidence.
+Do not preload inactive chapter detail or detailed acceptance assertions. Open Phase 1 implementation/tests only when the active Phase 2 checkpoint needs them as Oracle/compatibility evidence.
 
 ## State update rule
 
