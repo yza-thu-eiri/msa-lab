@@ -43,18 +43,21 @@ def select_topk_blocks(
     """
 
     # ============================================================
-    # Public contract
+    # Minimal contract boundary
     # ============================================================
 
+    # 这是课程内部 transparent Reference。midx 来自已完成的 P2-C01，因此默认
+    # 信任其基础 tensor contract，不重复写 dtype/device/rank/每维正数等 defensive
+    # validation。这里只检查会直接改变 selection 数学语义的参数/geometry：
+    #
     # TODO（learner-owned）：
-    # - midx 必须是浮点 torch.Tensor；
-    # - rank 必须为 4，对应 [B,N,Hkv,Nb]；
-    # - B/N/Hkv/Nb 都必须为正；
-    # - block_size 必须是真正的正整数，不能是 bool；
-    # - k 必须是真正的正整数，不能是 bool；
-    # - Nb 必须等于 ceil(N / block_size)；
-    # - 当前 Reference 约束 1 <= k <= Nb；
-    # - 明确是否拒绝输入 NaN / +inf，避免和本章内部 ranking sentinel 混淆。
+    # - block_size > 0；
+    # - 1 <= k <= Nb；
+    # - Nb == ceil(N / block_size)，避免独立传入的 block_size 与 C01 block
+    #   geometry 不一致，导致 current local block 静默算错。
+    #
+    # 如需增加其他 validator，先说明删掉它会导致什么具体的静默数学错误；
+    # 没有明确理由则不要增加。
 
     batch_size, sequence_length, num_kv_groups, num_blocks = midx.shape
 
