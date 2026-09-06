@@ -1,13 +1,8 @@
-# P2-C02 Design Preparation — Selection Contract
+# P2-C02 Design / Active Task — Selection Contract
 
 ## 状态边界
 
-P2-C02 已准备设计讨论，但**尚未激活**。本文件只固定输入、输出、必要不变量与
-下游边界；没有预先决定 public function、semantic intermediates、checkpoint、
-tests、debugger 或 scaffold。
-
-下一次开始时，coach 必须先让 learner 参与从输入到输出的步骤分解。双方确认
-设计后，才创建完整 learner scaffold。不得提前实现 Top-k。
+P2-C02 已由 learner 明确激活。输入、输出、必要不变量以及从输入到输出的 semantic decomposition 已由 learner 与 coach 共同确认；当前允许建立并完成 learner scaffold，但仍不得预填核心实现答案或提前读取隐藏 acceptance assertions。
 
 ## 给定输入
 
@@ -18,8 +13,14 @@ Midx [B,N,Hkv,Nb]
 Nb = ceil(N / block_size)
 ```
 
-还需要一个总 selection budget `k`，以及能够从 query 位置确定 current local
-block 的 block geometry。它们最终采用独立参数还是配置对象，留到共同设计时决定。
+还需要：
+
+```text
+block_size
+k
+```
+
+其中 `k` 是总 selection budget，current local block 也占 `k` 内的一个位置。
 
 ## 要求输出
 
@@ -39,35 +40,98 @@ valid_count [B,N,Hkv]
 - canonical valid prefix 按 block ID 升序；
 - 无效尾部使用 `-1` padding；
 - `valid_count` 与 valid prefix 长度一致；
-- tie 行为必须确定且可说明；
+- relevance tie 时较小 block ID 优先；
 - 不改变 Phase 1 selection metadata 的既有语义。
 
-## 下一次由 learner 参与回答的设计问题
+## 已共同确认的 semantic decomposition
 
-在写任何函数或 scaffold 前，先共同讨论：
+对于每个 `[b,q,hkv]` row：
 
-1. 对一个给定 `[b,q,hkv]` row，输入里哪些信息是 relevance，哪些信息表达可见性？
-2. 为了从 `Midx` 到 canonical metadata，哪些中间状态确实有独立语义？
-3. ranking 结果与最终交给 Main 的存储顺序为什么可能不同？
-4. current local 已在高分候选中和不在候选中时，预算约束分别意味着什么？
-5. 早期 query 的 visible block 少于 `k` 时，输出如何表达真实数量与 padding？
-6. 哪些规则应由算法保证，哪些规则应由公开输入校验保证？
+```text
+Midx relevance row
+-> current local block
+-> ranking-only local score = +inf
+-> stable descending relevance sort
+-> take first k values / block indices
+-> selected value == -inf marks invalid slot
+-> valid_count
+-> invalid block ID -> Nb sentinel
+-> ascending block-ID canonical sort
+-> Nb sentinel -> -1 padding
+-> canonical block_ids + valid_count
+```
 
-这些问题用于共同得到步骤边界，不是预先指定答案或固定实现层数。
+### 为什么 local 在 ranking 前改成 +inf
 
-## 当前禁止范围
+这样 local 必然进入 selection，同时自动占总预算 `k` 中的一个位置；后续不需要额外插入 local，也不会产生重复或 `k+1`。
 
-- 不创建 P2-C02 Python source/scaffold；
-- 不准备依赖未确认接口的 acceptance/debug 文件；
-- 不实现 Top-k、local insertion、canonicalization 或 padding；
-- 不进入 P2-C03 integration；
-- 不进入 KL、warmup、training、Triton/CUDA/kernel/scheduler。
+### 为什么固定取 k 个位置仍然成立
 
-## 激活条件
+不同 query 的 visible block 数可以不同。C01 已将 future-only block score 设为 `-inf`，因此统一取前 `k` 后，可通过 selected value 是否为 `-inf` 识别真实 valid selection；不需要 ragged tensor 或 per-row dynamic `k`。
 
-learner 明确开始 P2-C02 后：
+### 为什么 ranking order 与 canonical order 分离
 
-1. 先读取本设计卡的输入、输出和不变量；
-2. learner 与 coach 共同推导 semantic intermediates 与步骤边界；
-3. 再共同确认 public function、checkpoint 与 evidence；
-4. 最后一次性建立双方同意的完整 scaffold，learner 自主选择实现粒度。
+第一次排序按 relevance 决定“选谁”；最终 metadata 必须按 block ID 升序存储，供 Phase 1 canonical support contract 消费。因此需要独立的 canonicalization 步骤。
+
+## Public Reference contract
+
+当前共同确认：
+
+```python
+def select_topk_blocks(
+    midx: torch.Tensor,
+    *,
+    block_size: int,
+    k: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    ...
+```
+
+Learner scaffold：
+
+```text
+src/msa_lab/reference/selection.py
+```
+
+## 当前 learner 实现区域
+
+### C02-A — local-aware relevance ranking
+
+实现：
+
+- query position -> current local block ID；
+- local mask；
+- ranking-only local `+inf`；
+- stable descending relevance sort；
+- 前 `k` 个 values / block indices。
+
+### C02-B — real validity / valid_count
+
+实现：
+
+- selected `-inf` value -> invalid slot；
+- `valid_mask [B,N,Hkv,k]`；
+- `valid_count [B,N,Hkv]`。
+
+注意：local ranking value 是人为设置的 `+inf`，但 local 本身合法，所以不能简单把所有非 finite 值都视为 invalid。
+
+### C02-C — canonical metadata
+
+实现：
+
+- invalid top ID 临时替换为 `Nb`；
+- block ID 升序排序；
+- `Nb -> -1`；
+- 返回 `block_ids [B,N,Hkv,k]` 与 `valid_count [B,N,Hkv]`。
+
+## First-attempt evidence boundary
+
+当前先完成 learner first attempt。首次尝试前：
+
+- 不创建依赖未观察行为的复杂 acceptance 设计；
+- 不读取或泄露隐藏 acceptance assertions；
+- 不进入 C03 integration；
+- 不进入 KL、warmup、training；
+- 不进入 Triton/CUDA/kernel/scheduler。
+
+完成第一版后，再按实际错误或边界逐步建立 narrow debugger / acceptance evidence。
