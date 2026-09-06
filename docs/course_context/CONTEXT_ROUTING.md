@@ -19,7 +19,7 @@ learn/phase2
 -> cumulative Phase 2 learning line
 -> Phase 2 V2.1 curriculum prepared
 -> P2-C01 Reference complete and gated
--> P2-C02 input/output design package prepared, not active
+-> P2-C02 active with learner scaffold
 -> P2-C03 and later chapters cold
 ```
 
@@ -35,10 +35,10 @@ branch check
 -> LEARNER_CURRICULUM_PROFILE.md
 -> COACHING_PROTOCOL.md
 -> PATCH_GATE_P1_TO_P2-C01.md
--> PHASE2_CODE_TASKS.md: Phase overview + prepared/active chapter section only
+-> PHASE2_CODE_TASKS.md: Phase overview + active chapter section only
 -> PYTORCH_PHASE2_NOTES.md only when API/implementation context is useful
--> prepared design task when a chapter is next
--> active chapter-specific source only after activation and joint decomposition
+-> active chapter design task
+-> active learner scaffold
 ```
 
 The complete Phase 2 board remains the authoritative roadmap, but do not preload all future chapter detail into an active coding session.
@@ -50,7 +50,7 @@ The complete Phase 2 board remains the authoritative roadmap, but do not preload
 - `docs/course_context/CURRENT_STATE.md`;
 - `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`;
 - `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`;
-- Phase overview + prepared/active section of `docs/learning/PHASE2_CODE_TASKS.md`;
+- Phase overview + active section of `docs/learning/PHASE2_CODE_TASKS.md`;
 - `docs/learning/COACHING_PROTOCOL.md`.
 
 ### Phase 1 handoff
@@ -110,41 +110,13 @@ C07 is not visually or semantically part of the core Gate route.
 
 ## Chapter routing
 
-### P2-C01 activation boundary — completed
-
-Prepared local package exists:
-
-```text
-docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md
-learning_tasks/phase2/test_p2_c01_index_blockmax.py
-learning_debug/phase2/test_p2_c01_debug_cases.py
-```
-
-learner 在确认 task card 边界后明确激活了 P2-C01；该 scaffold 现已完成为：
-
-```text
-src/msa_lab/reference/index_blockmax.py
-```
-
-Allowed:
-
-- review Phase 2 design;
-- explain C01 theory/top-level design after the learner explicitly starts;
-- agree on the teaching fixture and implementation boundary;
-- read the C01 task card after explicit start;
-- prepare the minimal learner scaffold only after design agreement and activation.
-
-That boundary has now been satisfied. Do not treat activation as authorization to fill learner TODOs or advance beyond the current checkpoint.
-
 ### P2-C01 已完成 — Index / BlockMax Reference
 
 Read:
 
-- C01 section of `PHASE2_CODE_TASKS.md`;
+- C01 section of `PHASE2_CODE_TASKS.md` when retrospective review is needed;
 - `docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md`;
-- the Phase-wide teaching fixture;
-- only the narrow debugger needed for the current checkpoint;
-- detailed acceptance assertions only after an observed failure or explicit learner request.
+- only the narrow debugger/evidence required by a concrete regression question.
 
 已完成的 learner Reference：
 
@@ -161,54 +133,63 @@ k_idx [B,N,1,didx]
 -> Midx [B,N,Hkv,Nb]
 ```
 
-Treat `stopgrad(x_attn)` and projection ownership as final-interface facts; the first C01 Reference isolates the Qidx/Kidx -> Midx mathematical scoring problem. C03 owns model-level integration, and C04 owns detach/gradient evidence.
+Treat `stopgrad(x_attn)` and projection ownership as final-interface facts; C03 owns model-level integration, and C04 owns detach/gradient evidence.
 
-已完成的 checkpoint 边界：
+实际 gate 结果：debug 3/3、acceptance 16/16、stable regression 14/14，且 `compileall` 通过。该 Reference 是后续章节的只读输入边界。
 
-```text
-C01-A: q_idx / shared k_idx -> exact scaled token score [B,N,Hkv,N] (complete)
-C01-B1: token score -> causal-visible token score (complete)
-C01-B2: causal-visible token score -> BlockMax Midx (complete)
-C01-C: explainability / API learning annotation (complete)
-```
+### P2-C02 active — Selection
 
-实际 gate 结果：debug 3/3、acceptance 16/16、stable regression 14/14，且
-`compileall` 通过。该 Reference 是后续章节的只读输入边界。
-
-### P2-C02 激活前 — 共同设计 Selection
-
-只读：
+共同设计已经完成，当前 learner scaffold：
 
 ```text
 docs/learning/P2_C02_SELECTION_DESIGN_TASK.md
+src/msa_lab/reference/selection.py
 ```
 
-第一次讨论只给定 `Midx` 输入、canonical selection 输出、必要不变量和下游 Phase 1
-consumer。不要先展示完整的步骤分解。让 learner 先分析应有哪些 semantic
-intermediates、哪些信息属于 ranking、哪些属于最终 metadata；双方确认后才决定
-public function、tests、debugger 与完整 scaffold。
+Public contract：
 
-当前不得创建或实现 P2-C02 source。Cold:
+```text
+Midx [B,N,Hkv,Nb]
++ block_size
++ k
+-> block_ids   [B,N,Hkv,k]
+-> valid_count [B,N,Hkv]
+```
 
-- Top-k implementation;
+共同确认的数据流：
+
+```text
+Midx
+-> current-local ranking score = +inf
+-> stable descending relevance sort
+-> take first k values / indices
+-> selected value == -inf marks invalid slot
+-> valid_count
+-> invalid block ID -> Nb sentinel
+-> ascending block-ID canonical sort
+-> Nb sentinel -> -1 padding
+```
+
+Tie contract：relevance 相同时，较小 block ID 优先。local 必须恰好出现一次，并占总预算 `k` 内的一个位置。
+
+Current learner-owned work：
+
+- complete public input validation;
+- construct local-block mask and local-aware ranking score;
+- use stable ranking to obtain top values / block IDs;
+- derive validity and `valid_count` from selected values;
+- canonicalize IDs and move invalid padding to the tail;
+- preserve all output shape/dtype/device contracts.
+
+Do not fill learner TODOs automatically. Do not read or generate detailed acceptance assertions before the first attempt/failure unless the learner explicitly asks.
+
+Cold during C02:
+
+- C03 integration;
 - KL derivation;
 - warmup/resume;
 - continuous training;
 - kernels.
-
-### P2-C02 active — Selection
-
-Add:
-
-```text
-ordinary Top-k
--> forced current-local within budget
--> ranked vs canonical representation
--> edge cases
--> Phase 1 support compatibility
-```
-
-Keep training/KL cold.
 
 ### P2-C03 active — One-layer integration
 
@@ -325,8 +306,8 @@ Keep cold during core Phase 2 unless explicitly reopened for planning:
 |---|---|---|
 | Review Phase 1 result | `PHASE1_SUMMARY` + affected frozen evidence | reopen/edit P1 |
 | Review Phase 2 plan | transition + practice-board overview + learner profile | activate a chapter |
-| Start P2-C01 | C01 flow + task card + teaching fixture + implementation readiness | jump to helper code |
-| Start P2-C02 | C02 design task 的输入/输出/不变量；先共同分解 | 直接给出多层布局或创建 scaffold |
+| Review P2-C01 | C01 Reference + gate evidence | refactor frozen C01 |
+| Work on P2-C02 | C02 design task + `selection.py` scaffold | fill core TODOs or reveal hidden acceptance |
 | API question | local tensor/line + Phase 2 notes | re-teach unrelated theory |
 | Cannot start implementation | determine blocker type | insist on blank-page attempt |
 | Review learner attempt | active source + narrow failure | reveal all tests/future answers |
@@ -336,6 +317,4 @@ Keep cold during core Phase 2 unless explicitly reopened for planning:
 
 ## Transition rule
 
-`P2-C01` 已完成并通过 gate。`P2-C02` 仅准备输入/输出设计卡，尚未激活；下一次
-先由 learner 与 coach 共同推导中间步骤，再决定接口、tests 与 scaffold。P2-C03
-及后续章节保持 cold。
+`P2-C01` 已完成并通过 gate。`P2-C02` 已在 learner 与 coach 完成输入输出和 semantic decomposition 后显式激活，并建立完整 learner scaffold。当前只允许完成 C02 selection contract；P2-C03 及后续章节保持 cold。
