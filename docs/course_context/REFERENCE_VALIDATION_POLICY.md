@@ -13,6 +13,18 @@
 
 因此，内部学习 Reference **不默认追求公共库 API 级别的 exhaustive validation**。
 
+## Relation to the coaching protocol
+
+本政策是对 `docs/learning/COACHING_PROTOCOL.md` 中 **Gate C — Contract robustness** 的细化解释，而不是降低 correctness 标准。
+
+对内部学习 Reference，`malformed inputs rejected appropriately` 应理解为：
+
+> 只拒绝那些会使算法未定义、会静默改变数学语义、或位于真实 trust boundary 的输入。
+
+它**不**意味着每个 Reference 都要建立完整 defensive API validator、错误消息矩阵和对应 malformed-input test matrix。
+
+Gate C 的核心仍然是：当前接口的关键语义边界明确、输出合同可靠、真实 failure mode 可定位；而不是 validator 数量越多越成熟。
+
 ## Default rule
 
 只保留会满足下列至少一项的检查：
