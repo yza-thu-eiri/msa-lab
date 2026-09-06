@@ -6,13 +6,13 @@ repository: yza-thu-eiri/msa-lab
 branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
-active_chapter: none
-prepared_next_chapter: P2-C02
-current_checkpoint: P2-C01 complete；P2-C02 等待 learner 参与输入输出到中间步骤的设计
-status: p2_c01_complete_c02_design_prepared
+active_chapter: P2-C02
+prepared_next_chapter: none
+current_checkpoint: P2-C02 scaffold ready for learner implementation
+status: p2_c02_active_scaffold_ready
 p1_gate: complete_and_frozen
 p2_c01: complete
-p2_c02: design_prepared_not_active
+p2_c02: active
 branch_model: one_cumulative_branch_per_phase
 learning_mode: input_output_first_with_collaborative_decomposition
 ```
@@ -128,26 +128,55 @@ stable regression: 14/14 passed
 
 该 Reference 现在作为 P2-C02 的只读评分输入边界；不要为了 selection 重构它。
 
-## P2-C02 已准备的设计包
+## P2-C02 active package
 
-下一章只准备了输入/输出与语义不变量：
+P2-C02 已由 learner 明确激活。输入/输出、不变量与共同推导出的 selection 数据流记录在：
 
 ```text
 docs/learning/P2_C02_SELECTION_DESIGN_TASK.md
 ```
 
-尚未决定 public function、semantic intermediates、checkpoint 分解、scaffold、
-acceptance 或 debugger。下一次必须先由 learner 和 coach 共同从输入/输出推导
-这些设计，不得直接给出预制的多层实现布局。
+Learner scaffold：
+
+```text
+src/msa_lab/reference/selection.py
+```
+
+当前 public contract：
+
+```text
+Midx [B,N,Hkv,Nb]
++ block_size
++ k
+-> block_ids   [B,N,Hkv,k]
+-> valid_count [B,N,Hkv]
+```
+
+共同确认的主数据流：
+
+```text
+Midx
+-> current-local ranking score = +inf
+-> stable relevance sort
+-> take first k values / block indices
+-> selected value == -inf means invalid slot
+-> valid_count
+-> invalid block ID -> Nb sentinel
+-> block-ID ascending canonical sort
+-> Nb sentinel -> -1 padding
+```
+
+Tie contract：relevance score 相同时，较小 block ID 优先。当前 scaffold 只暴露完整数据流和 learner-owned TODO，不预填核心实现，也不读取隐藏 acceptance assertions。
 
 ## Immediate objective
 
-当前没有 active chapter。P2-C02 已准备为下一次设计讨论：
+P2-C02 已 active。当前目标是 learner 在完整 scaffold 中实现并解释 canonical selection：
 
-1. 先确认给定输入、要求输出、语义不变量与下游消费者；
-2. learner 先参与分析需要哪些 semantic intermediates 和步骤边界；
-3. 双方确认后再决定 public function、checkpoint、tests 与完整 scaffold；
-4. 在 learner 明确激活前，不创建 P2-C02 source，不实现 Top-k。
+1. local block 必须恰好出现一次，并占总预算 `k` 的一个位置；
+2. early query 的真实 visible block 数少于 `k` 时，使用 `valid_count` 与 `-1` tail 表达；
+3. ranking order 与最终 canonical block-ID order 分离；
+4. tie 行为稳定、可说明；
+5. 完成 learner first attempt 后，再建立/运行 narrow evidence。
 
 P2-C03+、KL、training 与 kernel 工作继续保持 cold。
 
@@ -263,10 +292,10 @@ No new Python environment is required; repository Python continues through `.ven
 4. `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`
 5. `docs/learning/COACHING_PROTOCOL.md`
 6. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`
-7. Phase overview + prepared/active chapter section in `docs/learning/PHASE2_CODE_TASKS.md`
+7. Phase overview + active chapter section in `docs/learning/PHASE2_CODE_TASKS.md`
 8. `docs/learning/PYTORCH_PHASE2_NOTES.md` when API/implementation context is active
-9. `docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md` only when C01 has been explicitly started / activated
-10. active learner source plus narrow debugger/acceptance evidence only after activation
+9. `docs/learning/P2_C02_SELECTION_DESIGN_TASK.md`
+10. `src/msa_lab/reference/selection.py`
 
 Do not preload inactive chapter detail or detailed acceptance assertions. Open Phase 1 implementation/tests only when the active Phase 2 checkpoint needs them as Oracle/compatibility evidence.
 
