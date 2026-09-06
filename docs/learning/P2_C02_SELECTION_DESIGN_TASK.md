@@ -73,6 +73,30 @@ Midx relevance row
 
 第一次排序按 relevance 决定“选谁”；最终 metadata 必须按 block ID 升序存储，供 Phase 1 canonical support contract 消费。因此需要独立的 canonicalization 步骤。
 
+## Validation budget
+
+本章是课程内部 transparent Reference，`Midx` 来自已完成并冻结的 P2-C01，不把 defensive input validation 当成学习目标。默认遵循：
+
+```text
+docs/course_context/REFERENCE_VALIDATION_POLICY.md
+```
+
+C02 只保留会直接影响 selection 数学语义的最小检查：
+
+- `block_size > 0`；
+- `1 <= k <= Nb`；
+- `Nb == ceil(N / block_size)`，因为 `block_size` 独立传入，geometry 不一致会静默算错 current local block。
+
+默认不要求为以下项目单独写 validator 或 acceptance matrix：
+
+- 每个 tensor 维度逐个 `> 0`；
+- `bool` 与 `int` 的特殊区分；
+- 已由 C01 保证的 dtype/device/rank 重复检查；
+- 为 malformed input 枚举大量错误消息；
+- 仅为了让测试有内容而新增的 validation requirement。
+
+如果 learner/Codex 认为还需要一个检查，先说明删掉它会造成什么具体的静默数学错误；没有明确理由则不加入。
+
 ## Public Reference contract
 
 当前共同确认：
@@ -128,7 +152,8 @@ src/msa_lab/reference/selection.py
 
 当前先完成 learner first attempt。首次尝试前：
 
-- 不创建依赖未观察行为的复杂 acceptance 设计；
+- 不创建以 malformed-input 枚举为主体的 acceptance 设计；
+- evidence 优先覆盖 local invariant、budget、tie、early query、`-1` padding、`valid_count` 与 Phase 1 compatibility；
 - 不读取或泄露隐藏 acceptance assertions；
 - 不进入 C03 integration；
 - 不进入 KL、warmup、training；
