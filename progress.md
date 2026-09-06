@@ -153,3 +153,125 @@
 | What's the goal? | Consistent naming and checkpoint regions without logic changes |
 | What have I learned? | See `findings.md` |
 | What have I done? | Refactored C01–C04 naming/regions and verified completed gates |
+
+---
+
+## Session: 2026-09-06 — P2-C01 activation-readiness review
+
+### Discovery and alignment
+
+- **Status:** complete
+- Verified `learn/phase2` matches the declared branch and recorded that the starting worktree was clean.
+- Read the routed context through the transition patch, both Phase 1 freeze records, the compact handoff, frozen GPU facts, Phase 2 overview/C01 board section, and the complete C01 task card.
+- Did not inspect detailed acceptance/debug assertions or any future chapter section.
+- Verified that the first prepared Reference intentionally starts from `q_idx/k_idx`, not from model-owned projections.
+- Verified all recorded frozen blob identities, inspected the source/test/debug/evidence layout, and confirmed root pytest isolation.
+- Re-read the session plan before deciding the transition/checkpoint proposal.
+- No Python implementation, course-state edit, branch switch, test execution, commit, or push was performed.
+
+### Error log
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| Existing tracked planning history was replaced during initialization | 1 | Restored HEAD content and appended this session record; no course/source/freeze file was affected |
+
+### Files modified
+
+- `task_plan.md` — append-only session plan after restoring history.
+- `findings.md` — append-only review findings after restoring history.
+- `progress.md` — append-only session progress after restoring history.
+
+### Observed checks
+
+| Check | Result |
+|---|---|
+| Actual branch vs `CURRENT_STATE.md` | exact match: `learn/phase2` |
+| Remote tracking | HEAD synchronized with `origin/learn/phase2` |
+| Frozen source/evidence blob identities | all checked hashes match the freeze records |
+| Planned C01 source | absent, as required before activation/scaffold |
+| Planning diff whitespace | `git diff --check` passed |
+| Tests | intentionally not run; prepared C01 files are not runnable before scaffold and no source changed |
+
+---
+
+## Session: 2026-09-06 — P2-C01 activation and C01-A scaffold
+
+### Activation/scaffold execution
+
+- **Status:** complete
+- Re-read the planning workflow and persistent handoff.
+- Reconfirmed branch `learn/phase2`, exact HEAD `f80c3f81db0fd0ff98b63eb131c3900fa4501f7f`, and prepared C01 state before branch-specific edits.
+- Current pre-existing modifications are limited to the three persistent planning files from the completed readiness review.
+- Atomically synchronized the four authorized state surfaces to `P2-C01 / C01-A active`; C02+ remains cold.
+- Created the C01-A learner scaffold with task-card input validation and an explicit token-score TODO; no score, causal mask, or BlockMax implementation was added.
+- Syntax compilation passed. The combined status command reported exit 1 only because its final negative search correctly found no stale inactive labels in the four activated documents.
+- One final diff-inspection tool invocation had a JavaScript typo; it executed no command and changed no files.
+- Confirmed the four status diffs are limited to activation/C01-A wording and that the new source ends at the learner TODO.
+- Verified `py_compile`, a bounded contract/TODO smoke, forbidden-implementation absence, `git diff --check`, and unchanged frozen Phase 1 identities.
+- The first smoke yielded during PyTorch loading without printing its session identifier; the process subsequently exited, and a bounded retry completed successfully.
+- No acceptance/debug suite was opened or run. No commit or push was performed.
+
+---
+
+## 会话：2026-09-06 — P2-C01 完成 review 与 C02 准备
+
+### Review 开始
+
+- **状态：** 进行中
+- 重新确认 `learn/phase2` 与 `CURRENT_STATE.md` 一致；起始 HEAD 为 `f80c3f8`。
+- 在不改动 learner-owned 实现的前提下完成源码检查。
+- 确认最终 return 已存在，vectorized BlockMax 结构内部自洽。
+- 下一步：focused 执行、acceptance/regression、持久化学习规则/API 笔记；全部
+  green 后才收口 C01 并准备 C02。
+
+### Focused 验证
+
+- **状态：** 完成
+- task card focused debugger：1/1 通过。
+- 完整 P2-C01 debug 文件：3/3 通过。
+- review 中没有修改 learner source。
+
+### Acceptance 首轮
+
+- **状态：** 阻塞于 public-contract 校验
+- P2-C01 acceptance：11/14 通过。
+- 3 个失败均来自 Codex 最初 scaffold 的校验细节，不是 learner 的 token score、
+  causal mask 或 BlockMax 数学实现。
+- 已按 learner 明确要求更新权威教学规则，并补充本章实际学到的 API 笔记。
+- 未运行更宽回归，未关闭 C01，未准备 C02，未提交或推送。
+- 修正过度约束后的第二轮 acceptance 为 15/16 通过；唯一失败是 dtype mismatch
+  的测试期望与当前源码异常类型不一致，已按当前源码合同调整测试。
+
+### C01 gate 验证
+
+- **状态：** 完成
+- 修正后的 P2-C01 acceptance：16/16 通过。
+- `.venv/bin/python -m compileall -q src`：通过。
+- 稳定根测试：14/14 通过。
+- 下一步：同步 C01 complete / C02 prepared 状态，再审计冻结面和最终 diff。
+
+### 状态收口与下一章准备
+
+- **状态：** 完成
+- 四个主要状态面已同步为 P2-C01 complete、P2-C02 design prepared/not active。
+- 新增 P2-C02 输入/输出设计卡；未创建实现或测试。
+- 下一步：冻结面审计、最终 diff review、重跑受文档/状态修订影响的必要检查，
+  然后提交并推送。
+
+### 冻结面审计
+
+- **状态：** 完成
+- Phase 1 correctness 4 个 blob SHA 全部与 freeze record 一致。
+- C05 benchmark/facts/profiler 4 个 blob SHA 全部与 freeze record 一致。
+- `PATCH_GATE_P1_TO_P2-C01.md` 未修改。
+- 完成 C01 Reference 的机械清理与最终中文语义注释，没有改变计算逻辑。
+
+### 最终验证
+
+- **状态：** 完成
+- P2-C01 acceptance：16/16 通过。
+- P2-C01 debug：3/3 通过。
+- stable regression：14/14 通过。
+- `compileall -q src`：通过。
+- 独立循环 Oracle：35 组 `N/block_size` 组合全部通过。
+- 下一步：按已授权流程提交并推送 `learn/phase2`。

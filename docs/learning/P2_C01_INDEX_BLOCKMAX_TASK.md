@@ -2,24 +2,40 @@
 
 ## Status / activation boundary
 
-This task package is **prepared but not active**.
+**P2-C01 已完成并通过 gate。**
 
-Do not create or edit learner-owned Phase 2 source until `CURRENT_STATE.md` explicitly marks `P2-C01` active after learner instruction.
+本文件现在记录冻结的 chapter contract 与 observed evidence。P2-C02 可以读取其
+`Midx` 输出，但不得为 selection 需要而重构本 Reference。
 
-Planned learner-owned source after activation:
+已完成的 learner-owned Reference：
 
 ```text
 src/msa_lab/reference/index_blockmax.py
 ```
 
-Read-only evidence prepared in advance:
+已验证的 evidence 文件：
 
 ```text
 learning_tasks/phase2/test_p2_c01_index_blockmax.py
 learning_debug/phase2/test_p2_c01_debug_cases.py
 ```
 
-The acceptance file is a contract, not an answer sheet. Do not inspect detailed assertions before the learner's first meaningful attempt unless an observed failure or explicit request requires it.
+acceptance 文件是合同，不是答案表。learner 第一次有效尝试前，不得查看详细断言；
+只有出现实际失败或 learner 明确要求时，才检查相关断言。
+
+完成边界：
+
+```text
+q_idx [B,N,Hkv,didx]
+k_idx [B,N,1,didx]
+-> C01-A exact scaled token score [B,N,Hkv,N]       (complete)
+-> C01-B1 causal-visible token score [B,N,Hkv,N]    (complete)
+-> C01-B2 BlockMax Midx [B,N,Hkv,num_blocks]        (complete)
+-> C01-C learning annotation                        (complete)
+```
+
+P2-C02 Top-k、valid-block selection、projection integration、KL 与 training
+不属于这个 scaffold。
 
 ## Chapter question
 
@@ -75,7 +91,7 @@ Nb = ceil(N / block_size)
 
 The first transparent Reference should isolate the mathematical scoring/reduction problem rather than immediately forcing model integration.
 
-Planned public function:
+Public function:
 
 ```python
 causal_index_blockmax(
@@ -166,6 +182,8 @@ Learner-first does not mean blank-page-first.
 
 ## Checkpoint C01-A — Public contract and exact token scoring
 
+**状态：已完成。** learner 实现已通过独立小例子的逐元素 dot-product 对照。
+
 Required contract:
 
 - `q_idx` and `k_idx` are rank 4;
@@ -192,6 +210,8 @@ Suggested first debugger command after the learner scaffold exists:
 
 ## Checkpoint C01-B — Causal visibility and BlockMax
 
+**状态：已完成。**
+
 For every `[b,q,g,block]`:
 
 1. consider only tokens inside that key block;
@@ -216,6 +236,8 @@ Narrow acceptance command:
 ```
 
 ## Checkpoint C01-C — Explainability / learning annotation
+
+**状态：已完成。** 实现中的语义注释与 Phase 2 API 笔记共同保留恢复路径。
 
 Once the math is green, perform a short learner-driven annotation pass on the Reference.
 
@@ -248,6 +270,24 @@ After activation and implementation:
 ```
 
 The root pytest command only covers stable `tests/`; the Phase 2 acceptance file is run explicitly.
+
+实际结果（2026-09-06）：
+
+```text
+focused/complete debug: 3/3 passed
+P2-C01 acceptance: 16/16 passed
+compileall src: passed
+stable regression: 14/14 passed
+```
+
+复杂度记录（透明 Reference，不是 production claim）：
+
+```text
+token score compute: O(B * Hkv * N^2 * didx)
+causal mask + BlockMax: O(B * Hkv * N^2)
+materialized token-score state: O(B * Hkv * N^2)
+output Midx: O(B * Hkv * N * ceil(N / block_size))
+```
 
 ## What good looks like
 

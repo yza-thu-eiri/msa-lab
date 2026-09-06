@@ -62,6 +62,13 @@ The course should distinguish at least:
 
 ## 3. Preferred explanation style
 
+### 面向 learner 的强制语言合同
+
+所有展示给 learner 的 Codex 解释必须使用中文。所有由 Codex 编写或提供的注释、
+docstring、scaffold TODO 指引、review 记录和解释性报错文本也必须使用中文。
+标识符、API 名、Tensor shape、公式、命令和必要的上游原文术语可以保留原始拼写，
+但周围解释必须是中文。这是长期硬性要求，不是单个 session 的临时偏好。
+
 Explanations should be simple and direct while preserving technical completeness.
 
 The usual successful order is:
@@ -116,12 +123,14 @@ Do not re-teach the algorithm merely because the learner does not remember an AP
 First establish:
 
 ```text
-input
--> semantic intermediate states
--> output
+given input
+-> learner/coach jointly derive semantic intermediate states
+-> required output
 ```
 
-Then expose a scaffold or function boundary if useful. The learner can implement one meaningful portion at a time.
+不要先把预制的多层分解或完整实现布局直接交给 learner。先明确输入、输出、
+不变量和下游用途，再通过提问与共同推导决定中间步骤。分解达成共识后，才按需
+建立 scaffold 或函数边界；learner 可以一次实现一个或多个有意义的部分。
 
 ### If a genuinely new engineering/tool domain appears
 
@@ -186,6 +195,18 @@ After an important implementation checkpoint, a short learner-driven annotation 
 Large chapter dependencies should follow the natural conceptual/system pipeline. Do not create a new chapter for each helper function, API, or algebraic substep.
 
 Within a chapter, checkpoints may be smaller when they represent coherent and independently understandable stages.
+
+进入 module/chapter 时，默认先给出输入、输出、语义合同和下游消费者，并和
+learner 一起推导完整数据流与 semantic intermediates；不要直接给出预先设计好
+的多层布局。learner 必须参与这一较高层设计过程。分解经双方确认后，再给出
+当前完整、内聚的 scaffold，使 learner 能一次看到 public interface、共同确定的
+数据流、最终输出位置和所有 checkpoint。checkpoint 用于定位、讲解、验证与
+review，不得被设计成强制的顺序实现闸门。learner 可以按自己的熟练度选择逐段
+实现、合并多个 checkpoint 实现，或一次完成全部 scaffold。
+
+不要用多个顺序性的 `NotImplementedError` 或临时返回值人为阻止强 learner
+直接完成整个模块。scaffold 应完整但不代写核心计算：提供 shape、语义目标、
+区域和 TODO，具体实现仍由 learner 完成。
 
 The preferred balance is:
 

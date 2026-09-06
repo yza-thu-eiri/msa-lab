@@ -52,3 +52,111 @@ Do not assume fluency yet for:
 ## Phase 2 entries
 
 Add entries here incrementally during P2-C01 and later chapters. Do not pre-fill future APIs simply because they may be used later.
+
+### P2-C01 — 整数参数校验时单独拒绝 `bool`
+
+Python 中 `bool` 是 `int` 的子类，因此：
+
+```python
+isinstance(True, int)   # True
+isinstance(False, int)  # True
+```
+
+如果某个参数在语义上必须是“真正的整数”，只检查
+`isinstance(value, int)` 会错误地接受 `True` 和 `False`。可以先排除
+`bool`，再拒绝其他非整数类型：
+
+```python
+if isinstance(value, bool) or not isinstance(value, int):
+    raise TypeError("value 必须是真正的整数，不能是 bool")
+```
+
+在 C01-A 中，这用于 `block_size` 的类型合同。类型检查之后再单独检查
+`block_size > 0`，从而区分“类型错误”和“整数取值范围错误”。
+
+### P2-C01 — `permute`、批量矩阵乘法与 singleton 广播
+
+`permute` 按给定顺序重新排列全部轴；参数写的是“新位置依次取原来的哪条轴”：
+
+```python
+q_for_score = q_idx.permute(0, 2, 1, 3)  # [B,Hkv,Nq,didx]
+k_for_score = k_idx.permute(0, 2, 3, 1)  # [B,1,didx,Nk]
+```
+
+随后使用 `@` 时，最后两维执行矩阵乘法，前面的维度按广播规则处理：维度相等，
+或其中一个为 `1`。因此 Kidx 的 singleton 轴会共享到所有 `Hkv` group，而不是
+物理上存在多个 K heads。结果为 `[B,Hkv,Nq,Nk]`，再换轴回
+`[B,Nq,Hkv,Nk]`。
+
+常见错误：只看维度数字，不标记 `Nq/Nk` 的语义，容易把 query 与 key 轴换反。
+
+### P2-C01 — `None` 索引、广播比较与 causal mask
+
+对 `position [N]` 插入 singleton 轴：
+
+```python
+key_position = position[None, :]    # [1,Nk]
+query_position = position[:, None]  # [Nq,1]
+visible = key_position <= query_position
+```
+
+比较前，两者广播成 `[Nq,Nk]`。每一行固定一个 query 位置，每一列固定一个 key
+位置，因此 `visible[q,k]` 表示 `k <= q`。`torch.arange` 应显式跟随参与计算的
+Tensor device：
+
+```python
+position = torch.arange(sequence_length, device=token_score.device)
+```
+
+常见错误：把两种 `None` 位置写反，导致 mask 的行列语义颠倒。
+
+### P2-C01 — `masked_fill` 与负无穷
+
+`tensor.masked_fill(mask, value)` 会在 `mask == True` 的位置写入 `value`。如果
+已有的是“可见位置为 True”的 mask，填充非法位置前要先取反：
+
+```python
+masked = score.masked_fill(~visible, float("-inf"))
+```
+
+`float("inf")` 和 `float("-inf")` 分别创建 Python 浮点正、负无穷；PyTorch 在
+写入时会转换到目标 Tensor 的 dtype/device。C01 用 `-inf` 表示 future-only 或
+其他无可见 token 的候选，使后续 `max` 不会误选它。
+
+常见错误：忘记 `masked_fill` 填的是 mask 为 True 的位置，从而把可见区域清掉。
+
+### P2-C01 — `F.pad`、block reshape 与 ceil 整除
+
+一维 key 轴右侧补齐的最小形式是：
+
+```python
+padded = F.pad(score, pad=(0, padding_length), value=float("-inf"))
+```
+
+`pad=(0, padding_length)` 作用于最后一维：左侧补 `0` 个，右侧补
+`padding_length` 个。补齐长度由下式得到：
+
+```python
+num_blocks = (sequence_length + block_size - 1) // block_size
+padding_length = num_blocks * block_size - sequence_length
+```
+
+补齐后，最后的 key 轴可以 reshape 为 `[num_blocks, block_size]`。前一维选择
+block，最后一维枚举该 block 内的 token。padding 必须是 `-inf`，否则 partial
+last block 的最大值可能被伪造的 padding 值改变。
+
+### P2-C01 — `Tensor.max(dim=...)` 的返回结果
+
+指定 `dim` 时，`Tensor.max` 同时返回最大值和最大值所在下标：
+
+```python
+result = block_view.max(dim=-1)
+block_score = result.values
+winner_offset = result.indices
+```
+
+也可以直接使用 `.max(dim=-1).values`。C01 只需要 block score，因此取
+`.values`；`.indices` 是 block 内 winner 的位置，不是 C02 的 block ID。
+
+常见错误：把整个返回对象当成 Tensor 继续传递，或者误把 `.indices` 当作最终
+selection metadata。

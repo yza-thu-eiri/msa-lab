@@ -14,6 +14,13 @@ docs/course_context/LEARNER_CURRICULUM_PROFILE.md
 
 That document is a living profile, not a rigid script. Revisit it after meaningful phase retrospectives.
 
+## 面向 learner 的强制语言合同
+
+所有面向 learner 的 Codex 解释都必须使用中文。所有由 Codex 编写或提供的代码
+注释、docstring、scaffold TODO、review 记录和解释性报错也必须使用中文。代码
+标识符、API、Tensor shape、公式、命令和必要的原始技术术语可以按需保持原样，
+但必须用中文解释。跨 session 或 checkpoint 时也不得恢复为英文说明。
+
 ## Default interaction loop
 
 ```text
@@ -64,6 +71,20 @@ Before function-level implementation in a new module or experiment, establish:
 
 Checkpoints should normally be cohesive modules or experiment stages, not individual helpers/APIs. Small API examples are still appropriate when they solve a real local blocker.
 
+新 module/chapter 的 top-down design 必须先从给定输入、要求输出、语义不变量和
+下游消费者开始。不要直接展示预先拆好的多层实现布局；应通过问题和讨论，让
+learner 与 coach 共同推导主要 semantic intermediates、步骤边界以及每一步存在
+的理由。learner 对较高层分解拥有实质参与权。
+
+分解经双方确认后，默认一次性提供当前完整 module/chapter scaffold，包括 public
+interface、共同确定的完整数据流、主要 semantic intermediates、最终返回位置、
+checkpoint regions 和 learner-owned TODO。checkpoint 只是学习与 review 坐标，
+不是强制闸门；learner 可以逐段实现，也可以一次完成多个或全部 checkpoint。
+
+不要用连续的 `NotImplementedError`、临时返回值或逐段解锁机制阻止 learner
+完成完整尝试。如需表示尚未完成，默认只在 scaffold 末尾保留一个终止边界。
+同时不得把完整 scaffold 变成完整答案或 acceptance assertion 的转录。
+
 Keep the current position in the whole flow visible without repeatedly dumping the complete course status.
 
 ## Implementation-readiness routing
@@ -90,12 +111,14 @@ algorithmic step
 First establish:
 
 ```text
-input
-→ semantic intermediate states
-→ output
+given input
+→ learner/coach jointly derive semantic intermediate states
+→ required output
 ```
 
-Then provide an agreed scaffold/function boundary if useful. The scaffold may contain interface, shapes, TODOs, and `NotImplementedError`, but should not silently solve the exercise.
+先让 learner 参与中间步骤与边界的推导，不要先给出预制的多层布局。然后再提供
+双方同意的 scaffold/function boundary。scaffold 可以包含接口、shape、TODO 和
+`NotImplementedError`，但不得暗中完成练习答案。
 
 ### Route D — genuinely new engineering/tool domain
 

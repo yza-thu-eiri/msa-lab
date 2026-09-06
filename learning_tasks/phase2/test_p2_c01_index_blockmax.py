@@ -8,18 +8,17 @@ import torch
 from msa_lab.reference.index_blockmax import causal_index_blockmax
 
 
-# Read-only acceptance contract for P2-C01.
+# P2-C01 的只读验收合同。
 #
-# This file is intentionally prepared before the learner-owned source exists.
-# Do not use its detailed expected values as an answer sheet during the first
-# implementation attempt. The root pytest configuration only discovers tests/;
-# run this file explicitly after P2-C01 is activated and its scaffold exists.
+# 本文件有意在 learner-owned 源码出现前准备。第一次实现尝试前，不得把详细
+# expected values 当作答案表。根目录 pytest 配置只发现 tests/；P2-C01 激活且
+# scaffold 存在后，才显式运行本文件。
 
 
 def test_exact_didx1_scores_and_causal_blockmax() -> None:
-    # B=1, N=4, Hkv=1, didx=1, Bk=2.
-    # q is always 1 and K token values are 1,2,3,4.
-    # At each query, a block may only use keys k <= q.
+    # B=1, N=4, Hkv=1, didx=1, Bk=2。
+    # q 始终为 1，K token 的值依次为 1、2、3、4。
+    # 对每个 query，block 只能使用满足 k <= q 的 key。
     q_idx = torch.ones((1, 4, 1, 1), dtype=torch.float64)
     k_idx = torch.tensor([1.0, 2.0, 3.0, 4.0], dtype=torch.float64).view(
         1, 4, 1, 1
@@ -55,8 +54,8 @@ def test_scaled_dot_product_divides_by_sqrt_didx() -> None:
 
 
 def test_current_partial_block_ignores_future_token_until_visible() -> None:
-    # block 1 contains tokens 2,3.  Token 3 has the largest score but is future
-    # for q=2, so q=2 must use token 2 only.  At q=3 it becomes visible.
+    # block 1 包含 token 2、3。token 3 的 score 最大，但对 q=2 仍属于未来，
+    # 因此 q=2 只能使用 token 2；到 q=3 时 token 3 才可见。
     q_idx = torch.ones((1, 4, 1, 1), dtype=torch.float64)
     k_idx = torch.tensor([1.0, 2.0, 3.0, 100.0], dtype=torch.float64).view(
         1, 4, 1, 1
@@ -74,7 +73,7 @@ def test_future_only_block_is_negative_infinity() -> None:
 
     got = causal_index_blockmax(q_idx, k_idx, block_size=2)
 
-    # At q=0, block 1 contains only keys 2,3, both in the future.
+    # 在 q=0 时，block 1 只包含 key 2、3，它们都位于未来。
     assert torch.isneginf(got[0, 0, 0, 1])
 
 
@@ -83,7 +82,7 @@ def test_two_query_groups_score_the_same_shared_kidx_differently() -> None:
     q_idx[0, 1, 0] = torch.tensor([1.0, 0.0], dtype=torch.float64)
     q_idx[0, 1, 1] = torch.tensor([0.0, 1.0], dtype=torch.float64)
 
-    # Kidx has exactly one shared group axis.
+    # Kidx 恰好有一个共享的 group 轴。
     k_idx = torch.zeros((1, 2, 1, 2), dtype=torch.float64)
     k_idx[0, 1, 0] = torch.tensor([2.0, 5.0], dtype=torch.float64)
 
@@ -95,7 +94,7 @@ def test_two_query_groups_score_the_same_shared_kidx_differently() -> None:
 
 
 def test_final_partial_block_is_clipped_to_sequence_length() -> None:
-    # N=5, Bk=2 -> blocks [0,1], [2,3], [4].
+    # N=5, Bk=2 -> block 分别为 [0,1]、[2,3]、[4]。
     q_idx = torch.ones((1, 5, 1, 1), dtype=torch.float64)
     k_idx = torch.tensor([1.0, 2.0, 3.0, 4.0, 9.0], dtype=torch.float64).view(
         1, 5, 1, 1
@@ -119,47 +118,53 @@ def test_output_preserves_input_dtype_and_device() -> None:
 
 
 @pytest.mark.parametrize(
-    ("q_idx", "k_idx", "block_size", "match"),
+    ("q_idx", "k_idx", "block_size", "expected_exception", "match"),
     [
         pytest.param(
             torch.ones((1, 2, 3), dtype=torch.float32),
             torch.ones((1, 2, 1, 3), dtype=torch.float32),
             1,
-            "rank|shape",
+            ValueError,
+            "q_idx|shape",
             id="q-rank",
         ),
         pytest.param(
             torch.ones((1, 2, 1, 3), dtype=torch.float32),
             torch.ones((1, 3, 1, 3), dtype=torch.float32),
             1,
-            "sequence|shape|N",
+            ValueError,
+            "N|shape",
             id="sequence-mismatch",
         ),
         pytest.param(
             torch.ones((1, 2, 1, 3), dtype=torch.float32),
             torch.ones((2, 2, 1, 3), dtype=torch.float32),
             1,
-            "batch|shape|B",
+            ValueError,
+            "B|shape",
             id="batch-mismatch",
         ),
         pytest.param(
             torch.ones((1, 2, 1, 3), dtype=torch.float32),
             torch.ones((1, 2, 2, 3), dtype=torch.float32),
             1,
-            "shared|group|shape|Kidx",
+            ValueError,
+            "k_idx|singleton|轴",
             id="k-group-axis-not-singleton",
         ),
         pytest.param(
             torch.ones((1, 2, 1, 3), dtype=torch.float32),
             torch.ones((1, 2, 1, 4), dtype=torch.float32),
             1,
-            "didx|dimension|shape",
+            ValueError,
+            "didx|shape",
             id="didx-mismatch",
         ),
         pytest.param(
             torch.ones((1, 2, 1, 3), dtype=torch.float32),
             torch.ones((1, 2, 1, 3), dtype=torch.float64),
             1,
+            ValueError,
             "dtype",
             id="dtype-mismatch",
         ),
@@ -167,15 +172,25 @@ def test_output_preserves_input_dtype_and_device() -> None:
             torch.ones((1, 2, 1, 3), dtype=torch.int64),
             torch.ones((1, 2, 1, 3), dtype=torch.int64),
             1,
-            "float|dtype",
+            TypeError,
+            "浮点|dtype",
             id="non-floating",
         ),
         pytest.param(
             torch.ones((1, 2, 1, 3), dtype=torch.float32),
             torch.ones((1, 2, 1, 3), dtype=torch.float32),
             0,
-            "block_size|positive",
+            ValueError,
+            "block_size|正",
             id="nonpositive-block-size",
+        ),
+        pytest.param(
+            torch.ones((1, 2, 1, 3), dtype=torch.float32),
+            torch.ones((1, 2, 1, 3), dtype=torch.float32),
+            True,
+            TypeError,
+            "block_size|整数|bool",
+            id="bool-block-size",
         ),
     ],
 )
@@ -183,7 +198,8 @@ def test_reject_invalid_public_contract(
     q_idx: torch.Tensor,
     k_idx: torch.Tensor,
     block_size: int,
+    expected_exception: type[Exception],
     match: str,
 ) -> None:
-    with pytest.raises(ValueError, match=match):
+    with pytest.raises(expected_exception, match=match):
         causal_index_blockmax(q_idx, k_idx, block_size=block_size)

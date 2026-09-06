@@ -7,13 +7,14 @@ branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
 active_chapter: none
-prepared_next_chapter: P2-C01
-current_checkpoint: Phase 2 V2.1 curriculum and P2-C01 execution package prepared
-status: phase2_v2_1_ready_for_c01_activation
+prepared_next_chapter: P2-C02
+current_checkpoint: P2-C01 complete；P2-C02 等待 learner 参与输入输出到中间步骤的设计
+status: p2_c01_complete_c02_design_prepared
 p1_gate: complete_and_frozen
-p2_c01: prepared_not_active
+p2_c01: complete
+p2_c02: design_prepared_not_active
 branch_model: one_cumulative_branch_per_phase
-learning_mode: top_down_design_with_adaptive_implementation_support
+learning_mode: input_output_first_with_collaborative_decomposition
 ```
 
 ## Branch model
@@ -98,11 +99,11 @@ learner-first != blank-page-first
 
 Before insisting on independent implementation, distinguish concept, math-to-tensor mapping, PyTorch/API, codebase-integration, and new-domain blockers. Use the minimum useful bridge while keeping the learner responsible for the central reasoning.
 
-## P2-C01 prepared execution package
+## P2-C01 完成包
 
-The first chapter now has its local exercise package prepared, but **no learner-owned Phase 2 source has been created or implemented yet**.
+P2-C01 的精确 token score、causal mask 与 BlockMax 已由 learner 完成并通过 gate。
 
-Prepared task/evidence:
+任务与只读 evidence：
 
 ```text
 docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md
@@ -110,29 +111,45 @@ learning_tasks/phase2/test_p2_c01_index_blockmax.py
 learning_debug/phase2/test_p2_c01_debug_cases.py
 ```
 
-Planned learner-owned source after explicit activation and webpage design agreement:
+Learner-owned Reference：
 
 ```text
 src/msa_lab/reference/index_blockmax.py
 ```
 
-The prepared acceptance/debug files import that future source and therefore are not meant to run before the C01 scaffold exists. Stable root `pytest` remains unaffected because repository `testpaths` points to `tests/`.
+实际验证结果：
+
+```text
+focused debug: 3/3 passed
+P2-C01 acceptance: 16/16 passed
+compileall src: passed
+stable regression: 14/14 passed
+```
+
+该 Reference 现在作为 P2-C02 的只读评分输入边界；不要为了 selection 重构它。
+
+## P2-C02 已准备的设计包
+
+下一章只准备了输入/输出与语义不变量：
+
+```text
+docs/learning/P2_C02_SELECTION_DESIGN_TASK.md
+```
+
+尚未决定 public function、semantic intermediates、checkpoint 分解、scaffold、
+acceptance 或 debugger。下一次必须先由 learner 和 coach 共同从输入/输出推导
+这些设计，不得直接给出预制的多层实现布局。
 
 ## Immediate objective
 
-No Phase 2 chapter is active. `P2-C01` is prepared as the next learning block.
+当前没有 active chapter。P2-C02 已准备为下一次设计讨论：
 
-When the learner explicitly starts C01:
+1. 先确认给定输入、要求输出、语义不变量与下游消费者；
+2. learner 先参与分析需要哪些 semantic intermediates 和步骤边界；
+3. 双方确认后再决定 public function、checkpoint、tests 与完整 scaffold；
+4. 在 learner 明确激活前，不创建 P2-C02 source，不实现 Top-k。
 
-1. begin on the webpage with why Index exists and what changes relative to Phase 1;
-2. establish the C01 slice of the complete MSA flow;
-3. finalize one small Phase-wide teaching fixture for C01-C04 where practical;
-4. establish Index shapes, causal token-score/BlockMax semantics, output/consumer, and evidence boundary;
-5. read the C01 task card and check implementation readiness: concept vs tensor decomposition vs API blocker;
-6. only then create the minimal learner scaffold for `src/msa_lab/reference/index_blockmax.py` and begin the transparent Reference checkpoint;
-7. use the prepared debugger first, then the acceptance contract.
-
-Do not activate or implement P2-C02 automatically.
+P2-C03+、KL、training 与 kernel 工作继续保持 cold。
 
 ## Phase 2 teaching contract
 

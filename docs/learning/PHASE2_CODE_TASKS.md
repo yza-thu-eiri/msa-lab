@@ -35,8 +35,8 @@ The learner owns the central reasoning and participates meaningfully in implemen
 
 | Chapter | Status | Primary question | Core evidence |
 |---|---|---|---|
-| P2-C01 Index + BlockMax | PREPARED — NOT ACTIVE | How do we cheaply score every visible block? | hand fixture + causal/shape acceptance |
-| P2-C02 Selection Contract | NOT STARTED | How do scores become legal Main metadata? | deterministic Top-k/local/canonical evidence |
+| P2-C01 Index + BlockMax | COMPLETE | How do we cheaply score every visible block? | debug 3/3 + acceptance 16/16 + stable 14/14 |
+| P2-C02 Selection Contract | DESIGN PREPARED — NOT ACTIVE | How do scores become legal Main metadata? | 先共同确定分解，再准备 evidence |
 | P2-C03 Full One-layer MSA | NOT STARTED | Are Index, Selection, and Main connected correctly? | fixed-selection control + integrated forward |
 | Forward-half checkpoint | NOT STARTED | Is `X -> Index -> Selection -> Main` closed? | learner explanation + integration evidence |
 | P2-C04 KL + Ownership | NOT STARTED | How does a non-differentiable router receive direct supervision? | hand teacher/student/KL + gradient matrix |
@@ -45,7 +45,8 @@ The learner owns the central reasoning and participates meaningfully in implemen
 | GATE-P2 | NOT STARTED | Is the learned-routing training system trustworthy? | full core evidence bundle |
 | P2-C07 Dense -> MSA Transfer/CPT | POST-GATE OPTIONAL | Can the validated router be added to an existing dense model safely? | conversion/switch/recovery evidence if run |
 
-A prepared chapter is not active until explicitly started.
+P2-C01 已完成。P2-C02 只准备了输入/输出设计卡；在 learner 明确激活并参与分解前，
+不得创建 source、tests 或 scaffold。C03 及后续章节保持 inactive。
 
 ## Course-design rules for Phase 2
 
@@ -174,6 +175,8 @@ valid_count [B,N,Hkv]
 
 # P2-C01 — Index Branch + Causal BlockMax
 
+**状态：COMPLETE。** learner 已完成 exact score、causal visibility 与 BlockMax；debug 3/3、acceptance 16/16、stable regression 14/14，且 compileall 通过。
+
 ## Chapter question
 
 > Phase 1 can execute fixed support. How can every query/GQA group cheaply scan the causal history and assign relevance to key blocks?
@@ -275,6 +278,11 @@ Midx
 ---
 
 # P2-C02 — Top-k + Current Local + Canonical Selection
+
+**状态：DESIGN PREPARED — NOT ACTIVE。** 第一次讨论只使用
+`P2_C02_SELECTION_DESIGN_TASK.md` 中的输入、输出和不变量。下方内容是课程设计
+参考，不得在 learner 参与分解前直接作为预制多层布局展示，也不得据此提前创建
+source、tests 或 scaffold。
 
 ## Chapter question
 

@@ -101,3 +101,98 @@ Phase 2 repository synchronization
 | Skill `quick_validate.py` failed because `.venv` lacks PyYAML | 1 | Do not alter the environment; use dependency-free YAML/frontmatter checks and direct script smoke checks |
 | C02 stale-name `rg` matched prose words in comments | 1 | Resolved with assignment-only search; C01+C02 acceptance passed |
 | Global stale-name audit matched `masked_fill(mask=...)` keyword | 1 | Resolved with per-file legacy-name checks; global audit passed |
+
+---
+
+## Current session — 2026-09-06 P2-C01 activation-readiness review
+
+### Goal
+
+Read the routed freeze/Phase 2/C01 materials and propose the exact activation transition and learner-first checkpoints without implementing Python, switching branches, committing, or pushing.
+
+### Phases
+
+- [x] Verify actual branch and starting worktree; read AGENTS/state/routing/profile/coaching/transition context.
+- [x] Read Phase 1 C04/C05 freeze, compact handoff, and frozen GPU facts.
+- [x] Read only the Phase 2 overview/C01 section and the C01 task card; keep detailed test assertions and future chapters cold.
+- [x] Inspect repository layout and freeze identities; synthesize the transition/checkpoint report.
+- [x] Stop for learner confirmation before any activation edit or C01 source scaffold.
+
+### Decisions
+
+- Preserve the existing cumulative `learn/phase2` branch policy.
+- Treat chapter activation metadata and authorization to implement learner source as separate boundaries.
+- Follow the prepared C01 mathematical Reference boundary (`Qidx/Kidx -> Midx`) unless the learner explicitly chooses the optional projection wrapper later.
+- Do not inspect prepared test assertions before a meaningful learner attempt or an observed failure.
+
+### Errors encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| Planning-file initialization replaced existing tracked history | 1 | Restore each file from HEAD and append this session instead of replacing prior records |
+
+---
+
+## Current session — 2026-09-06 P2-C01 activation and C01-A scaffold
+
+### Goal
+
+Atomically mark P2-C01/C01-A active across the four authorized state surfaces, then create only the learner-first token-score scaffold with public input validation and an unimplemented scoring TODO.
+
+### Phases
+
+- [x] Reconfirm branch `learn/phase2`, HEAD `f80c3f8`, and the declared prepared state.
+- [x] Patch the four authorized status documents without touching the historical transition contract or stale READMEs.
+- [x] Create `src/msa_lab/reference/index_blockmax.py` with C01-A contract validation plus TODO/`NotImplementedError` only.
+- [x] Verify status consistency, syntax/import health, scope diff, and frozen Phase 1 identities without running acceptance.
+- [x] Stop for the learner's token-score attempt; do not commit or push.
+
+### Decisions
+
+- Keep the public task-card function `causal_index_blockmax(q_idx, k_idx, *, block_size)`.
+- Implement basic public input validation as authorized scaffold infrastructure.
+- Leave the exact score expression to the learner; do not implement causal masking or BlockMax.
+- Treat C02 and later chapters as cold in every updated status surface.
+
+### Errors encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| Status-check command returned exit 1 after its negative stale-label search found no matches | 1 | Interpreted the positive status output separately; the no-match result is the desired state and no retry is needed |
+| Final diff-inspection tool script contained a stray identifier | 1 | No command executed and no files changed; retry with the corrected tool call |
+
+---
+
+## 当前会话 — 2026-09-06 P2-C01 review、收口与 C02 准备
+
+### 目标
+
+在不修改 learner-owned 逻辑的前提下 review 已完成的 C01；若 focused、
+acceptance 与 regression 检查全部通过，则记录新学到的 PyTorch API 和 learner
+参与高层设计的规则，关闭 P2-C01，仅准备但不激活 P2-C02，最后提交并推送
+`learn/phase2`。
+
+### 阶段
+
+- [x] 重新确认实际 branch、HEAD、worktree 与声明的 P2-C01 状态。
+- [x] review 完成的源码并运行最窄的语义/debug 检查。
+- [x] 运行 P2-C01 acceptance 及所需 upstream regression/compile 检查。
+- [x] 更新 API 笔记与权威 coaching/profile 规则。
+- [x] 关闭 P2-C01，并在不激活、不实现的前提下准备 P2-C02。
+- [x] 审计 frozen Phase 1 surfaces、复查最终 diff，并准备已授权的提交与推送。
+
+### 决定
+
+- review 期间不修改 learner-owned `index_blockmax.py` 逻辑。
+- C02 准备只表示 routing/task context ready；在 learner 明确激活前保持 cold。
+- 新 chapter scaffold 必须从输入/输出合同与共同分解开始，让 learner 先参与高层
+  设计，再提供多层代码 scaffold。
+
+### 遇到的错误
+
+| 错误 | 尝试 | 处理 |
+|---|---:|---|
+| C01 acceptance 有 3 个 public-contract 用例失败 | 1 | 数学结果 11 个用例通过；停止收口与推送，等待 learner 修正两类异常类型和一条报错关键词 |
+| 修正 acceptance 过度约束后，dtype mismatch 的期望异常与当前源码不一致 | 2 | 保持当前源码的 `ValueError` 合同，并让测试按该合同验证 |
+| 更新 planning 记录时使用了翻译前的英文匹配行，patch 未应用 | 1 | 读取文件尾部后，改用当前中文行重新应用；没有文件被部分修改 |
+| First scaffold smoke yielded while PyTorch was loading and its session ID was not printed | 1 | Confirmed the process exited, then used a bounded explicit smoke that completed and passed |

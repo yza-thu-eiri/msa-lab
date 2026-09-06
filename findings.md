@@ -95,3 +95,87 @@
 - `src/msa_lab/reference/masked_dense.py`
 - `src/msa_lab/reference/gathered_sparse.py`
 - `src/msa_lab/reference/gathered_sparse_backward.py`
+
+---
+
+## P2-C01 activation-readiness findings — 2026-09-06
+
+### Confirmed state
+
+- Actual branch: `learn/phase2`, tracking `origin/learn/phase2`; it matches `CURRENT_STATE.md`.
+- Starting worktree was clean. Only these durable planning records changed during this review.
+- Phase 1 authoritative freeze: commit `26ecbf12796eb47ab65e81d8a723a72484fb367a` plus `docs/course_context/P1_C05_FREEZE.md`; no separate Gate tag.
+- P2-C01 is prepared but not active in repository metadata, and `src/msa_lab/reference/index_blockmax.py` does not yet exist by design.
+
+### Routed-contract findings
+
+- Existing branch policy is already one cumulative branch per phase; no new chapter branch is needed.
+- Frozen correctness Oracles are `support.py`, `masked_dense.py`, `gathered_sparse.py`, and `gathered_sparse_backward.py`; frozen C05 evidence includes the benchmark harness, GPU facts, profiler tables, and trace boundary.
+- The prepared first C01 public interface isolates `causal_index_blockmax(q_idx, k_idx, *, block_size) -> Midx`.
+- The prompt's suggested projection-first C01-A conflicts with the prepared task-card boundary: `X -> detach -> Qidx/Kidx` remains theory/final-interface context, while model-owned projection integration defaults to C03. A tiny projection wrapper is optional only after the core Reference is understood and green.
+- The authoritative task-card split is C01-A exact token scoring, C01-B causal BlockMax, and C01-C explainability/learning annotation. Boundary contracts and final regression/freeze preparation can be explicit review/gate steps without turning them into separate implementation modules.
+- Activation wording is duplicated across `CURRENT_STATE.md`, `CONTEXT_ROUTING.md`, `PHASE2_CODE_TASKS.md`, and the C01 task card. If activation metadata is edited, these surfaces should be synchronized so they do not contradict one another; `PATCH_GATE_P1_TO_P2-C01.md` should remain historical.
+
+### Scope boundary
+
+- No acceptance/debug assertions were opened.
+- Future C02+ board sections, Top-k, KL, warmup, training, and kernel/scheduler work remain cold.
+
+### Repository-layout findings
+
+- Current Phase 2 HEAD is `f80c3f81db0fd0ff98b63eb131c3900fa4501f7f`, synchronized with `origin/learn/phase2`; `learn/phase1` remains at the recorded freeze commit.
+- All eight checked C01-C05 frozen blob hashes exactly match their freeze records.
+- `pyproject.toml` limits ordinary root pytest discovery to `tests/`, so Phase 2 acceptance/debug files remain explicit learning commands.
+- `src/msa_lab/reference/__init__.py` is empty; the prepared module can be imported directly and no package-export edit is currently required.
+- No Phase 2 zip/packet artifact exists in the repository. The locally authoritative packet is the transition patch + Phase 2 board + C01 task card; `PHASE1_SUMMARY.md` only names an external/uploaded `02_PHASE_PACKETS_P2.zip`.
+- `src/msa_lab/reference/README.md` and `src/msa_lab/contracts/README.md` contain stale Phase 1 “active scaffold/task” wording that conflicts with the authoritative freeze records. They are not frozen source files, but their cleanup should be an explicit documentation sync rather than mixed silently into C01 learner code.
+- Recommended future file placement: source at `src/msa_lab/reference/index_blockmax.py`; prepared acceptance/debug remain where they are; optional gate evidence may be `evidence/p2_c01_index_blockmax.md` only when the learner explicitly starts chapter closeout; new API notes go to `PYTORCH_PHASE2_NOTES.md` only when actually learned.
+
+---
+
+## P2-C01 activation decision — 2026-09-06
+
+- Learner explicitly confirmed the existing `learn/phase2` cumulative-branch policy and task-card implementation boundary.
+- Authorized state edits are limited to `CURRENT_STATE.md`, `CONTEXT_ROUTING.md`, `PHASE2_CODE_TASKS.md`, and `P2_C01_INDEX_BLOCKMAX_TASK.md`.
+- Authorized source edit is a minimal `index_blockmax.py` scaffold for C01-A: input contract plus a learner-owned exact-token-score TODO.
+- Explicitly excluded now: projection wrapper, causal mask, BlockMax, selection/Top-k, KL, training, C02+, acceptance execution, commit, and push.
+
+### Activation/scaffold result
+
+- All four authorized state documents consistently mark `P2-C01` active at `C01-A`; negative search found no stale inactive label within those four files.
+- The scaffold enforces tensor/rank, floating dtype, same dtype/device, positive semantic dimensions, singleton shared-K head axis, and positive integer `block_size` before reaching the learner TODO.
+- No token-score operation has been supplied: the scaffold contains no `einsum`, `matmul`, `bmm`, max, mask, softmax, or Top-k call.
+- A valid tiny input reaches the intentional C01-A `NotImplementedError`; an invalid non-singleton Kidx head axis is rejected. Syntax compilation and diff whitespace checks pass.
+- Frozen Phase 1 source/evidence hashes remain identical to their recorded freeze identities.
+
+---
+
+## P2-C01 完成 review 发现 — 2026-09-06
+
+- 实际 branch 仍为 `learn/phase2`，与声明一致；本轮收口前 HEAD 仍是
+  `f80c3f8`。
+- learner 已将终止性未完成边界替换为 `return block_score`。
+- 完成的数据流为：`scaled token score -> causal -inf mask -> 右侧 -inf
+  padding -> [num_blocks, block_size] reshape -> 沿 block_size 取 max`。
+- 实现保持 `[B,N,Hkv,num_blocks]` 公开输出合同；第一次 focused 执行前没有为
+  获取答案而打开详细 acceptance assertions。
+- learner 明确要求持久化新的教学规则：未来 course 先给输入/输出合同，再共同
+  推导 semantic intermediates，不得先展示预制的多层布局。
+- task card 推荐的 focused debugger 通过，随后完整 C01 debug 文件 3/3 通过。
+- C01 acceptance 为 11/14 通过；3 个失败只涉及 scaffold 输入校验：两类非法
+  dtype 路径的异常类型与合同不一致，Kidx singleton 轴报错缺少合同识别关键词。
+  当前不关闭 C01、不准备 C02、不提交、不推送。
+- 复核后确认失败来自 acceptance 对异常类型和英文报错词的过度约束，不是实现
+  缺陷。测试现改为逐案例声明合理异常类型，并只匹配稳定字段名或中文语义；另
+  增加 `bool block_size` 合同案例。最终 C01 acceptance 16/16 通过。
+- `compileall -q src` 成功；稳定根测试 14/14 通过。
+- 章节状态已同步为 `active_chapter: none`、`prepared_next_chapter: P2-C02`、
+  `p2_c01: complete`、`p2_c02: design_prepared_not_active`。
+- P2-C02 只新增输入/输出设计卡；由于 public function 和步骤分解尚未与 learner
+  共同确认，没有创建 source、acceptance、debugger 或 scaffold。
+- Phase 1 四个 correctness blobs 与四个 C05 performance/profiler evidence blobs
+  均与 freeze record 的 SHA 完全一致。
+- C01 completion annotation 已去除过期 TODO，并明确记录四轴语义、
+  causal-before-max、partial padding 和 future-only `-inf` 原因；计算逻辑未改变。
+- 最终并行验证全部成功：C01 acceptance 16/16、debug 3/3、stable 14/14、
+  compileall 通过；独立循环 Oracle 覆盖 35 组 `N/block_size` 组合并全部一致。

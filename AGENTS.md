@@ -14,6 +14,20 @@ docs/course_context/LEARNER_CURRICULUM_PROFILE.md
 
 Do not treat it as a rigid script. Use it to calibrate explanation depth, implementation support, tooling ramps, and code-comment style.
 
+## 面向 learner 的语言合同
+
+这是仓库级硬性规则：
+
+- 所有面向 learner 的 Codex 解释必须使用中文；
+- 所有由 Codex 编写或提供的代码注释、docstring、scaffold TODO 指引、review
+  记录和面向 learner 的错误解释也必须使用中文；
+- 代码标识符、API 名、Tensor shape、数学记号、命令和必须保留的上游原文术语
+  可以使用原始拼写，但周围解释必须是中文；
+- 不得在新的 chapter、checkpoint、session 或生成的 scaffold 中恢复为英文说明。
+
+除非 learner 明确授权，不要仅为了统一语言风格而翻译或改写 learner-authored
+注释或源码。
+
 ## Branch guard
 
 Branch roles:
@@ -47,7 +61,8 @@ Read in this order:
 8. only the active chapter-specific source/task after activation;
 9. frozen Phase 1 contracts only when the active checkpoint needs them.
 
-`P2-C01` being prepared does not authorize implementation. Wait for explicit activation.
+A prepared chapter does not authorize implementation. Wait for explicit activation and the
+learner/coach decomposition agreement required by the current design task.
 
 Do not preload detailed future chapter implementations, acceptance assertions, or hints.
 
@@ -66,6 +81,31 @@ Do not preload detailed future chapter implementations, acceptance assertions, o
 - After local work, reconnect to the whole MSA flow.
 
 Learner-first does **not** mean blank-page-first.
+
+## learner 参与分解后再建立完整 scaffold
+
+这是仓库级默认规则：进入新 chapter/module 时，先给出明确的输入、输出、语义
+合同和下游消费者，不要直接给出预先拆好的多层实现布局。coach 应先和 learner
+共同分析从输入到输出需要哪些 semantic intermediates、每一步解决什么问题，
+让 learner 实质参与较高层设计。只有双方确认分解后，才一次性建立当前完整、
+内聚的 scaffold，而不是只暴露下一个局部片段。
+
+完整 scaffold 应尽量包含：
+
+- public interface 与最终输出位置；
+- 完整数据流和主要 semantic intermediates；
+- 全部 checkpoint/region 边界；
+- 每个区域的 shape、语义目标与 learner-owned TODO；
+- 当前 phase 明确排除的下游范围。
+
+checkpoint 是导航、讲解、验证和 review 的坐标，不是强制实现闸门。learner
+可以选择一次实现一个 checkpoint，也可以一次实现多个 checkpoint，甚至直接
+完成整个 scaffold。不要插入多个顺序性的 `NotImplementedError`、临时返回值
+或其他人为障碍来阻止完整尝试；如确实需要未完成边界，默认只在完整 scaffold
+末尾保留一个清晰的终止点。
+
+完整 scaffold 不等于提供完整答案：保留接口、shape、数据流和 TODO，但不要
+预填 learner 应完成的核心计算，也不要泄露 acceptance assertions。
 
 ## Phase 2 learner-specific pacing
 
