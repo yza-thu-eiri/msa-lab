@@ -160,3 +160,51 @@ winner_offset = result.indices
 
 常见错误：把整个返回对象当成 Tensor 继续传递，或者误把 `.indices` 当作最终
 selection metadata。
+
+### P2-C02 — `expand` 与 `scatter` 表达每个 row 的一个目标位置
+
+`local_block_ids [N]` 保存每个 query 对应的 local block ID。为所有 batch 和
+`Hkv` group 建立 scatter index：
+
+```python
+local_index = local_block_ids[None, :, None, None].expand(B, N, Hkv, 1)
+ranking_score = ranking_score.scatter(-1, local_index, float("inf"))
+```
+
+`local_index [B,N,Hkv,1]` 的最后一个 `1` 表示每个 row 只写一个位置；其中的整数
+值才是 `Nb` 轴上的目标 block ID。`expand` 只把同一份 query-to-local 映射共享到
+batch/group 轴，不会把 index 展开成完整 `[B,N,Hkv,Nb]` mask。
+
+常见错误：把 boolean mask 传给 `scatter(index=...)`。`scatter` 需要整数位置；
+已有 boolean 条件时应使用 `masked_fill`。
+
+### P2-C02 — stable relevance sort 与 `values/indices`
+
+```python
+ranked_values, ranked_ids = torch.sort(
+    ranking_score,
+    dim=-1,
+    descending=True,
+    stable=True,
+)
+top_values = ranked_values[..., :k]
+top_ids = ranked_ids[..., :k]
+```
+
+最后一轴原本按 block ID `0..Nb-1` 排列，因此 stable descending sort 在分数相同
+时保留小 ID 在前的原顺序。`values` 用于判断 selected slot 是否为 `-inf`，
+`indices` 则是原 block 轴位置，也就是 block ID。
+
+### P2-C02 — `isneginf`、sentinel 与 canonical padding
+
+`torch.isneginf(top_values)` 只标记 `-inf`，不会把 forced-local 的 `+inf` 误判为
+invalid。对 bool mask 的最后一轴求和可得到每个 row 的真实 valid 数量：
+
+```python
+invalid_mask = torch.isneginf(top_values)
+valid_count = (~invalid_mask).sum(dim=-1)
+```
+
+canonicalization 使用 `num_blocks` 作为整数 sentinel：它大于所有合法 ID，升序
+排序后会落在尾部，随后再用 `masked_fill` 改成 `-1`。不要在升序排序前直接写
+`-1`，否则 padding 会移动到 valid prefix 前面。

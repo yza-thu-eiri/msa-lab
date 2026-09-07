@@ -36,7 +36,7 @@ The learner owns the central reasoning and participates meaningfully in implemen
 | Chapter | Status | Primary question | Core evidence |
 |---|---|---|---|
 | P2-C01 Index + BlockMax | COMPLETE | How do we cheaply score every visible block? | debug 3/3 + acceptance 16/16 + stable 14/14 |
-| P2-C02 Selection Contract | DESIGN PREPARED — NOT ACTIVE | How do scores become legal Main metadata? | 先共同确定分解，再准备 evidence |
+| P2-C02 Selection Contract | COMPLETE | How do scores become legal Main metadata? | debug 3/3 + acceptance 19/19 + stable 14/14 |
 | P2-C03 Full One-layer MSA | NOT STARTED | Are Index, Selection, and Main connected correctly? | fixed-selection control + integrated forward |
 | Forward-half checkpoint | NOT STARTED | Is `X -> Index -> Selection -> Main` closed? | learner explanation + integration evidence |
 | P2-C04 KL + Ownership | NOT STARTED | How does a non-differentiable router receive direct supervision? | hand teacher/student/KL + gradient matrix |
@@ -45,8 +45,8 @@ The learner owns the central reasoning and participates meaningfully in implemen
 | GATE-P2 | NOT STARTED | Is the learned-routing training system trustworthy? | full core evidence bundle |
 | P2-C07 Dense -> MSA Transfer/CPT | POST-GATE OPTIONAL | Can the validated router be added to an existing dense model safely? | conversion/switch/recovery evidence if run |
 
-P2-C01 已完成。P2-C02 只准备了输入/输出设计卡；在 learner 明确激活并参与分解前，
-不得创建 source、tests 或 scaffold。C03 及后续章节保持 inactive。
+P2-C01 与 P2-C02 已完成。当前没有 active chapter；C03 及后续章节保持 inactive，
+在 learner 明确确认并参与分解前，不得建立 C03 source、tests 或 scaffold。
 
 ## Course-design rules for Phase 2
 
@@ -279,10 +279,9 @@ Midx
 
 # P2-C02 — Top-k + Current Local + Canonical Selection
 
-**状态：DESIGN PREPARED — NOT ACTIVE。** 第一次讨论只使用
-`P2_C02_SELECTION_DESIGN_TASK.md` 中的输入、输出和不变量。下方内容是课程设计
-参考，不得在 learner 参与分解前直接作为预制多层布局展示，也不得据此提前创建
-source、tests 或 scaffold。
+**状态：COMPLETE。** learner 已参与 semantic decomposition、完成 Reference，且 narrow
+debug、acceptance、上游 regression 与 stable regression 均已通过。下方内容保留为
+该章节的课程设计与完成合同。
 
 ## Chapter question
 
@@ -385,6 +384,18 @@ Learner can explain:
 - why local belongs inside the total budget;
 - why canonicalization is a representation/contract adapter rather than a second routing algorithm;
 - how C02 output becomes Phase 1 support input.
+
+Observed evidence：
+
+```text
+focused debug: 3/3 passed
+P2-C02 acceptance: 19/19 passed
+P2-C01 debug regression: 3/3 passed
+P2-C01 acceptance regression: 16/16 passed
+compileall src: passed
+stable regression: 14/14 passed
+frozen source/evidence audit: passed
+```
 
 ## Delivery to C03
 

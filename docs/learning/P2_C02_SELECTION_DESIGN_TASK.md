@@ -1,8 +1,8 @@
-# P2-C02 Design / Active Task — Selection Contract
+# P2-C02 Complete — Selection Contract
 
 ## 状态边界
 
-P2-C02 已由 learner 明确激活。输入、输出、必要不变量以及从输入到输出的 semantic decomposition 已由 learner 与 coach 共同确认；当前允许建立并完成 learner scaffold，但仍不得预填核心实现答案或提前读取隐藏 acceptance assertions。
+P2-C02 已由 learner 完成。输入、输出、必要不变量以及从输入到输出的 semantic decomposition 由 learner 与 coach 共同确认；learner-owned Reference 已通过本章 narrow evidence、上游 regression 与仓库 stable regression。
 
 ## 给定输入
 
@@ -111,13 +111,13 @@ def select_topk_blocks(
     ...
 ```
 
-Learner scaffold：
+Learner-owned Reference：
 
 ```text
 src/msa_lab/reference/selection.py
 ```
 
-## 当前 learner 实现区域
+## 已完成的 learner 实现区域
 
 ### C02-A — local-aware relevance ranking
 
@@ -148,9 +148,9 @@ src/msa_lab/reference/selection.py
 - `Nb -> -1`；
 - 返回 `block_ids [B,N,Hkv,k]` 与 `valid_count [B,N,Hkv]`。
 
-## First-attempt evidence boundary
+## Gate evidence
 
-当前先完成 learner first attempt。首次尝试前：
+本章实现期间遵守了以下边界：
 
 - 不创建以 malformed-input 枚举为主体的 acceptance 设计；
 - evidence 优先覆盖 local invariant、budget、tie、early query、`-1` padding、`valid_count` 与 Phase 1 compatibility；
@@ -159,4 +159,16 @@ src/msa_lab/reference/selection.py
 - 不进入 KL、warmup、training；
 - 不进入 Triton/CUDA/kernel/scheduler。
 
-完成第一版后，再按实际错误或边界逐步建立 narrow debugger / acceptance evidence。
+完成第一版后，已按实际边界建立并运行 narrow debugger / acceptance evidence：
+
+```text
+focused debug: 3/3 passed
+P2-C02 acceptance: 19/19 passed
+P2-C01 debug regression: 3/3 passed
+P2-C01 acceptance regression: 16/16 passed
+compileall src: passed
+stable regression: 14/14 passed
+frozen source/evidence audit: passed
+```
+
+P2-C02 现已关闭；该状态不自动激活 P2-C03。

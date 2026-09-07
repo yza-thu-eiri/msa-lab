@@ -19,7 +19,7 @@ learn/phase2
 -> cumulative Phase 2 learning line
 -> Phase 2 V2.1 curriculum prepared
 -> P2-C01 Reference complete and gated
--> P2-C02 active with learner scaffold
+-> P2-C02 Reference complete and gated
 -> P2-C03 and later chapters cold
 ```
 
@@ -137,9 +137,9 @@ Treat `stopgrad(x_attn)` and projection ownership as final-interface facts; C03 
 
 实际 gate 结果：debug 3/3、acceptance 16/16、stable regression 14/14，且 `compileall` 通过。该 Reference 是后续章节的只读输入边界。
 
-### P2-C02 active — Selection
+### P2-C02 已完成 — Selection
 
-共同设计已经完成，当前 learner scaffold：
+共同设计与 learner 实现已经完成：
 
 ```text
 docs/learning/P2_C02_SELECTION_DESIGN_TASK.md
@@ -172,18 +172,22 @@ Midx
 
 Tie contract：relevance 相同时，较小 block ID 优先。local 必须恰好出现一次，并占总预算 `k` 内的一个位置。
 
-Current learner-owned work：
+实际 gate 结果：debug 3/3、acceptance 19/19、P2-C01 debug regression 3/3、
+P2-C01 acceptance regression 16/16、stable regression 14/14，且 `compileall` 与 frozen source/evidence audit 通过。
 
-- complete public input validation;
-- construct local-block mask and local-aware ranking score;
-- use stable ranking to obtain top values / block IDs;
-- derive validity and `valid_count` from selected values;
-- canonicalize IDs and move invalid padding to the tail;
-- preserve all output shape/dtype/device contracts.
+已完成的 learner-owned work：
 
-Do not fill learner TODOs automatically. Do not read or generate detailed acceptance assertions before the first attempt/failure unless the learner explicitly asks.
+- 完成 minimal validation；
+- 构造 local index 与 local-aware ranking score；
+- 使用 stable ranking 得到 top values / block IDs；
+- 从 selected values 推导 validity 与 `valid_count`；
+- canonicalize IDs，并把 invalid padding 移至尾部；
+- 保持全部 output shape/dtype/device contracts。
 
-Cold during C02:
+该 Reference 作为后续章节的只读 selection 输入边界；除非 learner 明确重新打开，
+不要自动重构。不要提前读取后续章节的 detailed acceptance assertions。
+
+P2-C02 完成后仍保持 cold：
 
 - C03 integration;
 - KL derivation;
@@ -191,7 +195,7 @@ Cold during C02:
 - continuous training;
 - kernels.
 
-### P2-C03 active — One-layer integration
+### P2-C03 未激活 — One-layer integration
 
 Before edits, make the relevant repository integration map visible: model/block/attention/backend and the intended Index/Selection integration surface.
 
@@ -307,7 +311,7 @@ Keep cold during core Phase 2 unless explicitly reopened for planning:
 | Review Phase 1 result | `PHASE1_SUMMARY` + affected frozen evidence | reopen/edit P1 |
 | Review Phase 2 plan | transition + practice-board overview + learner profile | activate a chapter |
 | Review P2-C01 | C01 Reference + gate evidence | refactor frozen C01 |
-| Work on P2-C02 | C02 design task + `selection.py` scaffold | fill core TODOs or reveal hidden acceptance |
+| Review P2-C02 | C02 design task + completed `selection.py` + gate evidence | refactor frozen C02 or reveal future assertions |
 | API question | local tensor/line + Phase 2 notes | re-teach unrelated theory |
 | Cannot start implementation | determine blocker type | insist on blank-page attempt |
 | Review learner attempt | active source + narrow failure | reveal all tests/future answers |
@@ -317,4 +321,4 @@ Keep cold during core Phase 2 unless explicitly reopened for planning:
 
 ## Transition rule
 
-`P2-C01` 已完成并通过 gate。`P2-C02` 已在 learner 与 coach 完成输入输出和 semantic decomposition 后显式激活，并建立完整 learner scaffold。当前只允许完成 C02 selection contract；P2-C03 及后续章节保持 cold。
+`P2-C01` 与 `P2-C02` 均已完成并通过 gate。当前没有 active chapter；P2-C03 及后续章节保持 cold，必须在 learner 明确确认并参与 semantic decomposition 后才能激活。

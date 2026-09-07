@@ -1,7 +1,6 @@
-"""Phase 2 P2-C02 canonical block selection learner scaffold。
+"""Phase 2 P2-C02 canonical block selection learner Reference。
 
-本文件只固定已经由 learner 与 coach 共同确认的接口、数据流和 semantic
-regions；核心计算保留为 learner-owned TODO。
+本文件实现 learner 与 coach 共同确认的接口、数据流和 semantic regions。
 """
 
 from __future__ import annotations
@@ -50,16 +49,18 @@ def select_topk_blocks(
     # 信任其基础 tensor contract，不重复写 dtype/device/rank/每维正数等 defensive
     # validation。这里只检查会直接改变 selection 数学语义的参数/geometry：
     #
-    # TODO（learner-owned）：
-    # - block_size > 0；
-    # - 1 <= k <= Nb；
-    # - Nb == ceil(N / block_size)，避免独立传入的 block_size 与 C01 block
-    #   geometry 不一致，导致 current local block 静默算错。
-    #
-    # 如需增加其他 validator，先说明删掉它会导致什么具体的静默数学错误；
-    # 没有明确理由则不要增加。
-
     batch_size, sequence_length, num_kv_groups, num_blocks = midx.shape
+
+    if block_size <= 0:
+        raise ValueError("block_size 必须大于 0")
+    if not 1 <= k <= num_blocks:
+        raise ValueError("k 必须满足 1 <= k <= Nb")
+
+    expected_num_blocks = (
+        sequence_length + block_size - 1
+    ) // block_size
+    if num_blocks != expected_num_blocks:
+        raise ValueError("Nb 必须等于 ceil(N / block_size)")
 
     # ============================================================
     # C02-A — local-aware relevance ranking
@@ -78,12 +79,32 @@ def select_topk_blocks(
 
     ranking_score = midx.clone()
 
-    # TODO（learner-owned）：
-    # 1. 生成 query position 对应的 local block ID：q // block_size；
-    # 2. 构造可 broadcast 到 [B,N,Hkv,Nb] 的 local mask；
-    # 3. ranking_score 的 local 位置改成 +inf；
-    # 4. 沿最后一个 block 轴 stable descending sort；
-    # 5. 取前 k 个 values / indices，得到 top_values / top_ids。
+    # 每个 query 的 local block ID，shape [N]，值域为 0..Nb-1。
+    query_positions = torch.arange(sequence_length, device=midx.device)
+    local_block_ids = query_positions // block_size
+
+    # 为每个 [b,q,hkv] row 提供一个要写入的 block 轴位置。
+    local_index = local_block_ids[None, :, None, None].expand(
+        batch_size, sequence_length, num_kv_groups, 1,
+    )
+
+    # 只改变 ranking 用临时分数，原始 midx 保持不变。
+    ranking_score = ranking_score.scatter(
+        dim=-1,
+        index=local_index,
+        value=float("inf"),
+    )
+
+    # 原 block 轴按 ID 升序排列；stable sort 使 relevance tie 时小 ID 优先。
+    ranked_values, ranked_ids = torch.sort(
+        input=ranking_score,
+        dim=-1,
+        descending=True,
+        stable=True,
+    )
+
+    top_values = ranked_values[..., :k]
+    top_ids = ranked_ids[..., :k]
 
     # ============================================================
     # C02-B — real validity + valid_count
@@ -96,10 +117,13 @@ def select_topk_blocks(
     # 注意：local 的 ranking value 被人为设为 +inf，但 local 本身是合法的；
     # 不要简单使用“是否 finite”来定义 validity。
 
-    # TODO（learner-owned）：
-    # 1. 根据 top_values 判断哪些 selected slots 真正 valid；
-    # 2. 得到 valid_mask [B,N,Hkv,k]；
-    # 3. 对最后一维计数得到 valid_count [B,N,Hkv]。
+    # local 的 +inf 是合法值；只有 -inf 才表示 invalid selected slot。
+    invalid_mask = torch.isneginf(top_values)
+
+    valid_count = (~invalid_mask).sum(
+        dim=-1,
+        keepdim=False,
+    )
 
     # ============================================================
     # C02-C — canonical block metadata
@@ -117,18 +141,26 @@ def select_topk_blocks(
     # ranking result: [4, 1, 3, invalid]
     # canonical:      [1, 3, 4, -1]
 
-    # TODO（learner-owned）：
-    # 1. 将 invalid top_id 临时替换成 num_blocks；
-    #    合法 ID 最大只有 num_blocks - 1，因此这个 sentinel 必定排在末尾；
-    # 2. 对 block ID 升序排序；
-    # 3. 将 sentinel num_blocks 恢复为 -1；
-    # 4. 得到 block_ids [B,N,Hkv,k]。
+    # 合法 ID 最大为 num_blocks - 1，因此 sentinel 会在升序排序后落到尾部。
+    sentinel_id = num_blocks
+
+    ids_with_sentinel = top_ids.masked_fill(
+        mask=invalid_mask,
+        value=sentinel_id,
+    )
+
+    canonical_ids = ids_with_sentinel.sort(
+        dim=-1,
+        descending=False,
+    ).values
+
+    block_ids = canonical_ids.masked_fill(
+        mask=canonical_ids == sentinel_id,
+        value=-1,
+    )
 
     # ============================================================
     # Final contract
     # ============================================================
 
-    # TODO（learner-owned）：
-    # return block_ids, valid_count
-
-    raise NotImplementedError("P2-C02 learner scaffold：请完成 C02-A/B/C")
+    return block_ids, valid_count

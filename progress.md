@@ -275,3 +275,38 @@
 - `compileall -q src`：通过。
 - 独立循环 Oracle：35 组 `N/block_size` 组合全部通过。
 - 下一步：按已授权流程提交并推送 `learn/phase2`。
+
+---
+
+## 会话：2026-09-07 — P2-C02 gate
+
+### Gate 准备
+
+- **状态：** 进行中
+- learner 已完成 C02-A/B/C；Codex 按明确授权补齐 minimal validation、同步过期
+  scaffold 注释和语义变量名，没有修改 C01 或 Phase 1 frozen source。
+- `py_compile`、`compileall -q src`、手算 selection 样例与 stable 根测试 14/14
+  已通过。
+- 当前缺口：尚无 C02 专项 acceptance/debug evidence；下一步建立独立测试并运行。
+- 已新增并运行 C02 debug 3 项、acceptance 11 项，首次全部通过。
+- geometry matrix 扩展后 C02 acceptance 为 19/19；C01 debug 3/3、C01
+  acceptance 16/16、根回归 14/14、compileall 和冻结面审计全部通过。
+- Gate evidence 已满足；状态同步等待 learner 确认，不自动激活 C03。
+- 最终复核修正 group debug 的观察内容；重跑 C02 debug+acceptance 22/22、
+  compileall 与 diff whitespace 检查均通过。
+- learner 已确认 P2-C02 gate 并授权 commit/push；完成状态已同步，未激活 C03。
+
+### 当前测试结果
+
+| 检查 | 结果 | 状态 |
+|---|---|---|
+| `py_compile selection.py` | exit 0 | pass |
+| 手算 early/local/tie/canonical 样例 | 输出符合预期 | pass |
+| `compileall -q src` | exit 0 | pass |
+| 根 pytest | 14/14 passed | pass |
+| C02 debug | 3/3 passed | pass |
+| C02 acceptance | 11/11 passed | pass |
+| C02 acceptance（扩展后） | 19/19 passed | pass |
+| C01 debug | 3/3 passed | pass |
+| C01 acceptance | 16/16 passed | pass |
+| frozen source/evidence audit | 与 HEAD 一致 | pass |

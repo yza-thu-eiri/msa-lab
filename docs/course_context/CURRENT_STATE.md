@@ -6,13 +6,13 @@ repository: yza-thu-eiri/msa-lab
 branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
-active_chapter: P2-C02
+active_chapter: none
 prepared_next_chapter: none
-current_checkpoint: P2-C02 scaffold ready for learner implementation
-status: p2_c02_active_scaffold_ready
+current_checkpoint: P2-C02 complete; waiting for P2-C03 design/activation
+status: p2_c02_complete
 p1_gate: complete_and_frozen
 p2_c01: complete
-p2_c02: active
+p2_c02: complete
 branch_model: one_cumulative_branch_per_phase
 learning_mode: input_output_first_with_collaborative_decomposition
 ```
@@ -128,15 +128,15 @@ stable regression: 14/14 passed
 
 该 Reference 现在作为 P2-C02 的只读评分输入边界；不要为了 selection 重构它。
 
-## P2-C02 active package
+## P2-C02 完成包
 
-P2-C02 已由 learner 明确激活。输入/输出、不变量与共同推导出的 selection 数据流记录在：
+P2-C02 的输入/输出、不变量与共同推导出的 selection 数据流记录在：
 
 ```text
 docs/learning/P2_C02_SELECTION_DESIGN_TASK.md
 ```
 
-Learner scaffold：
+Learner-owned Reference：
 
 ```text
 src/msa_lab/reference/selection.py
@@ -166,19 +166,25 @@ Midx
 -> Nb sentinel -> -1 padding
 ```
 
-Tie contract：relevance score 相同时，较小 block ID 优先。当前 scaffold 只暴露完整数据流和 learner-owned TODO，不预填核心实现，也不读取隐藏 acceptance assertions。
+Tie contract：relevance score 相同时，较小 block ID 优先。
+
+实际验证结果：
+
+```text
+focused debug: 3/3 passed
+P2-C02 acceptance: 19/19 passed
+P2-C01 debug regression: 3/3 passed
+P2-C01 acceptance regression: 16/16 passed
+compileall src: passed
+stable regression: 14/14 passed
+frozen source/evidence audit: passed
+```
 
 ## Immediate objective
 
-P2-C02 已 active。当前目标是 learner 在完整 scaffold 中实现并解释 canonical selection：
-
-1. local block 必须恰好出现一次，并占总预算 `k` 的一个位置；
-2. early query 的真实 visible block 数少于 `k` 时，使用 `valid_count` 与 `-1` tail 表达；
-3. ranking order 与最终 canonical block-ID order 分离；
-4. tie 行为稳定、可说明；
-5. 完成 learner first attempt 后，再建立/运行 narrow evidence。
-
-P2-C03+、KL、training 与 kernel 工作继续保持 cold。
+P2-C02 已完成并冻结为后续章节的 selection contract。当前没有 active chapter；
+P2-C03 仍保持 cold，下一步只在 learner 明确确认后共同完成其设计与激活。
+KL、training 与 kernel 工作继续保持 cold。
 
 ## Phase 2 teaching contract
 

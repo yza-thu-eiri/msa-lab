@@ -2,13 +2,13 @@
 
 ## Goal
 
-维护可跨 Codex 会话恢复的仓库计划、发现和进度记录；当前目标是在不启动
-P2-C01 的前提下，同步 `learn/phase2`、纳入 Phase 1 retrospective 和项目级
-skills，并形成一个可审阅、可推送的文档/工具提交。
+维护可跨 Codex 会话恢复的仓库计划、发现和进度记录；当前目标是在
+`learn/phase2` 上为 learner 已完成的 P2-C02 selection Reference 建立专项
+evidence、完成 gate 验证，并在全部证据通过后同步课程状态。
 
 ## Current Phase
 
-Phase 2 repository synchronization
+P2-C02 gate evidence
 
 ## Current work
 
@@ -101,6 +101,45 @@ Phase 2 repository synchronization
 | Skill `quick_validate.py` failed because `.venv` lacks PyYAML | 1 | Do not alter the environment; use dependency-free YAML/frontmatter checks and direct script smoke checks |
 | C02 stale-name `rg` matched prose words in comments | 1 | Resolved with assignment-only search; C01+C02 acceptance passed |
 | Global stale-name audit matched `masked_fill(mask=...)` keyword | 1 | Resolved with per-file legacy-name checks; global audit passed |
+
+---
+
+## 当前会话 — 2026-09-07 P2-C02 gate
+
+### 目标
+
+为 learner 已完成的 `selection.py` 建立独立的边界/不变量 evidence，运行专项
+acceptance、上游回归与 compile 检查；只有全部通过后才关闭 P2-C02。
+
+### 阶段
+
+- [x] 确认 C02 learner implementation、minimal validation 与已有回归状态。
+- [x] 检查现有 Phase 2 test 风格和 Phase 1 consumer contract。
+- [x] 创建不转录实现的 C02 debug/acceptance evidence。
+- [x] 运行专项 evidence、上游回归、compileall 和冻结面审计。
+- [x] 按 learner 明确确认同步 C02 completion 状态；不激活 C03。
+- **状态：** gate 与状态同步完成；正在执行已授权的 commit/push
+
+### 决定
+
+- 不读取不存在的隐藏 C02 assertions；基于 task card 的公开不变量建立独立 Oracle。
+- 若测试发现 learner selection 逻辑问题，先报告最靠前 blocker，不自动改写算法。
+- learner 已明确授权 commit/push；继续不修改 frozen C01/Phase 1 Reference。
+
+### 专项 evidence
+
+- C02 debug：3/3 通过。
+- C02 acceptance：11/11 通过。
+- acceptance 使用独立逐 row Oracle，并验证 Phase 1 support round-trip。
+- 扩展 geometry matrix 后 C02 acceptance：19/19 通过。
+- C01 debug 3/3、C01 acceptance 16/16、stable regression 14/14、compileall
+  全部通过；冻结 source/evidence 与 HEAD 一致。
+
+### 遇到的错误
+
+| 错误 | 尝试 | 处理 |
+|---|---:|---|
+| 新增的 group debug 最初使用 `k=1`，名称声称观察独立 non-local ranking，但实际只能观察 forced local | 1 | 改为三 block、`k=2`，让两个 Hkv group 分别选择不同 non-local block；C02 debug+acceptance 22/22 通过 |
 
 ---
 

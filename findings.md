@@ -179,3 +179,31 @@
   causal-before-max、partial padding 和 future-only `-inf` 原因；计算逻辑未改变。
 - 最终并行验证全部成功：C01 acceptance 16/16、debug 3/3、stable 14/14、
   compileall 通过；独立循环 Oracle 覆盖 35 组 `N/block_size` 组合并全部一致。
+
+---
+
+## P2-C02 gate findings — 2026-09-07
+
+- `selection.py` 已实现 minimal validation、local `+inf` ranking、stable relevance
+  sort、`-inf` validity、`Nb` sentinel canonicalization 与最终返回。
+- 手算样例覆盖 early query、local inclusion、tie 和 canonical `-1` tail；输出符合
+  `[B,N,Hkv,k]` / `[B,N,Hkv]`。
+- `compileall -q src` 与现有根测试 14/14 已通过，但仓库尚无可发现的 C02 专项
+  acceptance，因此还不能宣告正式 gate。
+- 官方 MiniMax MSA 公开 kernel 不使用全量 stable relevance sort；本仓库
+  `stable=True` 是为了落实当前明确的“小 block ID tie-break”Reference 合同。
+- 新增 C02 debug 3 项与 acceptance 11 项；首次运行全部通过，没有发现 learner
+  selection 算法 blocker。
+- acceptance 的独立 Oracle 不调用被测 Tensor sort/scatter/masked-fill 路径，且
+  Phase 1 compatibility 用真实 `validate_fixed_block_ids` 与
+  `block_ids_to_group_mask` 验证。
+- geometry matrix 扩展到 8 组 `N/block_size/k`，最终 C02 acceptance 为 19/19。
+- 上游 C01 debug 3/3、acceptance 16/16、根回归 14/14 与 compileall 全部通过；
+  Phase 1 frozen source/evidence 和 C01 Reference 均未修改。
+- C02 已达到 evidence gate；根据课程状态规则，completion metadata 等待 learner
+  确认，且不会自动激活 C03。
+- 最终 evidence review 修正了一个只观察 local、却命名为 group-independent 的
+  debug fixture；修正后两个 Hkv group 在相同 query 上分别选择不同 non-local
+  block，C02 debug+acceptance 合并为 22/22 通过。
+- learner 已明确确认关闭 P2-C02 并授权 commit/push；四个权威状态面已同步为
+  `p2_c02_complete`、无 active chapter，P2-C03 继续保持 cold。
