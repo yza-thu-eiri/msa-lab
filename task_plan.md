@@ -1,5 +1,55 @@
 # Task Plan: MSA Lab persistent repository work
 
+## 当前会话 — 2026-09-09 Foundation Interlude 启动
+
+### 目标
+
+将 dense seed 从黑盒转为只读 Oracle，并在不替 learner 编写核心 runtime 的前提下，
+建立 dense GQA backend、attention module、TransformerBlock 与 TinyCausalLM 的
+learner-owned 重建路线；C03 继续保持未激活。
+
+### 阶段
+
+- [x] 审计 seed 与 learner-owned source 的 Git 历史、模块范围与课程边界。
+- [x] 与 learner 确认最终核心 runtime 归属、C03 前置时机、Oracle 策略与测试归属。
+- [x] 建立代码所有权合同和 Foundation Interlude task card，并同步当前课程状态。
+- [ ] 与 learner 从 `input_ids -> loss` 完成 F0 全链路阅读与 shape ledger。
+- [ ] 依次完成 F1 dense backend、F2 attention、F3 block/LM 的 learner implementation
+  与 evidence gates。
+
+### 当前边界
+
+- 不创建或代写 Foundation Interlude 的 Python 核心实现；learner 的首个实现尝试先行。
+- frozen P1 与完成的 P2-C01/C02 继续只读。
+- C03/C04+、trainer rewrite 和 kernels 保持 cold。
+
+---
+
+## 已被 Foundation Interlude 取代的会话 — 2026-09-08 P2-C03 顶层设计启动
+
+### 目标
+
+在不读取 C03 acceptance assertions、不修改 learner-owned 源码的前提下，确认
+Phase 2 当前状态，并与 learner 先完成 one-layer MSA forward 的顶层职责、输入、
+输出、不变量、下游消费者和语义中间量分解；双方确认后再决定章节激活与完整
+scaffold。
+
+### 阶段
+
+- [x] 确认实际分支与 `CURRENT_STATE.md` 一致，C01/C02 已完成且 C03 尚未激活。
+- [x] 读取规定的上层课程上下文与 Phase 2/C03 概览，不进入详细验收断言。
+- [x] 建立 C03 在 `X -> Index -> Selection -> Main -> O/LSE` 中的顶层问题地图。
+- [ ] 通过 learner 参与共同确定 semantic intermediates，而不是预先给出实现布局。
+- [ ] 双方确认分解后，再同步激活状态并建立完整、内聚、但不代写核心计算的 scaffold。
+
+### 当前边界
+
+- learner 的“开始做 C03 学习”视为章节启动确认；章节状态同步与 learner 源码
+  授权仍分开，当前尚未获授权修改 learner-owned 源码。
+- 不提前进入 C04 KL/ownership、C05 training state 或 production kernel。
+- 不读取详细 acceptance assertions。
+
+
 ## Goal
 
 维护可跨 Codex 会话恢复的仓库计划、发现和进度记录；当前目标是在
@@ -8,7 +58,7 @@ evidence、完成 gate 验证，并在全部证据通过后同步课程状态。
 
 ## Current Phase
 
-P2-C02 gate evidence
+Foundation Interlude — F0 全链路阅读与 dense core reconstruction 准备
 
 ## Current work
 
@@ -101,6 +151,7 @@ P2-C02 gate evidence
 | Skill `quick_validate.py` failed because `.venv` lacks PyYAML | 1 | Do not alter the environment; use dependency-free YAML/frontmatter checks and direct script smoke checks |
 | C02 stale-name `rg` matched prose words in comments | 1 | Resolved with assignment-only search; C01+C02 acceptance passed |
 | Global stale-name audit matched `masked_fill(mask=...)` keyword | 1 | Resolved with per-file legacy-name checks; global audit passed |
+| Foundation Interlude read-order patch did not match the current wording | 1 | No partial write; inspected exact sections and will apply a narrower patch |
 
 ---
 

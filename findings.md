@@ -1,5 +1,102 @@
 # Findings & Decisions
 
+## Foundation Interlude / 代码所有权决策 — 2026-09-09
+
+- Git 审计确认：`src/msa_lab/model/`、`backends/`、`training/`、基础 config/data/utils
+  的非平凡实现主要来自 2026-07-25 dense seed；P1 References 与 P2-C01/C02 则是
+  learner-owned 核心。
+- learner 选择：最终 active learner path 的所有非平凡 runtime 由自己重建；dense
+  seed 保留为 `seed-v1.0`/历史只读 Oracle；C03 前先完成 Foundation Interlude；每个
+  核心机制由 learner 写最小 hand evidence，Codex 可维持重复性回归脚手架。
+- Foundation Interlude 不新建长期 parallel model。F1/F2/F3 通过后直接 promotion
+  到 active source；临时 external worktree/golden fixture 仅用于 differential evidence。
+- 课程状态已同步为 `foundation_interlude_active_pre_c03`；C03 仍无 source、tests 或
+  scaffold，等待 dense core gates 和 learner 明确确认。
+
+
+## P2-C03 顶层设计启动发现 — 2026-09-08
+
+- 本轮重新核对 `CURRENT_STATE.md`、`CONTEXT_ROUTING.md` 与 learner profile：实际
+  分支/章节边界和已有 C03 只读调查记录一致；C03 仍未激活，当前只进入共同设计。
+- C03 的权威 chapter question 不是重新证明 attention 数学，而是验证三个已正确
+  子系统在单层中的连接；因此顶层设计应优先解决 repository integration/ownership，
+  不能把集成困难误诊为算法困难。
+- 权威 progression 明确要求先建立 module/interface map，再做 fixed legal selection
+  control，最后替换为真实 C01+C02；复杂度账本只是算法核算，不是性能证据。
+- 实际分支为 `learn/phase2`，与课程声明一致；工作区起始无未提交改动。
+- 当前权威状态为 P2-C02 complete、无 active/prepared chapter，等待 P2-C03
+  design/activation。
+- C01 已冻结为 `q_idx/k_idx -> Midx` 的评分合同；C02 已冻结为
+  `Midx -> block_ids/valid_count` 的 selection 合同。
+- C03 的上层职责是 one-layer integration：先以 fixed selection 作为 control，再接入
+  C01+C02 的真实选择，最终显式关闭 forward half。
+- 当前设计必须持续区分 `selection -> support -> execution`，并先建立
+  model/block/attention/backend 的 integration map。
+- 按 learner profile，本章先共同推导输入到输出的 semantic intermediates；未确认前
+  不提供预制多层 scaffold。
+- Top-down gate 还要求在函数实现前明确：保留输出与临时诊断状态、当前正确性/测量
+  边界，以及 tensor/parameter ownership。
+- Phase 2 的 intended forward 图表明 C03 同时连接 model-owned Main Q/K/V、
+  stopgrad 后的 Index Q/K、C02 canonical metadata 与 Phase 1 Main 的 `O/LSE`。
+- C03 当前只关闭单层 forward；KL、detach 的可观测梯度证明与训练切换分别属于
+  C04/C05，production scheduling/kernel 明确延后。
+- C03 的 narrow evidence 顺序应从 fixed legal selection control 开始，再替换成真实
+  C01+C02 路径，并验证 `O/LSE`、C04 所需最小状态与 upstream regression。
+- 算法复杂度账本只记 `Index ~ Hkv*didx*N^2` 与
+  `Main ~ 4*Hq*D*N*k*Bk`；metadata/Top-k/KL/Python 开销明确不在本章性能证据内。
+- learner 已明确表示开始 C03 学习，因此允许进入 C03 只读架构调查；这不等于授权
+  修改 learner-owned source。
+- 仓库当前没有 C03 专项 task card、source、debug 或 acceptance；这与“先共同设计，
+  再建立 scaffold”的状态一致。
+- 可见集成面集中在 `model/tiny_lm.py`、`backends/base.py`、
+  `backends/dense_sdpa.py`、`backends/registry.py` 与 `config.py`；`integration/README.md`
+  明确要求未来 MSA 复用现有 model/training 路径，不能建立平行 model。
+- `src/msa_lab/reference/AGENTS.md` 要求 transparent Reference 避免防御性校验泛滥，
+  只保留会防止数学语义静默改变的 trust-boundary checks。
+- 当前真实 model 路径是 `TinyCausalLM.blocks -> TransformerBlock.ln1 ->
+  CausalGQAAttention -> backend -> o_proj -> residual`；attention module 目前同时拥有
+  Main Q/K/V/O projections 与 backend 实例。
+- `CausalGQAAttention.forward` 的输入 `x` 正是 pre-attention LayerNorm 后的
+  `x_attn [B,T,d_model]`；这是 Main 与 Index 分支自然分叉的位置。
+- 现有 backend contract 只接受 `q/k/v + causal/return_lse/return_aux`，没有 sparse
+  metadata 参数；因此 C03 的关键设计选择之一是 metadata/Index 位于 attention module
+  还是新的 backend contract 中，以及如何保持 dense 路径兼容。
+- `AttentionOutput` 已提供 `output/lse/aux` 三类出口；模型会给 aux 添加 layer 前缀，
+  这是 C04 最小诊断状态的现成传递通道。
+- `DenseSDPABackend` 物理 `repeat_interleave` KV，适合作为现有 dense control，但不是
+  C03 sparse Main 的数学复用方式；C03 不应为集成便利而改 frozen Phase 1 Main。
+- `ModelConfig` 当前只有 `attention_backend`，尚无 `didx/Bk/k` 或 routing mode；本章
+  需要判断哪些是单层 forward 的真正配置，避免提前引入 C05 training-control state。
+- 冻结 Main 的精确调用为
+  `gathered_sparse_gqa(q,k,v,block_ids,block_size=...) -> AttentionOutput(output,lse)`；
+  它内部负责 `block_ids -> effective causal token support -> per-row gather -> GQA
+  attention`，因此 C03 不应在集成层重复展开 support 或 attention 数学。
+- C01/C02 的直接组合合同已经闭合：
+  `q_idx/k_idx -> midx -> (block_ids, valid_count)`；Main 实际只消费
+  `block_ids` 和 `block_size`，`valid_count` 更像 retained state/diagnostic invariant，
+  不应被误当作 Main 的第二份执行真相。
+- C01 的 `Kidx` 具有 singleton head 轴 `[B,N,1,didx]`，所有 Hkv group 共享；
+  C03 创建 Index projections 时必须保留这个 ownership/shape 决定。
+- frozen Main 已返回每个 query head 的 `lse [B,N,Hq]`，而不是 group-level LSE；
+  它适合通过现有 aux 通道保留给 C04，但不参与 `o_proj`。
+- `block_ids_to_group_mask` 是 canonical metadata 到 effective causal token support 的
+  唯一冻结语义边界；它会校验非空 row、合法 ID、无重复与 tail padding。C03 集成层
+  不应另造第二套 support 解释。
+- 现有稳定模型测试已经把 `layer_0.main_lse` 作为公开 aux 行为；C03 应保持这一
+  dense 路径兼容性，并为 sparse 路径沿用一致的 layer-prefixed state 出口。
+- 当前 residual/FFN/LM loss 路径不需要因 C03 改变；本章的最小集成范围可以收敛在
+  `CausalGQAAttention` 及一个符合现有 `AttentionOutput` 的 MSA execution adapter。
+- 重新核对现有代码后，`CausalGQAAttention` 已经是唯一同时看见 pre-attention
+  `x_attn`、Main projections、backend 和 layer-scoped aux 的位置；这使它成为 Index
+  分叉与状态汇合的自然 orchestration boundary，但不自动意味着所有计算都应塞进
+  这个类，执行职责仍需与 learner 共同决定。
+- 当前 `AttentionBackend` 是纯 `q/k/v` 执行接口，`DenseSDPABackend` 不知道 routing；
+  若强行把 Index/Selection 塞进它，会让 backend 同时承担参数拥有者与执行器，改变
+  抽象含义。更自然的候选是 attention module 编排、专门 sparse adapter 执行 Main。
+- `TinyCausalLM`/`TransformerBlock` 的 residual、FFN、logits/loss 数据流可以原样保留；
+  现有 `aux` 的 layer prefix 机制可承载 C03 retained state，而无需建立平行 model。
+
+
 ## Current repository synchronization — 2026-08-30
 
 ### Requirements

@@ -1,5 +1,50 @@
 # Progress Log
 
+## 会话：2026-09-09 — Foundation Interlude / 代码所有权落地
+
+- **状态：** F0 准备完成，等待 learner 开始全链路阅读。
+- 已只读审计 seed commit、模块历史、Phase 1 handoff、课程 guardrails 与当前 P2 状态。
+- 已根据 learner 的明确授权建立：
+  - `docs/course_context/CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md`；
+  - `docs/learning/FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md`。
+- 已同步 `CURRENT_STATE.md`、`CONTEXT_ROUTING.md`、Phase 2 board、guardrails 和
+  learner profile，使 C03 明确等待 Foundation Interlude 完成。
+- 未修改任何 `src/` Python runtime、frozen Reference、测试、环境或 Git 分支。
+- 下一步：与 learner 完成 F0 的 `input_ids -> loss` shape/consumer/gradient ledger，
+  再共同确定 F1 dense backend 的完整 scaffold。
+- 一次 read-order 同步补丁因旧 wording 未命中而未执行；确认无部分写入后，已改用
+  实际段落的窄补丁。
+- 最终文档一致性检查：`git diff --check` 通过；`CURRENT_STATE.md` 与
+  `CONTEXT_ROUTING.md` 都将 Foundation Interlude 放入默认 read order。未运行 Python
+  测试，因为本轮没有改动 runtime 或测试源码。
+
+## 会话：2026-09-08 — P2-C03 顶层设计启动
+
+- **状态：** 进行中
+- 本轮重新读取 branch guard、routing 与 learner profile，确认继续沿用已有顶层调查，
+  不将“开始学习”扩大解释为 learner-owned 源码编辑授权。
+- 已确认 `learn/phase2` 与 `CURRENT_STATE.md` 一致，C01/C02 gate 已关闭，C03 cold。
+- 已读取 context routing 与 learner profile，确认先做 integration map 和共同分解。
+- 已读取 coaching protocol 与 Phase 1 -> Phase 2 transition contract，确认 C03 的
+  top-down gate 与单层/Reference/非生产边界。
+- 已读取 Phase 2 overview 与 C03 章节概览；没有读取 C04+ 详细章节或 acceptance。
+- 已重新确认 C03 exit：learner 需要能画出单层系统、标注 tensor consumer、定位
+  集成代码、解释复杂度账本，并把故障归因到 Index/Selection/Main。
+- 已定位 C03 可用的仓库集成表面，并确认当前尚无 C03 task/source/test artifacts。
+- 已完成 `TinyCausalLM -> TransformerBlock -> CausalGQAAttention -> backend` 的只读
+  integration map；下一步读取冻结 Main 与 C01/C02 的精确调用合同。
+- 已复核当前 backend/config 边界：dense backend 保持纯 Q/K/V execution，C03 需要
+  共同决定 routing orchestration 与 sparse Main adapter 的职责分离。
+- 已读取 frozen gathered Main 与 C01/C02 public contracts，确认三者可以在 attention
+  module 层闭合，而无需改写 Phase 1 Reference。
+- 已核对 support contract 与现有 model/backend tests，确认 residual/FFN/LM 路径可
+  保持不变，C03 的核心集成边界位于 attention module 与 Main execution adapter。
+- 顶层只读调查阶段完成；未读取 C03 acceptance、未运行测试、未修改 learner-owned
+  source。下一步由 learner 参与确定 parameter ownership / orchestration / execution
+  三类职责的边界，再固化 semantic intermediates。
+- 尚未读取 C03 acceptance assertions、尚未检查/修改 C03 learner source、尚未运行测试。
+
+
 ## Session: 2026-08-30 — Phase 2 repository synchronization
 
 ### Phase A: Remote inspection and branch transition

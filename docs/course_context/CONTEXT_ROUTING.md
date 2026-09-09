@@ -32,6 +32,8 @@ branch check
 -> AGENTS.md
 -> CURRENT_STATE.md
 -> CONTEXT_ROUTING.md
+-> CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md + FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md
+   when Foundation Interlude is active
 -> LEARNER_CURRICULUM_PROFILE.md
 -> COACHING_PROTOCOL.md
 -> PATCH_GATE_P1_TO_P2-C01.md
@@ -107,6 +109,31 @@ P2-C07 Dense -> MSA transfer / CPT
 ```
 
 C07 is not visually or semantically part of the core Gate route.
+
+## Foundation Interlude — active pre-C03 prerequisite
+
+在 learner 明确选择“最终 active runtime 的非平凡核心由自己重建”后，P2-C03 前先
+执行 Foundation Interlude。它不改变 P2 章节顺序，也不创建平行生产模型。
+
+先读：
+
+```text
+docs/course_context/CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md
+docs/learning/FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md
+```
+
+目标是用 `seed-v1.0` / 历史 baseline 作为只读 Oracle，逐个重建并 promotion：
+
+```text
+dense GQA backend
+-> CausalGQAAttention
+-> TransformerBlock
+-> TinyCausalLM
+```
+
+每个 component 先有 learner-owned hand evidence，再有稳定回归和 seed/reference
+差分；不得长期保留第二份 active runtime。P2-C03、C04+ 继续 cold，直到该任务卡
+定义的 dense core gates 完成并得到 learner 确认。
 
 ## Chapter routing
 

@@ -8,8 +8,8 @@ hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
 active_chapter: none
 prepared_next_chapter: none
-current_checkpoint: P2-C02 complete; waiting for P2-C03 design/activation
-status: p2_c02_complete
+current_checkpoint: Foundation Interlude active; rebuild dense core before P2-C03 activation
+status: foundation_interlude_active_pre_c03
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
@@ -182,8 +182,19 @@ frozen source/evidence audit: passed
 
 ## Immediate objective
 
-P2-C02 已完成并冻结为后续章节的 selection contract。当前没有 active chapter；
-P2-C03 仍保持 cold，下一步只在 learner 明确确认后共同完成其设计与激活。
+P2-C02 已完成并冻结为后续章节的 selection contract。C03 仍未激活；在它之前，
+learner 明确选择执行 Foundation Interlude，亲手重建 dense GQA backend、attention
+module、TransformerBlock 与 TinyCausalLM 的核心语义，使 dense seed 不再是黑盒。
+
+Foundation Interlude 的任务卡与长期代码所有权合同：
+
+```text
+docs/learning/FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md
+docs/course_context/CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md
+```
+
+它不是新的 P2 chapter，也不改变 C01/C02 或 frozen Phase 1 的合同。C03 只能在
+Foundation Interlude component gates 全部通过、learner 明确确认后再共同设计和激活。
 KL、training 与 kernel 工作继续保持 cold。
 
 ## Phase 2 teaching contract
@@ -295,13 +306,17 @@ No new Python environment is required; repository Python continues through `.ven
 1. `AGENTS.md`
 2. `docs/course_context/CURRENT_STATE.md`
 3. `docs/course_context/CONTEXT_ROUTING.md`
-4. `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`
-5. `docs/learning/COACHING_PROTOCOL.md`
-6. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`
-7. Phase overview + active chapter section in `docs/learning/PHASE2_CODE_TASKS.md`
-8. `docs/learning/PYTORCH_PHASE2_NOTES.md` when API/implementation context is active
-9. `docs/learning/P2_C02_SELECTION_DESIGN_TASK.md`
-10. `src/msa_lab/reference/selection.py`
+4. `docs/course_context/CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md` while Foundation
+   Interlude is active
+5. `docs/learning/FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md` while Foundation
+   Interlude is active
+6. `docs/course_context/LEARNER_CURRICULUM_PROFILE.md`
+7. `docs/learning/COACHING_PROTOCOL.md`
+8. `docs/course_context/PATCH_GATE_P1_TO_P2-C01.md`
+9. Phase overview + active section in `docs/learning/PHASE2_CODE_TASKS.md`
+10. `docs/learning/PYTORCH_PHASE2_NOTES.md` when API/implementation context is active
+11. `docs/learning/P2_C02_SELECTION_DESIGN_TASK.md`
+12. `src/msa_lab/reference/selection.py`
 
 Do not preload inactive chapter detail or detailed acceptance assertions. Open Phase 1 implementation/tests only when the active Phase 2 checkpoint needs them as Oracle/compatibility evidence.
 

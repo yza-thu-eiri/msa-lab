@@ -37,7 +37,8 @@ The learner owns the central reasoning and participates meaningfully in implemen
 |---|---|---|---|
 | P2-C01 Index + BlockMax | COMPLETE | How do we cheaply score every visible block? | debug 3/3 + acceptance 16/16 + stable 14/14 |
 | P2-C02 Selection Contract | COMPLETE | How do scores become legal Main metadata? | debug 3/3 + acceptance 19/19 + stable 14/14 |
-| P2-C03 Full One-layer MSA | NOT STARTED | Are Index, Selection, and Main connected correctly? | fixed-selection control + integrated forward |
+| Foundation Interlude | ACTIVE PRE-C03 | Can the learner rebuild the dense model core instead of treating the seed as a black box? | learner hand evidence + regression + seed/reference differential |
+| P2-C03 Full One-layer MSA | PAUSED BY FOUNDATION INTERLUDE | Are Index, Selection, and Main connected correctly? | fixed-selection control + integrated forward |
 | Forward-half checkpoint | NOT STARTED | Is `X -> Index -> Selection -> Main` closed? | learner explanation + integration evidence |
 | P2-C04 KL + Ownership | NOT STARTED | How does a non-differentiable router receive direct supervision? | hand teacher/student/KL + gradient matrix |
 | P2-C05 Warmup + Resume | NOT STARTED | When may routing control Main and can that authority resume exactly? | transition/resume trajectories |
@@ -45,8 +46,10 @@ The learner owns the central reasoning and participates meaningfully in implemen
 | GATE-P2 | NOT STARTED | Is the learned-routing training system trustworthy? | full core evidence bundle |
 | P2-C07 Dense -> MSA Transfer/CPT | POST-GATE OPTIONAL | Can the validated router be added to an existing dense model safely? | conversion/switch/recovery evidence if run |
 
-P2-C01 与 P2-C02 已完成。当前没有 active chapter；C03 及后续章节保持 inactive，
-在 learner 明确确认并参与分解前，不得建立 C03 source、tests 或 scaffold。
+P2-C01 与 P2-C02 已完成。learner 已选择在 C03 前执行 Foundation Interlude；详见
+`FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md`。C03 及后续 P2 chapter 继续 inactive，
+在 Foundation Interlude gates 完成且 learner 明确确认前，不得建立 C03 source、tests
+或 scaffold。
 
 ## Course-design rules for Phase 2
 

@@ -292,6 +292,19 @@ Phase 1 demonstrated the value of keeping transparent References frozen even whe
 
 ## 12. How to use this profile
 
+### Dense core ownership preference
+
+Learner 明确希望最终 active learner path 中的非平凡模型、attention、routing、训练
+状态与 kernel runtime 都是自己亲手重建的代码；初始 seed 可以保留为只读 Oracle，
+但不能永久充当黑盒核心。实现顺序应遵循“先完整理解调用链，再逐个 component
+reconstruction/promotion”的模式，而不是要求 learner 在不了解 model shell 时直接
+接入新算法。
+
+对已有 baseline 的正确支持方式是：保留它用于差分、回归与恢复，不代写其替代品；
+让 learner 为每个核心机制亲写一个 hand evidence 或 semantic Oracle，Codex 只补充
+重复性 test matrix 和运行脚手架。这个偏好适用于后续 P2–P4，但不授权重写已冻结的
+learner-owned Phase 1/P2 References。
+
 Before designing or revising a phase/chapter, review the curriculum across multiple dimensions rather than applying one rule mechanically.
 
 Useful review questions include:
