@@ -10,17 +10,18 @@ elsewhere:
 - backend registry;
 - dense causal GQA baseline.
 
-当前 learner 已明确选择：上述 dense seed 中会改变模型、attention、训练状态或
-execution 语义的非平凡 runtime，不应永久作为黑盒保留。Foundation Interlude 在
-P2-C03 前将 dense GQA backend、attention module、TransformerBlock 与 TinyCausalLM
-转为 learner-owned reconstruction targets；seed-v1.0 只作为只读 Oracle。机械 I/O、
-CLI、JSONL/manifest 和重复性 test matrix 可以继续由辅助代码承担。
+上述 dense seed 中会改变模型、attention 或 execution 语义的部分已经通过 Foundation
+learner candidate 与逐层源码对照解除黑盒状态。该学习完成不自动触发 active runtime
+替换：seed 继续作为当前 baseline，candidate 保留为透明学习证据。只有真实主线需求和
+learner 明确确认才会重开 promotion；机械 I/O、CLI、JSONL/manifest 和重复性 test
+matrix 可以继续由辅助代码承担。
 
 MSA learning surfaces unlock only through their active task card:
 
 | Learning surface | First phase |
 |---|---|
-| dense core reconstruction / ownership promotion | Foundation Interlude before P2-C03 |
+| dense core reconstruction / source understanding | Foundation Interlude（complete） |
+| optional dense active-source promotion | 真实消费者需要且 learner 明确确认时 |
 | block/support semantics | Phase 1 |
 | masked-dense semantic Oracle | Phase 1 |
 | gathered sparse Main forward Reference | Phase 1 |

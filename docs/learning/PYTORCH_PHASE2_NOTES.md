@@ -208,3 +208,67 @@ valid_count = (~invalid_mask).sum(dim=-1)
 canonicalization 使用 `num_blocks` 作为整数 sentinel：它大于所有合法 ID，升序
 排序后会落在尾部，随后再用 `masked_fill` 改成 `-1`。不要在升序排序前直接写
 `-1`，否则 padding 会移动到 valid prefix 前面。
+
+### Foundation F3 — optional Tensor 用 `is not None` 判断是否传入
+
+`labels: torch.Tensor | None` 的语义是“训练调用是否提供监督目标”，而不是 Tensor
+里的数值是否为真。因此应判断对象是否存在：
+
+```python
+if labels is not None:
+    ...
+```
+
+不能写 `if labels:`。多元素 Tensor 没有唯一的 Python 真值含义，PyTorch 会拒绝
+这种判断；而且我们要判断的是调用方是否传入 labels，不是 labels 内 token ID 的值。
+
+### Foundation F3 — `F.cross_entropy` 接收 raw logits 与 class-index target
+
+语言模型的 raw logits 和 target token ID 分别是：
+
+```text
+logits: [B,T,V]，每个位置对 V 个 vocabulary token 的未归一化分数
+labels: [B,T]，每个位置唯一正确 token 的整数 ID
+```
+
+将 batch、token 两轴视作分类样本轴时，可显式合并：
+
+```python
+flat_logits = logits.flatten(0, 1)  # [B*T,V]
+flat_labels = labels.flatten(0, 1)  # [B*T]
+loss = F.cross_entropy(input=flat_logits, target=flat_labels)
+```
+
+不要在 `F.cross_entropy` 前手动 `softmax`。该函数接收 raw logits，内部用数值稳定的
+`log_softmax`，再由每个 target ID 选择正确类别并做负对数/默认平均。对概率再
+`softmax` 会把概率当作新的未归一化分数，改变目标函数与梯度。
+
+### P2-C03 — Index projection 的 head ownership：`Hkv` 个 Qidx router，共享一个 Kidx head
+
+C03 的 routing metadata 最终按 KV group 产生：
+
+```text
+block_ids [B,N,Hkv,k]
+```
+
+因此每个 token 要产生 `Hkv` 个 group-specific Index query，也就是 `Hkv` 个 router
+query vector：
+
+```python
+q_idx_proj = nn.Linear(d_model, Hkv * index_dim, bias=False)
+q_idx = q_idx_proj(x_index).view(B, N, Hkv, index_dim)
+```
+
+同一 KV group 内的 `G = Hq/Hkv` 个 Main query heads 共用这一份 block selection；
+`Qidx` 的 head 轴所以是 `Hkv`，不是 `Hq`。
+
+Index key 则只有一个共享的 Index head：
+
+```python
+k_idx_proj = nn.Linear(d_model, index_dim, bias=False)
+k_idx = k_idx_proj(x_index).unsqueeze(2)  # [B,N,1,index_dim]
+```
+
+singleton head 轴会在 C01 score 中广播给全部 `Hkv` routers。这里共享的是 **Index
+K representation 的 head 轴**；不同 key token 仍各自拥有自己的 Kidx vector，Main
+branch 的 K/V 也仍保持 `Hkv` heads。不要把它概括成“所有 Main KV 都全局共用”。

@@ -7,12 +7,13 @@ branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
 active_chapter: none
-prepared_next_chapter: none
-current_checkpoint: Foundation Interlude active; rebuild dense core before P2-C03 activation
-status: foundation_interlude_active_pre_c03
+prepared_next_chapter: P2-C04
+current_checkpoint: FORWARD HALF CLOSED; P2-C04 prepared but not activated
+status: p2_forward_half_closed
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
+p2_c03: complete
 branch_model: one_cumulative_branch_per_phase
 learning_mode: input_output_first_with_collaborative_decomposition
 ```
@@ -182,9 +183,10 @@ frozen source/evidence audit: passed
 
 ## Immediate objective
 
-P2-C02 已完成并冻结为后续章节的 selection contract。C03 仍未激活；在它之前，
-learner 明确选择执行 Foundation Interlude，亲手重建 dense GQA backend、attention
-module、TransformerBlock 与 TinyCausalLM 的核心语义，使 dense seed 不再是黑盒。
+P2-C02 已完成并冻结为后续章节的 selection contract。Foundation dense 学习插曲也已
+完成：learner 已亲手写出 dense GQA、attention、TransformerBlock 与 TinyCausalLM
+candidate，并完成 seed/candidate 源码对照。candidate 保留为透明学习实现，当前 dense
+seed 继续作为 active baseline；本次学习不要求立刻 promotion 或替换 runtime。
 
 Foundation Interlude 的任务卡与长期代码所有权合同：
 
@@ -193,9 +195,61 @@ docs/learning/FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md
 docs/course_context/CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md
 ```
 
-它不是新的 P2 chapter，也不改变 C01/C02 或 frozen Phase 1 的合同。C03 只能在
-Foundation Interlude component gates 全部通过、learner 明确确认后再共同设计和激活。
-KL、training 与 kernel 工作继续保持 cold。
+它不是新的 P2 chapter，也不改变 C01/C02 或 frozen Phase 1 的合同。learner 已完成
+`CausalMSAAttention` 的 constructor、fixed/real routing、frozen Main、O/LSE、`o_proj`
+与 aux 边界，并通过 C03 hand evidence 与上游回归。FORWARD HALF 已关闭；P2-C04 仅为
+prepared next chapter，尚未激活，training 与 kernel 工作继续保持 cold。
+
+## P2-C03 完成包
+
+完整学习复盘、成熟代码结构、production mapping 与 C04 bridge：
+
+```text
+docs/learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md
+```
+
+Learner-owned one-layer implementation：
+
+```text
+src/msa_lab/model/msa_attention.py
+```
+
+Codex-assisted debug evidence：
+
+```text
+learning_debug/phase2/test_p2_c03_debug_cases.py
+```
+
+已确认的数据流：
+
+```text
+x_attn
+├-> Main Q/K/V ------------------------------------┐
+└-> stopgrad -> Qidx/Kidx -> C01 -> C02 -> block_ids
+                                                    ↓
+                                         frozen Phase 1 Main
+                                                    ↓
+                                                O/LSE -> Wo
+```
+
+实际验证结果：
+
+```text
+C03 hand cases: 2/2 passed
+P2-C01/C02 regression: 41/41 passed
+Phase 1 frozen regression: 63/63 passed
+stable baseline: 14/14 passed
+compileall: passed
+frozen source/diff audit: passed
+```
+
+All-visible sparse 与 dense 的观察误差：output max abs `4.47e-8`，LSE max abs
+`2.38e-7`。复杂度账本保持算法口径：
+
+```text
+Index ~ Hkv * didx * N^2
+Main  ~ 4 * Hq * D * N * k * Bk
+```
 
 ## Phase 2 teaching contract
 

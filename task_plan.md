@@ -1,5 +1,120 @@
 # Task Plan: MSA Lab persistent repository work
 
+## 当前会话 — 2026-09-13 C03 深度复盘、production shadow 与 C04 准备
+
+### 目标
+
+在不重新打开已通过的 C03 runtime、不提前实现 C04 的前提下，把本章从“代码和测试
+通过”提升为可复用的系统设计知识：复盘 learner 的设计过程，对照更成熟的模块/API
+组织方式，建立 transparent Reference 到 production MSA execution 的分层地图，完善
+C03 收尾教材，并为下一次 C04 激活准备清晰入口。
+
+### 阶段
+
+- [complete] A. 复核 C03 learner code、dense/advanced shell、课程合同与现有证据。
+- [complete] B. 整理 C03 从顶层职责到 tensor/operator 的完整学习回顾。
+- [complete] C. 对照 learner implementation 与更成熟的配置、模块、backend、aux 结构。
+- [complete] D. 基于论文/官方实现与仓库生产路线建立 Reference -> production MSA 地图。
+- [complete] E. 创建/完善 C03 收尾文档，并窄更新 routing、findings、progress。
+- [complete] F. 准备 C04 chapter 入口、前置问题和学习顺序，但保持 not active。
+- [complete] G. 验证链接、状态、文档格式、C03 tests、编译与 frozen-source 边界。
+
+### 边界
+
+- 不修改 learner-owned `src/msa_lab/model/msa_attention.py` 或 frozen References。
+- production 内容用于 execution awareness，不在本轮预设 Triton/kernel API 或性能结论。
+- C04 只准备“问题、输入输出、学习顺序和激活条件”，不展开实现答案或 acceptance。
+- learner 已在收尾完成后明确授权 commit/push 全部工作区改动；仍不激活 P2-C04。
+
+### Errors encountered
+
+| Error | Attempt | Resolution |
+|---|---|---|
+| 读取 `src/msa_lab/model/attention.py` 与 `block.py` 失败 | 按常见模块拆分猜测 seed path | 确认 seed 将 attention、FFN、Block、TinyLM 合并在 `src/msa_lab/model/tiny_lm.py`；后续按真实 symbol 读取，不再假设文件布局 |
+| arXiv export API 返回 HTTP 429 | 直接读取 `2606.13392` API 摘要 | 不重复请求；production 事实改用官方 `MiniMax-AI/MSA` README/CuTe-DSL README 与仓库固定 paper snapshot，文档明确来源边界 |
+| 最终状态补丁未命中 E 阶段文本 | 预期 E 仍为 `in_progress` | 重新读取计划后确认 E 已是 `complete`，只更新实际仍在进行的 G 阶段 |
+| 并行 pytest 在 30 秒窗口只返回进度、未返回 exit code | 同时运行 Phase 1、Phase 2、stable 三组 | 确认无残留进程后顺序复跑；Phase 1+2 `106/106`、stable `14/14` 均以 exit 0 完成 |
+| staged diff check 报 learner Python 行尾空格 | 新增文件暂存后检查才覆盖此前 untracked 内容 | 不擅自格式化 learner-owned 源码；保留原样提交，单独确认 Codex-authored 文档/测试 surfaces 无 whitespace error |
+
+## 当前会话 — 2026-09-13 P2-C03 完成与 Forward-half 收口
+
+### 目标
+
+在保持 TinyLM/TransformerBlock 外部合同和 frozen C01/C02/Phase 1 Main 不变的前提下，
+由 learner 边写 `CausalMSAAttention` 边完成 constructor、forward、selection injection
+与 aux 边界推导。
+
+### 完成状态
+
+- [x] learner 明确确认恢复并激活 P2-C03。
+- [x] 新建 learner-owned 空 class，不预填核心实现或完整接口答案。
+- [x] learner 完成 constructor、forward public contract 与 Main/Index 参数 ownership。
+- [x] 接通 fixed-selection control、真实 C01+C02、frozen Main、O/LSE、`o_proj` 与 aux。
+- [x] 完成 real-to-fixed replay、all-visible-to-dense、复杂度账本与上游回归。
+- [x] 明确标记 `FORWARD HALF CLOSED`；P2-C04 prepared 但不自动激活。
+
+### 边界
+
+- `src/msa_lab/model/msa_attention.py` 为 learner-owned；未经明确授权不补写核心代码。
+- 当前不接入 TinyLM，不进入 C04/KL、训练状态或 kernel。
+- C03 debug tests 为 Codex-assisted regression；核心 attention implementation 由 learner
+  亲自完成并能解释数据流、shape、分支汇合和证据边界。
+
+## 当前会话 — 2026-09-12 Foundation 学习收口
+
+### 目标
+
+关闭 dense core 学习插曲，保留 learner candidate 与源码对照材料作为学习证据，但不把
+active runtime 替换设为回到 P2-C03 的前置条件。同步当前状态、未来定点重开条件和
+scratch 定位，避免 Foundation 内容继续干扰主线。
+
+### 阶段
+
+- [x] 复核当前状态、所有权合同、Foundation task、源码阅读指南与 scratch 内容。
+- [x] 将六课标记 complete，并写明学习完成不等于 active runtime promotion。
+- [x] 同步 `CURRENT_STATE` / routing，使 P2-C03 可在 learner 下次确认后恢复顶层设计。
+- [x] 收敛 scratch 与未来重开地图，不修改 runtime、candidate 核心或 frozen Reference。
+- [x] 验证文档链接、状态一致性、runtime 零 diff 与 `git diff --check`。
+
+### 决定
+
+- dense seed 继续作为当前可运行 baseline；candidate 是 learner-owned 透明学习实现。
+- 不因本轮学习自动处理 state-dict migration、rectangular causal、低精度 LSE 或性能优化。
+- 下一次主线动作是恢复 P2-C03 顶层设计，不自动激活或创建 C03 source/tests。
+- 只在具体消费者出现时定点重开：C03 看 attention/backend 边界，C05 看状态路径，
+  P3 看 SDPA/显式中间量与 GPU execution。
+
+### 本轮工具错误
+
+| 错误 | 原因 | 处理 |
+|---|---|---|
+| 两次 `apply_patch` 未命中 | 目标行已在前一教学轮更新，且一次草稿包含错误占位文本 | 重新读取窄上下文后用精确行完成更新；未产生错误文件或 runtime 修改 |
+
+## 当前会话 — 2026-09-12 Dense Core 源码对照课程
+
+### 目标
+
+将 seed/candidate 的逐行比较固化为可跨会话恢复的中文课程，从外层调用进入
+`TinyCausalLM -> TransformerBlock -> CausalGQAAttention -> backend -> FFN`，解释
+高级结构的调用链、API/状态边界与真实逻辑差异；C03 和后续工程领域保持 cold。
+
+### 阶段
+
+- [x] 核对 Foundation 课程边界、seed/candidate 源码和外层真实消费者。
+- [x] 建立主源码阅读指南与分类差异账本。
+- [x] 将阅读入口接入 Foundation 任务卡，保持 `CURRENT_STATE.md` 不变。
+- [x] 按“一次一个完整 class”完成六轮源码阅读与 learner 复述。
+- [x] 完成返回链复盘；active promotion 明确延后到真实需求和 learner 再次确认。
+
+### 决定
+
+- 阅读顺序为外到内；外层只读训练/生成/checkpoint 中约束 model API 的必要行。
+- 完全相同的逻辑跳过，等价写法简述，API/LOGIC/STATE/EXECUTION 差异展开。
+- checkpoint/resume、C03 routing 和 production kernel 只标记 deferred。
+- 本轮文档落地不修改 active runtime、learner candidate、frozen Reference 或课程状态。
+
+---
+
 ## 当前会话 — 2026-09-09 Foundation Interlude 启动
 
 ### 目标
@@ -58,7 +173,7 @@ evidence、完成 gate 验证，并在全部证据通过后同步课程状态。
 
 ## Current Phase
 
-Foundation Interlude — F0 全链路阅读与 dense core reconstruction 准备
+Foundation dense learning complete — P2-C03 top-level design prepared, not active
 
 ## Current work
 

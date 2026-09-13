@@ -20,7 +20,8 @@ learn/phase2
 -> Phase 2 V2.1 curriculum prepared
 -> P2-C01 Reference complete and gated
 -> P2-C02 Reference complete and gated
--> P2-C03 and later chapters cold
+-> P2-C03 complete; FORWARD HALF CLOSED
+-> P2-C04 prepared but not active
 ```
 
 Before branch-specific work run `git branch --show-current`. It must match `CURRENT_STATE.md`; mismatch is a hard stop.
@@ -33,7 +34,7 @@ branch check
 -> CURRENT_STATE.md
 -> CONTEXT_ROUTING.md
 -> CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md + FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md
-   when Foundation Interlude is active
+   only when reviewing Foundation history or a recorded reopen trigger applies
 -> LEARNER_CURRICULUM_PROFILE.md
 -> COACHING_PROTOCOL.md
 -> PATCH_GATE_P1_TO_P2-C01.md
@@ -110,10 +111,10 @@ P2-C07 Dense -> MSA transfer / CPT
 
 C07 is not visually or semantically part of the core Gate route.
 
-## Foundation Interlude — active pre-C03 prerequisite
+## Foundation Interlude — complete learning artifact
 
-在 learner 明确选择“最终 active runtime 的非平凡核心由自己重建”后，P2-C03 前先
-执行 Foundation Interlude。它不改变 P2 章节顺序，也不创建平行生产模型。
+Foundation Interlude 已完成 dense core 的 learner reconstruction 与 seed/candidate
+源码对照。它不改变 P2 章节顺序，也没有创建平行 active runtime。
 
 先读：
 
@@ -122,7 +123,7 @@ docs/course_context/CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md
 docs/learning/FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md
 ```
 
-目标是用 `seed-v1.0` / 历史 baseline 作为只读 Oracle，逐个重建并 promotion：
+需要回顾 dense 基础时，按以下学习顺序读取：
 
 ```text
 dense GQA backend
@@ -131,9 +132,19 @@ dense GQA backend
 -> TinyCausalLM
 ```
 
-每个 component 先有 learner-owned hand evidence，再有稳定回归和 seed/reference
-差分；不得长期保留第二份 active runtime。P2-C03、C04+ 继续 cold，直到该任务卡
-定义的 dense core gates 完成并得到 learner 确认。
+learner candidate 位于 `learning_scratch/`，只作为透明学习实现和差分证据；当前
+active dense seed 保持不变。不得把 active-source promotion 当成恢复 P2-C03 的前置
+条件。下次 learner 确认后，只恢复 C03 顶层设计；C04+ 继续 cold。
+
+按消费者定点重开 Foundation 内容：
+
+```text
+P2-C03 -> attention/backend public boundary 与 shape ownership
+P2-C05 -> cfg、module path、state_dict compatibility
+P3     -> SDPA、显式 T² intermediates、materialization 与 GPU execution
+```
+
+TinyLM/FFN 基础默认不再重讲，除非未来 public model contract 实际变化。
 
 ## Chapter routing
 
@@ -214,21 +225,34 @@ P2-C01 acceptance regression 16/16、stable regression 14/14，且 `compileall` 
 该 Reference 作为后续章节的只读 selection 输入边界；除非 learner 明确重新打开，
 不要自动重构。不要提前读取后续章节的 detailed acceptance assertions。
 
-P2-C02 完成后仍保持 cold：
+P2-C02 与 Foundation 学习收口后：
 
-- C03 integration;
+- C03 integration prepared/not active；
 - KL derivation;
 - warmup/resume;
 - continuous training;
 - kernels.
 
-### P2-C03 未激活 — One-layer integration
+### P2-C03 complete — One-layer integration
 
-Before edits, make the relevant repository integration map visible: model/block/attention/backend and the intended Index/Selection integration surface.
+Closeout and next-chapter bridge：
 
-Use fixed selection as a control, then real C01+C02 selection. Close the forward half explicitly before C04.
+```text
+docs/learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md
+```
 
-### P2-C04 active — KL / ownership
+The learner-owned `CausalMSAAttention` connects Main projections, detached Index
+projections, frozen C01/C02, frozen Phase 1 Main, O/LSE, `o_proj`, fixed control and aux.
+Its two debug cases cover real-to-fixed replay and all-visible sparse-to-dense O/LSE.
+
+Treat this forward chain as closed unless a concrete regression reopens it. P2-C04 is the
+prepared next chapter, but must not be activated or pre-taught until the learner starts it.
+
+### P2-C04 when active — KL / ownership
+
+Before activation, use only section 11 of
+`docs/learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md` to restore the problem boundary. Do not
+load implementation details until the learner explicitly starts C04.
 
 Progress internally rather than front-loading the whole chapter:
 
@@ -244,7 +268,7 @@ why extra routing supervision is needed
 
 Use mathematics-to-tensor-to-code correspondence. Recall LSE only as needed.
 
-### P2-C05 active — Warmup / resume
+### P2-C05 when active — Warmup / resume
 
 Treat training state/checkpoint/resume as a new engineering domain.
 
@@ -261,7 +285,7 @@ warmup feedback intuition
 
 Do not create a parallel checkpoint system.
 
-### P2-C06 active — Tiny routing training
+### P2-C06 when active — Tiny routing training
 
 Begin with task/oracle validation and a minimal metric spine. Add diagnostic metrics only when a concrete question requires them.
 
@@ -348,4 +372,6 @@ Keep cold during core Phase 2 unless explicitly reopened for planning:
 
 ## Transition rule
 
-`P2-C01` 与 `P2-C02` 均已完成并通过 gate。当前没有 active chapter；P2-C03 及后续章节保持 cold，必须在 learner 明确确认并参与 semantic decomposition 后才能激活。
+P2-C01、P2-C02、Foundation dense 学习与 P2-C03 one-layer forward 均已完成，且已
+明确标记 `FORWARD HALF CLOSED`。P2-C04 是 prepared next chapter，但仍未激活；
+不得自动展开其 KL/gradient 细节。P2-C05 及以后继续 cold。

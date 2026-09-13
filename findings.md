@@ -1,6 +1,105 @@
 # Findings & Decisions
 
+## C03 深度复盘与 C04 准备 — 2026-09-13
+
+- 当前 learner `CausalMSAAttention` 已完整表达 C03 算法编排，但仍是独立 one-layer
+  Reference；它没有通过 `ModelConfig` 字段、backend factory 或 `TransformerBlock`
+  进入 active TinyLM，这属于未来 promotion/integration surface，不否定 C03 forward gate。
+- seed 所谓“高级结构”的核心不是改变 attention 数学，而是稳定边界：`cfg` 集中验证与
+  外部可见状态、factory 选择 callable backend、统一 `AttentionOutput`、layer-prefixed
+  aux，以及 Block/TinyLM 对 attention 实现细节的不知情。
+- learner 与 seed 在 Main projections、head reshape、Main result flatten、`o_proj` 和
+  layer-prefixed `main_lse` 上同构；新增真实逻辑是 detached Index projections、C01/C02、
+  fixed control 与 routing metadata。
+- 当前最重要的结构差异是：seed backend 只拥有纯 Q/K/V execution contract；完整 MSA
+  还需要 `x_attn -> Index -> Selection` orchestration。production 设计必须明确区分
+  model-owned routing orchestration 与 kernel/backend-owned execution，而不是把所有逻辑
+  粗暴塞入现有 dense backend。
+- 路径审计纠正：当前 seed 没有独立 `model/attention.py` 或 `model/block.py`；相关 symbol
+  均在 `src/msa_lab/model/tiny_lm.py`。这是文件组织选择，不是算法边界。
+- C03 的学习闭环应按“设计问题 -> ownership -> 两分支 -> 公共 metadata 边界 -> Main
+  execution -> O/LSE -> evidence”回顾，而不是按代码行罗列 API；这样能解释为什么
+  fixed control、real-to-fixed replay 和 all-visible dense Oracle 分别存在。
+- C04 的最小入口只需建立一个缺口：离散 `block_ids` 不提供可导的 Index 学习信号，
+  因而需要 `Main teacher -> detached probability target -> Index student -> routing KL`。
+  当前准备文档不得提前展开完整公式、reduction、lambda 或 gradient assertions。
+- production shadow 的仓库边界已经存在：P3 才处理 Index BlockMax、group-reuse Main 与
+  Hybrid Autograd；P4 才处理 reverse metadata、worklists、slot/combine 与 fused sparse
+  backward。C03 收尾只画分层地图，不把这些未来机制伪装成当前实现。
+- 2026-09-13 只读核对官方 `MiniMax-AI/MSA`：当前 `main` 为
+  `80434d7f67877c6570ca19cac444b84bc9855dac`，已不同于 seed snapshot
+  `e2ebe765...`；收尾文档应区分“seed 采用的固定快照”和“当前公开接口”。
+- 当前官方公开包仍是 SM100 production inference kernel package：csrc JIT 提供 dense
+  FMHA 与 sparse Top-k，CuTe-DSL 提供 sparse forward、paged/quantized paths；公开示例为
+  proxy max-score -> `sparse_topk_select` -> `kv_block_indexes` -> sparse attention。
+- 当前 CuTe-DSL 推荐执行面已经从 q2k Top-k IDs 进一步转换为 K-outer reverse metadata：
+  `q2k_indices [Hkv,total_q,topK] -> build_k2q_csr(return_schedule=True) ->
+  k2q_row_ptr/k2q_q_indices/schedule -> sparse_atten_func`。schedule 是 builder-owned opaque
+  runtime object，包含 work count、query split 与 split counts。
+- production 与 learner Reference 的主要差别不是 attention 公式，而是 layout、反向索引、
+  预调度、融合、低精度/分页支持和设备驻留 metadata；transparent `block_ids
+  [B,N,Hkv,k]` 仍是正确的 Q-outer语义表示与 Oracle 输入。
+- 当前官方 sparse forward 的公开支持较窄且硬件特化：SM100、`D=128`、FP16/BF16，
+  特定 `qhead_per_kv/topK/blk_kv=128` 组合；本地 A4000/SM86 不能把该实现作为可运行 gate。
+- 收尾教材统一落在 `docs/learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md`；后续恢复 C03 结论
+  或启动 C04 时优先读该文档，不再依赖长对话或重新扫描全部 source。
+
+
+## P2-C03 activation — 2026-09-13
+
+- learner 明确选择“边写边推导”；C03 不再等待一次性完整设计确认。
+- 交互约定：learner 单独说“继续”默认表示上一小步已经写完，下一响应应先读取并
+  review 当前文件，再给下一步；只有消息本身提出问题时才先解释问题。
+- 第一版采用独立 `CausalMSAAttention(nn.Module)`，保持 dense baseline 与
+  TransformerBlock/TinyLM 外部合同不变；当前只建空 class，不提前固化内部 API。
+- 完整 MSA 不能被当前 Q/K/V-only backend contract 简单表达：Index projections 需要
+  `x_attn` 且属于 model Parameter，因此 orchestration 位于 attention module 层。
+- learner 已确认 Index head ownership：`Qidx` 按 `Hkv` 产生 group-specific routers，
+  `Kidx` 保留 singleton Index head 并广播给所有 routers；该规则已写入 Phase 2 notes。
+- P2-C03 已完成：两个分支只在 selection producer 上不同，并在 `block_ids` 边界汇合；
+  real-to-fixed replay 的 output/LSE/valid_count exact equal。
+- all-visible 检查只需要分别保护两个公开结果：`attn_out` 与 `main_lse`；不把 `midx`
+  与 dense Main score 比较，因为两者属于不同投影、不同语义。
+- `N=8, block_size=2, top_k=2` 的真实选择显示不同 Hkv router 可选择不同远程 block，
+  同时各自保留 current-local；这证明集成不是 all-visible 退化 smoke。
+- 测试采用混合所有权：learner 拥有核心 runtime，Codex 可在 learner 理解并确认语义后
+  固化 hand/debug regression；不要求 learner 为所有参数化与上游回归机械重写测试。
+- C03 证据关闭单层 forward，但不证明 KL gradient ownership、训练收敛或 GPU 性能；
+  这些边界继续留给 C04+ 与 P3。
+
+
+## Dense Core 源码对照课程 — 2026-09-12
+
+- learner 明确指出此前讲解缺少稳定顺序，并要求先建立全链路，再逐行比较 seed 与
+  candidate；课程固定为外到内、一次一个完整 class。
+- 第 1 课完成：learner 已确认 TinyLM 两版的 embedding、block stack、final norm、
+  tied head、loss 数学相同，并识别最大结构差异是 `ModelConfig` 封装及 `self.cfg`
+  对外合同。
+- 第 2–6 课完成：两版 `TransformerBlock` 的 pre-norm residual 数学相同；learner 已沿
+  `cfg.attention_backend -> factory -> backend instance -> __call__` 走通 attention
+  外壳、执行器、FFN 和完整返回链。
+- 当前必要的外层约束只有：`TinyCausalLM(config.model)`、`LMOutput.loss/logits`、
+  `model.cfg.max_seq_len` 与 `state_dict` module path；trainer/checkpoint 内部不属于
+  Foundation 当前课程。
+- 同一小配置下 seed/candidate 参数总数均为 `8992`；核心参数语义一致，已发现的
+  state key 差异集中在 seed `ffn.net.0/net.2` 与 candidate
+  `ffn.up_proj/down_proj`。
+- `ModelConfig.attention_backend` 是实际选择字符串；`build_attention_backend(name)`
+  的 `name` 是 factory 局部参数；`DenseSDPABackend.name` 当前没有调用者。三者必须
+  分开讲解。
+- backend 仍有两项正式 promotion 前必须正视的真实差异：seed LSE 以 float32 重算，
+  candidate 跟随输入 dtype；两者对 causal rectangular Q/K 的合同也不完全一致。
+- Foundation dense 学习已收口：candidate 保留为透明学习实现，active seed 不替换；
+  P2-C03 已成为 prepared next chapter，resume 和 kernel 继续 deferred。
+- 定点重开地图已锁定：C03 只回看 attention/backend 边界，C05 回看 cfg/module
+  path/state_dict，P3 回看 SDPA/显式中间量/GPU execution；其余 dense 基础默认 closed。
+
+
 ## Foundation Interlude / 代码所有权决策 — 2026-09-09
+
+> 本节记录当时决定；其中“F1–F3 后直接 promotion / C03 等待 promotion gate”已被
+> 2026-09-12 的范围澄清取代。当前以本文件首节、`CURRENT_STATE.md` 和更新后的代码
+> 所有权合同为准。
 
 - Git 审计确认：`src/msa_lab/model/`、`backends/`、`training/`、基础 config/data/utils
   的非平凡实现主要来自 2026-07-25 dense seed；P1 References 与 P2-C01/C02 则是
@@ -12,6 +111,10 @@
   到 active source；临时 external worktree/golden fixture 仅用于 differential evidence。
 - 课程状态已同步为 `foundation_interlude_active_pre_c03`；C03 仍无 source、tests 或
   scaffold，等待 dense core gates 和 learner 明确确认。
+- F0 首次源码追踪确认：`TinyCausalLM.forward` 通过 token/position embedding 先构造
+  residual stream `x [B,T,d_model]`；每个 TransformerBlock 在边界上保持该布局，只有
+  `CausalGQAAttention` 内部才投影并拆出 `Hq/Hkv,D`。`LMOutput` 把 logits/loss 与
+  非主路径 aux 分开返回。
 
 
 ## P2-C03 顶层设计启动发现 — 2026-09-08
@@ -304,3 +407,46 @@
   block，C02 debug+acceptance 合并为 22/22 通过。
 - learner 已明确确认关闭 P2-C02 并授权 commit/push；四个权威状态面已同步为
   `p2_c02_complete`、无 active chapter，P2-C03 继续保持 cold。
+
+---
+
+## Foundation F0：MiniMax M3 与本地 dense block 的 norm/FFN 边界 — 2026-09-09
+
+- 公开的 MiniMax-M3 配置声明 `use_gemma_norm: true` 与 `rms_norm_eps: 1e-6`；
+  配套推理实现把它解释为 Gemma-style RMSNorm。
+- M3 decoder 的可见执行顺序是：先对进入 attention 的 hidden state 做
+  `input_layernorm`，attention 输出与 residual 融合后做
+  `post_attention_layernorm`，再进入 FFN/MoE。因此按结构分类它是
+  **pre-norm**；字段名 `post_attention_layernorm` 只表示“位于 attention 之后、
+  FFN 之前”，并不意味着经典的 `Norm(x + Sublayer(x))` Post-LN 架构。
+- 本仓库 seed 的教学 block 同样为 pre-norm，但使用 `nn.LayerNorm`：
+  `x + Attention(ln1(x))`，再 `x + FFN(ln2(x))`。它不是 M3 的逐细节复刻；
+  目前刻意保留较小、可读的 dense GQA baseline。
+- FFN 属于 `TransformerBlock` 内部的第二个子层，而非 block 外部：attention
+  在 token 轴混合信息；FFN 对每个 token 独立做 `d_model -> d_ff -> d_model`
+  的通道变换；二者各自拥有一个 residual connection。
+
+---
+
+## Foundation F1：GQA group-layout 的 Tensor 操作辨析 — 2026-09-10
+
+- `unsqueeze(dim)` 插入一个 size 为 1 的新轴；本次用于给 K/V 增加 singleton
+  group 轴，使 `[B,T,Hkv,D]` 可变为 `[B,T,Hkv,1,D]`。
+- `expand(...)` 不能插入新轴；它只将**已有** size 为 1 的轴逻辑广播到更大尺寸，
+  通常不复制底层数据。本 F1 QK/PV matmul 直接利用 PyTorch 广播，因此无需显式
+  expand group 轴。
+- `squeeze(dim)` 只能删除 size 恰为 1 的轴，不能把两个非 singleton 轴合并。
+- 对 GQA 的公开 head 还原，先 `permute` 将 `[B,Hkv,G,T,...]` 变为
+  `[B,T,Hkv,G,...]`，再用 `flatten(2,3)` 语义化地合并 `Hkv × G -> Hq`。
+  `reshape` 也可在该 permute 后使用，但单独 reshape 不会重排轴，不能替代 permute。
+- causal mask 的稳定读法已确认：score 最后两轴是 `[T_query,T_key]`，故
+  `valid_mask[i,j]` 表示 query `i` 是否可读 key `j`。以
+  `[T,1]` 的 query 行位置和 `[1,T]` 的 key 列位置比较
+  `key_idx <= query_idx`，得到包含对角线的下三角 valid mask；当将该 valid mask
+  传入 `qk_score.where(condition=..., other=-inf)` 时，True 保留 score、False
+  遮挡 future。该行/列合同可推广到不等长 Q/K 和 KV cache，不能仅依赖
+  self-attention 中相同 `arange(T)` 带来的数值对称性。
+- F2 已确认：`O_heads=P@V` 保持 `[B,T,Hq,D]` 的独立 head 结构；将 `[Hq,D]`
+  合并并送入 `W_O` 是让 head channel 可学习交叉、回到 residual feature space 的
+  步骤。`reshape(B,T,-1)` 的 `-1` 是总元素数推断，不是轴合并运算符；本例得到
+  `Hq×D` 仅因保留 B/T 后剩余轴恰为相邻的 Hq/D。
