@@ -1,69 +1,136 @@
 # 代码所有权与渐进替代合同
 
-## 2026-09-12 范围澄清
+## Purpose
 
-Foundation reconstruction 的当前目的已经由 learner 明确为“亲手搭建并理解 dense
-core”，不是立即替换 active runtime。F1–F3 candidate 与六课源码对照完成后，dense
-seed 继续作为可运行 baseline，`learning_scratch/` 保留为 learner-owned 透明实现。
-
-因此，下文的 promotion 规则只在未来明确决定替换某个 active component 时生效；它
-不再是恢复 P2-C03 主线的前置 gate。长期代码所有权方向保留，但必须由真实主线需求和
-learner 明确确认触发，不能因为完成一次学习练习而自动启动迁移。
-
-## 最终目标
-
-learner 的长期目标不是只会调用现有训练框架，而是在 active learner path 中亲自
-实现所有会改变模型、attention、routing、训练状态或 GPU execution 语义的非平凡
-runtime。初始 dense seed 保留在 `seed-v1.0`、历史提交和 stable baseline 分支中，
-作为只读差分 Oracle；它不应继续充当 active runtime 的核心来源。
-
-这不要求抹去 Git 历史，也不要求复制一份长期平行模型。每个重建组件在通过证据后
-直接 promotion 到 active path；临时外部 worktree 或固定 golden fixture 只服务于
-验证，完成后不成为仓库第二条运行路径。
-
-## 当前归属清单
-
-| 层级 | 当前状态 | 最终归属 | 时机 |
-|---|---|---|---|
-| P1 support、masked-dense、gathered forward/backward | learner-owned，冻结 | 保持只读 Oracle | 仅明确 reopen 时修改 |
-| P2 C01 Index/BlockMax、C02 Selection | learner-owned，完成 | 保持 routing Oracle | C03+ 只消费合同 |
-| dense GQA backend 与 model core | seed active baseline + learner scratch reconstruction | 未来按真实需求再确认 | 不阻塞 P2-C03；显式 promotion 时重开 |
-| MSA integration、aux、KL/ownership | 尚未实现 | learner | P2-C03/C04 |
-| mode、resume、训练状态核心 | seed + future extension | learner | P2-C05 |
-| routing task、指标语义、训练主路径 | seed + future extension | learner | P2-C06 |
-| Index/Main Triton、Hybrid Autograd | 尚未实现 | learner | P3 |
-| reverse metadata、worklists、fused sparse backward | 尚未实现 | learner | P4 |
-
-下列项目可作为非核心辅助保留，前提是 learner 理解其调用位置：空 `__init__`、CLI
-薄包装、JSONL 写入、manifest、重复配置序列化、重复性参数化回归。它们不得隐藏
-算法、梯度、状态转换或 execution 语义。
-
-## 替代与验证规则
-
-每一个 learner-owned core component 都要通过三层证据：
-
-1. learner 亲写一个 hand case、边界例或独立 semantic Oracle；
-2. 保持它的上游/下游公开合同，并通过最窄检查与必要稳定回归；
-3. 与 `seed-v1.0` 或 frozen Reference 做差分。若行为有意变化，必须写明新旧合同
-   的分界，不能把差异解释成“重构细节”。
-
-一旦明确启动 core source promotion，必须一次只替代一个完整语义组件；未通过证据，
-不扩大到下一个待替代组件。该规则约束 promotion 本身，不阻止只依赖现有 public
-contract 的后续学习 chapter。
-
-测试采用混合归属：learner 为每个新核心机制编写最小可解释 evidence；Codex 可以
-协助维持独立 acceptance、参数矩阵与回归运行脚手架，但不得把 Oracle 逻辑塞入
-learner source 以换取通过。
-
-## 分阶段边界
-
-Foundation 学习插曲已完成；learner 下次确认后可恢复 P2-C03 顶层设计。C03 保持
-model/block 外部接口，接入：
+本文件只负责长期 ownership / promotion / maturity-unlock 规则，不拥有当前 active chapter 状态。动态课程状态始终读取：
 
 ```text
-x_attn -> Index -> Selection -> frozen Main -> O/LSE
+docs/course_context/CURRENT_STATE.md
 ```
 
-P2-C04 只新增 routing KL 与 gradient ownership；P2-C05 接管 warmup/mode/resume
-语义；P2-C06 接管 routing task、指标和训练闭环。P3/P4 的具体 API 必须等未来 task
-card 明确后再共同设计，不能在当前文档中预填 kernel 实现答案。
+## 长期目标
+
+learner 的长期目标不是只会调用现有训练框架，而是在 active learner path 中亲自理解并实现会改变以下语义的非平凡 runtime：
+
+```text
+model
+attention
+routing
+training state
+GPU execution
+```
+
+初始 dense seed 与 frozen References 作为稳定 baseline / differential Oracle 保留；完成一次学习练习不等于自动替换 active runtime。
+
+```text
+learning completion != automatic promotion
+```
+
+promotion 必须由真实主线消费者 + learner 明确确认触发。
+
+## 当前 ownership 类型
+
+### Frozen correctness Oracle
+
+默认只读，除非明确 reopen：
+
+```text
+src/msa_lab/contracts/support.py
+src/msa_lab/reference/masked_dense.py
+src/msa_lab/reference/gathered_sparse.py
+src/msa_lab/reference/gathered_sparse_backward.py
+```
+
+P2-C01 Index/BlockMax 与 P2-C02 Selection 的语义同样作为后续 routing Oracle 使用；后续章节默认消费其 contract，而不是随意重构。
+
+### Dense seed / learner reconstruction
+
+Foundation dense reconstruction 的目标是亲手搭建并理解 dense core，不是自动替换 active runtime。
+
+```text
+seed active baseline
++ learning_scratch learner reconstruction
+```
+
+只有真实消费者要求、且 learner 明确同意 promotion 时，才重开替代流程。
+
+### Learner-owned future core
+
+下列类型的核心机制原则上由 learner 理解并拥有：
+
+- MSA integration / routing aux / KL ownership；
+- mode / resume / training-state semantics；
+- routing task / metric semantics / training main path；
+- Index/Main GPU kernels；
+- Hybrid Autograd；
+- reverse metadata / worklists / fused backward scheduling。
+
+### Mechanical support
+
+以下辅助代码可由 Codex 更直接维护，前提是不隐藏算法、梯度、状态转换或 execution 语义：
+
+- thin CLI；
+- JSONL / manifest；
+- repetitive serialization；
+- parameterized regression plumbing；
+- mechanical fixture/config code。
+
+## Promotion / replacement rule
+
+每个明确启动 promotion 的 core component 都要通过三层证据：
+
+1. learner 能提供 hand case、边界例或独立 semantic Oracle；
+2. 保持真实上游/下游 contract，并通过最窄检查与必要稳定回归；
+3. 与 seed / frozen Reference 做 differential，或明确记录有意变化的合同边界。
+
+一次只 promotion 一个完整语义组件。未通过证据，不扩大到下一个组件。
+
+测试采用混合 ownership：learner 为新核心机制提供最小可解释 evidence；Codex 可以维护独立 acceptance、参数矩阵和回归脚手架，但不得把 test Oracle 塞入 learner source。
+
+## Learning-surface unlock map
+
+学习面只在对应阶段/task 明确解锁。下面是稳定 roadmap，不代表当前 active 状态：
+
+| Learning surface | Earliest stage |
+|---|---|
+| dense core reconstruction / source understanding | Foundation Interlude |
+| optional dense active-source promotion | 真实消费者 + learner 明确确认 |
+| block/support semantics | Phase 1 |
+| masked-dense semantic Oracle | Phase 1 |
+| gathered sparse Main forward Reference | Phase 1 |
+| LSE / gradient properties / fixed-selection manual backward | Phase 1 |
+| Index Branch / BlockMax / Top-k / local rule | Phase 2 |
+| routing KL / detach / gradient ownership | Phase 2 |
+| warmup / sparse switch / exact resume | Phase 2 |
+| routing task / diagnostics / multi-layer training | Phase 2 |
+| Index BlockMax GPU kernel | Phase 3 |
+| group-reuse sparse Main GPU execution | Phase 3 |
+| Hybrid Autograd integration | Phase 3 |
+| reverse metadata / worklists / slot/combine | Phase 4 |
+| production/fused sparse backward scheduling | Phase 4 |
+
+Phase 1 manual backward 是 fixed-selection、透明、数学型 Python Reference。它不会自动解锁 custom autograd、reverse metadata、fused kernel 或 production scheduling。
+
+## Active task requirement
+
+每个新的 learner-owned 核心 task card 应说明：
+
+- learner-owned source / intended edit surface；
+- read-only acceptance/evidence；
+- semantic boundary；
+- completion commands / evidence categories；
+- explicitly deferred production concerns。
+
+具体教学节奏由 `docs/learning/COACHING_PROTOCOL.md` 负责，不在这里重复。
+
+## Reference -> mature implementation
+
+```text
+semantic freeze != permanent implementation freeze
+```
+
+透明 Reference 可以保留低效循环、显式 materialization 或重复计算，以换取可审计性。后续性能阶段应建立独立 mature path 并证明 parity，而不是直接把 Oracle 改造成难读的 production 实现。
+
+## Phase boundary principle
+
+不要在早期文档中预填未来 kernel API 或 scheduling 答案。Phase 3 / Phase 4 的具体接口必须等真实 task / consumer 出现后，再按 architecture -> data flow -> interface 的设计流程共同确定。
