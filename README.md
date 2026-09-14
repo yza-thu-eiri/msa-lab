@@ -2,15 +2,16 @@
 
 `msa_lab` is a learner-first MiniMax Sparse Attention reproduction and learning repository. It grows from a verified dense causal GQA baseline to transparent sparse-attention References, learned routing/training semantics, and later production-oriented GPU execution.
 
-The learner owns the central reasoning and participates meaningfully in implementation. Coaching adapts to conceptual, tensor-decomposition, PyTorch/API, codebase-integration, and new-tool/domain blockers; learner-first does not mean blank-page-first.
+The learner owns the central reasoning and participates meaningfully in implementation. The repository keeps transparent correctness Oracles even when later phases introduce more mature execution paths.
 
 ## Branch model
 
-| Branch | Role | Normal rule |
-|---|---|---|
-| `main` | Stable dense GQA baseline and promoted milestones | Do not develop active learning checkpoints directly here |
-| `learn/phase1` | Frozen cumulative Phase 1 line | C01-C04 correctness References + C05 GPU evidence |
-| `learn/phase2` | Cumulative Phase 2 learned-routing/training-semantics line | Current course state is declared in `CURRENT_STATE.md` |
+| Branch | Role |
+|---|---|
+| `main` | Stable dense GQA baseline and promoted milestones |
+| `learn/phase1` | Frozen cumulative Phase 1 correctness/performance line |
+| `learn/phase2` | Cumulative Phase 2 learned-routing/training-semantics line |
+| `chore/*` | Temporary maintenance/refactor branches; merge back only after verification |
 
 Always verify before branch-specific work:
 
@@ -18,52 +19,45 @@ Always verify before branch-specific work:
 git branch --show-current
 ```
 
-For the current prepared Phase 2 course, the expected branch is:
+Live course state is maintained only in:
 
 ```text
-learn/phase2
+docs/course_context/CURRENT_STATE.md
 ```
 
-## Current course state
+Do not infer the active chapter from README, historical task cards, transition docs, or old commits.
 
-Phase 1 is complete and frozen. Phase 2 V2.1 is prepared; no Phase 2 chapter is active yet.
+## Normal Codex navigation
 
-```text
-P2-C01 Index / causal BlockMax                 PREPARED — NOT ACTIVE
--> P2-C02 Selection contract
--> P2-C03 one-layer complete MSA
--> FORWARD HALF CLOSED
--> P2-C04 routing KL / gradient ownership
--> P2-C05 warmup / sparse switch / exact resume
--> P2-C06 tiny routing training / diagnostics
--> GATE-P2
-
-post-Gate optional:
-P2-C07 Dense -> MSA transfer / CPT
-```
-
-The core Phase 2 goal is a trustworthy learned-routing training system, not a fast sparse kernel.
-
-## Navigation
-
-Use the compact control plane first:
+Use the compact control plane:
 
 ```text
-README.md
--> AGENTS.md
+AGENTS.md
 -> docs/course_context/CURRENT_STATE.md
--> docs/course_context/CONTEXT_ROUTING.md
--> docs/course_context/LEARNER_CURRICULUM_PROFILE.md
 -> docs/learning/COACHING_PROTOCOL.md
--> docs/course_context/PATCH_GATE_P1_TO_P2-C01.md
--> Phase 2 roadmap + only the prepared/active chapter section in docs/learning/PHASE2_CODE_TASKS.md
+-> active task card named by CURRENT_STATE
+-> only source / handoff / API notes required by that task
 ```
 
-Read `docs/learning/PYTORCH_PHASE2_NOTES.md` only when API/implementation context is useful. Do not preload future chapter implementation detail or acceptance assertions.
+Cold/on-demand context includes learner profile, completed chapter cards, Foundation reading material, Phase 1 detailed artifacts, PyTorch notes, and acceptance assertions.
 
-## Phase 1 frozen inputs
+## Repository lanes
 
-These remain transparent correctness Oracles and are read-only by default:
+| Path | Purpose |
+|---|---|
+| `src/msa_lab/` | Implementation and training infrastructure |
+| `tests/` | Stable baseline regression |
+| `learning_tasks/` | Chapter acceptance contracts |
+| `learning_debug/` | Focused deterministic diagnostics |
+| `learning_transfer/` | Optional next-maturity probes |
+| `learning_scratch/` | Learner-owned temporary learning implementations |
+| `docs/learning/` | Roadmaps, task cards, API/debug notes, coaching protocol |
+| `docs/course_context/` | Live state, learner profile, phase summaries, ownership/bootstrap contracts |
+| `evidence/` | Frozen or explicitly recorded measurement evidence |
+
+## Reference and production lanes
+
+Phase 1 transparent correctness Oracles include:
 
 ```text
 src/msa_lab/contracts/support.py
@@ -72,30 +66,23 @@ src/msa_lab/reference/gathered_sparse.py
 src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
-Frozen GPU evidence:
+Their transparency is intentional. Do not rewrite them merely for aesthetics or benchmark speed.
 
 ```text
-benchmarks/reference/benchmark_forward.py
-evidence/p1_c05_gpu_facts.md
+semantic correctness
+-> stable contract
+-> readable Reference
+-> PyTorch/device/dtype/training robustness
+-> learned routing/training semantics
+-> evidence and failure diagnosis
+-> later mature GPU execution
 ```
 
-Do not refactor the frozen References for Phase 2 convenience or benchmark speed.
-
-## Repository lanes
-
-| Path | Purpose |
-|---|---|
-| `src/msa_lab/` | Real implementation and training infrastructure |
-| `tests/` | Stable baseline regression |
-| `learning_tasks/` | Chapter acceptance contracts |
-| `learning_debug/` | Focused deterministic diagnostics |
-| `learning_transfer/` | Optional next-maturity probes |
-| `docs/learning/` | Practice boards, API notes, coaching protocol |
-| `docs/course_context/` | Course state, routing, phase contracts, learner profile |
+When performance phases arrive, the normal strategy is to keep the transparent Reference as a correctness Oracle, build a separate mature execution path, and prove parity.
 
 ## Existing training foundation
 
-The dense seed already includes:
+The dense seed includes:
 
 - small causal GQA language model;
 - attention backend interface;
@@ -105,17 +92,17 @@ The dense seed already includes:
 - checkpoint/resume with optimizer/scheduler/RNG/data-generator state;
 - CPU regression and A4000 validation paths.
 
-Phase 2 should extend this infrastructure rather than create a parallel training/checkpoint system.
+Later routing/training work should extend this infrastructure rather than create a parallel training/checkpoint system without a concrete need.
 
-## Start a local Phase 2 session
+## Reproduce the workspace
 
-For a new device or a clean environment, first follow:
+For a new device or clean environment, follow:
 
 ```text
 docs/course_context/WORKSPACE_BOOTSTRAP.md
 ```
 
-From an existing checkout:
+Typical existing-checkout refresh:
 
 ```bash
 git status
@@ -127,21 +114,4 @@ git branch --show-current
 .venv/bin/python -m pytest -q
 ```
 
-Then read `docs/course_context/START_CODEX_SESSION.md`.
-
-`P2-C01` must be explicitly activated before learner-owned Phase 2 implementation begins.
-
-## Learning-to-production ladder
-
-```text
-semantic correctness
--> public contract
--> readable Reference
--> PyTorch/device/dtype/training robustness
--> evidence and failure diagnosis
--> general production principle
--> MiniMax-specific mapping
--> later GPU execution engineering
-```
-
-Phase 2 stays on learned-routing/training semantics. Packed scheduling, Triton/CUDA kernels, reverse metadata, custom autograd backend replacement, online-softmax production tiling, and large-N production benchmarking remain deferred to later phases.
+After environment verification, resume from `AGENTS.md` and `CURRENT_STATE.md` rather than from a chapter-specific startup prompt.
