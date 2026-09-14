@@ -7,6 +7,8 @@ learning_branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
 active_chapter: P2-C04
+active_task: docs/learning/P2_C04_ROUTING_KL_DESIGN_TASK.md
+active_planning: docs/course_context/courses/phase2/C04/
 current_checkpoint: architecture-to-code design before implementation
 status: p2_c04_active_code_design
 prepared_next_chapter: P2-C05
@@ -49,10 +51,14 @@ x_attn
 
 C04 只新增 routing supervision / autograd ownership；不得因为 C04 重做 C01/C02/C03 forward。
 
-## Active task
+## Active task / planning
 
 ```text
-docs/learning/P2_C04_ROUTING_KL_DESIGN_TASK.md
+active task:
+  docs/learning/P2_C04_ROUTING_KL_DESIGN_TASK.md
+
+active planning workspace:
+  docs/course_context/courses/phase2/C04/
 ```
 
 本章网页端理论已足够进入代码设计。第一轮本地 Codex 工作必须先做：
@@ -65,6 +71,8 @@ system placement
 ```
 
 在 learner 确认前，不直接实现完整 KL path。
+
+`active_planning` 只在复杂多步执行需要 `planning-with-files` 时读取；它不是普通冷启动必须全文加载的控制文档。
 
 通用教学与代码设计流程：
 
@@ -116,11 +124,12 @@ Selected-support KL 的 unselected-block blind spot 记录即可；C05 负责启
 1. `AGENTS.md`
 2. 本文件
 3. `docs/learning/COACHING_PROTOCOL.md`
-4. active task card
+4. `active_task`
 5. active task 明确要求的 source / compact handoff / API notes
+6. 若当前工作需要 planning-with-files，再读取 `active_planning` 下的三文件
 
 以下内容默认冷读、按需打开：learner profile、Phase 1 详细资料、Foundation 文档、已完成 chapter task/closure、PyTorch notes、acceptance assertions。
 
 ## 状态更新规则
 
-只有在 learner 明确激活/关闭 chapter、课程合同发生变化，或冻结工作被明确 reopen 后，才更新本文件。
+只有在 learner 明确激活/关闭 chapter、课程合同发生变化，或冻结工作被明确 reopen 后，才更新本文件。切换 chapter 时，同时更新 `active_task` 与 `active_planning`；不要复用上一章 planning workspace。
