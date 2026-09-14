@@ -75,10 +75,10 @@ Midx relevance row
 
 ## Validation budget
 
-本章是课程内部 transparent Reference，`Midx` 来自已完成并冻结的 P2-C01，不把 defensive input validation 当成学习目标。默认遵循：
+本章是课程内部 transparent Reference，`Midx` 来自已完成并冻结的 P2-C01，不把 defensive input validation 当成学习目标。Reference validation 的持续规则统一维护在：
 
 ```text
-docs/course_context/REFERENCE_VALIDATION_POLICY.md
+src/msa_lab/reference/AGENTS.md
 ```
 
 C02 只保留会直接影响 selection 数学语义的最小检查：
