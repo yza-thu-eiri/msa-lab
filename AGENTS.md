@@ -28,8 +28,9 @@
 3. 读取 `docs/learning/COACHING_PROTOCOL.md`。
 4. 读取 `CURRENT_STATE.md` 指向的 active task card。
 5. 只按 active task 的真实消费者继续读取必要 source / handoff / API notes；不要默认预加载未来章节、历史 task、hint 或 acceptance assertions。
+6. 只有当前工作确实是复杂多步任务、需要 `planning-with-files` 时，才读取 `CURRENT_STATE.md` 指向的 `active_planning` 目录。
 
-当前 chapter、checkpoint、next chapter 等动态状态只以 `CURRENT_STATE.md` 为准。其他文档不得作为动态状态真源。
+当前 chapter、checkpoint、next chapter、active task、active planning workspace 等动态状态只以 `CURRENT_STATE.md` 为准。其他文档不得作为动态状态真源。
 
 ## Learner-owned source
 
@@ -78,16 +79,29 @@ semantic freeze != permanent implementation freeze
 - 不未经授权切换学习分支、commit 或 push learner 工作。
 - 文档维护可使用专门的 `chore/*` 分支，验证后再合并回目标学习分支。
 
-## Planning files
+## Planning workspace
 
-Vendored `planning-with-files` 的通用规则在本仓库做如下覆盖：
+Vendored `planning-with-files` 在本仓库使用 **chapter/course-local planning workspace**，不再使用仓库根目录的全局三文件。
 
-```text
-task_plan.md
-findings.md
-progress.md
+当 `CURRENT_STATE.md` 声明：
+
+```yaml
+active_planning: docs/course_context/courses/phase2/C04/
 ```
 
-只作为**当前复杂维护任务**的 bounded working memory，不作为多月 append-only 历史库。任务关闭、持久结论已经沉淀到正式文档后，下一个复杂任务可以重置/替换这三个文件；Git history 是历史档案。
+则该复杂任务的工作记忆为：
 
-不要为了保留 planning 历史再新建一份大型 archive 文档。
+```text
+<active_planning>/task_plan.md
+<active_planning>/findings.md
+<active_planning>/progress.md
+```
+
+规则：
+
+- planning 文件属于当前 chapter/course，不跨章节复用身份；
+- chapter 完成后冻结其 planning workspace，作为该章可读工作轨迹；
+- 进入下一 chapter 时新建新的 planning workspace，而不是重置上一章；
+- 不提前为空闲 future chapter 批量创建 planning 文件；
+- Git history 负责版本历史，不额外复制大型 planning archive；
+- 若项目没有声明 planning workspace，vendored skill 才回退到 project root 的通用默认行为。
