@@ -1,42 +1,10 @@
 # Reproduce the MSA Learning Workspace
 
-This document rebuilds the repository, Python environment, Codex skills, and
-course context on a new machine. It restores the learning workflow; it does not
-activate P2-C01 or reproduce machine-specific benchmark timings.
+本文件只负责在新机器上恢复仓库、Python/CUDA 环境与当前课程入口；它不保存任何可变 chapter 状态。
 
-## Reproducibility contract
+## 1. Clone / restore learning branch
 
-Tracked inputs:
-
-```text
-.python-version                         exact CPython request
-pyproject.toml                          direct dependencies and CUDA wheel source
-uv.lock                                 complete resolved dependency graph
-.agents/skills/                         repository-scoped Codex skills
-AGENTS.md                               durable repository rules
-task_plan.md / findings.md / progress.md persistent cross-session working memory
-docs/course_context/                    course state, routing, profile, and handoff
-```
-
-Validated reference environment on 2026-08-30:
-
-```text
-uv              0.11.23
-Python          3.12.13
-PyTorch         2.11.0+cu128
-CUDA runtime    12.8
-pytest          9.1.1
-NumPy           2.5.1
-GPU             NVIDIA RTX A4000, SM86
-```
-
-The PyTorch package comes from the official CUDA 12.8 wheel index declared in
-`pyproject.toml`. The wheel supplies its CUDA runtime dependencies. The host
-still needs a compatible NVIDIA driver and GPU for CUDA checks.
-
-## 1. Clone and restore the course branch
-
-For a fresh clone:
+Fresh clone：
 
 ```bash
 git clone git@github.com:yza-thu-eiri/msa-lab.git
@@ -46,13 +14,7 @@ git switch --track -c learn/phase2 origin/learn/phase2
 git branch --show-current
 ```
 
-The final command must print:
-
-```text
-learn/phase2
-```
-
-For an existing checkout:
+Existing checkout：
 
 ```bash
 git fetch --prune origin
@@ -60,42 +22,52 @@ git switch learn/phase2
 git pull --ff-only origin learn/phase2
 ```
 
-Do not merge Phase 2 into the frozen `learn/phase1` line.
+当前学习分支与 chapter 状态一律以：
 
-## 2. Install uv and reconstruct `.venv`
-
-Install `uv` from its official distribution on the new machine, then confirm
-the tool is available:
-
-```bash
-uv --version
+```text
+docs/course_context/CURRENT_STATE.md
 ```
 
-This workspace was locked with uv 0.11.23. From the repository root run:
+为准。
+
+## 2. Reconstruct Python environment
+
+Tracked environment inputs：
+
+```text
+.python-version
+pyproject.toml
+uv.lock
+```
+
+当前记录的 reference environment：
+
+```text
+uv              0.11.23
+Python          3.12.13
+PyTorch         2.11.0+cu128
+CUDA runtime    12.8
+pytest          9.1.1
+NumPy           2.5.1
+GPU             NVIDIA RTX A4000 / SM86
+```
+
+恢复：
 
 ```bash
 uv python install 3.12.13
 uv sync --extra dev --locked
 ```
 
-`uv sync` creates `.venv`, installs the editable `msa-lab` package, and uses
-only versions recorded in `uv.lock`. Do not copy `.venv` between machines.
+不要在机器之间复制 `.venv`。
 
-Verify the resolved software identity:
+验证软件身份：
 
 ```bash
 .venv/bin/python -c "import torch, pytest, numpy; print(torch.__version__, torch.version.cuda, pytest.__version__, numpy.__version__)"
 ```
 
-Expected core versions:
-
-```text
-2.11.0+cu128 12.8 9.1.1 2.5.1
-```
-
-## 3. Verify CUDA and repository health
-
-Check the current device without rerunning the frozen benchmark or profiler:
+## 3. Verify CUDA / repository health
 
 ```bash
 .venv/bin/python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else None); print(torch.cuda.get_device_capability(0) if torch.cuda.is_available() else None)"
@@ -103,67 +75,57 @@ Check the current device without rerunning the frozen benchmark or profiler:
 .venv/bin/python -m pytest -q
 ```
 
-The semantic/test environment can run on another supported device, but C05
-latency and Profiler evidence are specific to the recorded A4000/SM86 machine.
-Equal package versions do not make different GPU timings interchangeable.
+历史 latency / profiler evidence 与记录时的 A4000/SM86 绑定；相同 Python/PyTorch 版本不代表不同 GPU 上的 timing 可直接比较。
 
-## 4. Restore the Codex learning experience
+## 4. Restore Codex learning context
 
-Launch Codex from the repository root. Codex discovers checked-in repository
-skills from:
+Repository-scoped skills 位于：
 
 ```text
-.agents/skills/academic-researcher/
-.agents/skills/planning-with-files/
+.agents/skills/
 ```
 
-If newly cloned skills do not appear in the skill selector, restart Codex.
-These repo-scoped copies are the portable project workflow; no matching
-user-level installation is required.
-
-Before continuing the course, read in order:
+正常恢复课程只读取：
 
 ```text
 AGENTS.md
-docs/course_context/CURRENT_STATE.md
-docs/course_context/CONTEXT_ROUTING.md
-docs/course_context/LEARNER_CURRICULUM_PROFILE.md
-docs/learning/COACHING_PROTOCOL.md
-docs/course_context/PATCH_GATE_P1_TO_P2-C01.md
-docs/learning/PHASE2_CODE_TASKS.md (overview + prepared/active chapter only)
-task_plan.md
-findings.md
-progress.md
+-> docs/course_context/CURRENT_STATE.md
+-> docs/learning/COACHING_PROTOCOL.md
+-> CURRENT_STATE.active_task
+-> 当前 task 明确需要的 source / compact handoff / API notes
 ```
 
-Then use `docs/course_context/START_CODEX_SESSION.md`. At the current commit,
-P2-C01 is prepared but not active; restoring the workspace does not authorize
-implementation.
+若当前工作是复杂多步任务并使用 `planning-with-files`，再读取：
 
-## 5. External and intentionally untracked state
+```text
+CURRENT_STATE.active_planning/
+  task_plan.md
+  findings.md
+  progress.md
+```
 
-Do not commit or copy:
+不要默认加载历史 routing/startup/transition 文档、已完成 chapter task、Foundation 资料、future chapter 或 acceptance assertions。
 
-- `.venv/`;
-- credentials, SSH keys, connector authorization, or user Codex config;
-- large local Profiler trace JSON files;
-- `runs/`, checkpoints, model weights, and runtime evidence excluded by
-  `.gitignore`.
+`planning-with-files` 会优先解析 `CURRENT_STATE.md` 中的 `active_planning`；只有项目未声明 planning workspace 时才退回 project root。
 
-The historical GitHub plugin skill was supplied by an external plugin cache and
-is not part of the portable repository. Public paper/source research remains
-available through the checked-in `academic-researcher` skill plus normal Git or
-web tools. Any private GitHub connector must be authorized separately on each
-device.
+## 5. External / intentionally untracked state
+
+不要提交或跨机器复制：
+
+- `.venv/`；
+- credentials、SSH keys、connector authorization、user-level Codex config；
+- 大型 profiler trace JSON；
+- `runs/`、checkpoints、model weights 与 `.gitignore` 排除的 runtime evidence。
 
 ## 6. Fast recovery check
 
-The workspace is ready when all are true:
+Workspace ready 的最低条件：
 
-1. `git status --short --branch` shows `learn/phase2` with no unexpected changes;
-2. `CURRENT_STATE.md` also declares `learn/phase2`;
-3. `uv sync --extra dev --locked --dry-run` proposes no package changes;
-4. the core version command prints the expected versions;
-5. compileall and the stable pytest suite pass;
-6. both repo skills are visible to Codex;
-7. the three planning files explain the last completed action and next step.
+1. 当前 branch 与 `CURRENT_STATE.learning_branch` 一致；
+2. `uv sync --extra dev --locked --dry-run` 不提出意外依赖变化；
+3. core version command 输出预期版本；
+4. CUDA/device 检查符合当前机器；
+5. compileall / stable pytest suite 通过；
+6. repo-scoped skills 可被 Codex 发现；
+7. `CURRENT_STATE.active_task` 存在；
+8. 若使用 planning，`active_planning` 下三文件能恢复当前 chapter 的目标、发现与进度。
