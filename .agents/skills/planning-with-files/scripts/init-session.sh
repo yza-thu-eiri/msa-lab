@@ -1,13 +1,36 @@
 #!/bin/bash
 # Initialize planning files for a new complex task.
 # Usage: ./init-session.sh [project-name] [planning-dir]
-# Env fallback: PLANNING_DIR
+# Resolution when planning-dir is omitted:
+#   PLANNING_DIR env -> CURRENT_STATE.md active_planning -> project root
 
 set -e
 
 PROJECT_NAME="${1:-project}"
-PLANNING_DIR="${2:-${PLANNING_DIR:-.}}"
+EXPLICIT_PLANNING_DIR="${2:-${PLANNING_DIR:-}}"
 DATE=$(date +%Y-%m-%d)
+PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+STATE_FILE="$PROJECT_ROOT/docs/course_context/CURRENT_STATE.md"
+
+resolve_relative_to_project_root() {
+    case "$1" in
+        /*) printf '%s\n' "$1" ;;
+        *)  printf '%s/%s\n' "$PROJECT_ROOT" "$1" ;;
+    esac
+}
+
+if [ -n "$EXPLICIT_PLANNING_DIR" ]; then
+    PLANNING_DIR="$(resolve_relative_to_project_root "$EXPLICIT_PLANNING_DIR")"
+elif [ -f "$STATE_FILE" ]; then
+    DECLARED_PLANNING="$(sed -n 's/^active_planning:[[:space:]]*//p' "$STATE_FILE" | head -n 1 | tr -d '\r')"
+    if [ -n "$DECLARED_PLANNING" ]; then
+        PLANNING_DIR="$(resolve_relative_to_project_root "$DECLARED_PLANNING")"
+    else
+        PLANNING_DIR="$PROJECT_ROOT"
+    fi
+else
+    PLANNING_DIR="$PROJECT_ROOT"
+fi
 
 mkdir -p "$PLANNING_DIR"
 
