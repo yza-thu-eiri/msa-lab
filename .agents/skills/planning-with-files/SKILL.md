@@ -1,173 +1,186 @@
 ---
 name: planning-with-files
-description: Implements Manus-style file-based planning for complex tasks. Creates task_plan.md, findings.md, and progress.md. Use when starting complex multi-step tasks, research projects, or any task requiring >5 tool calls.
+description: Implements Manus-style file-based planning for complex tasks. Creates task_plan.md, findings.md, and progress.md in the active planning workspace. Use when starting complex multi-step tasks, research projects, or any task requiring >5 tool calls.
 ---
 
 # Planning with Files
 
-Work like Manus: Use persistent markdown files as your "working memory on disk."
+Work like Manus: use persistent markdown files as working memory on disk.
+
+## Planning workspace
+
+Before creating files, determine the **planning workspace**.
+
+Priority:
+
+1. If the project/repository policy declares an active planning directory, use it.
+2. Otherwise use an explicitly supplied planning directory.
+3. If neither exists, fall back to the project root.
+
+The three files always live together inside that workspace:
+
+```text
+<planning-workspace>/task_plan.md
+<planning-workspace>/findings.md
+<planning-workspace>/progress.md
+```
+
+A project may bind the workspace to a course/chapter, experiment, incident, or other durable work unit. Do not override a project-local workspace policy by recreating global root files.
 
 ## Quick Start
 
-Before ANY complex task:
+Before any complex task:
 
-1. **Create `task_plan.md`** — Use [templates/task_plan.md](templates/task_plan.md) as reference
-2. **Create `findings.md`** — Use [templates/findings.md](templates/findings.md) as reference
-3. **Create `progress.md`** — Use [templates/progress.md](templates/progress.md) as reference
-4. **Re-read plan before decisions** — Refreshes goals in attention window
-5. **Update after each phase** — Mark complete, log errors
-
-> **Note:** Planning files go in your project root, not the skill installation folder.
+1. determine the planning workspace;
+2. create `task_plan.md` using [templates/task_plan.md](templates/task_plan.md) as reference;
+3. create `findings.md` using [templates/findings.md](templates/findings.md) as reference;
+4. create `progress.md` using [templates/progress.md](templates/progress.md) as reference;
+5. re-read the plan before major decisions;
+6. update after each phase and after important discoveries/errors.
 
 ## The Core Pattern
 
-```
+```text
 Context Window = RAM (volatile, limited)
-Filesystem = Disk (persistent, unlimited)
-
-→ Anything important gets written to disk.
+Filesystem = Disk (persistent, durable)
 ```
+
+Anything important to the current complex task should be recoverable from the planning workspace or another explicit persistent artifact.
 
 ## File Purposes
 
 | File | Purpose | When to Update |
-|------|---------|----------------|
-| `task_plan.md` | Phases, progress, decisions | After each phase |
-| `findings.md` | Research, discoveries | After ANY discovery |
-| `progress.md` | Session log, test results | Throughout session |
+|---|---|---|
+| `task_plan.md` | Goal, phases, current checkpoint, decisions | After each phase / major decision |
+| `findings.md` | Discoveries, constraints, unresolved design facts | After important discoveries |
+| `progress.md` | Actions taken, observed evidence, test results | Throughout execution |
 
 ## Critical Rules
 
-### 1. Create Plan First
-Never start a complex task without `task_plan.md`. Non-negotiable.
+### 1. Plan first
 
-### 2. The 2-Action Rule
-> "After every 2 view/browser/search operations, IMMEDIATELY save key findings to text files."
+Do not begin a complex multi-step task without a plan. Use the project-declared workspace when one exists.
 
-This prevents visual/multimodal information from being lost.
+### 2. Persist before context gets stale
 
-### 3. Read Before Decide
-Before major decisions, read the plan file. This keeps goals in your attention window.
+After several view/search operations or after inspecting rich material, write the durable findings needed for later decisions. The exact cadence is adaptive; avoid mechanical logging that adds no value.
 
-### 4. Update After Act
-After completing any phase:
-- Mark phase status: `in_progress` → `complete`
-- Log any errors encountered
-- Note files created/modified
+### 3. Read before decide
 
-### 5. Log ALL Errors
-Every error goes in the plan file. This builds knowledge and prevents repetition.
+Before a major decision or after a long gap, re-read the relevant plan/findings so the current goal and constraints are recent in the attention window.
 
-```markdown
-## Errors Encountered
-| Error | Attempt | Resolution |
-|-------|---------|------------|
-| FileNotFoundError | 1 | Created default config |
-| API timeout | 2 | Added retry logic |
-```
+### 4. Update after act
 
-### 6. Never Repeat Failures
-```
+After a meaningful phase:
+
+- update phase/checkpoint status;
+- record important errors and their resolution;
+- record files or state changed;
+- separate observed evidence from expectation.
+
+### 5. Log failures that affect future decisions
+
+Record an error when it changes the plan, reveals a constraint, or could otherwise be repeated. Do not turn planning files into exhaustive command transcripts.
+
+### 6. Never repeat an unchanged failed action
+
+```text
 if action_failed:
-    next_action != same_action
+    diagnose
+    mutate the next approach
 ```
-Track what you tried. Mutate the approach.
 
 ## The 3-Strike Error Protocol
 
-```
-ATTEMPT 1: Diagnose & Fix
-  → Read error carefully
-  → Identify root cause
-  → Apply targeted fix
-
-ATTEMPT 2: Alternative Approach
-  → Same error? Try different method
-  → Different tool? Different library?
-  → NEVER repeat exact same failing action
-
-ATTEMPT 3: Broader Rethink
-  → Question assumptions
-  → Search for solutions
-  → Consider updating the plan
-
-AFTER 3 FAILURES: Escalate to User
-  → Explain what you tried
-  → Share the specific error
-  → Ask for guidance
+```text
+ATTEMPT 1: diagnose and apply a targeted fix
+ATTEMPT 2: use a genuinely different method/tool/assumption
+ATTEMPT 3: rethink the broader design or plan
+AFTER 3 comparable failures: surface the blocker clearly
 ```
 
-## Read vs Write Decision Matrix
+Do not count mechanically different invocations of the same blocked action as different approaches.
 
-| Situation | Action | Reason |
-|-----------|--------|--------|
-| Just wrote a file | DON'T read | Content still in context |
-| Viewed image/PDF | Write findings NOW | Multimodal → text before lost |
-| Browser returned data | Write to file | Screenshots don't persist |
-| Starting new phase | Read plan/findings | Re-orient if context stale |
-| Error occurred | Read relevant file | Need current state to fix |
-| Resuming after gap | Read all planning files | Recover state |
+## Read vs Write Guidance
+
+| Situation | Action |
+|---|---|
+| Just wrote a planning file | Do not immediately reread unless verification is needed |
+| Starting/resuming a complex phase | Read plan + relevant findings |
+| Rich source produced a durable discovery | Write a concise finding |
+| Error changes constraints | Record it in plan/findings/progress as appropriate |
+| Current task becomes simple again | Stop expanding planning overhead |
 
 ## The 5-Question Reboot Test
 
-If you can answer these, your context management is solid:
+A planning workspace should let a future session answer:
 
-| Question | Answer Source |
-|----------|---------------|
-| Where am I? | Current phase in task_plan.md |
-| Where am I going? | Remaining phases |
-| What's the goal? | Goal statement in plan |
-| What have I learned? | findings.md |
-| What have I done? | progress.md |
+| Question | Primary source |
+|---|---|
+| Where am I? | current checkpoint in `task_plan.md` |
+| Where am I going? | remaining phases |
+| What's the goal? | goal statement |
+| What have I learned? | `findings.md` |
+| What have I done / observed? | `progress.md` |
+
+## Lifecycle
+
+The project decides the planning-workspace lifetime.
+
+For a chapter-local/course-local policy, a completed chapter workspace may be frozen as a readable work trace while the next chapter creates a new workspace. Do not reuse an old workspace for a semantically different task merely to avoid creating files.
+
+Git history provides version history; do not create a second large archive just to duplicate planning logs.
 
 ## When to Use This Pattern
 
-**Use for:**
-- Multi-step tasks (3+ steps)
-- Research tasks
-- Building/creating projects
-- Tasks spanning many tool calls
-- Anything requiring organization
+Use for:
 
-**Skip for:**
-- Simple questions
-- Single-file edits
-- Quick lookups
+- multi-step tasks;
+- research and audits;
+- substantial code/design work;
+- tasks spanning many tool calls or sessions;
+- work where decisions/evidence must survive context compaction.
+
+Skip for:
+
+- simple questions;
+- quick lookups;
+- trivial single-file edits;
+- tasks whose durable state already lives cleanly in another artifact.
 
 ## Templates
 
-Copy these templates to start:
-
-- [templates/task_plan.md](templates/task_plan.md) — Phase tracking
-- [templates/findings.md](templates/findings.md) — Research storage
-- [templates/progress.md](templates/progress.md) — Session logging
+- [templates/task_plan.md](templates/task_plan.md)
+- [templates/findings.md](templates/findings.md)
+- [templates/progress.md](templates/progress.md)
 
 ## Scripts
 
-Helper scripts for automation (execute via bash):
+Helpers accept an explicit planning location so project-local policies can be honored:
 
-- `scripts/init-session.sh` — Initialize all planning files
-- `scripts/check-complete.sh` — Verify all phases complete
-
-To use scripts:
 ```bash
-bash scripts/init-session.sh
-bash scripts/check-complete.sh
+# args: project-name planning-directory
+bash scripts/init-session.sh "P2-C04" "docs/course_context/courses/phase2/C04"
+
+# explicit plan path
+bash scripts/check-complete.sh "docs/course_context/courses/phase2/C04/task_plan.md"
 ```
+
+`PLANNING_DIR` may also be used as an environment fallback by the scripts.
 
 ## Advanced Topics
 
-- **Manus Principles:** See [references/reference.md](references/reference.md)
-- **Real Examples:** See [references/examples.md](references/examples.md)
+- **Manus Principles:** [references/reference.md](references/reference.md)
+- **Real Examples:** [references/examples.md](references/examples.md)
 
 ## Anti-Patterns
 
 | Don't | Do Instead |
-|-------|------------|
-| Use TodoWrite for persistence | Create task_plan.md file |
-| State goals once and forget | Re-read plan before decisions |
-| Hide errors and retry silently | Log errors to plan file |
-| Stuff everything in context | Store large content in files |
-| Start executing immediately | Create plan file FIRST |
-| Repeat failed actions | Track attempts, mutate approach |
-| Create files in skill directory | Create files in your project |
+|---|---|
+| Ignore a project-declared planning workspace | Use the declared workspace |
+| Create root planning files when chapter-local files are active | Keep the three files with the active work unit |
+| Treat planning files as an unlimited append-only chat log | Keep them useful for rebooting the current work unit |
+| State goals once and forget them | Re-read the plan before major decisions |
+| Hide meaningful failures and retry unchanged | Record and mutate the approach |
+| Stuff all durable findings into context only | Persist concise findings |
+| Create planning files inside the skill installation folder | Create them in the project planning workspace |
