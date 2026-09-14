@@ -1,56 +1,33 @@
-# P2-C04 — Routing KL + Gradient Ownership｜Codex Design Task
+# P2-C04 — Routing KL + Gradient Ownership
 
-## Status
+## Chapter question
 
-```text
-phase: P2
-chapter: C04
-mode: local Codex code-design learning
-webpage theory: complete enough to begin code design
-C03 forward: closed / do not redesign without a concrete regression
-C05 warmup/resume: out of scope
-P3+ production kernels: out of scope
-```
+C03 已证明 `Index -> Selection` 可以控制 sparse Main forward。C04 只回答：
 
-This task is the first chapter that explicitly uses:
+> Top-k / block IDs 是离散 metadata，`q_idx_proj / k_idx_proj` 如何获得直接 routing supervision，同时 routing loss 不更新 Main teacher 或 shared backbone？
+
+网页端理论已足够进入代码设计。本地 Codex 不重新从头讲 KL，除非实现暴露新的概念 blocker。
+
+通用代码设计流程统一遵循：
 
 ```text
-docs/learning/CODE_DESIGN_REHEARSAL_PROTOCOL.md
+docs/learning/COACHING_PROTOCOL.md
 ```
-
-Codex must follow that coarse-to-fine workflow unless the learner explicitly asks for a direct implementation.
 
 ---
 
-## 1. Chapter question
+## Frozen inputs
 
-C03 already proves that Index -> Selection can control the sparse Main forward.
-
-C04 asks:
-
-> Top-k/block IDs are discrete. How do `q_idx_proj/k_idx_proj` receive a direct routing-learning signal, while the routing auxiliary loss is prevented from updating Main or the shared backbone?
-
-C04 is primarily a code-design, Tensor-contract, and autograd-ownership chapter. The mathematical rationale has already been discussed on the webpage; do not restart from a full KL lecture unless a new conceptual blocker appears.
-
----
-
-## 2. Frozen inputs / do not redesign
-
-Treat these semantics as already established:
+以下语义默认关闭，不因 C04 重做：
 
 ```text
-P2-C01:
-Qidx/Kidx
--> token score
--> causal visibility
--> BlockMax / Midx
+C01:
+Qidx/Kidx -> token score -> causal visibility -> BlockMax/Midx
 
-P2-C02:
-Midx
--> Top-k + current-local
--> canonical block_ids / valid_count
+C02:
+Midx -> Top-k + current-local -> canonical block_ids / valid_count
 
-P2-C03:
+C03:
 x_attn
 ├-> Main Q/K/V
 └-> stopgrad(x_attn) -> Index -> C01 -> C02 -> block_ids
@@ -60,205 +37,169 @@ x_attn
                                               O/LSE -> Wo
 ```
 
-Frozen correctness References must remain correctness Oracles unless a real C04 contract issue proves they need reopening:
+默认 Oracle / closed surfaces：
 
 ```text
 src/msa_lab/contracts/support.py
 src/msa_lab/reference/gathered_sparse.py
 src/msa_lab/reference/gathered_sparse_backward.py
-src/msa_lab/reference/index_blockmax.py        # C01 semantics frozen
-src/msa_lab/reference/selection.py             # C02 semantics frozen
-src/msa_lab/model/msa_attention.py             # C03 forward contract closed
+src/msa_lab/reference/index_blockmax.py
+src/msa_lab/reference/selection.py
+src/msa_lab/model/msa_attention.py   # C03 forward contract closed
 ```
 
-Do not refactor the Phase-1 triple-loop sparse Reference for aesthetics or performance in C04. It is intentionally transparent Oracle code. Mature execution replacement belongs to later performance/kernel phases.
+C04 不为美观或性能重构 Phase-1 triple-loop sparse Reference。它继续作为 correctness Oracle；成熟 execution path 属于后续阶段。
 
 ---
 
-## 3. Theory contract already agreed on the webpage
+## Theory contract
 
-Use the following as design input.
+### Student
 
-### 3.1 Why an auxiliary routing objective exists
-
-The final LM path contains discrete selection:
-
-```text
-Index score -> BlockMax -> Top-k/block_ids -> Main -> LM loss
-```
-
-The discrete selection path does not provide the continuous gradient needed to train Index Q/K directly. C04 therefore adds a teacher/student routing objective.
-
-### 3.2 Student
-
-For one `(batch, query, Hkv router)` row:
+对一个 `(batch, query, Hkv router)` row：
 
 ```text
 Index token-level score
--> restrict to the same effective selected-token support used by Main
--> softmax over all legal selected tokens of that row
+-> restrict to the same effective support used by Main
+-> softmax over all legal selected tokens
 -> P_idx
 ```
 
-Do not use `Midx`/BlockMax scores as the KL student. The supervision is token-level.
+不要使用 `Midx` / BlockMax score 作为 KL student。
 
-### 3.3 Teacher
+### Teacher
 
-For the same effective support:
+对同一 effective support：
 
 ```text
-Main selected-token score for each Q head
--> softmax independently for each Q head over all selected tokens
--> reshape/group Hq = Hkv * G
--> mean probabilities over the G Q heads in each Hkv group
+Main selected-token logits per Q head
+-> softmax independently per Q head
+-> group Hq = Hkv * G
+-> mean probabilities over G Q heads
 -> P_teacher
 ```
 
-The order is mandatory:
+必须是：
 
 ```text
 mean(softmax(Main logits per Q head))
 ```
 
-not:
+不能是：
 
 ```text
-softmax(mean(Main logits across heads))
+softmax(mean(Main logits across Q heads))
 ```
 
-Reason: raw logits from different Q heads do not form one shared score coordinate system. Probability is the common attention-mass semantic space in which GQA heads can be aggregated coherently.
+GQA 聚合发生在 probability / attention-mass 语义空间，不在 raw-logit 空间。
 
-### 3.4 Same support
+### Same support
 
-Teacher and student must be defined on exactly the same effective token support.
+Teacher 与 student 必须使用完全相同的 effective token support。沿用既有 support semantics：selected-block expansion、`-1` padding、sequence boundary、causal visibility、non-empty row。
 
-Existing support semantics already handle:
+不要为 C04 发明第二套 `block_ids -> token support` 语义。
 
-- selected block expansion;
-- `-1` padding;
-- sequence boundary;
-- causal visibility;
-- non-empty row requirement.
+### KL / reduction
 
-Prefer reusing the existing support contract instead of creating a second interpretation of `block_ids`.
-
-### 3.5 KL direction
-
-Use forward KL:
+使用 forward KL：
 
 ```text
 D_KL(stopgrad(P_teacher) || P_idx)
 ```
 
-For detached teacher and student logits `z_idx`, the local correction signal is:
+对 Index logit `z_idx`：
 
 ```text
 d KL / d z_idx = P_idx - P_teacher
 ```
 
-Interpretation:
-
-- student probability too high -> push that Index score down;
-- student probability too low -> push that Index score up.
-
-### 3.6 Reduction
-
-KL itself sums over the token/support probability axis.
-
-Then:
+KL 内部对 token/support probability 轴求和；随后：
 
 ```text
-one KL scalar per (batch, query, Hkv-group)
+one KL per (batch, query, Hkv)
 -> mean over valid rows
 -> routing_kl scalar
 ```
 
-Do not add another division by selected-token count.
+不要再额外除 selected-token count。
 
-### 3.7 Lambda
+### Lambda
 
-Later total training loss may use:
+总训练 loss 后续可写为：
 
 ```text
-loss = lm_loss + lambda_kl * routing_kl
+lm_loss + lambda_kl * routing_kl
 ```
 
-`lambda_kl` is a training hyperparameter controlling routing-update strength. Do not introduce adaptive-lambda research machinery in C04.
+`lambda_kl` 是 training hyperparameter。C04 不做 adaptive-lambda 研究。
 
-### 3.8 Gradient ownership
+### Gradient ownership
 
-Two stop-gradient boundaries have different jobs:
+两个 detach 有不同职责：
 
 ```text
 P_teacher.detach()
--> routing KL must not update Main teacher parameters
+-> routing KL must not update Main teacher
 
 x_idx = x_attn.detach()
--> routing KL must not flow through Index into the shared backbone
+-> routing KL must not flow through Index into shared backbone
 ```
 
-The Index projection parameters themselves must remain differentiable:
+Index projection 自身保持可导：
 
 ```text
-q_idx_proj / k_idx_proj <- routing KL update
+routing KL -> q_idx_proj / k_idx_proj
 ```
 
-Final intended ownership:
+目标 ownership：
 
 | Parameter family | LM loss | routing KL |
 |---|---:|---:|
-| shared backbone / producer of `x_attn` | update | no update |
-| Main Q/K/V/O | update | no update |
-| Index Q/K projections | no useful gradient through discrete final selection | update |
+| shared producer/backbone | update | blocked |
+| Main Q/K/V/O | update | blocked |
+| Index Q/K projections | no useful path through discrete selection | update |
 | selection metadata | non-differentiable | non-differentiable |
 
-### 3.9 Selected-support limitation
+### Selected-support limitation
 
-Selected-support KL can only teach inside the currently selected support. It cannot directly tell the router that an important unselected block was missed.
+Selected-support KL 只能教当前已选 support 内部的相对分布，不能直接指出重要但未选中的 block。
 
-Record this blind spot; do not solve it inside C04.
-
-C05 owns warmup/sparse-switch behavior. C04 may provide a compatible full-support form/interface for C05, but must not implement the C05 state machine or resume logic.
+这个 blind spot 只记录，不在 C04 解决。C05 负责 warmup / sparse switch / resume。C04 只需要让同一 teacher/student loss 形式可以复用于 full causal support，避免 C05 再发明第二套 loss。
 
 ---
 
-## 4. Mandatory architecture-to-code design process
+## C04-specific design questions
 
-Do not begin by creating `routing_kl.py` or editing `msa_attention.py` immediately.
+按 `COACHING_PROTOCOL.md` 的 architecture-to-code design gate，第一轮只解决高层设计。
 
-Proceed through the following checkpoints with the learner.
+### A. System placement
 
-### Design checkpoint A — System placement
+检查当前仓库并回答：
 
-First inspect the current repository and answer:
+1. routing supervision 在 `CausalMSAAttention` / training surface 的逻辑位置是什么？
+2. Main Q/K、Index Q/K、selection metadata、effective support 分别在哪里产生？
+3. 哪些 C04 所需 Tensor 已经存在但只在局部 scope？
+4. 哪些值值得跨 module 边界，哪些更适合最小 recompute？
+5. 哪个 frozen module 不应仅为了暴露中间 score/probability 而被修改？
 
-1. Where should routing supervision logically live relative to `CausalMSAAttention`?
-2. Which existing code produces Main Q/K, Index Q/K, selection metadata, and effective support?
-3. Which existing tensors are currently local-only and which are already public outputs?
-4. Which C04 computations can be derived from existing state, and which require recomputation?
-5. Which frozen module should **not** be modified merely to expose an internal tensor?
+### B. Tensor / consumer ledger
 
-Output only a module-level map. Do not write implementation yet.
-
-### Design checkpoint B — Tensor / consumer ledger
-
-Build a compact ledger for the candidate C04 path. At minimum consider:
+至少追踪：
 
 ```text
 x_attn
 Main q/k
 q_idx/k_idx
-block_ids
-support mask or selected token IDs
+block_ids / valid_count
+effective support or selected token IDs
 Main selected logits/probabilities
 Index selected logits/probabilities
-teacher probability
-student probability
+P_teacher / P_idx
 row KL
 routing_kl
 ```
 
-For each state record:
+对每个重要状态写清：
 
 ```text
 shape / axes
@@ -266,50 +207,41 @@ producer
 consumer
 autograd ownership
 lifetime
-whether it crosses a module boundary
+cross-module or local
 ```
 
-Do not decide public API before this ledger is understood.
+### C. Interface alternatives
 
-### Design checkpoint C — Interface alternatives
+至少比较：
 
-Compare at least the following design choices rather than assuming one immediately:
+1. C04 pure Reference/helper 消费 projected tensors + support；
+2. `CausalMSAAttention` 内部 training-state / minimal aux；
+3. frozen Main 外的最小 recompute；
+4. 修改 frozen Reference 暴露内部 score/probability（默认不优先，除非真实消费者证明必要）。
 
-1. a C04 pure Reference/helper consuming projected tensors + support;
-2. an internal training-state object/output from `CausalMSAAttention`;
-3. minimal recomputation outside the frozen Main Reference;
-4. modifying a frozen Reference to expose score/probability (default bias: avoid unless justified).
+比较：semantic clarity、graph lifetime、duplicate compute、coupling、selected/full-support reuse、future backend replacement。
 
-Discuss trade-offs:
+learner 确认边界后再进入函数/file 设计。
 
-- semantic clarity;
-- graph lifetime;
-- duplicate compute;
-- coupling to frozen code;
-- selected/full-support reuse;
-- future replacement by production backend.
+### D. Semantic decomposition
 
-The learner must confirm the chosen boundary before implementation.
-
-### Design checkpoint D — Semantic step decomposition
-
-Only after the interface is chosen, derive the small set of semantic steps/functions required.
-
-Avoid one-function-per-line decomposition. Candidate responsibilities may include:
+确认接口后，只拆少量语义步骤，例如：
 
 ```text
-construct/recover effective support
+recover effective support
 construct Main teacher distribution
 construct Index student distribution
-compute KL + valid-row reduction
-assemble optional routing training state
+compute row KL + valid-row reduction
+assemble minimal routing training state if justified
 ```
 
-Exact function/file boundaries are to be jointly designed locally, not pre-declared by this task card.
+不要预设“一步一个 helper / 一个 function 一个文件”。
 
-### Design checkpoint E — Implementation
+---
 
-Use the local loop:
+## Implementation / integration rule
+
+局部实现遵循：
 
 ```text
 semantic step
@@ -320,40 +252,28 @@ semantic step
 -> narrow verification
 ```
 
-Codex may directly help with mechanical fixture/test/config plumbing when that is not the learning target.
+Standalone teacher/student/KL 正确后，再接入现有 one-layer MSA / training surface。
 
-### Design checkpoint F — Integration
-
-After standalone teacher/student/KL behavior is correct, integrate the minimum needed C04 path into the existing one-layer MSA/training surface.
-
-Do not introduce C05 warmup/resume state here.
-
-### Design checkpoint G — Evidence
-
-Use mechanism-level evidence before broad training.
-
-Required evidence categories:
-
-1. hand-computable teacher/student/KL fixture;
-2. GQA probability-average fixture;
-3. same-support / causal/padding correctness;
-4. KL direction/reduction sanity;
-5. gradient ownership probe;
-6. controlled detach faults;
-7. `lambda_kl = 0` or equivalent no-routing-loss control;
-8. upstream C01/C02/C03/Phase-1 regression.
+C04 不提前加入 C05 warmup/resume state machine，也不因为未来性能考虑修改 Reference execution structure。
 
 ---
 
-## 5. Mandatory gradient probes
+## Required evidence
 
-Do not infer ownership only by reading `.detach()` calls.
+### Mechanism-level
 
-Observe gradients or parameter deltas.
+1. hand-computable teacher/student/KL fixture；
+2. GQA probability-average fixture，明确区别于 logit-average；
+3. same-support / causal / padding correctness；
+4. KL direction + valid-row reduction sanity；
+5. `lambda_kl = 0` 或等价 no-routing-loss control；
+6. upstream C01/C02/C03/Phase-1 regression。
 
-### Correct path
+### Gradient ownership probes
 
-Expected routing-KL ownership:
+不要只通过源码中的 `.detach()` 推断 ownership，必须观察 gradient 或 parameter delta。
+
+正确路径：
 
 ```text
 Main params:        no routing-KL grad
@@ -361,42 +281,24 @@ shared backbone:    no routing-KL grad
 Index q/k params:   non-zero routing-KL grad
 ```
 
-### Fault A — teacher detach removed
+Controlled fault A：移除 teacher detach，证明 Main Q/K 变成 routing-KL gradient eligible。
 
-Demonstrate that Main Q/K becomes eligible for routing-KL gradient.
+Controlled fault B：移除 Index-input detach，证明 routing-KL gradient 可以沿 `x_attn` 到 producer/backbone。
 
-### Fault B — Index-input detach removed
-
-Demonstrate that routing-KL gradient can reach the producer/backbone through `x_attn`.
-
-Fault injection belongs in debug/evidence code, not the production/reference contract.
+fault 只存在于 debug/evidence，不进入 Reference contract。
 
 ---
 
-## 6. Selected vs full support in C04
+## Likely code surfaces — planning only
 
-Core normal form:
-
-```text
-selected-support routing KL
-```
-
-Before handoff to C05, the teacher/student design should be reusable on full causal support without inventing a second loss definition.
-
-Do not turn full-support Main into the normal sparse-training path in C04. It exists to make the loss semantics/support mode reusable for warmup/diagnostic work in C05.
-
----
-
-## 7. Likely code surfaces — planning only
-
-These are likely areas, not instructions to create all of them immediately:
+不要第一步就创建全部文件。真实设计确认后可能涉及：
 
 ```text
 src/msa_lab/model/msa_attention.py
-    minimal C04 integration / state ownership if justified
+    minimal integration / state ownership if justified
 
 src/msa_lab/reference/<routing-kl-related module>.py
-    transparent teacher/student/KL Reference if the design selects this boundary
+    transparent C04 Reference if selected by interface design
 
 learning_debug/phase2/test_p2_c04_*.py
     hand cases + gradient/fault probes
@@ -404,65 +306,59 @@ learning_debug/phase2/test_p2_c04_*.py
 learning_tasks/phase2/test_p2_c04_*.py
     independent acceptance contract when appropriate
 
-src/msa_lab/config.py or training config surface
+training/config surface
     lambda/support-mode only after standalone C04 semantics are correct
 ```
 
-Do not create config/trainer machinery as the first step.
+---
+
+## Explicit non-goals
+
+C04 不做：
+
+- triple-loop sparse Reference performance refactor；
+- Triton/CUDA；
+- C05 warmup/switch/resume implementation；
+- full routing training experiment；
+- adaptive lambda；
+- backbone joint-training research；
+- CSR/worklist/production scheduling；
+- aesthetic model/trainer/config refactor。
 
 ---
 
-## 8. Explicit non-goals
+## Exit criteria
 
-C04 must not become:
-
-- a rewrite/optimization of the triple-loop Phase-1 sparse Reference;
-- a Triton/CUDA exercise;
-- C05 warmup/switch/resume implementation;
-- a full continuous-training experiment;
-- adaptive lambda research;
-- backbone joint-training research;
-- production metadata/CSR/work scheduling;
-- a broad refactor of model/trainer/config just for aesthetics.
-
----
-
-## 9. Exit criteria
-
-C04 is complete only when the learner can connect all of these:
+learner 能连通：
 
 ```text
-non-differentiable selection
--> need routing supervision
+discrete selection
+-> direct routing supervision
 -> same-support Main teacher / Index student
 -> per-Q-head softmax
 -> GQA probability mean
 -> forward KL
--> student - teacher logit gradient
+-> P_idx - P_teacher gradient
 -> valid-row reduction
 -> lambda role
 -> both detach boundaries
 -> observed gradient ownership
 -> selected-support blind spot
--> reusable full-support form for C05
+-> reusable full-support loss form for C05
 ```
 
-And code/evidence demonstrates the intended ownership without breaking frozen upstream semantics.
+且证据证明 routing-KL ownership 正确，没有破坏 frozen upstream semantics。
 
----
+## First local Codex turn
 
-## 10. Codex first-turn contract
+第一轮只做：
 
-When the learner starts C04 locally, the first Codex response must **not** implement the chapter.
+1. 核对 `learn/phase2` 与 `CURRENT_STATE.md`；
+2. 读取 `COACHING_PROTOCOL.md` 和本 task；
+3. inspect C03/C01/support/Main 的真实代码；
+4. 输出 module-level producer/consumer map；
+5. 建立 C04 所需 Tensor / consumer ledger；
+6. 比较 2–3 个合理接口方案；
+7. 推荐第一个 design checkpoint 后停止讨论。
 
-First:
-
-1. confirm branch `learn/phase2` and inspect current C03/C01/support/Main surfaces;
-2. read this task and `CODE_DESIGN_REHEARSAL_PROTOCOL.md`;
-3. show the current module-level producer/consumer map;
-4. identify what data C04 needs and where each item currently exists;
-5. list 2-3 plausible interface designs and their trade-offs;
-6. recommend a first design checkpoint;
-7. stop for learner discussion/confirmation.
-
-Do not create files, edit source, expose acceptance assertions, or write the complete KL implementation in that first turn unless the learner explicitly overrides this contract.
+第一轮不要创建 C04 implementation、不要改 learner-owned source、不要打开完整 acceptance assertions，除非 learner 明确覆盖这个合同。
