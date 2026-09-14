@@ -39,7 +39,7 @@ AGENTS.md
 -> only source / handoff / API notes required by that task
 ```
 
-Cold/on-demand context includes learner profile, completed chapter cards, Foundation reading material, Phase 1 detailed artifacts, PyTorch notes, and acceptance assertions.
+Cold/on-demand context includes learner profile, completed chapter cards, Foundation reading material, Phase 1 detailed artifacts, PyTorch notes, old transition/startup docs, and acceptance assertions.
 
 ## Repository lanes
 
@@ -52,7 +52,7 @@ Cold/on-demand context includes learner profile, completed chapter cards, Founda
 | `learning_transfer/` | Optional next-maturity probes |
 | `learning_scratch/` | Learner-owned temporary learning implementations |
 | `docs/learning/` | Roadmaps, task cards, API/debug notes, coaching protocol |
-| `docs/course_context/` | Live state, learner profile, phase summaries, ownership/bootstrap contracts |
+| `docs/course_context/` | Live state, learner profile, phase summaries, ownership and historical course context |
 | `evidence/` | Frozen or explicitly recorded measurement evidence |
 
 ## Reference and production lanes
@@ -94,15 +94,22 @@ The dense seed includes:
 
 Later routing/training work should extend this infrastructure rather than create a parallel training/checkpoint system without a concrete need.
 
-## Reproduce the workspace
+## Restore a workspace
 
-For a new device or clean environment, follow:
+For a fresh machine:
 
-```text
-docs/course_context/WORKSPACE_BOOTSTRAP.md
+```bash
+git clone git@github.com:yza-thu-eiri/msa-lab.git
+cd msa-lab
+git fetch --prune origin
+git switch --track -c learn/phase2 origin/learn/phase2
+uv python install 3.12.13
+uv sync --extra dev --locked
+.venv/bin/python -m compileall -q src
+.venv/bin/python -m pytest -q
 ```
 
-Typical existing-checkout refresh:
+For an existing checkout:
 
 ```bash
 git status
@@ -114,4 +121,13 @@ git branch --show-current
 .venv/bin/python -m pytest -q
 ```
 
-After environment verification, resume from `AGENTS.md` and `CURRENT_STATE.md` rather than from a chapter-specific startup prompt.
+Do not copy `.venv` between machines. Machine-specific GPU benchmark/profiler numbers remain historical evidence rather than portable expectations.
+
+After environment verification, resume only from:
+
+```text
+AGENTS.md
+-> docs/course_context/CURRENT_STATE.md
+```
+
+The active task and any task-specific source/handoff are then discovered from `CURRENT_STATE.md`.
