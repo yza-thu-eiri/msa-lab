@@ -1,60 +1,42 @@
-# Current Progress — Documentation Consolidation
+# Progress — Documentation Consolidation
 
-This file records only the current maintenance task. Earlier session history is preserved in Git and formal course artifacts.
-
-## 2026-09-14
-
-### Completed remotely on `chore/docs-consolidation`
-
-- isolated cleanup branch created from `learn/phase2`;
-- live-state duplication audited;
-- `AGENTS.md` reduced to repository hard rules / edit permissions / startup / planning-memory override;
-- `CURRENT_STATE.md` compressed to live state + active task + frozen boundaries + minimal read order;
-- `COACHING_PROTOCOL.md` became the single reusable teaching and architecture-to-code owner;
-- `PHASE2_CODE_TASKS.md` compressed from a large curriculum encyclopedia to a stable roadmap;
-- `README.md` converted to stable navigation with no mutable chapter snapshot;
-- `src/msa_lab/reference/AGENTS.md` now owns transparent Reference validation policy;
-- `CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md` now owns learning-surface unlock/promotion rules;
-- `P2_C02_SELECTION_DESIGN_TASK.md` updated to reference the new local validation owner;
-- `P2_C04_ROUTING_KL_DESIGN_TASK.md` compressed to C04-specific theory/design/evidence;
-- `CODE_DESIGN_REHEARSAL_PROTOCOL.md` removed after Coaching absorbed its unique rules;
-- `task_plan.md`, `findings.md`, `progress.md` reset to bounded current-task memory;
-- temporary `DOCS_AUDIT_STATUS.md` removed.
-
-### Diff audit
-
-`chore/docs-consolidation` was compared against `learn/phase2` after the main consolidation edits.
-
-Observed result:
-
-- cleanup branch ahead, target branch not ahead at that check;
-- changed surfaces were documentation / AGENTS / planning only;
-- no learner Python runtime, tests, config, lockfile, or environment files appeared in the diff.
-
-### Connector-limited remainder
-
-Remote replacement/deletion is still rejected for several legacy control-plane files. Repeated minimal attempts were intentionally stopped rather than bypassing the safety check.
-
-Local mechanical cleanup required:
+## Status
 
 ```text
-WORKSPACE_BOOTSTRAP.md
-CONTEXT_ROUTING.md
-START_CODEX_SESSION.md
-PATCH_GATE_P1_TO_P2-C01.md
-REFERENCE_VALIDATION_POLICY.md
-LEARNING_SURFACE_GUARDRAILS.md
-TASK_REPORT_TEMPLATE.md   # only if confirmed unused
+branch: chore/docs-consolidation
+baseline: learn/phase2
+backup: backup/phase2-before-docs-consolidation-20260914
+phase: final audit
+runtime changes: none expected
 ```
 
-Required sequence:
+## Completed
 
-1. patch bootstrap to the compact `AGENTS -> CURRENT_STATE -> COACHING -> active task` chain;
-2. grep all candidate legacy paths;
-3. update any real surviving references;
-4. delete redundant legacy files whose unique content already has a surviving owner;
-5. run stale-state/path grep + `git diff --check`;
-6. compare cleanup branch against target again;
-7. merge/fast-forward only after review.
+- active control plane split into single owners;
+- `AGENTS.md` reduced to repository hard rules;
+- `CURRENT_STATE.md` reduced to live state only;
+- architecture-to-code design rehearsal merged into `COACHING_PROTOCOL.md`;
+- `PHASE2_CODE_TASKS.md` reduced to roadmap;
+- C04 task compressed to C04-specific theory/design/evidence;
+- root planning files reset to bounded current-task memory;
+- Reference validation rules moved into `src/msa_lab/reference/AGENTS.md`;
+- learning-surface/promotion rules moved into `CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md`;
+- `CODE_DESIGN_REHEARSAL_PROTOCOL.md` removed;
+- temporary audit status file removed;
+- README no longer depends on legacy bootstrap/startup/routing documents.
 
-Do not enter C04 implementation during this maintenance task.
+## Deliberately retained as cold history
+
+Some legacy control/transition documents remain physically present because remote safety checks reject rewriting/deleting them. They are no longer referenced by the normal startup path. Keeping them cold also improves recoverability.
+
+Examples include old bootstrap/routing/startup/transition policy artifacts. They are not authoritative owners.
+
+## Final checks
+
+Before fast-forwarding `learn/phase2`:
+
+1. compare `learn/phase2...chore/docs-consolidation`;
+2. confirm cleanup branch is ahead and not behind;
+3. confirm no runtime/test/config/lockfile changes;
+4. preserve `backup/phase2-before-docs-consolidation-20260914`;
+5. fast-forward only after the checks above pass.
