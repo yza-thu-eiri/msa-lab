@@ -4,56 +4,57 @@ This file records only the current maintenance task. Earlier session history is 
 
 ## 2026-09-14
 
-### Phase A — baseline audit
+### Completed remotely on `chore/docs-consolidation`
 
-- Baseline plan committed on `learn/phase2`.
-- Created isolated branch `chore/docs-consolidation`.
-- Confirmed the problem is control-plane duplication / hot-context inflation, not disk usage.
-- Confirmed authoritative state to preserve: P2-C04 active, P2-C05 next, P2-C01/C02/C03 complete, forward half closed.
+- isolated cleanup branch created from `learn/phase2`;
+- live-state duplication audited;
+- `AGENTS.md` reduced to repository hard rules / edit permissions / startup / planning-memory override;
+- `CURRENT_STATE.md` compressed to live state + active task + frozen boundaries + minimal read order;
+- `COACHING_PROTOCOL.md` became the single reusable teaching and architecture-to-code owner;
+- `PHASE2_CODE_TASKS.md` compressed from a large curriculum encyclopedia to a stable roadmap;
+- `README.md` converted to stable navigation with no mutable chapter snapshot;
+- `src/msa_lab/reference/AGENTS.md` now owns transparent Reference validation policy;
+- `CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md` now owns learning-surface unlock/promotion rules;
+- `P2_C02_SELECTION_DESIGN_TASK.md` updated to reference the new local validation owner;
+- `P2_C04_ROUTING_KL_DESIGN_TASK.md` compressed to C04-specific theory/design/evidence;
+- `CODE_DESIGN_REHEARSAL_PROTOCOL.md` removed after Coaching absorbed its unique rules;
+- `task_plan.md`, `findings.md`, `progress.md` reset to bounded current-task memory;
+- temporary `DOCS_AUDIT_STATUS.md` removed.
 
-### Phase B — compact surviving control plane
+### Diff audit
 
-Completed on cleanup branch:
+`chore/docs-consolidation` was compared against `learn/phase2` after the main consolidation edits.
 
-- `AGENTS.md` reduced to repository hard rules, learner-owned edit boundaries, minimal startup, planning-memory override, frozen/maturity constraints.
-- `CURRENT_STATE.md` reduced to live state, active task, frozen boundaries, current flow, minimal read order.
-- `COACHING_PROTOCOL.md` became the single reusable teaching / architecture-to-code owner.
-- `PHASE2_CODE_TASKS.md` reduced from curriculum encyclopedia to stable roadmap.
-- `README.md` changed to stable human navigation with no mutable chapter snapshot.
+Observed result:
 
-Pending mechanical cleanup:
+- cleanup branch ahead, target branch not ahead at that check;
+- changed surfaces were documentation / AGENTS / planning only;
+- no learner Python runtime, tests, config, lockfile, or environment files appeared in the diff.
 
-- `WORKSPACE_BOOTSTRAP.md` remote replacement rejected by connector; do not bypass safety checks.
+### Connector-limited remainder
 
-### Phase C — policy consolidation
+Remote replacement/deletion is still rejected for several legacy control-plane files. Repeated minimal attempts were intentionally stopped rather than bypassing the safety check.
 
-Completed:
+Local mechanical cleanup required:
 
-- inlined transparent Reference validation budget into `src/msa_lab/reference/AGENTS.md`;
-- merged learning-surface unlock / promotion rules into `CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md`.
+```text
+WORKSPACE_BOOTSTRAP.md
+CONTEXT_ROUTING.md
+START_CODEX_SESSION.md
+PATCH_GATE_P1_TO_P2-C01.md
+REFERENCE_VALIDATION_POLICY.md
+LEARNING_SURFACE_GUARDRAILS.md
+TASK_REPORT_TEMPLATE.md   # only if confirmed unused
+```
 
-### Phase E — bounded planning memory
+Required sequence:
 
-Completed:
+1. patch bootstrap to the compact `AGENTS -> CURRENT_STATE -> COACHING -> active task` chain;
+2. grep all candidate legacy paths;
+3. update any real surviving references;
+4. delete redundant legacy files whose unique content already has a surviving owner;
+5. run stale-state/path grep + `git diff --check`;
+6. compare cleanup branch against target again;
+7. merge/fast-forward only after review.
 
-- reset `task_plan.md`;
-- reset `findings.md`;
-- reset `progress.md`;
-- old planning history remains available through Git.
-
-### Phase F — active task compression
-
-Completed:
-
-- compressed `P2_C04_ROUTING_KL_DESIGN_TASK.md`;
-- generic design workflow now references `COACHING_PROTOCOL.md` instead of duplicating it;
-- C04-specific theory contract, design questions, gradient probes and first-turn rule preserved.
-
-## Remaining
-
-1. delete only duplicated docs whose references are already safe;
-2. leave bootstrap-dependent obsolete docs until bootstrap is patched locally;
-3. remove temporary `DOCS_AUDIT_STATUS.md` before closeout;
-4. run global stale-path/state audit;
-5. verify no runtime/test/config/env changes;
-6. merge cleanup branch back into `learn/phase2` after final review.
+Do not enter C04 implementation during this maintenance task.
