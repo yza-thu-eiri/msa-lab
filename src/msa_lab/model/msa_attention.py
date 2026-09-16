@@ -3,9 +3,11 @@ from __future__ import annotations
 from torch import nn
 import torch
 from msa_lab.config import ModelConfig
+from msa_lab.contracts.support import block_ids_to_group_mask
 from msa_lab.reference.index_blockmax import causal_index_blockmax
 from msa_lab.reference.selection import select_topk_blocks
 from msa_lab.reference.gathered_sparse import gathered_sparse_gqa
+from msa_lab.reference.routing_kl import routing_kl_gqa
 
 
 
@@ -74,6 +76,7 @@ class CausalMSAAttention(nn.Module):
         x_attn: torch.Tensor,
         *,
         fixed_block_ids: torch.Tensor | None = None,
+        compute_routing_kl: bool = False,
         return_aux: bool = False,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
 
@@ -103,14 +106,15 @@ class CausalMSAAttention(nn.Module):
             self.head_dim,
         )        
 
-        midx: torch.Tensor | None = None
-        if fixed_block_ids is not None:
-            block_ids, valid_count = fixed_block_ids, (fixed_block_ids >= 0).sum(dim=-1)
-
-        else:
+        # 动态 selection 和 routing supervision 都需要 Index Q/K。fixed support
+        # 只替换 support producer；需要 KL 时仍要计算 student scorer。
+        need_index_qk = fixed_block_ids is None or compute_routing_kl
+        q_idx: torch.Tensor | None = None
+        k_idx: torch.Tensor | None = None
+        if need_index_qk:
             x_idx = x_attn.detach()
 
-            # B,T,Hkv*IDX
+            # B,T,Hkv*IDX -> B,T,Hkv,IDX
             q_idx = self.q_idx_proj(x_idx).view(
                 batch_size,
                 sequence_length,
@@ -120,6 +124,13 @@ class CausalMSAAttention(nn.Module):
 
             # B,T,IDX -> B,T,1,IDX
             k_idx = self.k_idx_proj(x_idx).unsqueeze(2)
+
+        midx: torch.Tensor | None = None
+        if fixed_block_ids is not None:
+            block_ids, valid_count = fixed_block_ids, (fixed_block_ids >= 0).sum(dim=-1)
+
+        else:
+            assert q_idx is not None and k_idx is not None
 
             # [B, Nq, Hkv, num_blocks]
             midx = causal_index_blockmax(
@@ -134,6 +145,29 @@ class CausalMSAAttention(nn.Module):
                 block_size=self.block_size,
                 k=self.top_k
             )            
+
+        routing_kl: torch.Tensor | None = None
+        if compute_routing_kl:
+            assert q_idx is not None and k_idx is not None
+
+            # KL helper 消费 token-level support，不重复解释 block metadata。
+            token_support = block_ids_to_group_mask(
+                block_ids,
+                seq_len=sequence_length,
+                block_size=self.block_size,
+            )
+            token_capacity = min(
+                sequence_length,
+                block_ids.shape[-1] * self.block_size,
+            )
+            routing_kl = routing_kl_gqa(
+                q=q,
+                k=k,
+                q_idx=q_idx,
+                k_idx=k_idx,
+                token_support=token_support,
+                token_capacity=token_capacity,
+            )
 
         # output: [B, N, Hq, D], lse: [B, N, Hq]
         main_result = gathered_sparse_gqa(
@@ -154,6 +188,10 @@ class CausalMSAAttention(nn.Module):
         attn_out = self.o_proj(main_output)
 
         aux: dict[str, torch.Tensor] = {}
+        # routing_kl 是训练所需量，不由诊断开关 return_aux 决定是否返回。
+        if routing_kl is not None:
+            aux[f"layer_{self.layer_id}.routing_kl"] = routing_kl
+
         if return_aux:
             if main_result.lse is not None:
                 aux[f"layer_{self.layer_id}.main_lse"] = main_result.lse

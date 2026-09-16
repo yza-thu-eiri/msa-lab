@@ -1,5 +1,23 @@
 # P2-C04 — Routing KL + Gradient Ownership
 
+## Status / freeze boundary
+
+**P2-C04 已完成并冻结。**
+
+本文件现在记录冻结的 chapter contract。已完成的透明 Reference、one-layer integration
+与 evidence：
+
+```text
+src/msa_lab/reference/routing_kl.py
+src/msa_lab/model/msa_attention.py
+tests/test_routing_kl.py
+tests/test_msa_routing_integration.py
+```
+
+最终 observed evidence：focused `9 passed`，full repository `23 passed`。C05 可以复用
+同一 routing-KL 语义处理 full causal support 与 selected support，但不得为了训练状态机
+重写本章 teacher/student/KL 或 gradient-ownership contract。
+
 ## Chapter question
 
 C03 已证明 `Index -> Selection` 可以控制 sparse Main forward。C04 只回答：

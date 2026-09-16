@@ -6,17 +6,17 @@ repository: yza-thu-eiri/msa-lab
 learning_branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
-active_chapter: P2-C04
-active_task: docs/learning/P2_C04_ROUTING_KL_DESIGN_TASK.md
-active_planning: docs/course_context/courses/phase2/C04/
-current_checkpoint: architecture-to-code design before implementation
-status: p2_c04_active_code_design
+active_chapter: none
+active_task: none
+active_planning: none
+current_checkpoint: P2-C04 complete and frozen; P2-C05 prepared but not activated
+status: p2_c04_complete_c05_prepared
 prepared_next_chapter: P2-C05
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
 p2_c03: complete
-p2_c04: active
+p2_c04: complete
 forward_half: closed
 ```
 
@@ -31,8 +31,8 @@ P2-C01 Index score + causal BlockMax      complete
 -> P2-C02 canonical Top-k selection       complete
 -> P2-C03 one-layer sparse Main forward   complete
 -> FORWARD HALF CLOSED
--> P2-C04 routing KL + gradient ownership ACTIVE
--> P2-C05 warmup/sparse switch + resume   next
+-> P2-C04 routing KL + gradient ownership complete
+-> P2-C05 warmup/sparse switch + resume   prepared, not active
 -> P2-C06 tiny routing training
 -> Gate P2
 ```
@@ -49,28 +49,39 @@ x_attn
                                                 O/LSE -> Wo
 ```
 
-C04 只新增 routing supervision / autograd ownership；不得因为 C04 重做 C01/C02/C03 forward。
+C04 已完成 routing supervision / autograd ownership，并保持 C01/C02/C03 forward 与
+Phase-1 correctness Oracles 不变。当前暂停在 C05 激活之前；learner 将先完成 C05 基础学习，
+返回仓库后再共同建立新的 task card 与独立 planning workspace。
 
-## Active task / planning
+## Completed C04 package
 
 ```text
-active task:
+frozen task contract:
   docs/learning/P2_C04_ROUTING_KL_DESIGN_TASK.md
 
-active planning workspace:
+frozen planning workspace:
   docs/course_context/courses/phase2/C04/
 ```
 
-本章网页端理论已足够进入代码设计。第一轮本地 Codex 工作必须先做：
+Learner-owned / jointly completed implementation：
 
 ```text
-system placement
--> module/data ownership
--> Tensor producer-consumer ledger
--> interface alternatives
+src/msa_lab/reference/routing_kl.py
+src/msa_lab/model/msa_attention.py
 ```
 
-在 learner 确认前，不直接实现完整 KL path。
+Observed evidence：
+
+```text
+standalone + integration focused suite: 9 passed
+full repository suite: 23 passed
+teacher detach / Index-input detach controlled faults: passed
+lambda-zero control: passed
+dynamic selection / fixed replay parity: passed
+```
+
+这些证据证明透明 Reference 的 routing-KL 数学、one-layer integration 与 gradient
+ownership；不证明 production kernel 性能，也不覆盖 C05 warmup/switch/resume state。
 
 `active_planning` 只在复杂多步执行需要 `planning-with-files` 时读取；它不是普通冷启动必须全文加载的控制文档。
 
@@ -105,9 +116,9 @@ semantic freeze != implementation freeze
 
 透明 Reference 可继续保留为 Oracle；成熟 GPU / fused / scheduled execution 属于后续阶段，不在 C04 中为性能而重构 Reference。
 
-## 当前明确不做
+## 当前明确不做 / C05 激活边界
 
-C04 不实现：
+C04 已冻结，当前不提前实现：
 
 - C05 warmup / sparse-switch / exact-resume state machine；
 - Triton/CUDA sparse kernels；
@@ -117,6 +128,15 @@ C04 不实现：
 
 Selected-support KL 的 unselected-block blind spot 记录即可；C05 负责启动/切换策略。
 
+learner 返回并明确激活 C05 后，再按以下顺序开始：
+
+```text
+读取现有 checkpoint/resume infrastructure
+-> 明确 training authority / persistent state ownership
+-> 建立 C05 task card 与新的 chapter-local planning workspace
+-> 设计 warmup/full-support/sparse-switch/exact-resume
+```
+
 ## 默认读取顺序
 
 正常 Codex 启动只需要：
@@ -124,9 +144,9 @@ Selected-support KL 的 unselected-block blind spot 记录即可；C05 负责启
 1. `AGENTS.md`
 2. 本文件
 3. `docs/learning/COACHING_PROTOCOL.md`
-4. `active_task`
+4. 若 `active_task` 非空，再读取 active task
 5. active task 明确要求的 source / compact handoff / API notes
-6. 若当前工作需要 planning-with-files，再读取 `active_planning` 下的三文件
+6. 若 `active_planning` 非空且当前工作需要 planning-with-files，再读取其三文件
 
 以下内容默认冷读、按需打开：learner profile、Phase 1 详细资料、Foundation 文档、已完成 chapter task/closure、PyTorch notes、acceptance assertions。
 
