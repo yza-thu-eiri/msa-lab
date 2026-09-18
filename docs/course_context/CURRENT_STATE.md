@@ -18,6 +18,7 @@ p2_c02: complete
 p2_c03: complete
 p2_c04: complete
 forward_half: closed
+flashattention_algorithm_bridge: complete_initial
 ```
 
 本文件是**动态课程状态的唯一真源**。README、roadmap、task card、bootstrap 和历史文档不得复制当前 active/prepared 状态；需要状态时引用本文件。
@@ -36,6 +37,24 @@ P2-C01 Index score + causal BlockMax      complete
 -> P2-C06 tiny routing training
 -> Gate P2
 ```
+
+## FlashAttention algorithm bridge
+
+Phase 2 主线之外已完成一轮 FlashAttention 算法预备学习，当前定位为：
+
+```text
+algorithm understanding: initial bridge complete
+implementation / kernel evidence: not started
+course progression impact: none
+```
+
+稳定记录：
+
+```text
+docs/learning/FLASHATTENTION_ALGORITHM_BRIDGE.md
+```
+
+该 bridge 不激活或关闭任何 Phase 2 chapter，也不授权提前重写 transparent Reference。后续到 Phase 3 时，默认直接从 online-softmax / tile lifetime 的 Triton 与 GPU 映射继续；只有实现暴露真实概念缺口时才局部回看算法。
 
 当前 C03 已确认的数据流：
 
@@ -97,6 +116,12 @@ Phase 2 roadmap：
 docs/learning/PHASE2_CODE_TASKS.md
 ```
 
+FlashAttention 算法桥接：
+
+```text
+docs/learning/FLASHATTENTION_ALGORITHM_BRIDGE.md
+```
+
 ## 冻结 / reopen 边界
 
 默认只读 correctness Oracles：
@@ -125,6 +150,8 @@ C04 已冻结，当前不提前实现：
 - packed / CSR / reverse metadata scheduling；
 - custom autograd production backend；
 - production 性能重写。
+
+已完成的 FlashAttention 算法 bridge 只作为后续 mature execution 的预备知识，不改变上述 C05 激活边界。
 
 Selected-support KL 的 unselected-block blind spot 记录即可；C05 负责启动/切换策略。
 

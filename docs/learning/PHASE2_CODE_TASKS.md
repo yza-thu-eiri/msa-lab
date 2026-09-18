@@ -41,6 +41,28 @@ P2-C07 Dense -> MSA transfer / CPT
 
 Phase 2 仍是透明 PyTorch learned-routing / training-semantics 阶段，不把算法复杂度或 Python Reference timing 当作 production kernel 性能证据。
 
+## Side bridge — FlashAttention algorithm preparation
+
+learner 已在 Phase 2 主线之外完成 FlashAttention 的算法层初步学习。稳定记录：
+
+```text
+docs/learning/FLASHATTENTION_ALGORITHM_BRIDGE.md
+```
+
+该 bridge 的作用是提前建立后续 mature execution 所需的：
+
+```text
+tile-local score/probability lifetime
++ online softmax m/l/acc
++ recomputation
++ tile-local dP/dS
++ dQ vs dK/dV accumulation direction
+```
+
+它不改变 Phase 2 的 chapter progression，也不授权提前把 transparent sparse Main 改写成 Triton/CUDA/fused execution。
+
+后续进入 Phase 3 时，P3-C02 可直接从算法到 Triton/GPU mapping 开始，不再从头重复 online-softmax 理论；P3-C04/C05 再把 selected `block_ids`、GQA group reuse 与 FlashAttention-style tiled Main 正式连接。
+
 ## Fixed notation
 
 ```text
@@ -361,3 +383,5 @@ Phase 2 不实现：
 - performance-driven rewrite of transparent References。
 
 这些属于后续 mature execution / production-mapping 阶段，届时应保留 transparent Reference 作为 Oracle 并做 parity。
+
+FlashAttention bridge 已完成的是算法准备，不是上述 deferred implementation 本身；当前没有 Triton/CUDA correctness 或 A4000 performance 证据。
