@@ -38,7 +38,8 @@ Router Efficiency
 
 - Full causal probability 已自然把未来 token 置 0；Coverage 是 scalar diagnostic，
   不复制 C02 的 `-inf/-1/valid_count` metadata 流程。
-- early query 中真实可见 block 少于 k 时，只使用真实可见 block。
+- early query 中真实可见 block 少于等于 k 时没有真实 sparse competition；这些 row 不进入
+  Coverage 的最终 mean。只统计 `visible_block_count > k` 的 sparse-active rows。
 - Oracle 与 Router 必须遵守完全相同的总预算 `k` 与 current-local 必选规则。
 - 理论上 `Router Coverage <= Oracle Coverage`；若违反，优先检查 metric implementation。
 - Oracle 高而 Router 低说明 routing learning 有空间；Oracle 本身低则优先检查
@@ -46,6 +47,10 @@ Router Efficiency
 
 Block Recall / teacher-top-k normalized Score Recall 可以在需要解释 block-ID 命中时补充，
 但不是起步 blocker。
+
+GQA 语义已经冻结：一个 Hkv Router 服务同组 G 个 Main Q heads，因此每个 Q head 必须先
+独立 softmax，再在 probability 空间沿 G 轴取均值，之后才按 block 聚合。Oracle 也只能为
+整个 Hkv group 选择一套共享 block_ids，不能给每个 Q head 单独 top-k。
 
 ## Data/task contract
 
@@ -60,6 +65,23 @@ C06 主任务保持可诊断 synthetic task，而不是直接用真实自然语�
 
 现有 `make_increment_batch` 继续保留为 trainer sanity；它的 next-token 规律可由当前 token
 解决，因此不能证明 Router 学会远程选择。
+
+synthetic task 第一版采用 associative-recall-style probe，而不是“按 block 造语言”：
+
+```text
+普通一维 token sequence
+-> 随机较早位置写入 Kx, Vy
+-> 靠近序列末尾写入 Q, Kx
+-> 目标预测 Vy
+```
+
+关键约束：
+
+- key/value/position 每条样本都随机，避免背固定映射或固定位置；
+- relevant block 只是 `key_pos // block_size` 的诊断 metadata，不进入模型输入；
+- `query_block - key_block >= 2` 作为第一版默认距离约束，防止 local 必选掩盖 Router；
+- 第一版可只监督最终 retrieval target，先证明 associative recall 本身能学；
+- local LM pattern 只在需要让任务更接近普通 LM 时再加入，不是第一版 blocker。
 
 synthetic task 第一版只追求最小可学性与诊断性。不要提前加入复杂自然语言模式、多重
 retrieval、真实 tokenizer 或大 corpus。
@@ -81,6 +103,11 @@ dataset 工程，则整体后移到 C07。
 FULL 训练阶段可直接做 diagnostic；SPARSE 正常训练不应每 step 额外跑完整 dense Main。
 Sparse 阶段默认低频在极小 diagnostic batch 上 `no_grad` 额外跑 Full Main Oracle。
 
+实现方向：Coverage 数学优先放独立 transparent Reference/helper；不要把 attention-specific
+数学塞进通用 logging metrics。由于 Main q/k 当前只存在于 MSA attention forward 内部，
+后续实现可让 attention 在明确 diagnostic 开关下调用 helper，并只向 aux 暴露少量 scalar，
+避免把完整 q/k tensor 提升到 trainer 接口。最终接口以最小 consumer 为准。
+
 ## C06-B — Minimal synthetic routing task
 
 先设计最小、明确远程依赖、可计算 relevant block 的任务；验证：
@@ -96,8 +123,10 @@ Sparse 阶段默认低频在极小 diagnostic batch 上 `no_grad` 额外跑 Full
 
 优先最小 consumer：
 
-- 先把一个 MSA attention layer 接入 tiny model/training；
-- 证明 `LM loss + lambda_kl * routing_kl` 的 optimizer path；
+- 默认复用现有 `n_layers=2`：Layer 0 保持 Dense GQA，Layer 1 替换为 MSA；
+- Dense Layer 0 先让历史 value token 获得局部 key-value 上下文，MSA Layer 1 再承担远程
+  block retrieval；“one-layer MSA”不等于“整个模型只有一层 Transformer”；
+- 证明 `retrieval loss + lambda_kl * routing_kl` 的 optimizer path；
 - 观察 Index parameter delta；
 - 观察 routing KL 与 Coverage 轨迹。
 
