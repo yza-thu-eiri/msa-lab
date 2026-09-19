@@ -9,14 +9,15 @@ active_phase: P2
 active_chapter: none
 active_task: none
 active_planning: none
-current_checkpoint: P2-C04 complete and frozen; P2-C05 prepared but not activated
-status: p2_c04_complete_c05_prepared
-prepared_next_chapter: P2-C05
+current_checkpoint: P2-C05 complete and frozen; P2-C06 prepared but not activated
+status: p2_c05_complete_c06_prepared
+prepared_next_chapter: P2-C06
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
 p2_c03: complete
 p2_c04: complete
+p2_c05: complete
 forward_half: closed
 flashattention_algorithm_bridge: complete_initial
 ```
@@ -33,8 +34,8 @@ P2-C01 Index score + causal BlockMax      complete
 -> P2-C03 one-layer sparse Main forward   complete
 -> FORWARD HALF CLOSED
 -> P2-C04 routing KL + gradient ownership complete
--> P2-C05 warmup/sparse switch + resume   prepared, not active
--> P2-C06 tiny routing training
+-> P2-C05 warmup/sparse switch + resume   complete
+-> P2-C06 tiny routing training           prepared, not active
 -> Gate P2
 ```
 
@@ -68,9 +69,44 @@ x_attn
                                                 O/LSE -> Wo
 ```
 
-C04 已完成 routing supervision / autograd ownership，并保持 C01/C02/C03 forward 与
-Phase-1 correctness Oracles 不变。当前暂停在 C05 激活之前；learner 将先完成 C05 基础学习，
-返回仓库后再共同建立新的 task card 与独立 planning workspace。
+C05 已完成并冻结：训练侧由 `global_step + warmup_steps` 唯一决定 FULL/SPARSE mode；同一
+`CausalMSAAttention` 与同一套 Main 参数在 projection 后切换 execution path；FULL 使用 dense
+causal Main 与完整 causal-support KL；checkpoint 恢复从持久事实重建 mode，并已证明跨
+FULL/切换点/SPARSE 的 one-layer exact trajectory。当前暂停在 C06 激活之前。
+
+## Completed C05 package
+
+```text
+frozen task contract:
+  docs/learning/P2_C05_WARMUP_SWITCH_RESUME_TASK.md
+
+frozen planning workspace:
+  docs/course_context/courses/phase2/C05/
+```
+
+Implementation / evidence：
+
+```text
+src/msa_lab/training/mode.py
+src/msa_lab/config.py
+src/msa_lab/model/msa_attention.py
+tests/test_warmup_mode.py
+tests/test_msa_warmup_integration.py
+tests/test_msa_exact_resume.py
+```
+
+Observed closure evidence：
+
+```text
+C05 exact-resume split cases: 3 passed
+C05-C + C05-D:                9 passed
+full repository suite:        40 passed
+RNG/data-cursor faults:       detected
+```
+
+这些证据证明 one-layer mode boundary、同参数 FULL/SPARSE execution、full-support supervision
+和 safe-point exact resume；不证明真实 router 已学会、完整 MSA model/config promotion、
+checkpoint crash atomicity 或 production kernel 性能。
 
 ## Completed C04 package
 
@@ -141,27 +177,32 @@ semantic freeze != implementation freeze
 
 透明 Reference 可继续保留为 Oracle；成熟 GPU / fused / scheduled execution 属于后续阶段，不在 C04 中为性能而重构 Reference。
 
-## 当前明确不做 / C05 激活边界
+## 当前暂停 / C06 激活边界
 
-C04 已冻结，当前不提前实现：
+C05 已冻结。learner 明确激活并共同建立 C06 task/planning 前，不开始：
 
-- C05 warmup / sparse-switch / exact-resume state machine；
+- tiny remote-dependency task 与 routing learning experiment；
+- diagnostic metric spine 与 controlled comparison；
+- multi-layer MSA promotion；
 - Triton/CUDA sparse kernels；
 - packed / CSR / reverse metadata scheduling；
 - custom autograd production backend；
 - production 性能重写。
 
-已完成的 FlashAttention 算法 bridge 只作为后续 mature execution 的预备知识，不改变上述 C05 激活边界。
+已完成的 FlashAttention 算法 bridge 只作为后续 mature execution 的预备知识，不改变上述
+C06 激活边界。
 
-Selected-support KL 的 unselected-block blind spot 记录即可；C05 负责启动/切换策略。
+Selected-support KL 的 unselected-block blind spot 继续作为 C06 实验解释边界，不在暂停期
+提前堆 diagnostics。
 
-learner 返回并明确激活 C05 后，再按以下顺序开始：
+C06 激活后按 roadmap 的粗顺序设计：
 
 ```text
-读取现有 checkpoint/resume infrastructure
--> 明确 training authority / persistent state ownership
--> 建立 C05 task card 与新的 chapter-local planning workspace
--> 设计 warmup/full-support/sparse-switch/exact-resume
+oracle/task sanity
+-> tiny overfit
+-> one-layer routing training
+-> problem-driven diagnostics / fault / comparison
+-> multi-layer promotion
 ```
 
 ## 默认读取顺序

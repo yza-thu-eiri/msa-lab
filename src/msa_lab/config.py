@@ -43,6 +43,7 @@ class TrainConfig:
     batch_size: int = 4
     seq_len: int = 32
     steps: int = 20
+    warmup_steps: int = 0
     learning_rate: float = 3e-4
     weight_decay: float = 0.0
     grad_clip: float = 1.0
@@ -58,6 +59,8 @@ class TrainConfig:
             raise ValueError("seq_len exceeds model.max_seq_len")
         if self.batch_size < 1 or self.steps < 1:
             raise ValueError("batch_size and steps must be positive")
+        if self.warmup_steps < 0:
+            raise ValueError("warmup_steps must be non-negative")
         if self.dtype not in {"float32", "float16", "bfloat16"}:
             raise ValueError(f"unsupported dtype: {self.dtype}")
         if self.learning_rate <= 0:
@@ -115,6 +118,7 @@ def assert_resume_compatible(current: ExperimentConfig, saved: dict[str, Any]) -
         "dtype",
         "batch_size",
         "seq_len",
+        "warmup_steps",
         "learning_rate",
         "weight_decay",
         "grad_clip",
