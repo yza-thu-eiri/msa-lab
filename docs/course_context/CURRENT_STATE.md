@@ -193,6 +193,9 @@ chapter contract:
 
 planning workspace:
   docs/course_context/courses/phase2/C06/
+
+cold-start handoff:
+  docs/course_context/courses/phase2/C06/HANDOFF.md
 ```
 
 当前只推进：
