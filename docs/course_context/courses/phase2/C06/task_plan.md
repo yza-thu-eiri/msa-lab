@@ -9,15 +9,16 @@ FULL warmup -> SPARSE 的真实训练闭环。
 
 ```text
 chapter: active
-current step: C06-A conceptual contract mostly frozen
+current step: C06-A ready for implementation
+conceptual/architecture design: frozen enough to execute
 implementation: not started
 ```
 
 ## Small steps
 
 - [ ] C06-A：实现/验证 Router Coverage、Oracle Coverage、Router Efficiency。
-- [ ] C06-B：设计最小 synthetic remote-dependency task，并做 task/oracle sanity。
-- [ ] C06-C：one-layer MSA 接入 tiny training，观察 KL、parameter delta、coverage。
+- [ ] C06-B：实现 associative-recall-style synthetic task（随机 K/V/位置、跨 block、首版只监督 retrieval target），并做 task/oracle sanity。
+- [ ] C06-C：默认 Dense Layer0 + MSA Layer1 接入 tiny training，观察 KL、parameter delta、coverage。
 - [ ] C06-D：真实 FULL warmup -> SPARSE trajectory + low-frequency dense Oracle。
 - [ ] C06-E：按现象增加一个 controlled fault 与一个 controlled comparison。
 - [ ] C06-F：one-layer 证据闭环后，再决定 multi-layer promotion。
