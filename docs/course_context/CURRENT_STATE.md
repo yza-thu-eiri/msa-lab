@@ -9,7 +9,7 @@ active_phase: P2
 active_chapter: P2-C06
 active_task: docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
 active_planning: docs/course_context/courses/phase2/C06/task_plan.md
-current_checkpoint: P2-C05 complete and frozen; P2-C06 active at coverage/oracle design
+current_checkpoint: P2-C05 complete and frozen; P2-C06 pre-implementation design frozen, ready for C06-A coverage helper
 status: p2_c06_active
 prepared_next_chapter: none
 p1_gate: complete_and_frozen
@@ -74,9 +74,11 @@ C05 已完成并冻结：训练侧由 `global_step + warmup_steps` 唯一决定 
 causal Main 与完整 causal-support KL；checkpoint 恢复从持久事实重建 mode，并已证明跨
 FULL/切换点/SPARSE 的 one-layer exact trajectory。
 
-C06 已激活。当前先冻结最小 routing diagnostic：`Router Coverage`、`Oracle Coverage`
-与可选 `Router Efficiency`。C06 主任务保持可诊断 synthetic；真实文本/tokenizer 默认后移
-到可选 C07，FineWeb/A4000 真实预训练再后移到 Gate 4 后独立项目。
+C06 已激活，pre-implementation design 已基本冻结。最小 routing diagnostic 为
+`Router Coverage`、`Oracle Coverage` 与可选 `Router Efficiency`；只 mean 真正发生
+sparse competition 的 rows。synthetic 主任务采用随机 K/V/位置的 associative-recall probe；
+默认两层 tiny model 使用 Dense Layer0 + MSA Layer1。真实文本/tokenizer 默认后移到可选
+C07，FineWeb/A4000 真实预训练再后移到 Gate 4 后独立项目。
 
 ## Completed C05 package
 
