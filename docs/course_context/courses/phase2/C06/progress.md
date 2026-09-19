@@ -23,3 +23,34 @@
 ### Next action
 
 继续 C06-A：只确认 GQA/block-mass/coverage 的最后几个 tensor 语义，然后进入最小代码设计。
+
+
+## 2026-09-19 — C06 pre-implementation design frozen
+
+### Newly confirmed
+
+- Coverage 最终只 mean `visible_block_count > k` 的 sparse-active rows；early rows 因为预算
+  足以覆盖全部可见 block，不应抬高 Router 指标。
+- GQA 下一个 Hkv Router 共享一套 block_ids 给 G 个 Q heads；因此必须
+  `softmax per head -> probability mean over G -> block mass`，Oracle 也只能共享选择。
+- synthetic task 采用标准 associative-recall-style 受控 probe：一维 token 序列里随机放
+  `Kx Vy`，靠近末尾放 `Q Kx`，目标预测 `Vy`；key/value/position 每样本随机。
+- block 只作为 Router 的诊断坐标系：`relevant_block = key_pos // block_size`，不是数据的
+  语义结构；第一版约束 key/query 跨至少两个 block。
+- 第一版先只监督最终 retrieval target；local LM pattern 之后有真实需要再加。
+- 默认模型结构利用现有两层配置：Layer 0 维持 Dense GQA，Layer 1 改为 MSA。Layer 0 负责
+  让 value token 获得局部 K-V 上下文，Layer 1 的 Router/Main 再做远程 retrieval。
+- Coverage 数学优先做独立 transparent helper；Main q/k 不向 trainer 大范围暴露，后续可由
+  MSA attention 在 diagnostic 模式调用 helper，只返回 scalar aux。
+- 跨阶段数据规划已另存 `main:docs/learning/LONG_TERM_ROADMAP.md`；当前 C06 不引入
+  WikiText/tokenizer/FineWeb 主线。
+
+### Evidence boundary
+
+仍然没有 C06 Python 实现或 runtime evidence。上述都是已确认设计，不代表 Coverage、
+synthetic task、FULL overfit 或 Router learning 已经运行通过。
+
+### Next action
+
+从 C06-A 正式开始实现：先写透明 Coverage/Oracle helper 与 hand-checkable tiny test；
+通过后再进入 C06-B synthetic generator。
