@@ -6,12 +6,12 @@ repository: yza-thu-eiri/msa-lab
 learning_branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
 active_phase: P2
-active_chapter: none
-active_task: none
-active_planning: none
-current_checkpoint: P2-C05 complete and frozen; P2-C06 prepared but not activated
-status: p2_c05_complete_c06_prepared
-prepared_next_chapter: P2-C06
+active_chapter: P2-C06
+active_task: docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
+active_planning: docs/course_context/courses/phase2/C06/task_plan.md
+current_checkpoint: P2-C05 complete and frozen; P2-C06 active at coverage/oracle design
+status: p2_c06_active
+prepared_next_chapter: none
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
@@ -35,7 +35,7 @@ P2-C01 Index score + causal BlockMax      complete
 -> FORWARD HALF CLOSED
 -> P2-C04 routing KL + gradient ownership complete
 -> P2-C05 warmup/sparse switch + resume   complete
--> P2-C06 tiny routing training           prepared, not active
+-> P2-C06 tiny routing training           active
 -> Gate P2
 ```
 
@@ -72,7 +72,11 @@ x_attn
 C05 已完成并冻结：训练侧由 `global_step + warmup_steps` 唯一决定 FULL/SPARSE mode；同一
 `CausalMSAAttention` 与同一套 Main 参数在 projection 后切换 execution path；FULL 使用 dense
 causal Main 与完整 causal-support KL；checkpoint 恢复从持久事实重建 mode，并已证明跨
-FULL/切换点/SPARSE 的 one-layer exact trajectory。当前暂停在 C06 激活之前。
+FULL/切换点/SPARSE 的 one-layer exact trajectory。
+
+C06 已激活。当前先冻结最小 routing diagnostic：`Router Coverage`、`Oracle Coverage`
+与可选 `Router Efficiency`。C06 主任务保持可诊断 synthetic；真实文本/tokenizer 默认后移
+到可选 C07，FineWeb/A4000 真实预训练再后移到 Gate 4 后独立项目。
 
 ## Completed C05 package
 
@@ -177,33 +181,40 @@ semantic freeze != implementation freeze
 
 透明 Reference 可继续保留为 Oracle；成熟 GPU / fused / scheduled execution 属于后续阶段，不在 C04 中为性能而重构 Reference。
 
-## 当前暂停 / C06 激活边界
+## Active P2-C06 boundary
 
-C05 已冻结。learner 明确激活并共同建立 C06 task/planning 前，不开始：
-
-- tiny remote-dependency task 与 routing learning experiment；
-- diagnostic metric spine 与 controlled comparison；
-- multi-layer MSA promotion；
-- Triton/CUDA sparse kernels；
-- packed / CSR / reverse metadata scheduling；
-- custom autograd production backend；
-- production 性能重写。
-
-已完成的 FlashAttention 算法 bridge 只作为后续 mature execution 的预备知识，不改变上述
-C06 激活边界。
-
-Selected-support KL 的 unselected-block blind spot 继续作为 C06 实验解释边界，不在暂停期
-提前堆 diagnostics。
-
-C06 激活后按 roadmap 的粗顺序设计：
+当前 active package：
 
 ```text
-oracle/task sanity
--> tiny overfit
--> one-layer routing training
--> problem-driven diagnostics / fault / comparison
--> multi-layer promotion
+chapter contract:
+  docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
+
+planning workspace:
+  docs/course_context/courses/phase2/C06/
 ```
+
+当前只推进：
+
+```text
+coverage/oracle contract
+-> synthetic task sanity
+-> one-layer routing training
+-> FULL warmup -> SPARSE
+-> problem-driven fault/comparison
+-> multi-layer promotion only after one-layer closure
+```
+
+数据边界：
+
+- C06 主任务为可诊断 synthetic；
+- 现有 increment task 只保留 trainer sanity；
+- 真实文本仅可作为 C06 尾部 smoke；
+- WikiText/tokenizer 默认后移 C07；
+- FineWeb/A4000 真实预训练默认后移 Gate 4 后；
+- PG19/Gutenberg 默认用于更晚 long-context experiment。
+
+Selected-support KL 的 unselected-block blind spot 通过低频 Full Main Oracle / Coverage
+诊断，而不是在 sparse 每一步重算完整 dense Main。
 
 ## 默认读取顺序
 
