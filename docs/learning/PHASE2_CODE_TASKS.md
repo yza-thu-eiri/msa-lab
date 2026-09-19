@@ -309,16 +309,68 @@ transition trajectory、save/resume trajectory、mode/state exactness、无意�
 
 ### Chapter question
 
-> routing 机制在一个已知 remote-dependency 小任务上是否真的学会了，而不是仅仅 loss 可计算？
+> routing 机制在一个已知远程依赖、可诊断的小任务上是否真的学会了，而不是仅仅 loss 可计算？
+
+### Current minimal evidence spine
+
+C06 先验证 Router 是否保留 Full Main 真正关注的 attention mass，不提前堆 metric catalog。
+
+对每个 `[B, query, Hkv]` row：
+
+```text
+Full Main causal attention probability
+-> G 个 Main Q heads 在 probability 空间平均
+-> token probability 按 block 求和
+-> block attention mass
+```
+
+首要诊断量：
+
+```text
+Router Coverage
+= 实际 sparse block_ids 覆盖的 Full Main attention mass
+
+Oracle Coverage
+= 在相同 total-k + current-local 必选约束下，
+  用 Full Main block mass 能达到的最大 coverage
+
+Router Efficiency
+= Router Coverage / Oracle Coverage
+```
+
+其中 Full causal probability 已自然把未来 token 置 0；Coverage 作为 scalar diagnostic
+不复制 C02 的固定长度 metadata machinery。early query 中可见 block 少于 k 时，只使用真实
+可见 block。Oracle 与 Router 必须遵守相同的 local 必选和总预算 k 规则。
+
+这些量同时承担参数/任务诊断：
+
+- Oracle 高、Router 低：routing learning 是主要问题；
+- Oracle 高、Router 高：当前 sparse budget 与 Router 都合理；
+- Oracle 低、Router 接近 Oracle：优先检查 `k / block_size / task`，而不是继续训练 Router。
+
+Block Recall /论文式 Score Recall 可在需要解释“命中了哪些 block”时补充，但不是 C06
+起步 blocker。
+
+### Task/data scope
+
+C06 的主任务保持**可诊断 synthetic task**：必须同时具有可预测结构、明确远程依赖和已知
+relevant block。它用于隔离“Router 会不会学”这个机制问题。
+
+现有 increment task 只适合作为 trainer sanity，因为 next-token 规律可由当前/local token
+解决，不能作为 routing-learning 主证据。
+
+真实自然语言只作为 C06 尾部可选 smoke，不替代 synthetic diagnostic task；若引入真实
+语料需要明显的 tokenizer / packing / dataset 工程，则整体后移到 C07。
 
 ### Progression
 
 ```text
-oracle/task sanity
+coverage/oracle contract
+-> synthetic task sanity
 -> tiny overfit
--> short one-layer routing training
--> minimal metric spine
--> deeper diagnostics only when needed
+-> one-layer routing training
+-> low-frequency Full Main diagnostic during sparse training
+-> problem-driven deeper diagnostics only when needed
 -> one controlled fault
 -> one controlled comparison
 -> multi-layer promotion
@@ -328,8 +380,8 @@ oracle/task sanity
 
 至少区分：
 
-- task quality；
-- routing quality；
+- task learnability；
+- Router Coverage / Oracle Coverage；
 - support/selection behavior；
 - gradient/update ownership；
 - state/resume；
@@ -368,6 +420,57 @@ Index semantics
 > 如何把已验证 router/sparse path 加到已有 dense model，并观察切换后的恢复与稳定性？
 
 它不是 Gate P2 blocker。
+
+如果进入 C07，这里是**第一次正式引入真实文本数据管线**的合理位置：
+
+```text
+WikiText-103（或同级小型公开语料）
+-> 现成 tokenizer（默认优先复用成熟 tokenizer，不在此自训）
+-> token stream / sequence packing
+-> train/eval split
+-> Dense checkpoint -> MSA continued pretraining
+```
+
+C07 的目标是验证真实文本上的 transfer/CPT 语义，不在这里扩大到大规模 corpus 工程。
+
+---
+
+## Data / corpus progression across later phases
+
+数据复杂度随课程目标增加，而不是一次提前建设：
+
+```text
+P2-C06
+  可诊断 synthetic task
+  + 可选极小真实语料 smoke
+  目的：隔离 routing learning correctness
+
+P2-C07（可选）
+  WikiText-103 等小型真实语料
+  + tokenizer / token stream / packing
+  目的：第一次真实 Dense -> MSA CPT
+
+Phase 3
+  冻结并复用 P2 数据/fixtures
+  目的：Kernel correctness / parity / profiler
+  不把 dataset 变化与 backend 变化混在一起
+
+Phase 4
+  继续以 synthetic tensor / frozen tiny smoke 为主
+  目的：metadata、scheduling、backward、production mapping
+
+Gate 4 后的 A4000 真实训练项目
+  FineWeb-Edu / FineWeb-Edu-Dedup 等现代公开预训练语料的受控子集
+  例如按 1M~5M -> 10M -> 50M -> 100M+ token 逐级扩大
+  目的：真正的小规模 pretraining experiment
+
+更晚的长上下文实验
+  PG19 / Project Gutenberg 等长文档语料
+  目的：512 / 1K / 2K+ context 下验证 sparse attention 的长程价值
+```
+
+原则：数据工程只在出现真实消费者时增加；不要为了课程完整感提前引入 tokenizer、
+streaming、cache、复杂 packing 或大规模 corpus 清洗。
 
 ---
 
