@@ -59,8 +59,20 @@ No mandatory WikiText/tokenizer infrastructure, no full-scale pretraining.
 
 ## Current next step
 
-**C06-A**: prepare reproducible Tiny Shakespeare char-level batches and run
+**C06-A, current local-Codex handoff**: prepare reproducible Tiny Shakespeare char-level batches and run
 the existing Dense tiny model to produce a real-text train/validation baseline.
+
+Proposed first setting: seq_len=128. For later MSA experiments, a provisional design is
+block_size=16 and top_k=2: 8 token blocks, one local slot and one choice among earlier blocks.
+Char-level means tokens are characters, not full words. N=128 is a short-context training
+mechanism probe, not long-context validation. Do not set block_size/top_k in C06-A Dense code.
+
+**Handoff contract:** current local Codex run stops after deterministic train/validation data
+sanity, Dense baseline finite/decreasing losses, and reproducibility evidence. Do NOT modify
+MSA, implement Coverage, integrate KL, inject faults or change C05. Return to GPT for review.
+Do not mark C06 closed, create learner exit/ledger, or commit/push learner-owned work without
+explicit learner authorization. Use existing .venv, stop if missing.
+
 Then **C06-B**: replace one selected attention layer with MSA; do not
 jump ahead to full chapter implementation.
 
