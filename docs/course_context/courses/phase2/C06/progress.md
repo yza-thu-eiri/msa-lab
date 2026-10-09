@@ -54,3 +54,13 @@ synthetic task、FULL overfit 或 Router learning 已经运行通过。
 
 从 C06-A 正式开始实现：先写透明 Coverage/Oracle helper 与 hand-checkable tiny test；
 通过后再进入 C06-B synthetic generator。
+## 2026-10-09 — User-approved chapter redesign and C07 merger
+
+Previous synthetic associative recall as mandatory C06 main task is superseded. The chapter now
+starts from Tiny Shakespeare character-level next-token training, Dense baseline, then one selected
+MSA layer (a single-layer Transformer is valid), Routing KL + Coverage, FULL→SPARSE, Router fault,
+no-warmup, multi-layer smoke. Previous C07 Dense→MSA CPT folded into optional C06-F; WikiText
+pipeline is not a new prerequisite. Updated contract, plan, handoff, state and cross-phase roadmap.
+
+**Evidence boundary:** design/doc changes only; no new Python implementation or training runs
+asserted. Next action C06-A corpus + Dense baseline.
