@@ -10,7 +10,13 @@ next: C06-A real-text data and Dense baseline
 
 ## Execution loops (GPT designs, learner writes core code with local Codex support)
 
-### Loop 1 — Baseline + Attention replacement
+### Loop 1 — Baseline first, then attention replacement (two checkpoints)
+
+**First Codex handoff checkpoint (now):** Tiny Shakespeare data adapter + Dense TinyLM baseline only. Do not implement MSA replacement until we return to GPT with data and train/validation evidence. Proposed baseline seq_len=128; later candidate MSA settings block_size=16, top_k=2 (8 blocks at N=128), not a frozen hyperparameter decision.
+
+**Second checkpoint (after GPT review):** optional single-layer MSA replacement, FULL and KL training, but requires new explicit learner go-ahead.
+
+### Loop 1 tasks
 - [ ] A: Tiny Shakespeare char-level corpus, deterministic train/validation, next-token alignment.
 - [ ] A: original Dense TinyLM train/validation loss smoke.
 - [ ] B: select a single attention layer for MSA (one-layer model allowed); FULL forward/backward,
