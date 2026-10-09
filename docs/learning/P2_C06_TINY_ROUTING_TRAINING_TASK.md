@@ -1,230 +1,106 @@
-# P2-C06 — Tiny Routing Training + Diagnostics
+# P2-C06 — Small-Corpus MSA Training, Transfer and Routing Diagnostics (C07 merged)
 
-> 状态：active on `learn/phase2`。本章只证明 learned routing 的训练与诊断闭环；
-> 不把 production kernel、真实大规模预训练或数据工程提前塞进本章。
+> Active on `learn/phase2`. Revised 2026-10-09 after user discussion. Previous P2-C07
+> Dense→MSA transfer/CPT is incorporated here as an optional experiment rather than a separately
+> required chapter. No new C06 runtime evidence is claimed by this design revision.
 
 ## Chapter question
 
-> 单步 forward/backward 通过后，怎样证明 Router 真的学会保留 Full Main 认为重要的内容，
-> 而不是只有训练脚手架、loss 和 mode switch 在运行？
+Can a small causal LM learn on a readily available text corpus when one or more Dense GQA attention
+layers are replaced with MSA? Do the Router and FULL→SPARSE transition behave as intended, and
+can we verify them without developing a bespoke synthetic benchmark first?
 
-## Confirmed minimal objective
+## Corpus, model and training baseline
 
-C06 先建立最小、直接、可解释的 routing evidence：
+- **Primary data:** nanoGPT-style Tiny Shakespeare character-level corpus; minimal char↔ID vocabulary,
+  reproducible train/validation split, deterministic sampling of next-token windows. Pin/cache data.
+- Use current `TinyCausalLM`, engine and existing transparent MSA modules. Keep existing increment
+  synthetic generator only as regression smoke.
+- First establish a Dense LM validation-loss baseline, then support replacing **one selected
+  attention layer** with MSA. Do not mandate Dense+MSA or exactly two Transformer layers: a single
+  MSA layer is a valid minimal experiment if FULL can learn; keep width/depth constant for comparisons.
+- FULL MSA and Dense share Main projection semantics. In a weight-transfer comparison, copy compatible
+  Main weights and initialize the new Index weights independently; distinguish transferring a trained
+  checkpoint from independently initializing a replacement architecture.
+- Ordinary real-text next-token prediction supervises the sequence; no special last-token retrieval
+  label or task-specific Query token is required.
 
-```text
-Full Main causal attention probability
--> GQA group 内各 Q head 先独立 softmax
--> 在 probability 空间平均到 Hkv router 粒度
--> token probability 按 block 求和
--> Main block attention mass
-```
+## C06-A — Real-text pipeline and Dense baseline
 
-对每个 `[B, query, Hkv]` row：
+Minimum deliverable: Tiny Shakespeare input_ids/labels [B,N] + deterministic split/batch provenance,
+a short Dense TinyLM training run with train and validation loss, and no unnecessary data framework.
+Confirm labels are correctly next-token shifted and evaluation doesn't reuse training positions.
 
-```text
-Router Coverage
-= 实际 sparse block_ids 覆盖的 Full Main attention mass
+## C06-B — Minimal MSA replacement and FULL-mode training
 
-Oracle Coverage
-= 在相同 total-k + current-local 必选约束下，
-  Full Main block mass 能达到的最大 coverage
+Support selecting one layer's attention implementation and keep FFN/residual/head unchanged.
+Confirm FULL forward/backward, Index parameter identity/ownership and optimizer path.
+FULL model uses `LM loss + lambda_kl * routing_kl`; C04 teacher and detached Index input contracts
+remain frozen. Routing KL initially spans all valid query positions.
 
-Router Efficiency
-= Router Coverage / Oracle Coverage
-```
+A one-layer Transformer with MSA is acceptable. Increase layer count only if FULL learnability or
+a concrete consumer requires it. FULL-mode Router selection is diagnostic, not Main support authority.
 
-解释边界：
+## C06-C — Coverage / Oracle and paired evaluation
 
-- Full causal probability 已自然把未来 token 置 0；Coverage 是 scalar diagnostic，
-  不复制 C02 的 `-inf/-1/valid_count` metadata 流程。
-- early query 中真实可见 block 少于等于 k 时没有真实 sparse competition；这些 row 不进入
-  Coverage 的最终 mean。只统计 `visible_block_count > k` 的 sparse-active rows。
-- Oracle 与 Router 必须遵守完全相同的总预算 `k` 与 current-local 必选规则。
-- 理论上 `Router Coverage <= Oracle Coverage`；若违反，优先检查 metric implementation。
-- Oracle 高而 Router 低说明 routing learning 有空间；Oracle 本身低则优先检查
-  `k / block_size / task`，而不是继续堆训练 step。
+Compute Full Main causal probabilities: Q-head softmax first; mean across GQA Q heads *in
+probability space* to Hkv group; then sum into block masses.
 
-Block Recall / teacher-top-k normalized Score Recall 可以在需要解释 block-ID 命中时补充，
-但不是起步 blocker。
+- Router Coverage: full Main attention mass on actually selected blocks.
+- Oracle Coverage: maximum mass with identical total top_k budget and current-local mandatory.
+- Optional Router Efficiency: ratio of the two scalars.
+- A single KV-group Router serves all associated Q heads; Oracle cannot select separate blocks per Q head.
+- Reduce only `visible_block_count > top_k` (sparse-active query positions). Define no-eligible-row
+  behavior; valid results obey `0 <= Router Coverage <= Oracle Coverage <= 1`.
+- Implement transparent math under `src/msa_lab/reference/`; focused hand-checkable fixture, not a
+  sprawling metrics framework. Prefer scalar aux from attention diagnostic path to exposing q/k to trainer.
+- Evaluate FULL and SPARSE **on identical held-out inputs at the same checkpoint**, no optimizer
+  step; log train/validation loss, KL, Index parameter delta, coverage/oracle.
+- Small `N` with `visible_block_count <= top_k` cannot establish meaningful sparse selection:
+  ensure at least some evaluation positions have real competition.
 
-GQA 语义已经冻结：一个 Hkv Router 服务同组 G 个 Main Q heads，因此每个 Q head 必须先
-独立 softmax，再在 probability 空间沿 G 轴取均值，之后才按 block 聚合。Oracle 也只能为
-整个 Hkv group 选择一套共享 block_ids，不能给每个 Q head 单独 top-k。
+Sparse normal training must not recompute Full Main attention every step. Perform low-frequency
+no_grad Full diagnostics, especially to reveal missed blocks that selected-support KL cannot see.
 
-## Data/task contract
+## C06-D — FULL warmup → SPARSE training
 
-C06 主任务保持可诊断 synthetic task，而不是直接用真实自然语言替代。
+Reuse C05 authority `global_step < warmup_steps`, same Main parameters, exact-resume mechanisms.
+After switching, maintain KL on selected support and use low-frequency Full diagnostics.
+Examine switch-time validation loss gap and continued SPARSE trajectory.
 
-任务必须同时具备：
+## C06-E — Two controlled experiments (retained explicitly)
 
-- 可学习的稳定规则，而不是纯随机噪声；
-- 明确依赖较远历史信息，不能只靠 current/local block 解决；
-- 已知 relevant block，便于 task sanity；
-- 足够小，可在 A4000 上快速反复跑实验。
+1. **Router fault:** on fixed checkpoint and held-out data, deliberately corrupt valid non-local
+   selected block IDs under support constraints; compare loss and coverage to normal selection.
+   Treat impact as functional evidence, not proof of unique causal dependence.
+2. **No-warmup:** same initial weights, data stream, compute budget and hyperparameters apart from
+   starting directly in SPARSE. Compare train/validation trajectories and Router metrics.
 
-现有 `make_increment_batch` 继续保留为 trainer sanity；它的 next-token 规律可由当前 token
-解决，因此不能证明 Router 学会远程选择。
+## C06-F — Multi-layer replacement and optional Dense→MSA CPT (former C07)
 
-synthetic task 第一版采用 associative-recall-style probe，而不是“按 block 造语言”：
+After one-layer closure, replace more/all attention layers in the same tiny model. Aggregate
+per-layer KL without unintentional layer-count scaling; report per-layer Coverage/Oracle, mode
+switch, finite-loss training smoke. Do not demand multi-layer outperform the single-layer baseline.
 
-```text
-普通一维 token sequence
--> 随机较早位置写入 Kx, Vy
--> 靠近序列末尾写入 Q, Kx
--> 目标预测 Vy
-```
+If useful, continue from an actual trained Dense checkpoint: copy corresponding Main Q/K/V/O
+and other matching weights, add fresh Index projections, then train FULL→SPARSE on the **same small
+corpus**. This is the former C07's minimum transfer/CPT question, not a separate obligatory
+chapter. More realistic GPT-2 tokenizer/WikiText or scale-up only when this becomes an actual
+research need, not part of Gate P2 by default.
 
-关键约束：
+## Interpretation and optional stress probe
 
-- key/value/position 每条样本都随机，避免背固定映射或固定位置；
-- relevant block 只是 `key_pos // block_size` 的诊断 metadata，不进入模型输入；
-- `query_block - key_block >= 2` 作为第一版默认距离约束，防止 local 必选掩盖 Router；
-- 第一版可只监督最终 retrieval target，先证明 associative recall 本身能学；
-- local LM pattern 只在需要让任务更接近普通 LM 时再加入，不是第一版 blocker。
+Real-text LM loss demonstrates trainability, not necessarily useful long-range routing. Coverage
+demonstrates alignment to Full Main, not task necessity. If these plus paired/fault results are
+ambiguous, use a *small optional* associative-recall synthetic probe with known relevant blocks;
+do not make a special KV language a prerequisite for real-text training.
 
-synthetic task 第一版只追求最小可学性与诊断性。不要提前加入复杂自然语言模式、多重
-retrieval、真实 tokenizer 或大 corpus。
+## Exit / boundaries
 
-真实文本只允许作为 C06 尾部的可选 smoke；如果它要求显著的 tokenizer / packing /
-dataset 工程，则整体后移到 C07。
+Evidence: real-text Dense baseline, one-layer MSA training, correct Router gradients, Coverage/
+Oracle hand test, paired FULL/SPARSE results, actual warmup switch, one Router fault, no-warmup,
+and minimal multi-layer integration; optional checkpoint CPT as time/value justify.
 
-## C06-A — Coverage / Oracle metric contract
-
-目标：
-
-1. 从现有 Main q/k 局部重算 Full causal attention probability；
-2. 沿用 C04 的 GQA probability aggregation；
-3. 得到 block attention mass；
-4. 计算 Router Coverage；
-5. 在相同 local+k 约束下计算 Oracle Coverage；
-6. 可选记录 Router Efficiency。
-
-FULL 训练阶段可直接做 diagnostic；SPARSE 正常训练不应每 step 额外跑完整 dense Main。
-Sparse 阶段默认低频在极小 diagnostic batch 上 `no_grad` 额外跑 Full Main Oracle。
-
-实现方向：Coverage 数学优先放独立 transparent Reference/helper；不要把 attention-specific
-数学塞进通用 logging metrics。由于 Main q/k 当前只存在于 MSA attention forward 内部，
-后续实现可让 attention 在明确 diagnostic 开关下调用 helper，并只向 aux 暴露少量 scalar，
-避免把完整 q/k tensor 提升到 trainer 接口。最终接口以最小 consumer 为准。
-
-## C06-B — Minimal synthetic routing task
-
-先设计最小、明确远程依赖、可计算 relevant block 的任务；验证：
-
-- FULL 模式能学；
-- Main attention 形成非平凡 block structure；
-- Oracle Coverage 对 `k / block_size` 有区分度；
-- 随机/未训练 Router 不应天然接近 Oracle。
-
-若任务过于 trivial，再增加难度；不要第一版就堆复杂 distractor 或真实语料。
-
-## C06-C — One-layer routing training
-
-优先最小 consumer：
-
-- 默认复用现有 `n_layers=2`：Layer 0 保持 Dense GQA，Layer 1 替换为 MSA；
-- Dense Layer 0 先让历史 value token 获得局部 key-value 上下文，MSA Layer 1 再承担远程
-  block retrieval；“one-layer MSA”不等于“整个模型只有一层 Transformer”；
-- 证明 `retrieval loss + lambda_kl * routing_kl` 的 optimizer path；
-- 观察 Index parameter delta；
-- 观察 routing KL 与 Coverage 轨迹。
-
-不要第一步就把所有 Transformer layer 全部改成 MSA。
-
-## C06-D — FULL warmup -> SPARSE
-
-复用冻结的 C05 mode authority：
-
-```text
-global_step < warmup_steps -> FULL
-else                       -> SPARSE
-```
-
-检查切换前后：
-
-- mode trajectory；
-- LM/KL；
-- Router Coverage / Oracle Coverage；
-- sparse path 是否保持训练可用。
-
-Sparse 阶段 Full Oracle 只低频诊断，不进入每步主路径。
-
-## C06-E — Problem-driven diagnostics / fault / comparison
-
-只在现象需要时增加：
-
-- parameter delta / grad ownership；
-- Block Recall / normalized Score Recall；
-- local inclusion / support size；
-- entropy；
-- one controlled fault；
-- one controlled comparison，例如 no-warmup 或不同 k/block_size。
-
-诊断顺序优先：
-
-```text
-loss 不降
--> optimizer / parameter delta
--> gradient ownership
--> mode / switch
--> Router Coverage / Oracle Coverage
--> Main correctness
--> data learnability
-```
-
-## C06-F — Multi-layer promotion
-
-只有 one-layer learning evidence 闭环后，再把 MSA promotion 到更多层，并检查每层最小
-routing diagnostic。不要让 multi-layer integration 先于单层机制证据。
-
-## Data roadmap beyond C06
-
-数据工程按真实消费者分阶段增加：
-
-```text
-C06:
-  synthetic diagnostic task
-  + optional tiny real-text smoke
-
-C07（可选 Dense -> MSA CPT）:
-  WikiText-103 或同级小型公开语料
-  + 成熟现成 tokenizer
-  + token stream / packing
-
-Phase 3 / Phase 4:
-  冻结并复用已有数据/fixtures
-  不同时改变 kernel 与 corpus
-
-Gate 4 后 A4000 真实训练项目:
-  FineWeb-Edu / FineWeb-Edu-Dedup 等受控子集
-  逐级扩大 token budget
-
-更晚 long-context:
-  PG19 / Project Gutenberg 等长文档语料
-```
-
-## Explicit non-goals
-
-C06 不做：
-
-- 自训 tokenizer；
-- 大规模 dataset cleaning / streaming infrastructure；
-- FineWeb 规模预训练；
-- Triton/CUDA sparse kernel；
-- packed/CSR/worklist production scheduling；
-- custom fused backward；
-- 为指标方便重写冻结 C01-C05 correctness contracts。
-
-## Exit evidence
-
-Gate P2 前至少需要：
-
-- tiny task 可学习性证据；
-- Router Coverage / Oracle Coverage 的可信实现与解释；
-- optimizer 真实更新和 Index parameter ownership；
-- FULL warmup -> SPARSE 训练轨迹；
-- 至少一个 controlled fault；
-- 至少一个 controlled comparison；
-- one-layer 机制证据闭环，随后再决定 multi-layer promotion；
-- 明确 tiny/synthetic 结果不能直接外推为 production performance 或大规模预训练质量。
+Do not touch frozen C01–C05 semantics absent a proven regression. No custom Triton/CUDA kernel,
+reverse CSR/worklist scheduling, fused backward, large-scale tokenizer/dataset infra or FineWeb
+pretraining in this chapter. Phase 3/4 own kernel/runtime; post-Gate4 owns larger A4000 training.
