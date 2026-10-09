@@ -64,3 +64,18 @@ pipeline is not a new prerequisite. Updated contract, plan, handoff, state and c
 
 **Evidence boundary:** design/doc changes only; no new Python implementation or training runs
 asserted. Next action C06-A corpus + Dense baseline.
+
+## 2026-10-09 — Pre-Codex handoff prepared (first real-text baseline)
+
+- Reviewed AGENTS.md and COACHING_PROTOCOL.md for learner-first local handoff routine.
+- GPT design candidate: seq_len=128 for Dense char-level baseline; for a later MSA
+  experiment block_size=16/top_k=2 gives 8 blocks and genuine top-k competition.
+  These are starting settings, not experimental evidence or immutable contracts.
+- First local Codex checkpoint limited to Tiny Shakespeare reproducible char-level data
+  and original Dense TinyLM train/validation baseline. MSA integration, KL, Coverage,
+  FULL/SPARSE switch and controlled experiments must not be prematurely implemented.
+- End handoff with test outputs/data inspection/train+validation curves and known gaps;
+  return to GPT for next design decision.
+
+**Evidence boundary:** documentation only; no local download, baseline training or tests
+observed in this session.
