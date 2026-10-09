@@ -1,50 +1,39 @@
-# P2-C06 Task Plan — Tiny Routing Training + Diagnostics
-
-## Goal
-
-用最小可诊断任务证明 Router 真的学会保留 Full Main 认为重要的 attention mass，并完成
-FULL warmup -> SPARSE 的真实训练闭环。
+# P2-C06 Plan — Real-Text Training + MSA (C07 Merged)
 
 ## Current checkpoint
-
 ```text
-chapter: active
-current step: C06-A ready for implementation
-conceptual/architecture design: frozen enough to execute
-implementation: not started
+active: P2-C06
+design: revised 2026-10-09, executable plan ready
+implementation: no new C06 runtime evidence yet
+next: C06-A real-text data and Dense baseline
 ```
 
-## Small steps
+## Execution loops (GPT designs, learner writes core code with local Codex support)
 
-- [ ] C06-A：实现/验证 Router Coverage、Oracle Coverage、Router Efficiency。
-- [ ] C06-B：实现 associative-recall-style synthetic task（随机 K/V/位置、跨 block、首版只监督 retrieval target），并做 task/oracle sanity。
-- [ ] C06-C：默认 Dense Layer0 + MSA Layer1 接入 tiny training，观察 KL、parameter delta、coverage。
-- [ ] C06-D：真实 FULL warmup -> SPARSE trajectory + low-frequency dense Oracle。
-- [ ] C06-E：按现象增加一个 controlled fault 与一个 controlled comparison。
-- [ ] C06-F：one-layer 证据闭环后，再决定 multi-layer promotion。
+### Loop 1 — Baseline + Attention replacement
+- [ ] A: Tiny Shakespeare char-level corpus, deterministic train/validation, next-token alignment.
+- [ ] A: original Dense TinyLM train/validation loss smoke.
+- [ ] B: select a single attention layer for MSA (one-layer model allowed); FULL forward/backward,
+      LM+KL, parameter ownership; record initial results.
+- Return to GPT with test results / curves, not simply a code-complete claim.
 
-## Data boundaries
+### Loop 2 — Routing evidence + real transition
+- [ ] C: hand-checkable Router/Oracle Coverage reference, sparse-active-only aggregation.
+- [ ] C: paired FULL/SPARSE evaluation on same checkpoint/data; KL and Index delta.
+- [ ] D: FULL warmup→SPARSE training, selected-support KL and low-frequency Full diagnostic.
+- Return with loss/coverage trajectories to diagnose.
 
-- C06 主任务：synthetic diagnostic。
-- `make_increment_batch`：只保留 trainer sanity。
-- C06 尾部真实文本：可选 smoke，不成为 blocker。
-- WikiText + tokenizer：默认后移 C07。
-- FineWeb / A4000 真预训练：Gate 4 后独立项目。
-- PG19 / Gutenberg：更晚 long-context experiment。
+### Loop 3 — Controls + promotion/transfer
+- [ ] E1: one valid Router fault evaluation.
+- [ ] E2: no-warmup controlled comparison.
+- [ ] F: minimal multi-layer replacement and per-layer KL/coverage smoke.
+- [ ] F optional: trained Dense checkpoint→MSA Main weight transfer and small-corpus CPT
+      (absorbs former C07; no separate chapter).
+- Decide Gate P2 evidence and distinguish trainability from genuine long-range routing.
 
 ## Hard boundaries
-
-- 指标先问题驱动，不预建 catalog。
-- Coverage metric 不复制 C02 metadata machinery。
-- Sparse 正常训练不每 step 重跑 Full Main；Full Oracle 低频诊断。
-- 不先改全模型；one-layer consumer 先闭环。
-- 不提前进入 Triton/CUDA 或大规模数据工程。
-
-## Durable owners
-
-```text
-live state:       docs/course_context/CURRENT_STATE.md
-chapter contract: docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
-working memory:   docs/course_context/courses/phase2/C06/
-roadmap:          docs/learning/PHASE2_CODE_TASKS.md
-```
+- Do not build a synthetic K/V dataset unless actual results need a controlled stress probe.
+- Do not assume Dense+MSA is mandatory or require two Transformer layers for first smoke.
+- Preserve C01–C05 semantics; no kernel/performance claims.
+- Keep one coherent implementation loop between GPT reviews; learner implements core math/code.
+- Main project roadmap lives on `main`; live chapter state lives in `CURRENT_STATE.md`.
