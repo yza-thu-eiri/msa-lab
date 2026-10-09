@@ -6,12 +6,10 @@ workspaces stay on learning branches; future phase planning that must survive br
 ## Learning progression
 
 ```text
-Phase 2
-  learned-routing correctness + real training semantics
+Phase 2 / P2-C06 (C07 merged)
+  small real-text Dense baseline + MSA replacement + routing diagnostics
+  + optional Dense checkpoint -> MSA continued pretraining
   -> Gate P2
-
-optional P2-C07
-  Dense -> MSA transfer / continued pretraining on small real text
 
 Phase 3
   Triton / GPU kernel correctness, parity, profiler evidence
@@ -28,54 +26,39 @@ after Gate 4
 
 Data complexity should increase only when there is a real consumer.
 
-### P2-C06 — mechanism diagnosis
+### P2-C06 — small real-text MSA training (former C07 merged)
 
-Primary data remains a small, controllable synthetic routing task.
+The main course training task now uses a ready-made small real-text corpus, initially nanoGPT-style
+Tiny Shakespeare with character-level vocabulary and next-token prediction. Establish an ordinary
+Dense TinyLM train/validation baseline, then replace one or more attention layers with MSA.
+A one-layer Transformer with MSA is a valid initial smoke; Dense+MSA is not mandatory.
 
-Requirements:
-
-- stable learnable rule;
-- explicit non-local dependency;
-- known relevant block;
-- fast repeated training/diagnostic runs.
-
-The existing increment task remains only a trainer sanity task because next-token prediction can be
-solved from the current/local token and therefore does not establish routing learning.
-
-Primary diagnostics are:
+Preserve diagnostics:
 
 ```text
 Router Coverage
-= Full Main attention mass covered by actual sparse-selected blocks
+= Full Main attention mass on Router-selected blocks
 
 Oracle Coverage
-= maximum Full Main attention mass under the same total-k + forced-local constraint
+= maximal mass subject to same forced-local, total-k budget
 
 Router Efficiency
 = Router Coverage / Oracle Coverage
 ```
 
-For GQA, each Main Q head first forms its own softmax probability; probabilities are then averaged
-inside the Hkv group before block aggregation. The Oracle must choose one shared block set per Hkv
-router, because the real Router serves all G query heads in that group.
+For GQA, per-Q-head softmax precedes mean probabilities within the Hkv router group.
+Exclude rows with visible-block count <= top_k from scalar Coverage mean.
 
-Real text may appear only as a tiny optional smoke at the end of C06. Do not introduce substantial
-tokenizer / packing / dataset engineering merely to close C06.
+Train FULL with LM loss + Index routing KL; compare same-checkpoint FULL/SPARSE evaluation,
+execute warmup→SPARSE, then a Router fault and a no-warmup controlled comparison. Multi-layer
+replacement follows one-layer validation.
 
-### Optional P2-C07 — first real-text CPT
+The **former optional P2-C07 is absorbed into C06-F** as optional trained Dense checkpoint→MSA
+Main-weight transfer and continued training on the same small corpus. More advanced WikiText/tokenizer/
+packing is not required for P2 Gate and may be introduced later if scientifically needed.
 
-This is the preferred first point to introduce a reusable real-text data path:
-
-```text
-WikiText-103 or similarly small public corpus
--> mature existing tokenizer
--> token stream
--> sequence packing
--> train/eval split
--> Dense checkpoint -> MSA continued pretraining
-```
-
-Do not train a tokenizer from scratch unless a later research question specifically requires it.
+The old associative-recall synthetic task is now an optional controlled stress probe, not the
+primary C06 dataset. Existing increment synthetic task stays a trainer regression fixture.
 
 ### Phase 3 / Phase 4
 
@@ -127,11 +110,14 @@ Do not pull this work forward into Phase 2 simply because such datasets are avai
 ## Scope rule
 
 ```text
-mechanism question
--> smallest diagnostic data that isolates it
+small-model trainability question
+-> ready-made tiny real-text corpus and a Dense baseline
 
-transfer / real LM question
--> small real corpus
+routing causality ambiguity
+-> optional controlled synthetic probe
+
+transfer / CPT question
+-> small corpus + pretrained Dense checkpoint
 
 kernel question
 -> frozen deterministic fixtures
