@@ -9,7 +9,7 @@ active_phase: P2
 active_chapter: P2-C06
 active_task: docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
 active_planning: docs/course_context/courses/phase2/C06/task_plan.md
-current_checkpoint: P2-C05 complete and frozen; P2-C06 pre-implementation design frozen, ready for C06-A coverage helper
+current_checkpoint: P2-C06 revised for real-text Dense baseline, MSA replacement and merged C07; next C06-A
 status: p2_c06_active
 prepared_next_chapter: none
 p1_gate: complete_and_frozen
@@ -74,11 +74,11 @@ C05 已完成并冻结：训练侧由 `global_step + warmup_steps` 唯一决定 
 causal Main 与完整 causal-support KL；checkpoint 恢复从持久事实重建 mode，并已证明跨
 FULL/切换点/SPARSE 的 one-layer exact trajectory。
 
-C06 已激活，pre-implementation design 已基本冻结。最小 routing diagnostic 为
-`Router Coverage`、`Oracle Coverage` 与可选 `Router Efficiency`；只 mean 真正发生
-sparse competition 的 rows。synthetic 主任务采用随机 K/V/位置的 associative-recall probe；
-默认两层 tiny model 使用 Dense Layer0 + MSA Layer1。真实文本/tokenizer 默认后移到可选
-C07，FineWeb/A4000 真实预训练再后移到 Gate 4 后独立项目。
+C06 于 2026-10-09 经用户确认改为：Tiny Shakespeare 等现成小型真实文本 -> Dense TinyLM
+基线 -> 可配置单层 MSA 替换（允许整个模型只有一层）-> Router KL/Coverage -> FULL/SPARSE
+训练 -> 故障和 no-warmup 对照 -> 多层推广。此前 mandatory synthetic K/V 检索已降为可选
+机制探针。原可选 C07 的 Dense checkpoint -> MSA 迁移/CPT 已合并为 C06-F 可选扩展，
+不再作为独立课程章节。C06 没有新增实现/运行证据。
 
 ## Completed C05 package
 
@@ -201,22 +201,20 @@ cold-start handoff:
 当前只推进：
 
 ```text
-coverage/oracle contract
--> synthetic task sanity
--> one-layer routing training
+real-text data + Dense baseline
+-> one selected MSA layer + FULL training
+-> Coverage/Oracle and paired FULL/SPARSE evaluation
 -> FULL warmup -> SPARSE
--> problem-driven fault/comparison
--> multi-layer promotion only after one-layer closure
+-> Router fault + no-warmup comparison
+-> multi-layer promotion; optional Dense checkpoint transfer/CPT
 ```
 
 数据边界：
 
-- C06 主任务为可诊断 synthetic；
-- 现有 increment task 只保留 trainer sanity；
-- 真实文本仅可作为 C06 尾部 smoke；
-- WikiText/tokenizer 默认后移 C07；
-- FineWeb/A4000 真实预训练默认后移 Gate 4 后；
-- PG19/Gutenberg 默认用于更晚 long-context experiment。
+- C06 主任务采用现成小型真实语料（默认 Tiny Shakespeare 字符级）；
+- 现有 increment task 保留 trainer sanity；关联检索 synthetic 改为可选故障诊断；
+- 原 C07 已并入 C06-F（可选 Dense->MSA checkpoint CPT），WikiText/tokenizer 不设必做；
+- FineWeb/A4000 真实规模化预训练在 Gate 4 后；PG19/Gutenberg 留给后续长上下文。
 
 Selected-support KL 的 unselected-block blind spot 通过低频 Full Main Oracle / Coverage
 诊断，而不是在 sparse 每一步重算完整 dense Main。
