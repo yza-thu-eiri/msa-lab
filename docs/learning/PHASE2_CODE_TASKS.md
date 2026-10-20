@@ -32,12 +32,15 @@ P2-C01 Index score + causal BlockMax
 -> FORWARD HALF CLOSED
 -> P2-C04 routing KL + gradient ownership
 -> P2-C05 warmup / sparse switch + exact resume
--> P2-C06 tiny routing training + diagnostics + multi-layer promotion
+-> P2-C06 single-layer real-text diagnostics + sparse transition
+-> P2-C07 minimal two-layer sparse interaction
 -> GATE-P2
-
-post-Gate optional:
-P2-C07 Dense -> MSA transfer / CPT
 ```
+
+2026-10-20 修订：新的 C07 是多层交互课程，不是恢复已退役的 Dense→MSA CPT 章。
+已批准渐进扩展路线：P2 保留两层交互；四层与完整 no-warmup 迁入高效 backend 后回访 R。
+跨阶段正式课程见 [AI Infra 课程](AI_INFRA_CURRICULUM.md)。P2 实验与交接见
+[训练到执行阶段计划](P2_TRAINING_TO_P3_PLAN.md)。CPT 仍为可选专题。
 
 Phase 2 仍是透明 PyTorch learned-routing / training-semantics 阶段，不把算法复杂度或 Python Reference timing 当作 production kernel 性能证据。
 
@@ -305,7 +308,7 @@ transition trajectory、save/resume trajectory、mode/state exactness、无意�
 
 ---
 
-## P2-C06 — Real-Text MSA Training + Diagnostics (former C07 merged)
+## P2-C06 — 单层真实文本训练、诊断与切换
 
 ### Chapter question
 
@@ -322,25 +325,40 @@ Tiny Shakespeare char-level corpus
 -> LM loss + Routing KL in FULL
 -> Router Coverage / Oracle Coverage and paired FULL/SPARSE evaluation
 -> C05-controlled FULL warmup → SPARSE
--> Router fault and no-warmup comparison
--> optional multiple MSA layers
--> optional trained Dense checkpoint → MSA transfer/CPT on same small corpus
+-> legal Router fault sensitivity check (execute before switch when useful)
+-> single-layer closure
 ```
 
 The previous synthetic associative-recall dataset is **optional** as a mechanism stress probe,
 not required to unlock C06 training. Coverage retains the GQA per-head-softmax-then-probability-mean
 definition, forced-local total-k Oracle, and sparse-active-row reduction.
 
-Former standalone **P2-C07 is retired and merged into C06-F as optional Dense→MSA transfer/CPT**.
-Richer WikiText/tokenizer/packing is only considered if a real consumer requires it; not a Gate P2
-blocker. Long-term roadmapping belongs to `main:docs/learning/LONG_TERM_ROADMAP.md`.
+旧 Dense→MSA C07 已退役；CPT 为可选专题。2026-10-20 起，no-warmup 与多层实验移入
+全新 C07 的两层交互与模型回访 R。更丰富语料按真实消费者引入。
+跨阶段导航见 [长期路线](LONG_TERM_ROADMAP.md)，本版在学习分支落地，未来随文档合并进入 main。
 
 ### Exit evidence
 
 Dense validation-loss baseline; one-layer MSA FULL train/backward and Index update;
 hand-checkable Router/Oracle; paired FULL/SPARSE same-checkpoint evaluation; warmup→SPARSE
-trajectory; one Router fault; no-warmup comparison; short multi-layer smoke. Transfer/CPT optional.
+trajectory; one legal Router fault. Two-layer evidence belongs to C07; no-warmup belongs to revisit R.
 Training on short text is not proof of long-context routing usefulness or kernel speed.
+
+---
+
+## P2-C07 — 最小两层稀疏交互
+
+核心问题：前层稀疏如何改变后层输入与路由，联合路径的训练和状态是否可信？
+
+1. 多层接口与逐层统计，基于同一两层 Main 的 FF/SF/FS/SS 四组合；区分局部误差与累计传播。
+2. 两层 SS 短续训，检查 gradient ownership、mode、KL aggregation 和保存恢复。
+3. 四层与同 anchor、同总 token 预算的 no-warmup 登记到正式回访 R，不作为 P2 gate。
+4. 冻结模型、样本、support、训练轨迹和精度敏感案例交给 P3。
+
+结束条件：有可解释的层间证据和真实训练轨迹，不要求性能获胜，不以有限 loss smoke
+代替两层功能验证。回访 R 在 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做。
+详细合同见 [训练到执行阶段计划](P2_TRAINING_TO_P3_PLAN.md)。
+未来章未激活前不创建空 planning workspace。
 
 ---
 
@@ -349,11 +367,11 @@ Training on short text is not proof of long-context routing usefulness or kernel
 数据复杂度随课程目标增加，而不是一次提前建设：
 
 ```text
-P2-C06（已合并原 C07）
+P2-C06 / 新 C07
   Tiny Shakespeare 字符级真实文本 + Dense/MSA 训练对照
   + 可选关联检索 stress probe
   + 可选训练后 Dense -> MSA CPT
-  目的：真实 LM 训练可用性、Router 诊断与切换正确性
+  目的：真实 LM 训练可用性、Router 诊断、单层切换与两层交互
 
 Phase 3
   冻结并复用 P2 数据/fixtures
@@ -364,7 +382,11 @@ Phase 4
   继续以 synthetic tensor / frozen tiny smoke 为主
   目的：metadata、scheduling、backward、production mapping
 
-Gate 4 后的 A4000 真实训练项目
+Phase 5
+  KV cache、prefill/decode、请求轨迹与双卡通信
+  目的：从执行机制走向推理系统；不以语料扩张为前提
+
+后续可选真实训练项目（A4000 / 验收后的 A6000）
   FineWeb-Edu / FineWeb-Edu-Dedup 等现代公开预训练语料的受控子集
   例如按 1M~5M -> 10M -> 50M -> 100M+ token 逐级扩大
   目的：真正的小规模 pretraining experiment

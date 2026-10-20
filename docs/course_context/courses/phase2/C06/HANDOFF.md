@@ -1,90 +1,80 @@
-# C06 Cold-Start Handoff — Revised 2026-10-09 (C07 merged)
+# C06 Handoff — 单层诊断到多层课程（2026-10-20）
 
-## The decision that overrides previous plans
+## Current position
 
-User prioritized **“can I train a normal tiny LM after replacing attention with MSA?”**
-over building a custom associative-recall benchmark. Use existing small real text
-(prefer Tiny Shakespeare, character-level next-token prediction), Dense baseline,
-then replace one or more Dense GQA attention layers with MSA.
+动态状态读取 `docs/course_context/CURRENT_STATE.md`。本文件保存交接入口；
+课程修订合同见 `docs/learning/P2_TRAINING_TO_P3_PLAN.md`。
 
-**Prior synthetic K/V mapping task is OPTIONAL only** if normal text and Router
-diagnostics do not reveal enough. There is no required Dense+MSA architecture:
-one-layer MSA can be the first experiment.
+C06-C 已有层位置对照、逐节点传播、83,616 个 token、58 个异常翻转以及 mass-Oracle
+审计。不要从 B2.5 或 Coverage 设计重新开始。调查笔记第 15–18 节是证据入口。
+Router/Oracle 平均 Coverage 为 0.957631/0.962351，不代表 NTP 能力上界。
+剩余 C06 合同为合法 fault 与真实单层切换；新 C07 只负责最小两层交互和 SS 短续训。
+四层与完整 no-warmup 在高效 backend 后正式回访，不再阻塞 Gate P2。
+正式跨阶段课程见 `docs/learning/AI_INFRA_CURRICULUM.md`。
 
-Former C07 transfer/CPT is merged as an **optional extension within C06-F**.
-The separate P2-C07 is retired, and Gate P2 follows C06.
+## Frozen evidence
 
-## What is already built
+- Tiny Shakespeare source is pinned by SHA-256; character vocabulary size is 65.
+- The fixed 90/10 split yields 1,003,854 train tokens and 111,540 validation tokens. Evaluation scans
+  111,488 non-overlapping held-out label tokens with token-weighted loss.
+- Dense training reached step 320,716. The lowest logged validation loss was `1.630521` at step 27,200;
+  the later step-320,700 point had train/validation losses `1.059066 / 1.958195`, showing overfit.
+- Dense and MSA construction share an exact seeded Dense anchor for all compatible tensors. MSA only
+  adds Index projections; candidate layer position does not alter their deterministic initialization.
+- Before optimization, one-layer MSA in FULL mode matches Dense logits. Main/Index optimizer groups are
+  disjoint and exhaustive, with separate learning-rate, gradient-norm and clipping observability.
+- 历史 B2.5 focused config/training verification passed 22 tests; the full repository suite passed 69
+  tests before the evidence freeze. 2026-10-20 上库前的当前完整回归为 71 passed。
+- B2 joint training stopped safely at step 138,900. Frozen-Main B2.5 `1×` stopped at step 84,509;
+  the `10×` repeated-batch probe stopped at step 245,550 after exposing train/held-out KL separation.
 
-C01 Index/BlockMax, C02 local-forced top-k block selection, C03 sparse
-Main reference, C04 routing KL/gradient ownership, C05 FULL/SPARSE switch/exact
-resume are completed and frozen. C06 implementation is NOT evidenced yet.
+## Fair-comparison rules
 
-Current code path:
-- `src/msa_lab/model/tiny_lm.py`: Dense TinyCausalLM; all blocks Dense.
-- `src/msa_lab/model/msa_attention.py`: standalone FULL/SPARSE MSA attention.
-- `src/msa_lab/training/engine.py`: working tiny trainer currently bound to increment data.
-- `src/msa_lab/data/synthetic.py`: increment sanity dataset only.
+Direct Dense/MSA or layer-position comparisons must share corpus/split, sampled-window provenance,
+initial Dense anchor, batch/sequence shape, Main optimizer settings, compute budget and evaluation grid.
+Only the named treatment may differ. If validation-based early stopping is used, predeclare one rule
+and apply it to every arm; do not compare the post-hoc best point of one arm against the final point of
+another. CUDA bf16 runs provide controlled data provenance, not bitwise-identical arithmetic.
 
-Do not replace the trainer wholesale. First wire a minimal corpus source and
-attention-layer selection.
+Random-initialization replacement and trained Dense checkpoint -> MSA transfer are separate questions.
+可选 CPT 保留为研究专题；回访 R 的 no-warmup 对照使用共同随机 anchor。
 
-## Metric contract (unchanged)
+## 下一次工作的入口
 
-Q/K full causal attention -> per Q head softmax -> GQA mean in probability
-space -> block mass. Router Coverage sums mass on selected blocks.
-Oracle Coverage uses the SAME total-k/local-forced constraints.
-Only query rows with `visible_block_count > top_k` enter final mean.
-Valid selection implies `router <= oracle <= 1`.
-Low-frequency no_grad Full Main diagnostic during sparse phase; sparse KL alone
-cannot diagnose missed historical blocks.
+历史训练与审计产物保存在：
 
-## Training contract
+```text
+run:         runs/c06_b25_frozen_main_lr_sweep/
+note:        docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md
+TensorBoard: http://127.0.0.1:6007/
+paired audit: runs/c06_c_historical_paired_audit/
+audit TensorBoard: http://127.0.0.1:6008/
+```
 
-Ordinary shifted next-token LM labels across small real-text windows.
-FULL MSA: LM CE + lambda_kl * Routing KL on all eligible causal query positions.
-C04 stopgrad/teacher ownership remains unchanged.
-Use held-out data and pair FULL vs SPARSE evaluations using identical
-checkpoint and inputs. Monitor validation loss, KL, Index updates,
-Router/Oracle Coverage. A FULL baseline's loss alone does not prove
-nonlocal routing quality.
+先读 task plan 顶部队列：fault 敏感性 → 单层切换准备与短配对训练。
+step-20k 的 FULL-only checkpoint 改 policy 是显式实验干预，需要保留状态并保存来源；
+不要关闭正常 exact-resume 合同校验。服务地址为历史入口，使用前需检查是否仍在线。
+不得将本 handoff 的历史描述当成实时进程检查。
 
-Use C05 global_step-controlled FULL warmup→SPARSE and exact-resume semantics;
-selected-support KL continues during sparse phase.
+C06 训练、诊断、配置、分析脚本与图表已冻结在 commit `be81a97`；
+本地 runs/checkpoint 仍不是 Git 备份。换机器复现长跑时仍需单独转移语料缓存、
+checkpoint 和需要的 TensorBoard event files。
+未来双卡 A6000 待验收，不替换现有 A4000 证据边界。
 
-C06-E: both Router fault and no-warmup comparison are retained by explicit
-user decision. C06-F: multi-layer promotion; optional trained Dense checkpoint
-→ MSA Main-weight copy + continued pretraining on the same small corpus.
-No mandatory WikiText/tokenizer infrastructure, no full-scale pretraining.
-
-## Current next step
-
-**C06-A, current local-Codex handoff**: prepare reproducible Tiny Shakespeare char-level batches and run
-the existing Dense tiny model to produce a real-text train/validation baseline.
-
-Proposed first setting: seq_len=128. For later MSA experiments, a provisional design is
-block_size=16 and top_k=2: 8 token blocks, one local slot and one choice among earlier blocks.
-Char-level means tokens are characters, not full words. N=128 is a short-context training
-mechanism probe, not long-context validation. Do not set block_size/top_k in C06-A Dense code.
-
-**Handoff contract:** current local Codex run stops after deterministic train/validation data
-sanity, Dense baseline finite/decreasing losses, and reproducibility evidence. Do NOT modify
-MSA, implement Coverage, integrate KL, inject faults or change C05. Return to GPT for review.
-Do not mark C06 closed, create learner exit/ledger, or commit/push learner-owned work without
-explicit learner authorization. Use existing .venv, stop if missing.
-
-Then **C06-B**: replace one selected attention layer with MSA; do not
-jump ahead to full chapter implementation.
-
-## Files to review
+## Required files
 
 ```text
 AGENTS.md
 docs/course_context/CURRENT_STATE.md
 docs/learning/COACHING_PROTOCOL.md
 docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
+docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md
 docs/course_context/courses/phase2/C06/task_plan.md
+docs/course_context/courses/phase2/C06/findings.md
+docs/course_context/courses/phase2/C06/progress.md
+src/msa_lab/model/initialization.py
 src/msa_lab/model/tiny_lm.py
 src/msa_lab/model/msa_attention.py
 src/msa_lab/training/engine.py
+src/msa_lab/training/parameter_groups.py
 ```

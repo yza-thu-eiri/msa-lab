@@ -1,15 +1,16 @@
 # Current MSA Course State
 
 ```yaml
-project: MiniMax Sparse Attention reproduction and learning
+project: MSA-based AI Systems learning
 repository: yza-thu-eiri/msa-lab
 learning_branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
+future_hardware: dual RTX A6000; pending environment verification
 active_phase: P2
 active_chapter: P2-C06
 active_task: docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
 active_planning: docs/course_context/courses/phase2/C06/task_plan.md
-current_checkpoint: P2-C06 revised for real-text Dense baseline, MSA replacement and merged C07; next C06-A
+current_checkpoint: single-layer attribution closed; legal fault and actual sparse switch pending
 status: p2_c06_active
 prepared_next_chapter: none
 p1_gate: complete_and_frozen
@@ -18,155 +19,97 @@ p2_c02: complete
 p2_c03: complete
 p2_c04: complete
 p2_c05: complete
+p2_c06_a: complete_and_frozen
+p2_c06_b1: complete_and_frozen
+p2_c06_b2: characterization_complete_b2_5_evidence_frozen
+p2_c06_b2_5: complete_and_frozen
+p2_c06_c: analysis_closed_evidence_preserved
+p2_c06_d: pending_design_and_execution
+p2_c06_e1: pending_design_and_execution
 forward_half: closed
 flashattention_algorithm_bridge: complete_initial
 ```
 
-本文件是**动态课程状态的唯一真源**。README、roadmap、task card、bootstrap 和历史文档不得复制当前 active/prepared 状态；需要状态时引用本文件。
+本文件是动态学习状态的唯一真源，不承担逐次实验历史。课程批准不等于 chapter 完成。
+历史动作与证据留在 C06 progress/findings 和 Router 调查笔记。
 
-## 当前位置
+## 已确认路线与当前位置
 
-Phase 2 主线：
-
-```text
-P2-C01 Index score + causal BlockMax      complete
--> P2-C02 canonical Top-k selection       complete
--> P2-C03 one-layer sparse Main forward   complete
--> FORWARD HALF CLOSED
--> P2-C04 routing KL + gradient ownership complete
--> P2-C05 warmup/sparse switch + resume   complete
--> P2-C06 tiny routing training           active
--> Gate P2
-```
-
-## FlashAttention algorithm bridge
-
-Phase 2 主线之外已完成一轮 FlashAttention 算法预备学习，当前定位为：
+2026-10-20 learner 确认渐进扩展路线，并授权课程与当前状态提交推送：
 
 ```text
-algorithm understanding: initial bridge complete
-implementation / kernel evidence: not started
-course progression impact: none
+P2 C01–C05 已完成
+→ C06 单层诊断已收口，待合法 fault 与真实切换
+→ C07 最小两层交互（规划中，未激活）
+→ Gate P2
+→ P3 GPU/kernel/IR/hybrid autograd
+→ P4 sparse metadata/backward/task graph/受限 runtime
+→ P5 推理系统与双卡
 ```
 
-稳定记录：
+四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
+P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
+P3/P4/P5 尚未激活，无 future chapter 空 planning。双卡 A6000 为未来资源，未做接入验收。
 
-```text
-docs/learning/FLASHATTENTION_ALGORITHM_BRIDGE.md
-```
+- 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
+- 详细课程与取舍：[AI Infra 课程](../learning/AI_INFRA_CURRICULUM.md)
+- P2 合同：[Phase 2](../learning/PHASE2_CODE_TASKS.md)
+- 下一实验与回访合同：[P2→P3 交接](../learning/P2_TRAINING_TO_P3_PLAN.md)
 
-该 bridge 不激活或关闭任何 Phase 2 chapter，也不授权提前重写 transparent Reference。后续到 Phase 3 时，默认直接从 online-softmax / tile lifetime 的 Triton 与 GPU 映射继续；只有实现暴露真实概念缺口时才局部回看算法。
+## 已有证据：不要重新从头排查
 
-当前 C03 已确认的数据流：
+| 范围 | 已有结果 / 边界 |
+|---|---|
+| P1 | support、masked/gathered Main、fixed-selection backward 已冻结；透明 Reference 非性能目标 |
+| C01–C05 | Index/Selection、routing KL detach/ownership、FULL/SPARSE mode、one-layer exact resume 已闭环 |
+| C06-A/B1 | 固定语料与划分、Dense baseline、共同 Main anchor、可选单层替换和 optimizer ownership |
+| B2/B2.5 | FULL-only 训练及 frozen-Main、LR、seed、FP32 replay、fixed batch、rotating microbatch 调查收束 |
+| C06-C | layer0/1 历史 paired audit、单层逐节点传播、token/cohort、BF16 margin 和 mass-Oracle |
 
-```text
-x_attn
-├-> Main Q/K/V ------------------------------------┐
-└-> stopgrad(x_attn) -> Index -> C01 -> C02 -> block_ids
-                                                    ↓
-                                         frozen Phase 1 Main
-                                                    ↓
-                                                O/LSE -> Wo
-```
+重要读数与解释：
 
-C05 已完成并冻结：训练侧由 `global_step + warmup_steps` 唯一决定 FULL/SPARSE mode；同一
-`CausalMSAAttention` 与同一套 Main 参数在 projection 后切换 execution path；FULL 使用 dense
-causal Main 与完整 causal-support KL；checkpoint 恢复从持久事实重建 mode，并已证明跨
-FULL/切换点/SPARSE 的 one-layer exact trajectory。
+- formal fixed32 的 KL 平台约 0.205；rotating 4×8 full-pool 末窗口均值 0.2047953，
+  formal 1× 为 0.2047993。未证明唯一根因是 didx=16，也不以 KL 趋零为进入下一阶段的门槛。
+- layer1-50k 已审计 83,616 个 sparse-active prediction positions 与 58 个方向冲突翻转。
+  扰动传至 logits，但幅度和 NLL 后果弱耦合；不能解释成“差异消失”。
+- Router/Oracle mean Coverage 为 0.957631 / 0.962351；non-local block 一致率 94.449%。
+  58 个 odd flips 中 16 个 support mismatch 已重放；mass-Oracle 不是 NTP-loss 上界。
+- 核心证据主要来自两层模型末层干预，不能代表多层反馈或长上下文能力。
 
-C06 于 2026-10-09 经用户确认改为：Tiny Shakespeare 等现成小型真实文本 -> Dense TinyLM
-基线 -> 可配置单层 MSA 替换（允许整个模型只有一层）-> Router KL/Coverage -> FULL/SPARSE
-训练 -> 故障和 no-warmup 对照 -> 多层推广。此前 mandatory synthetic K/V 检索已降为可选
-机制探针。原可选 C07 的 Dense checkpoint -> MSA 迁移/CPT 已合并为 C06-F 可选扩展，
-不再作为独立课程章节。C06 没有新增实现/运行证据。
+证据正文：[Router 调查笔记](../learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md)。
+C06-C 数据：`runs/c06_c_historical_paired_audit/`。
+运行日志与 checkpoint 属于本地实验产物，不因代码上库就视为已远程备份。
+C06 真实文本训练、路由诊断、配置、分析脚本与 71-test 回归基线已保存于
+commit `be81a97`；这是可运行状态冻结，不表示 C06 已关闭，也不代表本地 runs/checkpoint
+已进入 Git。
 
-## Completed C05 package
+## 下一步：先设计，再采集，再共同分析
 
-```text
-frozen task contract:
-  docs/learning/P2_C05_WARMUP_SWITCH_RESUME_TASK.md
+1. 合法 non-local fault：同 checkpoint、同 held-out；保持 local/causal/预算，
+   记录 support 改变比例、Coverage 和 paired NTP。先冻结故障与判据。
+2. C06-D：从 layer1 step-20k 保存状态设计 FULL/SPARSE 分叉；policy 改变作为显式干预，
+   保留共同 Adam/RNG/data cursor，不关闭正常 exact-resume 检查。
+3. 启动前确认 TensorBoard、同权重 FULL 低频诊断、独立 FULL control 与观察窗口。
+   +100/+1k/+5k 是 review 节点，不是自动延长或自动关闭依据。
+4. 实际切换证据与 Oracle 小型 correctness 核对后，由 learner 确认关闭 C06；
+   然后才激活 C07。
 
-frozen planning workspace:
-  docs/course_context/courses/phase2/C05/
-```
+本轮仅文档维护，不授权自动开训练、做 fault 或重开容量/参数化研究。
 
-Implementation / evidence：
+## 运行观察（2026-10-20 文档上库时快照）
 
-```text
-src/msa_lab/training/mode.py
-src/msa_lab/config.py
-src/msa_lab/model/msa_attention.py
-tests/test_warmup_mode.py
-tests/test_msa_warmup_integration.py
-tests/test_msa_exact_resume.py
-```
+进程检查未匹配到 `msa_lab.training` 或 audit 脚本进程；观察到两个 TensorBoard 服务进程：
 
-Observed closure evidence：
+- 6007：layer0/layer1 历史训练。
+- 6008：paired audit、propagation、token effects。
 
-```text
-C05 exact-resume split cases: 3 passed
-C05-C + C05-D:                9 passed
-full repository suite:        40 passed
-RNG/data-cursor faults:       detected
-```
+这是进程快照，不是持续监控或 HTTP 可达性保证；使用前重新检查。
+历史 0.1× decay run 无 final checkpoint，最后定期保存 step 290,000，
+不要将其与正常安全停止的 run 混同。详细 run 状态见调查笔记及 C06 progress。
 
-这些证据证明 one-layer mode boundary、同参数 FULL/SPARSE execution、full-support supervision
-和 safe-point exact resume；不证明真实 router 已学会、完整 MSA model/config promotion、
-checkpoint crash atomicity 或 production kernel 性能。
+## 冻结、读取与交接
 
-## Completed C04 package
-
-```text
-frozen task contract:
-  docs/learning/P2_C04_ROUTING_KL_DESIGN_TASK.md
-
-frozen planning workspace:
-  docs/course_context/courses/phase2/C04/
-```
-
-Learner-owned / jointly completed implementation：
-
-```text
-src/msa_lab/reference/routing_kl.py
-src/msa_lab/model/msa_attention.py
-```
-
-Observed evidence：
-
-```text
-standalone + integration focused suite: 9 passed
-full repository suite: 23 passed
-teacher detach / Index-input detach controlled faults: passed
-lambda-zero control: passed
-dynamic selection / fixed replay parity: passed
-```
-
-这些证据证明透明 Reference 的 routing-KL 数学、one-layer integration 与 gradient
-ownership；不证明 production kernel 性能，也不覆盖 C05 warmup/switch/resume state。
-
-`active_planning` 只在复杂多步执行需要 `planning-with-files` 时读取；它不是普通冷启动必须全文加载的控制文档。
-
-通用教学与代码设计流程：
-
-```text
-docs/learning/COACHING_PROTOCOL.md
-```
-
-Phase 2 roadmap：
-
-```text
-docs/learning/PHASE2_CODE_TASKS.md
-```
-
-FlashAttention 算法桥接：
-
-```text
-docs/learning/FLASHATTENTION_ALGORITHM_BRIDGE.md
-```
-
-## 冻结 / reopen 边界
-
-默认只读 correctness Oracles：
+默认只读 correctness Oracle：
 
 ```text
 src/msa_lab/contracts/support.py
@@ -175,63 +118,11 @@ src/msa_lab/reference/gathered_sparse.py
 src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
-C01/C02 semantics 已关闭；C03 forward contract 已关闭。只有出现真实消费者或 regression 证明接口不足时，才讨论最小 reopen。
+C01–C05 已完成语义不因新路线重开。FA bridge 已完成算法初步理解，
+尚无 Triton/CUDA implementation/performance evidence。
 
-```text
-semantic freeze != implementation freeze
-```
-
-透明 Reference 可继续保留为 Oracle；成熟 GPU / fused / scheduled execution 属于后续阶段，不在 C04 中为性能而重构 Reference。
-
-## Active P2-C06 boundary
-
-当前 active package：
-
-```text
-chapter contract:
-  docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
-
-planning workspace:
-  docs/course_context/courses/phase2/C06/
-
-cold-start handoff:
-  docs/course_context/courses/phase2/C06/HANDOFF.md
-```
-
-当前只推进：
-
-```text
-real-text data + Dense baseline
--> one selected MSA layer + FULL training
--> Coverage/Oracle and paired FULL/SPARSE evaluation
--> FULL warmup -> SPARSE
--> Router fault + no-warmup comparison
--> multi-layer promotion; optional Dense checkpoint transfer/CPT
-```
-
-数据边界：
-
-- C06 主任务采用现成小型真实语料（默认 Tiny Shakespeare 字符级）；
-- 现有 increment task 保留 trainer sanity；关联检索 synthetic 改为可选故障诊断；
-- 原 C07 已并入 C06-F（可选 Dense->MSA checkpoint CPT），WikiText/tokenizer 不设必做；
-- FineWeb/A4000 真实规模化预训练在 Gate 4 后；PG19/Gutenberg 留给后续长上下文。
-
-Selected-support KL 的 unselected-block blind spot 通过低频 Full Main Oracle / Coverage
-诊断，而不是在 sparse 每一步重算完整 dense Main。
-
-## 默认读取顺序
-
-正常 Codex 启动只需要：
-
-1. `AGENTS.md`
-2. 本文件
-3. `docs/learning/COACHING_PROTOCOL.md`
-4. 若 `active_task` 非空，再读取 active task
-5. active task 明确要求的 source / compact handoff / API notes
-6. 若 `active_planning` 非空且当前工作需要 planning-with-files，再读取其三文件
-
-以下内容默认冷读、按需打开：learner profile、Phase 1 详细资料、Foundation 文档、已完成 chapter task/closure、PyTorch notes、acceptance assertions。
-
-## 状态更新规则
-
-只有在 learner 明确激活/关闭 chapter、课程合同发生变化，或冻结工作被明确 reopen 后，才更新本文件。切换 chapter 时，同时更新 `active_task` 与 `active_planning`；不要复用上一章 planning workspace。
+正常读取：`AGENTS.md` → 本文件 → `docs/learning/COACHING_PROTOCOL.md` →
+active task → 必要消费者；复杂工作再读取 active planning 三文件。
+交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`。
+长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
+只有真实 evidence 与 learner 确认后才关闭/激活章节。

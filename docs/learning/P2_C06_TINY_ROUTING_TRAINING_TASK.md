@@ -1,4 +1,8 @@
-# P2-C06 — Small-Corpus MSA Training, Transfer and Routing Diagnostics (C07 merged)
+# P2-C06 — 单层真实文本训练、路由诊断与切换
+
+> 2026-10-20 已批准课程：C06 保留 A–D 与 E1 fault；两层交互移入
+> 全新 P2-C07；四层与 no-warmup 移入高效 backend 后的正式回访 R。详细合同见
+> [训练到执行阶段计划](P2_TRAINING_TO_P3_PLAN.md)。旧 CPT 章与新 C07 主题不同。
 
 > Active on `learn/phase2`. Revised 2026-10-09 after user discussion. Previous P2-C07
 > Dense→MSA transfer/CPT is incorporated here as an optional experiment rather than a separately
@@ -62,21 +66,136 @@ probability space* to Hkv group; then sum into block masses.
 Sparse normal training must not recompute Full Main attention every step. Perform low-frequency
 no_grad Full diagnostics, especially to reveal missed blocks that selected-support KL cannot see.
 
+### C06-C evaluation contract (review candidate)
+
+C06-C answers four different questions in order. Do not use one scalar as a substitute for the
+whole chain.
+
+```text
+distribution tracking
+-> selected-block quality
+-> layer-local functional error
+-> end-to-end LM consequence
+```
+
+#### 1. Evaluation population and aggregation
+
+- Freeze the checkpoint and run every arm under `no_grad`; no optimizer step, RNG/data-cursor
+  advancement or parameter mutation is allowed.
+- Use the identical deterministic held-out token scan for all arms. NTP validation loss is token-weighted.
+- Coverage is reduced only across sparse-active `[batch, query, Hkv]` rows whose
+  `visible_block_count > top_k`; report the eligible-row count with every result.
+- Compute coverage sums/reductions in FP32 even when model projections use bf16.
+- Multi-layer results remain per-layer first. A model-level mean may be added, but may not replace
+  the per-layer values.
+- Primary comparisons use matched layer-0/layer-1 checkpoints at steps 20k and 50k. Step 20k is near
+  the useful LM region and is the B2.5 source; step 50k exposes the observed layer-position Router
+  divergence while held-out LM remains comparable. Fixed-batch diagnostic finals are not primary
+  C checkpoints.
+
+#### 2. Selection-quality metric
+
+For each eligible row, let `mass[block]` be Full Main causal attention probability summed into that
+block after per-Q-head softmax and GQA probability averaging.
+
+```text
+Router Coverage    = sum mass over Router-selected valid blocks
+Attention Mass Loss = 1 - Router Coverage
+```
+
+`Attention Mass Loss` is the primary first-pass readout: it directly states how much probability
+mass from FULL Main is removed by the actual Sparse support. Top-k identity overlap is not required;
+near-tied blocks can change identity without materially changing captured mass. The mathematical
+Reference must satisfy, up to numerical tolerance:
+
+```text
+0 <= Router Coverage <= 1
+0 <= Attention Mass Loss <= 1
+all-visible budget -> Router Coverage == 1 and Attention Mass Loss == 0
+```
+
+Oracle Coverage remains a second-stage attribution tool: if the first pass exposes meaningful mass
+or functional loss, compare Router Coverage against the maximum mass available under the identical
+`top_k` and mandatory-local budget. It is not required on the first TensorBoard/readout surface.
+
+#### 3. Paired functional metrics
+
+The first pass evaluates the same checkpoint and held-out inputs under two execution arms:
+
+| Arm | Selection / Main execution | Question |
+|---|---|---|
+| FULL | all causal keys | no-sparsification reference |
+| ROUTER-SPARSE | actual Index-selected block IDs | deployed Router consequence |
+
+Record:
+
+- layer-local attention-output relative RMS error against FULL, after `o_proj` and before residual;
+- held-out token-weighted NTP loss and
+  `ntp_loss_gap = router_sparse_validation_loss - full_validation_loss`;
+- the same NTP loss gap restricted to sparse-active prediction positions;
+- Router Coverage, Attention Mass Loss and eligible-row count.
+
+For the layer output, use one global relative RMS over sparse-active positions rather than averaging
+per-token ratios with unstable near-zero denominators:
+
+```text
+output_relative_rms = sqrt(sum((sparse_output - full_output)^2)
+                           / (sum(full_output^2) + epsilon))
+```
+
+`NTP loss` is the ordinary next-token negative log-likelihood/cross-entropy. The paired gap answers
+whether the internal Sparse perturbation reduces the probability assigned to the true next tokens.
+The overall gap is the task-level result; the sparse-active gap aligns directly with the rows used by
+Attention Mass Loss and output RMS.
+
+Only if this first pass finds a meaningful functional gap, add attribution arms:
+
+| Attribution arm | Question |
+|---|---|
+| ORACLE-SPARSE | is the loss caused by the sparse budget itself, or by Router selection quality? |
+| FAULT-SPARSE | does this task/checkpoint demonstrably depend on choosing the right non-local blocks? |
+
+The mass-maximizing Coverage Oracle is not an LM-loss Oracle. Its NTP result is attribution evidence,
+not a guaranteed lower bound, because values and downstream nonlinearities also matter.
+
+#### 4. Supporting diagnostics, not final gates
+
+Routing-KL, teacher/student entropy, top-1 mass, parameter distance and gradient norms remain useful
+for explaining *why* a Router behaves as observed. They do not by themselves decide whether the
+Router is functionally adequate. In particular, high KL with low Attention Mass Loss and a negligible
+ROUTER-SPARSE functional gap is not a demonstrated deployment failure.
+
+#### 5. Interpretation matrix
+
+| Observed result | Current interpretation | Next experiment |
+|---|---|---|
+| KL high, Attention Mass Loss small, output/NTP gaps small | distribution mismatch is mostly functionally harmless at this budget | proceed to switch/schedule tests; do not expand Router solely for KL |
+| Attention Mass Loss large, output RMS small | missed attention mass carries similar value information | inspect NTP gap before treating Coverage alone as failure |
+| Output RMS large, NTP gap small | internal perturbation lies mostly in task-insensitive directions | retain as engineering risk, but do not call it observed NTP failure |
+| NTP gap meaningful | Sparse execution has a real task consequence | run Oracle/Fault attribution before choosing Router capacity versus sparse geometry |
+
+Numeric adequacy thresholds are frozen only after the first paired baseline exposes the natural
+measurement scale. The raw paired deltas and invariants above are frozen before running it; do not
+choose a post-hoc metric or checkpoint because it makes one arm look favorable.
+
 ## C06-D — FULL warmup → SPARSE training
 
 Reuse C05 authority `global_step < warmup_steps`, same Main parameters, exact-resume mechanisms.
 After switching, maintain KL on selected support and use low-frequency Full diagnostics.
 Examine switch-time validation loss gap and continued SPARSE trajectory.
 
-## C06-E — Two controlled experiments (retained explicitly)
+## C06-E — Router fault；no-warmup 移入模型回访 R
 
 1. **Router fault:** on fixed checkpoint and held-out data, deliberately corrupt valid non-local
    selected block IDs under support constraints; compare loss and coverage to normal selection.
    Treat impact as functional evidence, not proof of unique causal dependence.
-2. **No-warmup:** same initial weights, data stream, compute budget and hyperparameters apart from
-   starting directly in SPARSE. Compare train/validation trajectories and Router metrics.
+2. **No-warmup（迁移到回访 R）:** 相同初始权重、数据顺序和总训练 token 预算，比较直接 SPARSE
+   与 warmup 策略。计入 warmup 成本，另记实际时间，不假定 token 预算等于计算预算。
 
-## C06-F — Multi-layer replacement and optional Dense→MSA CPT (former C07)
+## 原 C06-F — 多层迁入新 C07；CPT 保留为可选
+
+以下为原范围说明。P2 最低要求为两层四组合交互与 SS 短续训；
+四层传播和完整训练策略比较属于高效 backend 后正式回访，不再阻塞 Gate P2。
 
 After one-layer closure, replace more/all attention layers in the same tiny model. Aggregate
 per-layer KL without unintentional layer-count scaling; report per-layer Coverage/Oracle, mode
@@ -98,9 +217,10 @@ do not make a special KV language a prerequisite for real-text training.
 ## Exit / boundaries
 
 Evidence: real-text Dense baseline, one-layer MSA training, correct Router gradients, Coverage/
-Oracle hand test, paired FULL/SPARSE results, actual warmup switch, one Router fault, no-warmup,
-and minimal multi-layer integration; optional checkpoint CPT as time/value justify.
+Oracle hand test, paired FULL/SPARSE results, actual warmup switch, one legal Router fault.
+Gate P2 还需新 C07 的最小两层交互证据；C06 关闭不等于整个 Phase 2 关闭。
 
 Do not touch frozen C01–C05 semantics absent a proven regression. No custom Triton/CUDA kernel,
 reverse CSR/worklist scheduling, fused backward, large-scale tokenizer/dataset infra or FineWeb
-pretraining in this chapter. Phase 3/4 own kernel/runtime; post-Gate4 owns larger A4000 training.
+pretraining in this chapter. Phase 3/4 own kernel/runtime; Phase 5 owns inference/distributed learning.
+更大规模训练/CPT 是后续项目选项，见 `AI_INFRA_CURRICULUM.md`。

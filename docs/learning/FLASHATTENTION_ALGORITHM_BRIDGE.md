@@ -188,6 +188,13 @@ mature tiled kernel    = later execution path
 
 ### P3-C01 — GPU model / profiler
 
+2026-10-20 课程交接补充：P2 的单层/多层训练样本、support、checkpoint 与 BF16
+低 margin 案例将作为 P3 execution 回归输入。各章对应验证问题见
+[训练到执行阶段计划](P2_TRAINING_TO_P3_PLAN.md)的“交给 P3 的内容”。
+跨阶段路线现采用 [已批准 AI Infra 课程](AI_INFRA_CURRICULUM.md)；
+四层完整训练回访在高效 backend 后进行，不是 P3 的前置硬门槛。
+本桥接不激活 P3，也不替代届时的 task card。
+
 第一次把当前算法理解映射到真实执行成本：
 
 - HBM traffic；

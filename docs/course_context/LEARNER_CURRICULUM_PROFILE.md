@@ -325,6 +325,17 @@ Useful review questions include:
 
 ## 13. Living-document policy
 
+### 2026-10-20 经确认的课程取向
+
+learner 在审阅得失后接受“跨层系统判断能力优先”：MSA 是连续案例，而非穷尽全部专项
+研究后才进入 GPU 的门槛。kernel/稀疏执行深入实现，compiler/runtime 采用代表性机制，
+推理与双卡成为正式后续模块；不要求重造完整生产框架。
+四层与完整训练策略研究必须正式回访，不能以主线推进为由无声丢弃。
+
+C06 中已反复展现的数据阅读、假设修订和证据边界判断应作为后续教学起点。
+保持先商定实验和 TensorBoard、再启动、再共同解释的节奏；不把这条偏好解释成
+每个异常都必须无限排查。当前路线详见 `docs/learning/AI_INFRA_CURRICULUM.md`。
+
 This profile should evolve after every major learning phase.
 
 New observations should be classified as one of:

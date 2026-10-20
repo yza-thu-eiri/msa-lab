@@ -108,6 +108,12 @@ seed active baseline
 | Hybrid Autograd integration | Phase 3 |
 | reverse metadata / worklists / slot/combine | Phase 4 |
 | production/fused sparse backward scheduling | Phase 4 |
+| 固定 task graph / lowering / 受限 persistent runtime | Phase 4，对应 task 激活后 |
+| KV cache / 请求调度 / 双卡通信与 DP/TP | Phase 5，对应 task 激活后 |
+
+2026-10-20 经 learner 确认扩展为跨层 AI Systems 路线，详见
+`docs/learning/AI_INFRA_CURRICULUM.md`。课程规划不授权提前实现 future core；
+通用编译器、完整 serving 和 GPU OS 不作为必修实现。
 
 Phase 1 manual backward 是 fixed-selection、透明、数学型 Python Reference。它不会自动解锁 custom autograd、reverse metadata、fused kernel 或 production scheduling。
 
