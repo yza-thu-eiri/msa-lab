@@ -198,8 +198,8 @@ P5 gate：能从模型计算推导状态/请求/通信成本，并用正确测�
 
 ## 7. 双卡 A6000 怎么进入课程
 
-用户提供的是未来资源，当前配置不改成“已拥有”。若指 NVIDIA RTX A6000，官方规格为
-Ampere、单卡 48GB，支持相应 NVLink bridge；**是否装桥、实际拓扑和 P2P 可用性仍需现场验证**。
+共享后端的登录与两张 NVIDIA RTX A6000 已实际验证，设备为 Ampere、单卡约 48GB；
+官方支持相应 NVLink bridge，但**是否装桥、实际拓扑和 P2P 可用性仍需逐次验证**。
 来源：[NVIDIA RTX A6000](https://www.nvidia.com/en-gb/products/workstations/rtx-a6000/)。
 
 - **P2/P3 初期：一张卡一个独立实验。** 可同时跑匹配 control/treatment，但先验证单卡
@@ -211,8 +211,8 @@ Ampere、单卡 48GB，支持相应 NVLink bridge；**是否装桥、实际拓�
 - **不追加硬件不具备的必修机制。** Ampere 的共享存储/异步拷贝可实做，Hopper/Blackwell
   特有执行技术先阅读。架构差异参照 [Ampere tuning guide](https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html)。
 
-接入验收：型号/compute capability、driver/CUDA/PyTorch、OS、PCIe/NVLink 拓扑、
-P2P 与 collective 延迟/带宽、小型数值回归。A4000 历史曲线作为原设备证据保留；
+已记录型号、compute capability、driver 与 OS；首次项目执行仍需验收 CUDA/PyTorch 环境、
+PCIe/NVLink 拓扑、P2P、collective 延迟/带宽及小型数值回归。A4000 历史曲线作为原设备证据保留；
 跨 GPU 不要求 bitwise 同一训练轨迹。没有双卡时，P2–P4 可继续。
 
 ## 8. 附件所提四项系统工作的核实与定位
@@ -275,8 +275,8 @@ P5 加请求轨迹和通信拓扑。不是每章都复制一遍 C06 的所有监
 | `docs/course_context/CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md` | 经确认补 P4 task/runtime、P5 inference/distributed 解锁；不提前授权源码实现 |
 | `docs/course_context/LEARNER_CURRICULUM_PROFILE.md` | 补 C06 实证推理能力与 broad Infra 目标，不把一次体验固化成永久偏好 |
 | `docs/learning/LONG_TERM_ROADMAP.md` | 当前学习分支建立 P2–P5 导航；随未来文档合并传播到 main，本次不把学习工作直接推 main |
-| 未来 P3/P4/P5 roadmap/task | 批准后先建立 phase 级路线；只在进入章节前展开 task，不预建空 planning |
-| `WORKSPACE_BOOTSTRAP.md` | 设备实际接入并验收后记录；现在不写猜测的软件/拓扑 |
+| 未来 P3/P4/P5 roadmap/task | 先建立 phase 级路线；只在进入章节前展开 task，不预建空 planning |
+| `WORKSPACE_BOOTSTRAP.md` | 已记录验证过的非敏感设备事实；连接凭据不入库，运行时状态逐次 preflight |
 
 设计审计时本地 `main` 无长期 roadmap；从当时远端跟踪引用 `origin/main`
 （`eb91113d2c5a36bd901d61c298d30d4a5a846344`）只读取得，未 fetch；这是设计来源快照。

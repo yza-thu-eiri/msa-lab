@@ -5,7 +5,7 @@ project: MSA-based AI Systems learning
 repository: yza-thu-eiri/msa-lab
 learning_branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
-future_hardware: dual RTX A6000; pending environment verification
+additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P2
 active_chapter: P2-C06
 active_task: docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
@@ -49,7 +49,8 @@ P2 C01–C05 已完成
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3/P4/P5 尚未激活，无 future chapter 空 planning。双卡 A6000 为未来资源，未做接入验收。
+P3/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登录与设备已验证；
+每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
 - 详细课程与取舍：[AI Infra 课程](../learning/AI_INFRA_CURRICULUM.md)

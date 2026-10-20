@@ -59,7 +59,7 @@ step-20k 的 FULL-only checkpoint 改 policy 是显式实验干预，需要保�
 C06 训练、诊断、配置、分析脚本与图表已冻结在 commit `be81a97`；
 本地 runs/checkpoint 仍不是 Git 备份。换机器复现长跑时仍需单独转移语料缓存、
 checkpoint 和需要的 TensorBoard event files。
-未来双卡 A6000 待验收，不替换现有 A4000 证据边界。
+共享双卡 A6000 登录与设备已验证，但每次使用仍需 preflight；不替换现有 A4000 证据边界。
 
 ## Required files
 

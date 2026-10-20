@@ -77,6 +77,52 @@ uv sync --extra dev --locked
 
 历史 latency / profiler evidence 与记录时的 A4000/SM86 绑定；相同 Python/PyTorch 版本不代表不同 GPU 上的 timing 可直接比较。
 
+### 3.1 Remote shared A6000 test backend
+
+2026-10-20 已实际验证以下共享测试后端：
+
+```text
+OS              Ubuntu 22.04
+Kernel          6.8.0-104-generic
+Architecture    x86_64
+CPU             Intel Xeon Platinum 8163 @ 2.50 GHz
+Logical CPUs    96
+System memory   125.5 GiB
+GPU 0           NVIDIA RTX A6000, 49140 MiB, compute capability 8.6
+GPU 1           NVIDIA RTX A6000, 49140 MiB, compute capability 8.6
+NVIDIA driver   555.58.02
+Base Python     3.10.12
+```
+
+连接地址、用户名、别名与私钥路径只保存在用户级 SSH 配置，不属于仓库状态。
+密码、私钥、host key 和内网地址不得写入 tracked files。下列命令中的
+`<gpu-ssh-alias>` 指本机已配置的别名：
+
+```bash
+ssh -o BatchMode=yes <gpu-ssh-alias>
+```
+
+每次提交 GPU 测试前先做只读 preflight：
+
+```bash
+ssh -o BatchMode=yes <gpu-ssh-alias> \
+  'nvidia-smi --query-gpu=index,name,utilization.gpu,memory.used,memory.free,temperature.gpu,pstate --format=csv,noheader'
+ssh -o BatchMode=yes <gpu-ssh-alias> \
+  'nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv,noheader'
+```
+
+该机器是共享后端；验证当时已有其他 Python 任务占用 GPU，因此文档不固化“空闲 GPU”或可用
+显存的瞬时读数，也不允许为了本项目自动终止他人进程。选定 GPU 前必须重新执行 preflight。
+
+基础登录 shell 中 `uv` 和 `nvcc` 当前不在 `PATH`；这不能用来推断 PyTorch CUDA runtime
+是否可用。实际项目测试必须先按本文第 2 节恢复锁定的 `.venv`，再用第 3 节的
+PyTorch device probe 验证软件栈。
+
+该 A6000 后端用于新的 correctness、CUDA smoke 和受控性能实验，不会追溯性地替换
+`CURRENT_STATE.hardware_target` 或已有 A4000 evidence 的测量边界。A4000 与 A6000 虽同为
+compute capability 8.6，但显存容量、带宽、功耗限制和共享负载不同；两台机器的 timing
+不得直接混合比较。
+
 ## 4. Restore Codex learning context
 
 Repository-scoped skills 位于：

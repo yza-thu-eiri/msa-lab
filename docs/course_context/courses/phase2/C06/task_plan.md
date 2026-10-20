@@ -12,7 +12,8 @@
 
 learner 已确认跨层能力优先的渐进路线，授权课程与状态提交推送。
 详细课程晋升到 `docs/learning/AI_INFRA_CURRICULUM.md`；C06 内保留设计来源入口。
-双卡 A6000 是未来资源，不是已探测设备。四层/no-warmup 从 P2 硬门槛移至正式回访 R。
+共享双卡 A6000 登录与设备已验证，每次使用仍需占用/拓扑/环境 preflight。
+四层/no-warmup 从 P2 硬门槛移至正式回访 R。
 
 ## Current checkpoint
 ```text
@@ -224,8 +225,8 @@ layer-position conclusion.
 
 ### Loop 3 — Controls + promotion/transfer
 - [ ] E1: one valid Router fault evaluation（提前至当前执行队列）。
-- E2 no-warmup：迁移到新 C07 的共同 anchor 策略对照。
-- F 多层：迁移到新 C07，升级为交互/传播/训练证据，不再仅做 smoke。
+- E2 no-warmup：迁移到高效 backend 后回访 R 的共同 anchor 策略对照。
+- F 多层：两层交互归新 C07；四层传播/训练归回访 R，不再仅做 smoke。
 - CPT：研究储备，非 Gate 前置项。
 - C06 关闭后仍需 C07 evidence 才评估 Gate P2。
 
