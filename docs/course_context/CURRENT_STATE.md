@@ -81,7 +81,8 @@ C06-C 数据：`runs/c06_c_historical_paired_audit/`。
 运行日志与 checkpoint 属于本地实验产物，不因代码上库就视为已远程备份。
 C06 真实文本训练、路由诊断、配置、分析脚本与 71-test 回归基线已保存于
 commit `be81a97`；这是可运行状态冻结，不表示 C06 已关闭，也不代表本地 runs/checkpoint
-已进入 Git。
+已进入 Git。课程和动态状态冻结于 `4e4858e`；两个提交均已推送到
+`origin/learn/phase2`。
 
 ## 下一步：先设计，再采集，再共同分析
 

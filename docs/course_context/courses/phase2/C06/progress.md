@@ -11,6 +11,7 @@
   进程快照只匹配到 6007/6008 TensorBoard，未匹配训练/audit；非持续监控。
 - 上库前完成 compileall、41 个 focused tests 和完整 71-test 回归；未运行新训练。
   runs/checkpoint 保持本地，本次不宣称为长跑产物备份。
+- 已推送 `be81a97` 与 `4e4858e` 到 `origin/learn/phase2`；后续仅补充本发布记录。
 
 ## 2026-10-20 — AI Infra 合并设计审计
 

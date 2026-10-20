@@ -8,7 +8,7 @@
 - [x] 给出路线比较、P2–P4 章节处置、后续推理/双卡路线及文件迁移方案。
 - [x] 保存设计提案并晋升为 `docs/learning/AI_INFRA_CURRICULUM.md`；未激活未来章节或启动训练。
 - [x] 冻结 C06 可运行状态为 commit `be81a97`；compileall、41 focused tests 与 71 full tests 通过。
-- [ ] 提交课程/状态文档并推送 `learn/phase2`。
+- [x] 提交课程/状态文档并推送 `learn/phase2`（`4e4858e`）。
 
 learner 已确认跨层能力优先的渐进路线，授权课程与状态提交推送。
 详细课程晋升到 `docs/learning/AI_INFRA_CURRICULUM.md`；C06 内保留设计来源入口。
