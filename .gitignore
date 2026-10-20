@@ -5,6 +5,7 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+/data/
 runs/
 evidence/runtime/
 evidence/profiler_traces/*.json

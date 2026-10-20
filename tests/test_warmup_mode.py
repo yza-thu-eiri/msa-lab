@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from msa_lab.config import ExperimentConfig, assert_resume_compatible
-from msa_lab.training.mode import main_mode_for_step
+from msa_lab.training.mode import main_mode_for_policy, main_mode_for_step
 
 
 @pytest.mark.parametrize(
@@ -20,6 +20,16 @@ def test_main_mode_uses_completed_step_boundary(
     global_step: int, warmup_steps: int, expected: str
 ) -> None:
     assert main_mode_for_step(global_step, warmup_steps) == expected
+
+
+@pytest.mark.parametrize("global_step", [0, 3, 320_716, 1_280_000])
+def test_full_only_policy_never_switches_to_sparse(global_step: int) -> None:
+    assert main_mode_for_policy(global_step, warmup_steps=0, policy="full_only") == "full"
+
+
+def test_scheduled_policy_preserves_c05_boundary() -> None:
+    assert main_mode_for_policy(2, warmup_steps=3, policy="scheduled") == "full"
+    assert main_mode_for_policy(3, warmup_steps=3, policy="scheduled") == "sparse"
 
 
 def test_negative_warmup_steps_is_invalid() -> None:

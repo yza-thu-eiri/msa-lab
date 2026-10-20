@@ -59,3 +59,21 @@ def load_checkpoint(
         scaler.load_state_dict(payload["scaler"])
     restore_rng_state(payload["rng_state"])
     return payload
+
+
+def initialize_model_from_checkpoint(
+    path: str | Path,
+    *,
+    model: torch.nn.Module,
+    current_config: ExperimentConfig,
+    map_location: str | torch.device,
+) -> dict[str, Any]:
+    """只复制模型权重；optimizer、step、RNG 与数据流均从新实验重新开始。"""
+    payload = torch.load(path, map_location=map_location, weights_only=False)
+    if payload.get("schema_version") != 2:
+        raise ValueError("unsupported checkpoint schema")
+    saved_config = ExperimentConfig.from_dict(payload["config"])
+    if current_config.model != saved_config.model:
+        raise ValueError("initialization checkpoint model configuration differs")
+    model.load_state_dict(payload["model"])
+    return payload

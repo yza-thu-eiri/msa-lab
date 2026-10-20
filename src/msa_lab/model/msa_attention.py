@@ -10,6 +10,7 @@ from msa_lab.contracts.support import block_ids_to_group_mask
 from msa_lab.reference.gathered_sparse import gathered_sparse_gqa
 from msa_lab.reference.index_blockmax import causal_index_blockmax
 from msa_lab.reference.routing_kl import routing_kl_gqa
+from msa_lab.reference.routing_diagnostics import routing_distribution_stats_gqa
 from msa_lab.reference.selection import select_topk_blocks
 
 
@@ -81,6 +82,7 @@ class CausalMSAAttention(nn.Module):
         *,
         fixed_block_ids: torch.Tensor | None = None,
         compute_routing_kl: bool = False,
+        compute_routing_diagnostics: bool = False,
         return_aux: bool = False,
         main_mode: str = "sparse",
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
@@ -125,7 +127,11 @@ class CausalMSAAttention(nn.Module):
 
         # 动态 selection 与 routing supervision 都需要 Index Q/K。fixed support
         # 只替换 support producer；需要 KL 时仍要计算 student scorer。
-        need_index_qk = need_dynamic_selection or compute_routing_kl
+        need_index_qk = (
+            need_dynamic_selection
+            or compute_routing_kl
+            or compute_routing_diagnostics
+        )
         q_idx: torch.Tensor | None = None
         k_idx: torch.Tensor | None = None
         if need_index_qk:
@@ -187,7 +193,8 @@ class CausalMSAAttention(nn.Module):
             )
 
         routing_kl: torch.Tensor | None = None
-        if compute_routing_kl:
+        routing_diagnostics: dict[str, torch.Tensor] = {}
+        if compute_routing_kl or compute_routing_diagnostics:
             assert q_idx is not None and k_idx is not None
 
             if main_mode == "full":
@@ -215,16 +222,25 @@ class CausalMSAAttention(nn.Module):
                     block_ids.shape[-1] * self.block_size,
                 )
 
-            # C04 Reference 在最终 support 上局部重算 Main/Index logits；Main backend
-            # 不需要扩大接口暴露内部 logits。
-            routing_kl = routing_kl_gqa(
-                q=q,
-                k=k,
-                q_idx=q_idx,
-                k_idx=k_idx,
-                token_support=token_support,
-                token_capacity=token_capacity,
-            )
+            if compute_routing_kl:
+                # C04 Reference 在最终 support 上局部重算 Main/Index logits；Main backend
+                # 不需要扩大接口暴露内部 logits。
+                routing_kl = routing_kl_gqa(
+                    q=q,
+                    k=k,
+                    q_idx=q_idx,
+                    k_idx=k_idx,
+                    token_support=token_support,
+                    token_capacity=token_capacity,
+                )
+            if compute_routing_diagnostics:
+                routing_diagnostics = routing_distribution_stats_gqa(
+                    q=q,
+                    k=k,
+                    q_idx=q_idx,
+                    k_idx=k_idx,
+                    token_support=token_support,
+                )
 
         # Both Main operators return [B,N,Hq,D] in the same AttentionOutput contract.
         main_output = main_result.output.flatten(
@@ -239,6 +255,8 @@ class CausalMSAAttention(nn.Module):
         # routing_kl 是训练所需量，不由诊断开关 return_aux 决定是否返回。
         if routing_kl is not None:
             aux[f"layer_{self.layer_id}.routing_kl"] = routing_kl
+        for name, value in routing_diagnostics.items():
+            aux[f"layer_{self.layer_id}.{name}"] = value
 
         if return_aux:
             if main_result.lse is not None:

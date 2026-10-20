@@ -13,7 +13,7 @@ authors = [{name = "MSA Lab Learner"}]
 dependencies = ["torch==2.11.0"]
 
 [project.optional-dependencies]
-dev = ["numpy==2.5.1", "pytest==9.1.1"]
+dev = ["numpy==2.5.1", "pytest==9.1.1", "tensorboard==2.21.0"]
 
 [tool.uv]
 constraint-dependencies = [

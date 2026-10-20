@@ -17,6 +17,11 @@ class ModelConfig:
     d_ff: int = 256
     dropout: float = 0.0
     attention_backend: str = "dense_sdpa"
+    # C06-B: ``None`` 保持原有纯 Dense 模型；非空值指定唯一的 MSA block。
+    msa_layer_id: int | None = None
+    msa_index_dim: int = 16
+    msa_block_size: int = 16
+    msa_top_k: int = 2
 
     def validate(self) -> None:
         if self.vocab_size < 8:
@@ -33,6 +38,15 @@ class ModelConfig:
             raise ValueError("dropout must be in [0, 1)")
         if not self.attention_backend:
             raise ValueError("attention_backend must be non-empty")
+        if self.msa_layer_id is not None:
+            if not 0 <= self.msa_layer_id < self.n_layers:
+                raise ValueError("msa_layer_id must identify an existing layer")
+            if self.msa_index_dim < 1:
+                raise ValueError("msa_index_dim must be positive")
+            if self.msa_block_size < 1:
+                raise ValueError("msa_block_size must be positive")
+            if self.msa_top_k < 1:
+                raise ValueError("msa_top_k must be positive")
 
 
 @dataclass(frozen=True)
@@ -42,33 +56,91 @@ class TrainConfig:
     dtype: str = "float32"
     batch_size: int = 4
     seq_len: int = 32
-    steps: int = 20
+    steps: int | None = 20
+    # scheduled 保留 C05 global_step/warmup 边界；full_only 用于 C06-B2 长跑。
+    main_mode_policy: str = "scheduled"
     warmup_steps: int = 0
     learning_rate: float = 3e-4
+    # Index 的有效学习率 = learning_rate * index_lr_multiplier。
+    index_lr_multiplier: float = 1.0
+    # joint 更新完整 LM + Index；index_only 冻结 Main/LM，仅拟合固定 teacher。
+    parameter_update_policy: str = "joint"
+    # 诊断模式：只采样一次训练 batch，之后每一步重复同一批 token。
+    fixed_train_batch: bool = False
+    # 可选固定数据池；训练按 batch_size 连续切片并循环，每个切片各更新一次。
+    fixed_train_pool_size: int | None = None
+    # Routing KL 是训练目标系数，不改变模型参数 shape。
+    routing_kl_weight: float = 0.0
     weight_decay: float = 0.0
     grad_clip: float = 1.0
+    index_grad_clip: float | None = None
     log_every: int = 1
     eval_every: int = 0
     eval_batches: int = 4
+    tensorboard: bool = False
     checkpoint_every: int = 10
     run_dir: str = "runs/dense_smoke"
+    # 只加载模型权重并重置 optimizer/trainer/data state；用于受控新实验。
+    initialize_from: str | None = None
     resume_from: str | None = None
+    corpus_path: str | None = None
+    train_fraction: float = 0.9
 
     def validate(self, model: ModelConfig) -> None:
         if self.seq_len > model.max_seq_len:
             raise ValueError("seq_len exceeds model.max_seq_len")
-        if self.batch_size < 1 or self.steps < 1:
-            raise ValueError("batch_size and steps must be positive")
+        if self.batch_size < 1 or (self.steps is not None and self.steps < 1):
+            raise ValueError("batch_size must be positive and steps must be positive or null")
+        if self.main_mode_policy not in {"scheduled", "full_only"}:
+            raise ValueError("main_mode_policy must be scheduled or full_only")
+        if self.main_mode_policy == "full_only" and model.msa_layer_id is None:
+            raise ValueError("full_only main_mode_policy requires an MSA layer")
+        if self.main_mode_policy == "full_only" and self.warmup_steps != 0:
+            raise ValueError("full_only main_mode_policy requires warmup_steps=0")
         if self.warmup_steps < 0:
             raise ValueError("warmup_steps must be non-negative")
         if self.dtype not in {"float32", "float16", "bfloat16"}:
             raise ValueError(f"unsupported dtype: {self.dtype}")
         if self.learning_rate <= 0:
             raise ValueError("learning_rate must be positive")
+        if self.index_lr_multiplier <= 0:
+            raise ValueError("index_lr_multiplier must be positive")
+        if self.parameter_update_policy not in {"joint", "index_only"}:
+            raise ValueError("parameter_update_policy must be joint or index_only")
+        if self.parameter_update_policy == "index_only":
+            if model.msa_layer_id is None:
+                raise ValueError("index_only parameter_update_policy requires an MSA layer")
+            if self.main_mode_policy != "full_only":
+                raise ValueError("index_only parameter_update_policy requires full_only Main")
+            if self.routing_kl_weight <= 0:
+                raise ValueError("index_only parameter_update_policy requires positive routing KL")
+            if self.initialize_from is None and self.resume_from is None:
+                raise ValueError("index_only parameter_update_policy requires initialize_from")
+        if self.fixed_train_batch and self.parameter_update_policy != "index_only":
+            raise ValueError("fixed_train_batch requires index_only parameter_update_policy")
+        if self.fixed_train_pool_size is not None:
+            if not self.fixed_train_batch:
+                raise ValueError("fixed_train_pool_size requires fixed_train_batch")
+            if self.fixed_train_pool_size < self.batch_size:
+                raise ValueError("fixed_train_pool_size must be >= batch_size")
+            if self.fixed_train_pool_size % self.batch_size != 0:
+                raise ValueError("fixed_train_pool_size must be divisible by batch_size")
+        if self.initialize_from is not None and self.resume_from is not None:
+            raise ValueError("initialize_from and resume_from are mutually exclusive")
+        if self.routing_kl_weight < 0:
+            raise ValueError("routing_kl_weight must be non-negative")
+        if model.msa_layer_id is None and self.routing_kl_weight != 0:
+            raise ValueError("routing_kl_weight requires an MSA layer")
+        if self.grad_clip <= 0:
+            raise ValueError("grad_clip must be positive")
+        if self.index_grad_clip is not None and self.index_grad_clip <= 0:
+            raise ValueError("index_grad_clip must be positive")
         if self.log_every < 1 or self.checkpoint_every < 1:
             raise ValueError("log/checkpoint cadence must be positive")
         if self.eval_every < 0 or self.eval_batches < 1:
             raise ValueError("invalid evaluation cadence")
+        if not (0.0 < self.train_fraction < 1.0):
+            raise ValueError("train_fraction must be in (0, 1)")
 
 
 @dataclass(frozen=True)
@@ -85,9 +157,22 @@ class ExperimentConfig:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ExperimentConfig":
+        train_data = dict(data.get("train", {}))
+        # 旧 checkpoint/config 使用绝对 index_learning_rate；读取时迁移为乘数，
+        # 新写出的配置只保留相对 Main LR 的直接语义。
+        legacy_index_lr = train_data.pop("index_learning_rate", ...)
+        if legacy_index_lr is not ...:
+            if "index_lr_multiplier" in train_data:
+                raise ValueError(
+                    "cannot specify both index_learning_rate and index_lr_multiplier"
+                )
+            base_lr = train_data.get("learning_rate", TrainConfig.learning_rate)
+            train_data["index_lr_multiplier"] = (
+                1.0 if legacy_index_lr is None else legacy_index_lr / base_lr
+            )
         cfg = cls(
             model=ModelConfig(**data.get("model", {})),
-            train=TrainConfig(**data.get("train", {})),
+            train=TrainConfig(**train_data),
         )
         cfg.validate()
         return cfg
@@ -118,10 +203,20 @@ def assert_resume_compatible(current: ExperimentConfig, saved: dict[str, Any]) -
         "dtype",
         "batch_size",
         "seq_len",
+        "main_mode_policy",
         "warmup_steps",
         "learning_rate",
+        "index_lr_multiplier",
+        "parameter_update_policy",
+        "fixed_train_batch",
+        "fixed_train_pool_size",
+        "routing_kl_weight",
         "weight_decay",
         "grad_clip",
+        "index_grad_clip",
+        "corpus_path",
+        "train_fraction",
+        "initialize_from",
     )
     mismatches = [
         name

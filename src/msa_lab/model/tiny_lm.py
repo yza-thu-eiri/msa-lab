@@ -8,6 +8,7 @@ import torch.nn.functional as F
 
 from msa_lab.backends.registry import build_attention_backend
 from msa_lab.config import ModelConfig
+from msa_lab.model.msa_attention import CausalMSAAttention
 
 
 @dataclass
@@ -71,7 +72,16 @@ class TransformerBlock(nn.Module):
     def __init__(self, cfg: ModelConfig, layer_id: int) -> None:
         super().__init__()
         self.ln1 = nn.LayerNorm(cfg.d_model)
-        self.attn = CausalGQAAttention(cfg, layer_id)
+        if cfg.msa_layer_id == layer_id:
+            self.attn: CausalGQAAttention | CausalMSAAttention = CausalMSAAttention(
+                cfg,
+                layer_id,
+                index_dim=cfg.msa_index_dim,
+                block_size=cfg.msa_block_size,
+                top_k=cfg.msa_top_k,
+            )
+        else:
+            self.attn = CausalGQAAttention(cfg, layer_id)
         self.ln2 = nn.LayerNorm(cfg.d_model)
         self.ffn = FeedForward(cfg)
 
@@ -79,9 +89,22 @@ class TransformerBlock(nn.Module):
         self,
         x: torch.Tensor,
         *,
+        main_mode: str = "sparse",
+        compute_routing_kl: bool = False,
+        compute_routing_diagnostics: bool = False,
         return_aux: bool = False,
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
-        attn_out, aux = self.attn(self.ln1(x), return_aux=return_aux)
+        x_attn = self.ln1(x)
+        if isinstance(self.attn, CausalMSAAttention):
+            attn_out, aux = self.attn(
+                x_attn,
+                main_mode=main_mode,
+                compute_routing_kl=compute_routing_kl,
+                compute_routing_diagnostics=compute_routing_diagnostics,
+                return_aux=return_aux,
+            )
+        else:
+            attn_out, aux = self.attn(x_attn, return_aux=return_aux)
         x = x + attn_out
         x = x + self.ffn(self.ln2(x))
         return x, aux
@@ -106,6 +129,9 @@ class TinyCausalLM(nn.Module):
         input_ids: torch.Tensor,
         labels: torch.Tensor | None = None,
         *,
+        main_mode: str = "sparse",
+        compute_routing_kl: bool = False,
+        compute_routing_diagnostics: bool = False,
         return_aux: bool = False,
     ) -> LMOutput:
         if input_ids.ndim != 2:
@@ -118,7 +144,13 @@ class TinyCausalLM(nn.Module):
         x = self.token_embedding(input_ids) + self.position_embedding(positions)[None]
         aux: dict[str, torch.Tensor] = {}
         for block in self.blocks:
-            x, block_aux = block(x, return_aux=return_aux)
+            x, block_aux = block(
+                x,
+                main_mode=main_mode,
+                compute_routing_kl=compute_routing_kl,
+                compute_routing_diagnostics=compute_routing_diagnostics,
+                return_aux=return_aux,
+            )
             aux.update(block_aux)
         logits = self.lm_head(self.final_norm(x))
 

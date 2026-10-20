@@ -46,6 +46,8 @@ def test_train_writes_evidence_and_checkpoint(tmp_path: Path) -> None:
     assert (tmp_path / "fresh" / "metrics.jsonl").exists()
     assert (tmp_path / "fresh" / "run_manifest.json").exists()
     assert "eval_accuracy" in (tmp_path / "fresh" / "metrics.jsonl").read_text()
+    assert "grad_norm" in (tmp_path / "fresh" / "metrics.jsonl").read_text()
+    assert "grad_clip" in (tmp_path / "fresh" / "metrics.jsonl").read_text()
 
 
 def test_resume_continues_step_and_tokens(tmp_path: Path) -> None:
@@ -55,6 +57,22 @@ def test_resume_continues_step_and_tokens(tmp_path: Path) -> None:
     resumed = train(resumed_cfg)
     assert resumed.final_step == 4
     assert resumed.tokens_seen == 4 * resumed_cfg.train.batch_size * resumed_cfg.train.seq_len
+
+
+def test_unbounded_training_stops_at_caller_requested_safe_point(tmp_path: Path) -> None:
+    cfg = tiny_config(tmp_path / "unbounded", steps=1)
+    cfg = ExperimentConfig(model=cfg.model, train=replace(cfg.train, steps=None))
+    completed_steps = 0
+
+    def should_stop() -> bool:
+        nonlocal completed_steps
+        completed_steps += 1
+        return completed_steps == 2
+
+    result = train(cfg, should_stop=should_stop)
+
+    assert result.final_step == 2
+    assert result.checkpoint_path.exists()
 
 
 def test_resume_rejects_model_change(tmp_path: Path) -> None:
