@@ -1,14 +1,16 @@
-# C06 Handoff — 单层诊断到多层课程（2026-10-20）
+# C06 Handoff — 单层诊断到多层课程（closed 2026-10-23）
 
 ## Current position
 
 动态状态读取 `docs/course_context/CURRENT_STATE.md`。本文件保存交接入口；
 课程修订合同见 `docs/learning/P2_TRAINING_TO_P3_PLAN.md`。
 
-C06-C 已有层位置对照、逐节点传播、83,616 个 token、58 个异常翻转以及 mass-Oracle
-审计。不要从 B2.5 或 Coverage 设计重新开始。调查笔记第 15–18 节是证据入口。
+C06-C 已有层位置对照、逐节点传播、83,616 个 token、58 个异常翻转、mass-Oracle 以及
+forced/unforced 审计。不要从 B2.5 或 Coverage 设计重新开始。调查笔记第 15–22 节是证据入口。
 Router/Oracle 平均 Coverage 为 0.957631/0.962351，不代表 NTP 能力上界。
-剩余 C06 合同为合法 fault 与真实单层切换；新 C07 只负责最小两层交互和 SS 短续训。
+C06-D 的真实单层切换、endpoint paired audit 与 5-step support trajectory 已完成并由 learner
+review；未观察到阻塞性病态，C06 已关闭。legal fault 已因判别问题被现有 paired、Oracle 与
+forced/unforced 证据覆盖而降为可选 stress probe。新 C07 只负责最小两层交互和 SS 短续训。
 四层与完整 no-warmup 在高效 backend 后正式回访，不再阻塞 Gate P2。
 正式跨阶段课程见 `docs/learning/AI_INFRA_CURRICULUM.md`。
 
@@ -51,7 +53,8 @@ paired audit: runs/c06_c_historical_paired_audit/
 audit TensorBoard: http://127.0.0.1:6008/
 ```
 
-先读 task plan 顶部队列：fault 敏感性 → 单层切换准备与短配对训练。
+先读 task plan 顶部 closure 与“条件性重开入口”。FULL/SPARSE 各 100 step 和 5-step trajectory
+已经完成；不得自动准备 `+900`，也不要把更细 loss/gradient 分解恢复成默认 backlog。
 step-20k 的 FULL-only checkpoint 改 policy 是显式实验干预，需要保留状态并保存来源；
 不要关闭正常 exact-resume 合同校验。服务地址为历史入口，使用前需检查是否仍在线。
 不得将本 handoff 的历史描述当成实时进程检查。

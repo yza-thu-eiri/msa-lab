@@ -1,6 +1,6 @@
 # AI Systems 长期学习路线
 
-2026-10-20 经 learner 确认。以 MSA 为载体，优先建立跨层系统判断能力，
+2026-10-29 更新：learner 已确认路线，Gate P2 已通过；P3 尚未自动激活。以 MSA 为载体，优先建立跨层系统判断能力，
 不以穷尽 MSA 训练研究或重造完整生产框架为前提。
 
 详细章节、前置条件、最小实验、验收、工作量与取舍统一见
@@ -10,7 +10,7 @@
 | 阶段 | 核心问题 | 完成边界 |
 |---|---|---|
 | P1 已冻结 | support 与 Main 的数学是否可信？ | 透明 forward/backward Oracle、性能反例 |
-| P2 | Router 如何学习并影响模型？ | C06 单层 fault/实际切换，C07 两层交互与短续训 |
+| P2 已完成 | Router 如何学习并影响模型？ | C06 单层诊断/实际切换，C07 两层交互、短续训与 population audit |
 | P3 | 算法怎样成为高效 GPU 执行？ | 硬件/测量、Triton/IR、Index/Main、GQA reuse、hybrid autograd |
 | P4 | 不规则工作如何获得依赖与执行所有权？ | metadata、backward、task graph、受限 runtime、模型集成复盘 |
 | P5 | 执行如何进入推理与双卡系统？ | KV cache、prefill/decode、请求调度、通信/DP/TP、系统论文对照 |

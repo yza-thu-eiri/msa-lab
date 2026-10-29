@@ -9,7 +9,7 @@ from msa_lab.model.tiny_lm import TinyCausalLM
 def split_main_index_parameters(
     model: TinyCausalLM,
 ) -> tuple[list[torch.nn.Parameter], list[torch.nn.Parameter]]:
-    """把唯一 MSA 层的 Index 参数与其余 LM/Main 参数精确分开。"""
+    """把所有 MSA 层的 Index 参数与其余 LM/Main 参数精确分开。"""
     index_parameters: list[torch.nn.Parameter] = []
     for block in model.blocks:
         if isinstance(block.attn, CausalMSAAttention):

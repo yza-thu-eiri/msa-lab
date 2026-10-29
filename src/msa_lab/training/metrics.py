@@ -213,6 +213,40 @@ class TensorBoardMetricWriter:
                 metric.extras["main_mode_is_sparse"],
                 step,
             )
+        for name, value in metric.extras.items():
+            if name.startswith("layer_") and name.endswith("_main_mode_is_sparse"):
+                layer = name.removeprefix("layer_").removesuffix("_main_mode_is_sparse")
+                self.writer.add_scalar(
+                    f"06_execution/layer_{layer}_is_sparse",
+                    value,
+                    step,
+                )
+            elif name.startswith("layer_") and name.endswith("_routing_kl"):
+                layer = name.removeprefix("layer_").removesuffix("_routing_kl")
+                self.writer.add_scalar(
+                    f"02_router_tracking/layer_{layer}_train_kl_main_to_index",
+                    value,
+                    step,
+                )
+            elif name.startswith("eval_layer_") and name.endswith("_routing_kl"):
+                layer = name.removeprefix("eval_layer_").removesuffix("_routing_kl")
+                self.writer.add_scalar(
+                    f"02_router_tracking/layer_{layer}_validation_kl_main_to_index",
+                    value,
+                    step,
+                )
+            elif name.startswith("layer_") and name.endswith("_q_index_grad_norm"):
+                layer = name.removeprefix("layer_").removesuffix("_q_index_grad_norm")
+                self.writer.add_scalar(f"04_index_update/layer_{layer}_q_grad_norm", value, step)
+            elif name.startswith("layer_") and name.endswith("_k_index_grad_norm"):
+                layer = name.removeprefix("layer_").removesuffix("_k_index_grad_norm")
+                self.writer.add_scalar(f"04_index_update/layer_{layer}_k_grad_norm", value, step)
+            elif name.startswith("layer_") and name.endswith("_q_index_parameter_delta"):
+                layer = name.removeprefix("layer_").removesuffix("_q_index_parameter_delta")
+                self.writer.add_scalar(f"04_index_update/layer_{layer}_q_distance", value, step)
+            elif name.startswith("layer_") and name.endswith("_k_index_parameter_delta"):
+                layer = name.removeprefix("layer_").removesuffix("_k_index_parameter_delta")
+                self.writer.add_scalar(f"04_index_update/layer_{layer}_k_distance", value, step)
         if "parameter_update_policy_is_index_only" in metric.extras:
             self.writer.add_scalar(
                 "06_execution/update_policy_is_index_only",

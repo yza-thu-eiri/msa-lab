@@ -72,7 +72,7 @@ class TransformerBlock(nn.Module):
     def __init__(self, cfg: ModelConfig, layer_id: int) -> None:
         super().__init__()
         self.ln1 = nn.LayerNorm(cfg.d_model)
-        if cfg.msa_layer_id == layer_id:
+        if layer_id in cfg.resolved_msa_layer_ids():
             self.attn: CausalGQAAttention | CausalMSAAttention = CausalMSAAttention(
                 cfg,
                 layer_id,
@@ -129,7 +129,8 @@ class TinyCausalLM(nn.Module):
         input_ids: torch.Tensor,
         labels: torch.Tensor | None = None,
         *,
-        main_mode: str = "sparse",
+        main_mode: str | None = None,
+        main_modes: tuple[str, ...] | list[str] | None = None,
         compute_routing_kl: bool = False,
         compute_routing_diagnostics: bool = False,
         return_aux: bool = False,
@@ -143,10 +144,22 @@ class TinyCausalLM(nn.Module):
         positions = torch.arange(t, device=input_ids.device)
         x = self.token_embedding(input_ids) + self.position_embedding(positions)[None]
         aux: dict[str, torch.Tensor] = {}
-        for block in self.blocks:
+        if main_mode is not None and main_modes is not None:
+            raise ValueError("main_mode 与 main_modes 不能同时提供")
+        if main_modes is None:
+            shared_mode = "sparse" if main_mode is None else main_mode
+            resolved_main_modes = (shared_mode,) * len(self.blocks)
+        else:
+            resolved_main_modes = tuple(main_modes)
+            if len(resolved_main_modes) != len(self.blocks):
+                raise ValueError("main_modes 必须为每个 Transformer layer 提供一个 mode")
+        if any(mode not in {"full", "sparse"} for mode in resolved_main_modes):
+            raise ValueError("main_modes 只能包含 'full' 或 'sparse'")
+
+        for layer_id, block in enumerate(self.blocks):
             x, block_aux = block(
                 x,
-                main_mode=main_mode,
+                main_mode=resolved_main_modes[layer_id],
                 compute_routing_kl=compute_routing_kl,
                 compute_routing_diagnostics=compute_routing_diagnostics,
                 return_aux=return_aux,

@@ -526,3 +526,200 @@
   learner closed this analysis branch rather than extending token archaeology.
 - Artifacts and scripts are indexed in section 18 of
   `docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md`.
+
+## 2026-10-21 — FULL attention block morphology 离线审计
+
+- 固定对象为 layer1 step-50k、完整 deterministic held-out scan、sparse-active positions；总计
+  `83,616` 个 token、`167,232` 个 `[token,Hkv]` group rows，和既有 token audit 行身份精确一致。
+- 统计只使用 FULL Main group teacher probability。每个 Q head 独立 softmax，再在共享 KV head
+  的两个 Q heads 间平均；没有读取 Index score，也没有计算 Coverage、NLL 或 FULL/SPARSE 差异。
+- `N_eff=sum(block probability)/max(token probability)` 的总体均值为：local `1.8624`、
+  peak-selected nonlocal `2.0777`、total-selected nonlocal `2.1510`。两个 nonlocal 指标的长度归一化
+  均值分别为 `0.12986 / 0.13444`。
+- local block 的 causal-visible 长度随 query offset 从 1 增至 16，因此 absolute `N_eff` 均值从
+  `1.0000` 增至 `2.2684`，归一化值从结构上由 `1.0000` 降至 `0.14177`；不能把 offset=0 的
+  `1.0` 解释成 16-token block 弥散。
+- peak-max 与 total-mass 选中同一历史 block 的总体比例为 `95.8794%`；按 query offset 的均值
+  保持在约 `95.65%–96.81%`。这是 FULL attention 形态事实，不等于实际 Index Router 的命中率。
+- group teacher 的 `N_eff` 仍混合了两种来源：单 Q head 内部弥散，以及同 group 两个 Q heads
+  峰值不一致。当前数据尚未拆分二者；应由本轮 learner review 决定是否需要 per-head attribution。
+- 概率归一化最大绝对误差 `2.38e-7`；N_eff 范围、nonlocal block 合法性、公式行数检查通过。
+  完整审计重复两次后 JSON/CSV SHA-256 均完全相同。
+- 产物：`layer1_step50000_attention_block_morphology.json`、
+  `layer1_step50000_attention_block_morphology_by_group_row.csv` 与同名 PNG，位于既有
+  `runs/c06_c_historical_paired_audit/`。当日先冻结数据，后续解释见调查笔记第 19 节。
+
+## 2026-10-21 — Recency ranking follow-up 数据
+
+- `N_eff≈2.x` 是主体分布而非 worst case：peak-selected nonlocal 的 p90/p99/max 为
+  `3.288 / 4.778 / 8.680`；这支持“通常尖锐”，不支持“所有 row 最多 2.x”。
+- 若取消 forced-local，在 FULL teacher block Peak 排名下，local 总体进入 top-2 的比例为
+  `95.566%`；Total 排名下为 `94.810%`。Peak-miss/Total-include 仅 `0.326%`，因此本 checkpoint
+  不支持“local 因更弥散而被 Peak 系统性漏掉”的假设。
+- 差异高度集中在 causal partial block 开头。offset 0 的 local Peak/Total top-2 rate 为
+  `66.475% / 57.262%`；offset 1 为 `89.256% / 86.500%`；offset 7 已为
+  `98.163% / 98.393%`；offset 15 为 `99.369% / 99.464%`。
+- Peak 在 offset 0 比 Total 更常保留 local，符合 Total 对 visible token 数更敏感；但 Peak
+  仍会在约三分之一 offset-0 rows 排除 local。forced-local 的当前数据理由更像防止 block
+  boundary 产生周期性 recency hole，而不是补偿一种普遍的 diffuse-local 形态。
+- `local outside Total top-2` 总体 `5.190%`，offset 0 为 `42.738%`。这只表示 mass-ranking
+  对照会把 slot 给其他 block，不等于 forced-local 造成相同比例的任务损失。
+- 统计仍是 FULL Main probability oracle，不是实际 Index Midx。产物位于历史审计目录：
+  `layer1_step50000_attention_recency_ranking.json` 与 `_by_group_row.csv`。
+
+## 2026-10-21 — Forced-local vs unforced Index-BlockMax counterfactual
+
+- 固定 layer1 step-50k 和完整 held-out scan；FULL、forced `{local,B1}`、unforced Index top-2
+  使用相同模型、输入、Main Q/K/V 与 Midx。没有训练或参数修改。
+- 实际 Index support 在 `5,215/167,232 = 3.118%` group rows 上因 local override 改变；映射到
+  `4,681/83,616 = 5.598%` tokens。affected token rate 随 block offset 从 0 的 `38.079%`
+  降至 1 的 `13.261%`、7 的 `2.411%`、15 的 `0.919%`，边界集中性明确。
+- 全部 sparse-active population 上，forced/unforced Coverage 为 `0.957631 / 0.961279`；
+  attention-output relative RMS 为 `0.150886 / 0.134915`；block-output relative RMS 为
+  `0.025006 / 0.022678`。三个内部读数均是 unforced 更接近 FULL。
+- affected tokens 统一使用“正数=forced 更好”：token-level Coverage advantage 均值
+  `-0.06517`、attention error advantage `-0.12883`、block error advantage `-0.02327`。
+  forced win rate依次为 `22.47% / 25.27% / 27.79%`。
+- Coverage→attention winner 在 `92.25%` affected tokens 上保持，attention→block 为
+  `88.12%`；主要解耦发生在 block→NLL，后者 winner flip rate 为 `44.82%`。
+- affected-token NLL advantage 均值/中位数为 `-0.05799 / -0.00114`；forced/unforced/tie
+  win share 为 `46.08% / 53.83% / 0.09%`。因此 NLL 比内部读数更接近五五开，但负向尾部使
+  均值仍偏向 unforced。
+- 全部 sparse-active token 的 FULL/forced/unforced NLL 为
+  `1.641291 / 1.656358 / 1.653112`；unforced 相对 forced 改善 `0.003246`，但两者均不如 FULL。
+  这是 frozen FULL-trained checkpoint 的离线干预，不证明 SPARSE 训练后的长期结论。
+- grouped/affected row 数据和 progression JSON/CSV/PNG 位于
+  `runs/c06_c_historical_paired_audit/`；不完整的首次 full-row CSV 已删除，避免误用。
+
+## 2026-10-22 — 调查收口与 legal fault gate 退役
+
+- Router 调查已按四个主体重排为一条证据链：Router 学习性、功能后果、selection 责任、support
+  策略。block morphology、recency ranking 和 forced/unforced 结果写入调查笔记第 19–21 节。
+- legal non-local fault 原本用于在自然 Router-Sparse 后果含糊时证明 task sensitivity。现在 paired
+  FULL/SPARSE 已给出 active NTP gap 与 correctness 变化，Router/Oracle 已给出自然 mismatch，
+  forced/unforced 又提供了保持 causal/预算的合法 support-policy 反事实。
+- 因而 fault 对“是否进入真实 FULL→SPARSE 切换”不再有额外判别力。它从 C06 必经 gate 降为
+  可选 severity stress probe；只有需要验证 fault 工具、校准更强 corruption，或真实切换结果与
+  离线证据矛盾时重开。
+- 这个决定不等价于“routing error 无害”，也不否定更深模型或其他 budget 下的 fault 价值。
+  当前结论严格限于：下一项有信息增益的工作是 C06-D 真实切换，而不是再造一个人为错误。
+- 数值精度结论需分两条保存：固定权重 FP32 Index replay 削弱了 BF16 导致 KL 平台的解释；
+  exact-zero margin、BF16 刻度和 argmax tie-breaking 则使 BF16 成为低-margin correctness 跳变的
+  强嫌疑机制。完整 FP32 logits 反事实尚未执行，因此不把它升级为全部翻转或平均 NTP gap 的
+  唯一根因。
+- Router block-score 的 `top_k` 边界是第三个问题：BF16 理论上可能把近似并列 score 放大成
+  support churn，但当前没有 block-score margin/churn 证据。它进入 C06-D 的监控设计，不能由
+  vocabulary argmax tie 的证据代替。
+
+## 2026-10-22 — C06-D 准备阶段初始审计
+
+- 当前 step-20k source checkpoint 来自 `full_only, warmup_steps=0`。普通 exact resume 会把
+  `main_mode_policy` 与 `warmup_steps` 视为训练合同并拒绝修改；`initialize_from` 又会重置
+  optimizer/trainer/data state，因此不能满足共同 Adam/RNG/data cursor 的分叉要求。
+- 合理边界不是关闭 resume 校验，而是生成一个新的、带 source SHA 和 intervention metadata 的
+  SPARSE fork checkpoint：完整保留模型、optimizer、scheduler、scaler、trainer 与 RNG/data
+  state，只把保存合同显式改成 `scheduled, warmup_steps=20000`。恢复后的第一个 global step
+  正好在 sparse 边界；FULL control 仍从原 checkpoint 做正常 `full_only` exact resume。
+- 第一轮保持冻结 selection Reference 的 forced-local 语义；不同时引入 unforced policy。
+- 现有训练日志已有实际 mode、LM loss、Routing-KL、梯度/LR 与低频 held-out eval，但尚未证明
+  已具备同权重 FULL replay、full-support/selected-support KL 分栏，以及固定 probe 的 block-score
+  boundary margin/support churn。下一步只审计这些真实 producer/consumer，再决定最小 plumbing。
+- Source checkpoint 已核实：SHA-256
+  `46c0cdc81a7456fb4bf5cd2d3a543f7aac9e4834b0f1dab5924df0f20c2140ce`，大小 3,202,391 bytes，
+  `global_step=20000`、`tokens_seen=81,920,000`、scheduler epoch 20,000，Main/Index Adam groups
+  的 LR 均为 `1e-3`；模型、optimizer、scheduler、scaler、trainer、global RNG 和 data-generator
+  state 全部存在。
+- 为避免把大量诊断侵入训练热路径，C06-D 使用“训练保持现有 engine + review checkpoint 离线
+  paired audit”的最小架构。正式分支每 100 step 保存/eval；审计脚本在固定 held-out stream 上
+  对同一 checkpoint 重放 FULL/SPARSE，分别报告 actual NTP、full-/selected-support KL，并在固定
+  probe 上计算 forced-local nonlocal slot 的 boundary margin 与相对 step-20k support churn。
+- boundary margin 的语义不是 vocabulary margin。当前 `top_k=2` 且 local 必选，因此比较 raw
+  `Midx` 中排除 local/future 后的第一与第二 nonlocal block score；只在 visible blocks > top_k
+  的 sparse-active group rows 聚合。
+- 第一轮不把离线 audit 自动嵌入每个 optimizer step，也不改 frozen selection/attention Reference。
+  这样训练唯一 treatment 仍是 Main mode，诊断由 checkpoint consumer 承担。
+- step-20k 单 batch readiness replay 已成功：FULL/SPARSE NTP 为 `1.394232 / 1.405372`，gap
+  `+0.011140`；full-/selected-support KL 为 `0.250307 / 0.237257`。这是 4,096-token smoke，
+  只验证读数与方向，不替代正式完整 held-out baseline。
+- 同一固定 probe 的 `6,144` 个 sparse-active group rows 中，BF16/FP32 support disagreement
+  为 `0.1465%`；BF16 boundary margin exact-zero rate `0.2279%`，FP32 为 0。BF16 数值边界真实
+  存在但在该 probe 上稀少；后续 churn 需要跨 checkpoint 观察，不能由零步 disagreement 代替。
+- 一步 CUDA exact-resume smoke 已分别进入 `msa_full` 与 `msa_sparse`，两边都到 step 20,001、
+  tokens 81,924,096、Main/Index LR `1e-3`，且消费一批后的 data-generator state exact equal。
+  smoke 使用临时目录并已自动清理，正式 run 目录仍未创建。
+- 第一启动阶段收缩为明确的 `+100`，而不是开放式 `steps=null`。A4000 上不并发两个分支，避免
+  资源争用污染 step time；FULL 与 SPARSE 从各自相同的 step-20k state 顺序运行到 20,100，
+  自动保存/eval 后共同 review，再决定是否准备 `+900`。这与 `+100/+1k/+5k` 人工 review 合同一致。
+
+## 2026-10-22 — C06-D Stage-100 paired endpoint evidence
+
+- FULL control 与 SPARSE branch 均从共同 step-20k 状态运行 100 个 optimizer steps，在
+  step 20,100 / `82,329,600` tokens 保存；终点 phase 分别为 `msa_full` / `msa_sparse`，
+  data-generator state 一致。两条正式 run 串行使用同一张 A4000，没有并发占卡。
+- 完整 paired audit 对每份 checkpoint 都在同一 28-batch / 111,488-token held-out stream 上
+  强制执行 FULL 与 SPARSE。FULL-trained checkpoint 的 full/sparse NTP 为
+  `1.645637 / 1.659541`，execution gap `+0.013903`；SPARSE-trained checkpoint 为
+  `1.640796 / 1.645459`，gap `+0.004663`。
+- 因此 SPARSE-trained 权重在相同 full execution 下相对 FULL control 改善 `0.004842`，在相同
+  sparse execution 下改善 `0.014082`；其 execution gap 缩小 `0.009240`，约 `66.46%`。
+  这是短程 endpoint 证据，不证明长期优势，也不自动授权 `+900`。
+- 固定 probe 上，相对共同 step-20k support 的 endpoint churn 为 FULL `3.2715%`、SPARSE
+  `4.1667%`。SPARSE 路径选择变化更多，但 BF16/FP32 support disagreement 反而更低：
+  `0.0488%` 对 FULL 的 `0.1790%`。所以 endpoint churn 不能等同于数值不稳定，更不能等同于
+  时间上的切换震荡；后者需要多个相邻 checkpoint 看 support 是否反复切回。
+- 两个 stage-100 config 都是 `steps=100`、`log_every=100`、`eval_every=100`。event 文件逐 tag
+  读回确认每支只有 step 20,100 一个 scalar 点；TensorBoard 没有丢数据，但这套 cadence 只能做
+  endpoint gate，不能回答震荡轨迹。若该问题优先，应另行冻结 5/10-step cadence 的短配对实验。
+- 结果产物：`runs/c06_d_review_stage100/full_checkpoint_audit.json` 与
+  `runs/c06_d_review_stage100/sparse_checkpoint_audit.json`。本轮没有启动 `+900`。
+
+## 2026-10-22 — 5-step support 轨迹设计
+
+- learner 选择从共同 step-20k 重新运行短配对，并每 5 step 采样；目标是观察 support identity
+  的时间序列，而不是把原 stage-100 endpoint 继续成 `+900`。
+- 现有 trainer 的 `log_every`、`checkpoint_every` 与 `eval_every` 独立。最小合同可设
+  `log_every=5`、`checkpoint_every=5`、`eval_every=100`：训练标量和可重放状态有 20 个时间点，
+  完整 held-out scan 仍只在终点执行，避免透明 sparse Reference 每 5 step 扫全量验证集。
+- 现有 endpoint audit 已包含 BF16/FP32 selection、相对 step-20k churn 和 boundary margin，但
+  只保留聚合率，没有跨 checkpoint 的逐 row support identity，因此不能计算 flip-back。
+  轨迹 consumer 必须在相同 fixed probe 上保存/比较每个 `[batch, query, Hkv]` row 的 support。
+- 当前 forced-local、`top_k=2` 下，每个 sparse-active row 的 support 是两个合法 block ID：local
+  block 与一个 Router 最高分 non-local block。由于 local 由 query position 固定，时间变化实际由
+  non-local slot 驱动；分析仍比较完整集合，以保持与一般 `top_k` 语义一致。
+- 首轮 20-point 重放已完成并显示两支都有离散切换，但 SPARSE 未放大该现象：到 step 20,100，
+  至少两次 transition 的 row 比例为 FULL `7.617%`、SPARSE `6.624%`，平均 transition 次数为
+  `0.330 / 0.285`。最后区间的 ABA rate 不能代表整段累计 population，因此 consumer 补充
+  “全程至少一次 ABA”的 unique-row 统计后再形成正式解释。
+- 正式累计读数基于相同 `6,144` 个 sparse-active fixed-probe rows、起点加 20 个 5-step 状态。
+  全程至少一次严格 `A→B→A` 的 unique-row 比例为 FULL `5.843%`（359 rows）、SPARSE
+  `4.688%`（288 rows）；ABA events/row 为 `0.1092 / 0.0755`。至少两次任意 transition 为
+  `7.617% / 6.624%`，平均 transition/row 为 `0.3298 / 0.2847`，最大为 `12 / 11`。
+- endpoint churn 则是 FULL `3.337%`、SPARSE `3.988%`：SPARSE 最终离 step-20k support 更远，
+  但沿途相邻变化和回切更少。这直接证明 endpoint drift 与 temporal oscillation 是不同对象；
+  当前证据不支持“sparse execution feedback 放大 support 震荡”。两支都存在少量边界 row 的
+  离散回切，因此也不能写成完全没有震荡。
+- 同 batch 的 20 个训练记录点上，SPARSE-FULL batch loss gap 全为正；前 5 点均值
+  `+0.01046`，后 5 点均值 `+0.00588`。step-20,100 实际模式 held-out loss 为 FULL
+  `1.644591`、SPARSE `1.645271`，差 `+0.000680`。短程表现与“有初始稀疏化代价、随后适应，
+  未持续失稳”一致；单 seed/BF16 非 bitwise 重跑边界仍保留。
+- 正式 artifact：`runs/c06_d_review_trajectory5/support_trajectory.json`、对应 CSV 和
+  `tensorboard/{full,sparse}`。v2 累计补充与首轮共有字段逐点 exact；首轮 artifact 以
+  `*_preliminary` 名称保留。TensorBoard 每个 support tag 均读回 20 points。
+
+## 2026-10-23 — C06 closure interpretation
+
+- C06 的退出判断不是“所有 loss/support/gradient 现象都被完全归因”，而是“是否观察到阻止继续
+  推进的单层切换病态”。病态预先限定为持续 loss 恶化、同权重 execution gap 扩大、SPARSE
+  放大 support 震荡、数值离散主导训练，或状态/恢复不可信；现有证据均未支持这些情况。
+- 训练曲线上的 `SPARSE loss - FULL loss` 混合了不同权重与不同 execution，不能直接证明同权重
+  sparse operator 靠近 FULL。真正支持适应的是 endpoint paired replay：在固定 SPARSE-trained
+  权重下 execution gap 为 `+0.004663`，比 FULL-control endpoint 的 `+0.013903` 小约 `66.46%`。
+- 当前模型中 layer1 才是切换层。相同输入/权重的一次 forward 在到达 layer1 之前不会改变
+  layer0 activation；但 layer1 改变 NTP objective 后，反传给 layer0 的梯度必然可能改变，后续
+  layer0 参数分叉属于联合适应的正常路径。没有异常证据时，不把“梯度不相等”本身定义为故障。
+- 当前总训练 objective 为 NTP 加 routing KL；但本轮所讨论的 FULL/SPARSE task gap 是 NTP。
+  C04 detach/ownership 使 routing KL 主要训练 Index；layer0 的直接切换冲击应从 NTP backward
+  观察。逐 token NLL、query block、target-logit/logsumexp decomposition 都有诊断价值，但没有
+  当前异常需要它们解释，因此不继续展开。
+- 其他深入入口及明确触发条件已经写入 `task_plan.md` 的“条件性重开入口”。它们是 diagnostic
+  toolbox，不是未完成工作，也不阻塞 C07。

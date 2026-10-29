@@ -36,7 +36,7 @@ from msa_lab.training.metrics import (
     StepTimer,
     TensorBoardMetricWriter,
 )
-from msa_lab.training.mode import main_mode_for_policy
+from msa_lab.training.mode import main_modes_for_policy
 from msa_lab.training.parameter_groups import split_main_index_parameters
 from msa_lab.training.state import TrainerState
 from msa_lab.utils.rng import seed_everything
@@ -82,22 +82,32 @@ def _gradient_norm(parameters: list[torch.nn.Parameter]) -> torch.Tensor | None:
     return squared_norm.sqrt()
 
 
-def _selected_msa_attention(model: TinyCausalLM) -> CausalMSAAttention | None:
-    layer_id = model.cfg.msa_layer_id
-    if layer_id is None:
-        return None
-    attention = model.blocks[layer_id].attn
-    if not isinstance(attention, CausalMSAAttention):
-        raise RuntimeError("msa_layer_id 没有对应 CausalMSAAttention")
-    return attention
+def _selected_msa_attentions(model: TinyCausalLM) -> dict[int, CausalMSAAttention]:
+    attentions: dict[int, CausalMSAAttention] = {}
+    for layer_id in model.cfg.resolved_msa_layer_ids():
+        attention = model.blocks[layer_id].attn
+        if not isinstance(attention, CausalMSAAttention):
+            raise RuntimeError("MSA layer id 没有对应 CausalMSAAttention")
+        attentions[layer_id] = attention
+    return attentions
 
 
-def _run_phase(has_msa: bool, main_mode: str, parameter_update_policy: str) -> str:
+def _run_phase(
+    has_msa: bool,
+    main_modes: tuple[str, ...],
+    parameter_update_policy: str,
+) -> str:
     if not has_msa:
         return "dense"
     if parameter_update_policy == "index_only":
-        return f"msa_{main_mode}_index_only"
-    return f"msa_{main_mode}"
+        suffix = main_modes[0] if len(main_modes) == 1 else "".join(
+            mode[0] for mode in main_modes
+        )
+        return f"msa_{suffix}_index_only"
+    suffix = main_modes[0] if len(main_modes) == 1 else "".join(
+        mode[0] for mode in main_modes
+    )
+    return f"msa_{suffix}"
 
 
 def train(
@@ -141,17 +151,15 @@ def train(
     if index_only:
         for parameter in main_parameters:
             parameter.requires_grad_(False)
-    msa_attention = _selected_msa_attention(model)
-    q_index_initial = (
-        msa_attention.q_idx_proj.weight.detach().clone()
-        if msa_attention is not None
-        else None
-    )
-    k_index_initial = (
-        msa_attention.k_idx_proj.weight.detach().clone()
-        if msa_attention is not None
-        else None
-    )
+    msa_attentions = _selected_msa_attentions(model)
+    q_index_initial = {
+        layer_id: attention.q_idx_proj.weight.detach().clone()
+        for layer_id, attention in msa_attentions.items()
+    }
+    k_index_initial = {
+        layer_id: attention.k_idx_proj.weight.detach().clone()
+        for layer_id, attention in msa_attentions.items()
+    }
     optimizer_groups: list[dict[str, object]] = []
     if not index_only:
         optimizer_groups.append(
@@ -219,9 +227,14 @@ def train(
         # fixed batch 始终取 seed 对应的第一批；保存的 generator 已越过首次采样。
         if train_cfg.fixed_train_batch:
             data_generator.manual_seed(train_cfg.seed + 1)
-        if msa_attention is not None:
-            q_index_initial = msa_attention.q_idx_proj.weight.detach().clone()
-            k_index_initial = msa_attention.k_idx_proj.weight.detach().clone()
+        q_index_initial = {
+            layer_id: attention.q_idx_proj.weight.detach().clone()
+            for layer_id, attention in msa_attentions.items()
+        }
+        k_index_initial = {
+            layer_id: attention.k_idx_proj.weight.detach().clone()
+            for layer_id, attention in msa_attentions.items()
+        }
 
     target_step = (
         None if train_cfg.steps is None else state.global_step + train_cfg.steps
@@ -234,14 +247,16 @@ def train(
     fixed_pool_labels: torch.Tensor | None = None
 
     while target_step is None or state.global_step < target_step:
-        main_mode = main_mode_for_policy(
+        main_modes = main_modes_for_policy(
             state.global_step,
             train_cfg.warmup_steps,
             train_cfg.main_mode_policy,
+            n_layers=config.model.n_layers,
+            fixed_modes=train_cfg.main_modes,
         )
         state.phase = _run_phase(
             bool(index_parameters),
-            main_mode,
+            main_modes,
             train_cfg.parameter_update_policy,
         )
         compute_routing_kl = bool(
@@ -311,7 +326,7 @@ def train(
                 output = model(
                     input_ids,
                     labels,
-                    main_mode=main_mode,
+                    main_modes=main_modes,
                     compute_routing_kl=compute_routing_kl,
                     compute_routing_diagnostics=collect_routing_diagnostics,
                 )
@@ -319,12 +334,17 @@ def train(
                     raise RuntimeError("training forward returned no loss")
                 lm_loss = output.loss
                 routing_kl = None
+                routing_kl_by_layer: dict[int, torch.Tensor] = {}
                 total_loss = lm_loss
                 if compute_routing_kl:
-                    routing_key = f"layer_{config.model.msa_layer_id}.routing_kl"
-                    routing_kl = output.aux.get(routing_key)
-                    if routing_kl is None:
-                        raise RuntimeError("MSA training forward returned no routing KL")
+                    for layer_id in msa_attentions:
+                        routing_key = f"layer_{layer_id}.routing_kl"
+                        layer_routing_kl = output.aux.get(routing_key)
+                        if layer_routing_kl is None:
+                            raise RuntimeError("MSA training forward returned no routing KL")
+                        routing_kl_by_layer[layer_id] = layer_routing_kl
+                    # 固定层数下 mean 与 sum 只相差 lambda 缩放；mean 保持跨层数的量纲。
+                    routing_kl = torch.stack(tuple(routing_kl_by_layer.values())).mean()
                     weighted_routing_kl = train_cfg.routing_kl_weight * routing_kl
                     total_loss = (
                         weighted_routing_kl
@@ -337,16 +357,14 @@ def train(
             if scaler.is_enabled():
                 scaler.scale(total_loss).backward()
                 scaler.unscale_(optimizer)
-                q_index_grad_norm = (
-                    _gradient_norm(list(msa_attention.q_idx_proj.parameters()))
-                    if msa_attention is not None
-                    else None
-                )
-                k_index_grad_norm = (
-                    _gradient_norm(list(msa_attention.k_idx_proj.parameters()))
-                    if msa_attention is not None
-                    else None
-                )
+                q_index_grad_norms = {
+                    layer_id: _gradient_norm(list(attention.q_idx_proj.parameters()))
+                    for layer_id, attention in msa_attentions.items()
+                }
+                k_index_grad_norms = {
+                    layer_id: _gradient_norm(list(attention.k_idx_proj.parameters()))
+                    for layer_id, attention in msa_attentions.items()
+                }
                 main_grad_norm = (
                     torch.zeros((), device=device)
                     if index_only
@@ -363,16 +381,14 @@ def train(
                 scaler.update()
             else:
                 total_loss.backward()
-                q_index_grad_norm = (
-                    _gradient_norm(list(msa_attention.q_idx_proj.parameters()))
-                    if msa_attention is not None
-                    else None
-                )
-                k_index_grad_norm = (
-                    _gradient_norm(list(msa_attention.k_idx_proj.parameters()))
-                    if msa_attention is not None
-                    else None
-                )
+                q_index_grad_norms = {
+                    layer_id: _gradient_norm(list(attention.q_idx_proj.parameters()))
+                    for layer_id, attention in msa_attentions.items()
+                }
+                k_index_grad_norms = {
+                    layer_id: _gradient_norm(list(attention.k_idx_proj.parameters()))
+                    for layer_id, attention in msa_attentions.items()
+                }
                 main_grad_norm = (
                     torch.zeros((), device=device)
                     if index_only
@@ -400,11 +416,13 @@ def train(
             "main_grad_norm": float(main_grad_norm.detach().cpu()),
             "main_grad_clip": train_cfg.grad_clip,
             "total_loss": float(total_loss.detach().cpu()),
-            "main_mode_is_sparse": float(main_mode == "sparse"),
+            "main_mode_is_sparse": float(all(mode == "sparse" for mode in main_modes)),
             "parameter_update_policy_is_index_only": float(index_only),
             "training_batch_is_fixed": float(train_cfg.fixed_train_batch),
             "main_effective_learning_rate": 0.0 if index_only else train_cfg.learning_rate,
         }
+        for layer_id, mode in enumerate(main_modes):
+            extras[f"layer_{layer_id}_main_mode_is_sparse"] = float(mode == "sparse")
         if train_cfg.fixed_train_pool_size is not None:
             assert fixed_pool_group_index is not None
             extras["fixed_train_pool_size"] = float(train_cfg.fixed_train_pool_size)
@@ -413,6 +431,8 @@ def train(
             extras["initialized_from_step"] = float(initialized_from_step)
         if routing_kl is not None:
             extras["routing_kl"] = float(routing_kl.detach().cpu())
+            for layer_id, value in routing_kl_by_layer.items():
+                extras[f"layer_{layer_id}_routing_kl"] = float(value.detach().cpu())
         if index_grad_norm is not None:
             extras["index_grad_norm"] = float(index_grad_norm.detach().cpu())
             extras["index_grad_clip"] = (
@@ -422,47 +442,67 @@ def train(
             )
             extras["index_learning_rate"] = index_learning_rate
             extras["index_lr_multiplier"] = train_cfg.index_lr_multiplier
-        if q_index_grad_norm is not None:
-            extras["q_index_grad_norm"] = float(q_index_grad_norm.detach().cpu())
-        if k_index_grad_norm is not None:
-            extras["k_index_grad_norm"] = float(k_index_grad_norm.detach().cpu())
-        if msa_attention is not None:
-            assert q_index_initial is not None and k_index_initial is not None
+        for layer_id, value in q_index_grad_norms.items():
+            if value is not None:
+                extras[f"layer_{layer_id}_q_index_grad_norm"] = float(value.detach().cpu())
+        for layer_id, value in k_index_grad_norms.items():
+            if value is not None:
+                extras[f"layer_{layer_id}_k_index_grad_norm"] = float(value.detach().cpu())
+        if len(msa_attentions) == 1:
+            only_layer = next(iter(msa_attentions))
+            if q_index_grad_norms[only_layer] is not None:
+                extras["q_index_grad_norm"] = extras[f"layer_{only_layer}_q_index_grad_norm"]
+            if k_index_grad_norms[only_layer] is not None:
+                extras["k_index_grad_norm"] = extras[f"layer_{only_layer}_k_index_grad_norm"]
+        for layer_id, attention in msa_attentions.items():
             q_index_delta = torch.linalg.vector_norm(
-                msa_attention.q_idx_proj.weight.detach().float()
-                - q_index_initial.float()
+                attention.q_idx_proj.weight.detach().float()
+                - q_index_initial[layer_id].float()
             )
             k_index_delta = torch.linalg.vector_norm(
-                msa_attention.k_idx_proj.weight.detach().float()
-                - k_index_initial.float()
+                attention.k_idx_proj.weight.detach().float()
+                - k_index_initial[layer_id].float()
             )
-            extras["q_index_parameter_delta"] = float(q_index_delta.cpu())
-            extras["k_index_parameter_delta"] = float(k_index_delta.cpu())
+            extras[f"layer_{layer_id}_q_index_parameter_delta"] = float(q_index_delta.cpu())
+            extras[f"layer_{layer_id}_k_index_parameter_delta"] = float(k_index_delta.cpu())
+        if len(msa_attentions) == 1:
+            only_layer = next(iter(msa_attentions))
+            extras["q_index_parameter_delta"] = extras[f"layer_{only_layer}_q_index_parameter_delta"]
+            extras["k_index_parameter_delta"] = extras[f"layer_{only_layer}_k_index_parameter_delta"]
         if collect_routing_diagnostics:
-            assert config.model.msa_layer_id is not None
-            for name in ROUTING_DISTRIBUTION_METRICS:
-                value = output.aux[f"layer_{config.model.msa_layer_id}.{name}"]
-                extras[name] = float(value.detach().cpu())
+            for layer_id in msa_attentions:
+                for name in ROUTING_DISTRIBUTION_METRICS:
+                    value = output.aux[f"layer_{layer_id}.{name}"]
+                    extras[f"layer_{layer_id}_{name}"] = float(value.detach().cpu())
+            if len(msa_attentions) == 1:
+                only_layer = next(iter(msa_attentions))
+                for name in ROUTING_DISTRIBUTION_METRICS:
+                    extras[name] = extras[f"layer_{only_layer}_{name}"]
         if train_cfg.eval_every and state.global_step % train_cfg.eval_every == 0:
-            eval_main_mode = main_mode_for_policy(
+            eval_main_modes = main_modes_for_policy(
                 state.global_step,
                 train_cfg.warmup_steps,
                 train_cfg.main_mode_policy,
+                n_layers=config.model.n_layers,
+                fixed_modes=train_cfg.main_modes,
             )
             if fixed_pool_input_ids is not None:
                 assert fixed_pool_labels is not None
-                assert config.model.msa_layer_id is not None
                 with torch.no_grad(), _autocast_context(device, train_cfg.dtype):
                     fixed_pool_output = model(
                         fixed_pool_input_ids,
                         fixed_pool_labels,
-                        main_mode=eval_main_mode,
+                        main_modes=eval_main_modes,
                         compute_routing_kl=True,
                     )
-                fixed_pool_key = f"layer_{config.model.msa_layer_id}.routing_kl"
-                extras["fixed_train_pool_routing_kl"] = float(
-                    fixed_pool_output.aux[fixed_pool_key].detach().cpu()
-                )
+                fixed_pool_values = []
+                for layer_id in msa_attentions:
+                    value = float(
+                        fixed_pool_output.aux[f"layer_{layer_id}.routing_kl"].detach().cpu()
+                    )
+                    extras[f"fixed_train_pool_layer_{layer_id}_routing_kl"] = value
+                    fixed_pool_values.append(value)
+                extras["fixed_train_pool_routing_kl"] = sum(fixed_pool_values) / len(fixed_pool_values)
             if valid_token_ids is None:
                 extras.update(
                     evaluate_increment_task(
@@ -471,7 +511,8 @@ def train(
                         batches=train_cfg.eval_batches,
                         generator=eval_generator,
                         device=device,
-                        main_mode=eval_main_mode,
+                        main_mode=None,
+                        main_modes=eval_main_modes,
                         compute_routing_kl=compute_routing_kl,
                         compute_routing_diagnostics=compute_routing_kl,
                     )
@@ -484,7 +525,8 @@ def train(
                         batch_size=train_cfg.batch_size,
                         seq_len=train_cfg.seq_len,
                         device=device,
-                        main_mode=eval_main_mode,
+                        main_mode=None,
+                        main_modes=eval_main_modes,
                         compute_routing_kl=compute_routing_kl,
                         compute_routing_diagnostics=compute_routing_kl,
                     )

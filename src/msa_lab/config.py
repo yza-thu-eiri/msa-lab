@@ -19,9 +19,19 @@ class ModelConfig:
     attention_backend: str = "dense_sdpa"
     # C06-B: ``None`` 保持原有纯 Dense 模型；非空值指定唯一的 MSA block。
     msa_layer_id: int | None = None
+    # C07: 新配置可显式指定多个 MSA blocks。旧 ``msa_layer_id`` 继续只读兼容，
+    # 两个字段不能同时成为结构 authority。
+    msa_layer_ids: tuple[int, ...] | None = None
     msa_index_dim: int = 16
     msa_block_size: int = 16
     msa_top_k: int = 2
+
+    def resolved_msa_layer_ids(self) -> tuple[int, ...]:
+        if self.msa_layer_ids is not None:
+            return tuple(self.msa_layer_ids)
+        if self.msa_layer_id is not None:
+            return (self.msa_layer_id,)
+        return ()
 
     def validate(self) -> None:
         if self.vocab_size < 8:
@@ -38,9 +48,15 @@ class ModelConfig:
             raise ValueError("dropout must be in [0, 1)")
         if not self.attention_backend:
             raise ValueError("attention_backend must be non-empty")
-        if self.msa_layer_id is not None:
-            if not 0 <= self.msa_layer_id < self.n_layers:
-                raise ValueError("msa_layer_id must identify an existing layer")
+        if self.msa_layer_id is not None and self.msa_layer_ids is not None:
+            raise ValueError("msa_layer_id and msa_layer_ids cannot both be set")
+        msa_layer_ids = self.resolved_msa_layer_ids()
+        if len(set(msa_layer_ids)) != len(msa_layer_ids):
+            raise ValueError("msa_layer_ids must not contain duplicates")
+        for layer_id in msa_layer_ids:
+            if not 0 <= layer_id < self.n_layers:
+                raise ValueError("msa_layer_id/msa_layer_ids must identify existing layers")
+        if msa_layer_ids:
             if self.msa_index_dim < 1:
                 raise ValueError("msa_index_dim must be positive")
             if self.msa_block_size < 1:
@@ -57,8 +73,9 @@ class TrainConfig:
     batch_size: int = 4
     seq_len: int = 32
     steps: int | None = 20
-    # scheduled 保留 C05 global_step/warmup 边界；full_only 用于 C06-B2 长跑。
+    # scheduled/full_only 保留单一 mode 合同；fixed_per_layer 用于 C07 分段实验。
     main_mode_policy: str = "scheduled"
+    main_modes: tuple[str, ...] | None = None
     warmup_steps: int = 0
     learning_rate: float = 3e-4
     # Index 的有效学习率 = learning_rate * index_lr_multiplier。
@@ -91,12 +108,22 @@ class TrainConfig:
             raise ValueError("seq_len exceeds model.max_seq_len")
         if self.batch_size < 1 or (self.steps is not None and self.steps < 1):
             raise ValueError("batch_size must be positive and steps must be positive or null")
-        if self.main_mode_policy not in {"scheduled", "full_only"}:
-            raise ValueError("main_mode_policy must be scheduled or full_only")
-        if self.main_mode_policy == "full_only" and model.msa_layer_id is None:
+        has_msa = bool(model.resolved_msa_layer_ids())
+        if self.main_mode_policy not in {"scheduled", "full_only", "fixed_per_layer"}:
+            raise ValueError(
+                "main_mode_policy must be scheduled, full_only, or fixed_per_layer"
+            )
+        if self.main_mode_policy in {"full_only", "fixed_per_layer"} and not has_msa:
             raise ValueError("full_only main_mode_policy requires an MSA layer")
-        if self.main_mode_policy == "full_only" and self.warmup_steps != 0:
-            raise ValueError("full_only main_mode_policy requires warmup_steps=0")
+        if self.main_mode_policy in {"full_only", "fixed_per_layer"} and self.warmup_steps != 0:
+            raise ValueError(f"{self.main_mode_policy} main_mode_policy requires warmup_steps=0")
+        if self.main_mode_policy == "fixed_per_layer":
+            if self.main_modes is None or len(self.main_modes) != model.n_layers:
+                raise ValueError("fixed_per_layer requires one main_modes entry per layer")
+            if any(mode not in {"full", "sparse"} for mode in self.main_modes):
+                raise ValueError("main_modes may only contain full or sparse")
+        elif self.main_modes is not None:
+            raise ValueError("main_modes requires fixed_per_layer main_mode_policy")
         if self.warmup_steps < 0:
             raise ValueError("warmup_steps must be non-negative")
         if self.dtype not in {"float32", "float16", "bfloat16"}:
@@ -108,7 +135,7 @@ class TrainConfig:
         if self.parameter_update_policy not in {"joint", "index_only"}:
             raise ValueError("parameter_update_policy must be joint or index_only")
         if self.parameter_update_policy == "index_only":
-            if model.msa_layer_id is None:
+            if not has_msa:
                 raise ValueError("index_only parameter_update_policy requires an MSA layer")
             if self.main_mode_policy != "full_only":
                 raise ValueError("index_only parameter_update_policy requires full_only Main")
@@ -129,7 +156,7 @@ class TrainConfig:
             raise ValueError("initialize_from and resume_from are mutually exclusive")
         if self.routing_kl_weight < 0:
             raise ValueError("routing_kl_weight must be non-negative")
-        if model.msa_layer_id is None and self.routing_kl_weight != 0:
+        if not has_msa and self.routing_kl_weight != 0:
             raise ValueError("routing_kl_weight requires an MSA layer")
         if self.grad_clip <= 0:
             raise ValueError("grad_clip must be positive")
@@ -157,7 +184,12 @@ class ExperimentConfig:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ExperimentConfig":
+        model_data = dict(data.get("model", {}))
+        if model_data.get("msa_layer_ids") is not None:
+            model_data["msa_layer_ids"] = tuple(model_data["msa_layer_ids"])
         train_data = dict(data.get("train", {}))
+        if train_data.get("main_modes") is not None:
+            train_data["main_modes"] = tuple(train_data["main_modes"])
         # 旧 checkpoint/config 使用绝对 index_learning_rate；读取时迁移为乘数，
         # 新写出的配置只保留相对 Main LR 的直接语义。
         legacy_index_lr = train_data.pop("index_learning_rate", ...)
@@ -171,7 +203,7 @@ class ExperimentConfig:
                 1.0 if legacy_index_lr is None else legacy_index_lr / base_lr
             )
         cfg = cls(
-            model=ModelConfig(**data.get("model", {})),
+            model=ModelConfig(**model_data),
             train=TrainConfig(**train_data),
         )
         cfg.validate()
@@ -204,6 +236,7 @@ def assert_resume_compatible(current: ExperimentConfig, saved: dict[str, Any]) -
         "batch_size",
         "seq_len",
         "main_mode_policy",
+        "main_modes",
         "warmup_steps",
         "learning_rate",
         "index_lr_multiplier",

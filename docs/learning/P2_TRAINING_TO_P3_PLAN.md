@@ -1,6 +1,7 @@
 # P2 训练研究到 P3 执行验证：修订课程安排
 
-修订日期：2026-10-20，learner 已确认渐进扩展路线。本文维护 C06 后续、最小 C07 与 P3 的交接合同；当前进度仍以
+修订日期：2026-10-29。2026-10-20 learner 已确认渐进扩展路线；2026-10-29 Gate P2 review
+通过。本文维护 C06/C07 closure、模型回访 R 与 P3 的交接合同；当前进度仍以
 `docs/course_context/CURRENT_STATE.md` 为准。课程规划不等于训练已启动。
 跨阶段课程见 [AI Infra 课程](AI_INFRA_CURRICULUM.md)。四层与完整 no-warmup 从 P2
 硬门槛迁入正式模型回访窗口 R，不取消研究，也不允许无声延期。
@@ -18,7 +19,7 @@ P2 因而需要覆盖单层切换、两层交互和短续训。P3 复用这些�
 
 | 章节 | 核心问题 | 最小完成证据 |
 |---|---|---|
-| C06：单层训练与诊断 | Router 学习和单层切换造成什么功能后果？ | 已有诊断、合法 fault、真实切换与续训 |
+| C06：单层训练与诊断 | Router 学习和单层切换造成什么功能后果？ | 已有诊断与 support 反事实、真实切换与续训 |
 | 新 C07：最小多层稀疏交互 | 前层扰动如何改变后层选择，联合路径是否可信？ | 两层四组合、后层输入效应、SS 短续训与状态检查 |
 | P3：GPU 执行与数值行为 | 更快的执行是否保留上述语义和任务行为？ | kernel parity、成本测量、冻结模型 replay、短训练回归 |
 | 模型回访 R | 四层传播与训练策略表现怎样？ | P3-C06 后测成本；可承受即执行，否则 P4-C02 后执行 |
@@ -26,12 +27,33 @@ P2 因而需要覆盖单层切换、两层交互和短续训。P3 复用这些�
 新 C07 使用原先已退役的编号，但主题是多层交互；不是恢复旧的 Dense→MSA CPT 章。
 真正的预训练模型迁移、更多语料和长上下文研究仍为可选专题。
 
-## C06 收口：敏感性与单层切换
+## 2026-10-29 Gate P2 verdict
 
-1. 在现有 layer1 checkpoint 上先做合法 non-local fault。保留 local、causal 与总预算，
-   预先固定随机种子，记录 support 实际变化比例，比较 Coverage 和 paired NTP。
-   若信号接近重复评估波动，再补少量固定种子；无明显影响也是有效结果，不能宣称任务无条件
-   不依赖 routing。必要时只增加一个小型已知依赖的机制探针，或把结论限定为短文本。
+Phase 2 **PASS**。C01–C07 已覆盖 Index/Selection/Main、Routing-KL gradient ownership、
+mode/exact resume、单层功能后果与真实切换、两层 FF/SF/FS/SS 和 population interaction。
+完整回归 `77 passed`。
+
+C07 最终 population audit 为7个冻结 checkpoints×4个 held-out batches；layer1 support
+changed-row rate 的 checkpoint 均值为0.228%–0.488%，centered-logit interaction/FF RMS 为
+1.068%–1.454%。同步 SS 权重在 step20,100/20,200 的同权重 SS-vs-FF accuracy gap 为
++0.065/-0.065 percentage point。它支持“两层无广泛 support 级联、同步为默认”，不支持
+“任意深度均安全”。
+
+训练动态的证据边界同时冻结：C07 有每5步 train trajectory、少数完整 held-out endpoint 与
+多 checkpoint held-out population 横截面，但没有同 cadence held-out recovery curve。未来回访 R
+必须从设计起点对齐固定 train/held-out probe，不用事后重放继续阻塞 P2。
+
+正式 artifact/source/reproducibility 交接见
+[Gate P2 handoff](../course_context/courses/phase2/GATE_P2/HANDOFF.md)。
+
+## C06 收口：已有敏感性证据与单层切换
+
+> 2026-10-23：以下收口已完成。learner 以“是否存在阻塞性病态切换”为结束问题；`+100` paired
+> endpoint 与 5-step trajectory 支持继续推进，未启动 `+900`。更细分解按触发条件保存在 C06 plan。
+
+1. 敏感性前置证据已经满足：paired FULL/SPARSE 给出真实 NTP/top-1 后果，Router/Oracle 给出
+   自然 selection mismatch，forced/unforced 给出合法 support-policy 反事实。legal non-local
+   fault 不再是 gate，只在需要校准更强破坏、验证工具或解释冲突结果时作为 stress probe 重开。
 2. 从 layer1 step-20k 保存状态分出 FULL 与 SPARSE 短续训。保留共同模型、Adam、RNG、
    数据游标和 LR；policy 改变作为显式干预记录，不放宽正常 exact-resume 校验。
    历史 FULL 轨迹作参照，新短 FULL 对照用于判断细小差异。
@@ -119,7 +141,7 @@ P3-C06 后先测实际 step 时间、峰值显存和评估耗时，冻结可接�
 
 ## P2 的关闭证据
 
-- C06 单层诊断、敏感性和真实切换闭环；
+- C06 单层诊断、自然敏感性/support 反事实和真实切换闭环；
 - 多层 mode/gradient/KL aggregation 正确，两层四组合与后层输入效应可解释；
 - 两层 SS 短续训的梯度、mode、聚合与恢复检查；
 - 四层/no-warmup 已登记为正式回访，不作为 P2 通过证据；

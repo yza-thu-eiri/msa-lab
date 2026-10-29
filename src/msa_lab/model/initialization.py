@@ -15,18 +15,19 @@ def build_model_from_dense_anchor(cfg: ModelConfig, *, seed: int) -> TinyCausalL
     """构造可与同 seed Dense 母本逐参数比较的 TinyLM。"""
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(seed)
-        if cfg.msa_layer_id is None:
+        msa_layer_ids = cfg.resolved_msa_layer_ids()
+        if not msa_layer_ids:
             return TinyCausalLM(cfg)
 
-        dense_cfg = replace(cfg, msa_layer_id=None)
+        dense_cfg = replace(cfg, msa_layer_id=None, msa_layer_ids=None)
         dense_anchor = TinyCausalLM(dense_cfg)
         model = TinyCausalLM(cfg)
 
         incompatible = model.load_state_dict(dense_anchor.state_dict(), strict=False)
-        prefix = f"blocks.{cfg.msa_layer_id}.attn"
         expected_missing = {
-            f"{prefix}.q_idx_proj.weight",
-            f"{prefix}.k_idx_proj.weight",
+            f"blocks.{layer_id}.attn.{name}_idx_proj.weight"
+            for layer_id in msa_layer_ids
+            for name in ("q", "k")
         }
         if set(incompatible.missing_keys) != expected_missing:
             raise RuntimeError(
@@ -39,20 +40,23 @@ def build_model_from_dense_anchor(cfg: ModelConfig, *, seed: int) -> TinyCausalL
                 f"{incompatible.unexpected_keys}"
             )
 
-        attention = model.blocks[cfg.msa_layer_id].attn
-        if not isinstance(attention, CausalMSAAttention):
-            raise RuntimeError("msa_layer_id 没有构造出 CausalMSAAttention")
+        for layer_id in msa_layer_ids:
+            attention = model.blocks[layer_id].attn
+            if not isinstance(attention, CausalMSAAttention):
+                raise RuntimeError("MSA layer id 没有构造出 CausalMSAAttention")
 
-        index_generator = torch.Generator(device="cpu")
-        index_generator.manual_seed(seed + 2)
-        nn.init.kaiming_uniform_(
-            attention.q_idx_proj.weight,
-            a=math.sqrt(5),
-            generator=index_generator,
-        )
-        nn.init.kaiming_uniform_(
-            attention.k_idx_proj.weight,
-            a=math.sqrt(5),
-            generator=index_generator,
-        )
+            # 每层重建相同 seed 的 generator，保留 C06“候选替换层具有相同
+            # Index 初始化”的公平合同；多层模型随后可由 checkpoint 覆盖既有 Index。
+            index_generator = torch.Generator(device="cpu")
+            index_generator.manual_seed(seed + 2)
+            nn.init.kaiming_uniform_(
+                attention.q_idx_proj.weight,
+                a=math.sqrt(5),
+                generator=index_generator,
+            )
+            nn.init.kaiming_uniform_(
+                attention.k_idx_proj.weight,
+                a=math.sqrt(5),
+                generator=index_generator,
+            )
         return model

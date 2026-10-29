@@ -7,12 +7,12 @@ learning_branch: learn/phase2
 hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P2
-active_chapter: P2-C06
-active_task: docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md
-active_planning: docs/course_context/courses/phase2/C06/task_plan.md
-current_checkpoint: single-layer attribution closed; legal fault and actual sparse switch pending
-status: p2_c06_active
-prepared_next_chapter: none
+active_chapter: GATE-P2
+active_task: docs/course_context/courses/phase2/GATE_P2/HANDOFF.md
+active_planning: none
+current_checkpoint: Gate P2 passed; Phase 2 evidence and P3 handoff frozen
+status: p2_complete_awaiting_p3_activation
+prepared_next_chapter: P3-C01 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
@@ -24,8 +24,11 @@ p2_c06_b1: complete_and_frozen
 p2_c06_b2: characterization_complete_b2_5_evidence_frozen
 p2_c06_b2_5: complete_and_frozen
 p2_c06_c: analysis_closed_evidence_preserved
-p2_c06_d: pending_design_and_execution
-p2_c06_e1: pending_design_and_execution
+p2_c06_d: complete_and_reviewed
+p2_c06_e1: optional_stress_probe_not_gate
+p2_c06: complete_evidence_preserved
+p2_c07: complete_and_evidence_preserved
+p2_gate: complete_and_reviewed
 forward_half: closed
 flashattention_algorithm_bridge: complete_initial
 ```
@@ -39,10 +42,10 @@ flashattention_algorithm_bridge: complete_initial
 
 ```text
 P2 C01–C05 已完成
-→ C06 单层诊断已收口，待合法 fault 与真实切换
-→ C07 最小两层交互（规划中，未激活）
-→ Gate P2
-→ P3 GPU/kernel/IR/hybrid autograd
+→ C06 单层诊断与真实切换已完成；深入入口按条件重开
+→ C07 最小两层交互已完成
+→ Gate P2 已通过（当前交接点）
+→ P3 GPU/kernel/IR/hybrid autograd（P3-C01 待显式激活）
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
 ```
@@ -66,6 +69,8 @@ P3/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登
 | C06-A/B1 | 固定语料与划分、Dense baseline、共同 Main anchor、可选单层替换和 optimizer ownership |
 | B2/B2.5 | FULL-only 训练及 frozen-Main、LR、seed、FP32 replay、fixed batch、rotating microbatch 调查收束 |
 | C06-C | layer0/1 历史 paired audit、单层逐节点传播、token/cohort、BF16 margin 和 mass-Oracle |
+| support policy | block morphology、recency ranking、forced/unforced 反事实已完成；boundary 效应真实，当前离线均值偏向 unforced |
+| C07 | 两层四状态、真实切换、schedule 与 population interaction 已完成；同步为当前默认，无 support 级联证据 |
 
 重要读数与解释：
 
@@ -73,37 +78,51 @@ P3/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登
   formal 1× 为 0.2047993。未证明唯一根因是 didx=16，也不以 KL 趋零为进入下一阶段的门槛。
 - layer1-50k 已审计 83,616 个 sparse-active prediction positions 与 58 个方向冲突翻转。
   扰动传至 logits，但幅度和 NLL 后果弱耦合；不能解释成“差异消失”。
+- BF16 对 KL 平台的嫌疑已被固定权重 FP32 Index replay 明显削弱；但对低-margin top-1 离散
+  跳变仍是强嫌疑机制。完整 FP32 logits 反事实尚未完成，不能写成唯一根因。
 - Router/Oracle mean Coverage 为 0.957631 / 0.962351；non-local block 一致率 94.449%。
   58 个 odd flips 中 16 个 support mismatch 已重放；mass-Oracle 不是 NTP-loss 上界。
+- C07 population audit 覆盖7 checkpoints×4 held-out batches；layer1 support changed-row rate
+  0.228%–0.488%，logit interaction/FF RMS 1.068%–1.454%，同步 SS 的同权重 accuracy gap 近零。
 - 核心证据主要来自两层模型末层干预，不能代表多层反馈或长上下文能力。
 
 证据正文：[Router 调查笔记](../learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md)。
 C06-C 数据：`runs/c06_c_historical_paired_audit/`。
 运行日志与 checkpoint 属于本地实验产物，不因代码上库就视为已远程备份。
 C06 真实文本训练、路由诊断、配置、分析脚本与 71-test 回归基线已保存于
-commit `be81a97`；这是可运行状态冻结，不表示 C06 已关闭，也不代表本地 runs/checkpoint
-已进入 Git。课程和动态状态冻结于 `4e4858e`；两个提交均已推送到
+commit `be81a97`；该提交本身早于 C06 closure，当前关闭结论由后续本地文档与实验产物记录，
+且本地 runs/checkpoint 未进入 Git。课程和旧动态状态冻结于 `4e4858e`；两个提交均已推送到
 `origin/learn/phase2`。
 
-## 下一步：先设计，再采集，再共同分析
+## 下一步：显式激活 P3-C01
 
-1. 合法 non-local fault：同 checkpoint、同 held-out；保持 local/causal/预算，
-   记录 support 改变比例、Coverage 和 paired NTP。先冻结故障与判据。
-2. C06-D：从 layer1 step-20k 保存状态设计 FULL/SPARSE 分叉；policy 改变作为显式干预，
-   保留共同 Adam/RNG/data cursor，不关闭正常 exact-resume 检查。
-3. 启动前确认 TensorBoard、同权重 FULL 低频诊断、独立 FULL control 与观察窗口。
-   +100/+1k/+5k 是 review 节点，不是自动延长或自动关闭依据。
-4. 实际切换证据与 Oracle 小型 correctness 核对后，由 learner 确认关闭 C06；
-   然后才激活 C07。
+Gate P2 review 已通过：完整回归 `77 passed`，C01–C07 的 semantic、gradient/state、单层功能与
+两层 interaction evidence 均有 owner。稳定交接入口为
+[Gate P2 handoff](courses/phase2/GATE_P2/HANDOFF.md)。
 
-本轮仅文档维护，不授权自动开训练、做 fault 或重开容量/参数化研究。
+P3-C01 只在 learner 确认后激活。其第一个问题是“为什么算法少算，当前 Reference 却不一定更快？”：
+建立 SM/warp、register/shared/global memory、launch、带宽与 profiler 的最小硬件心智模型，测量现有
+Reference 的真实执行边界。它不重开 Router 拟合，不先写完整 sparse kernel，也不把 Python wall time
+当成算法性能结论。
 
-## 运行观察（2026-10-20 文档上库时快照）
+进入 P3 前保留两项交接风险：当前 Git base 为 `a72ef443a58913d79fcf6a7c934719f97368c786`，
+P2/C07 工作树仍未提交；runs/checkpoints 仍是本地产物，未验证远程备份。未获授权前不 commit/push。
 
-进程检查未匹配到 `msa_lab.training` 或 audit 脚本进程；观察到两个 TensorBoard 服务进程：
+Legal non-local fault 不再阻塞 C06：paired task gap、自然 Router/Oracle mismatch 与
+forced/unforced 合法反事实已回答当前敏感性问题。它只在未来需要校准更强 corruption severity
+或真实切换结果与离线证据矛盾时重开。
 
-- 6007：layer0/layer1 历史训练。
-- 6008：paired audit、propagation、token effects。
+Stage-100 endpoint audit 与重新从 step-20k 出发的 5-step trajectory 均已完成；C06 未启动
+`+900` 并已关闭。逐 token loss、非切换层梯度、BF16 全反事实、fault、容量/参数化研究已在
+C06 plan 中按重开条件登记，不是 C07 默认 backlog。
+
+## 运行观察（2026-10-29 Gate review 快照）
+
+进程检查未匹配到 `msa_lab.training`、C07 audit 或 queue 脚本；观察到三个 TensorBoard 服务：
+
+- 6007：C06 layer0/layer1 历史训练。
+- 6008：C06 paired audit、propagation、token effects。
+- 6009：C07 FF/FS/SF/SS 与 sequential/control-tail trajectories。
 
 这是进程快照，不是持续监控或 HTTP 可达性保证；使用前重新检查。
 历史 0.1× decay run 无 final checkpoint，最后定期保存 step 290,000，
@@ -125,6 +144,7 @@ C01–C05 已完成语义不因新路线重开。FA bridge 已完成算法初步
 
 正常读取：`AGENTS.md` → 本文件 → `docs/learning/COACHING_PROTOCOL.md` →
 active task → 必要消费者；复杂工作再读取 active planning 三文件。
-交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`。
+历史单层交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`；Phase 2 总交接入口为
+`docs/course_context/courses/phase2/GATE_P2/HANDOFF.md`。C06/C07 planning workspaces 已冻结。
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
 只有真实 evidence 与 learner 确认后才关闭/激活章节。

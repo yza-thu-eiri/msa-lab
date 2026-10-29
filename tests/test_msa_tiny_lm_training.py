@@ -72,6 +72,41 @@ def test_dense_anchor_is_shared_and_index_initialization_matches_across_layers()
     torch.testing.assert_close(msa_l1_logits, dense_logits)
 
 
+def test_two_msa_layers_share_dense_anchor_and_accept_per_layer_modes() -> None:
+    dense_cfg = _base_model_config()
+    dual_cfg = replace(
+        dense_cfg,
+        msa_layer_ids=(0, 1),
+        msa_index_dim=3,
+        msa_block_size=2,
+        msa_top_k=2,
+    )
+    dense = build_model_from_dense_anchor(dense_cfg, seed=29)
+    dual = build_model_from_dense_anchor(dual_cfg, seed=29)
+
+    assert isinstance(dual.blocks[0].attn, CausalMSAAttention)
+    assert isinstance(dual.blocks[1].attn, CausalMSAAttention)
+    for name, dense_value in dense.state_dict().items():
+        torch.testing.assert_close(dual.state_dict()[name], dense_value, rtol=0, atol=0)
+
+    input_ids = torch.randint(0, dense_cfg.vocab_size, (2, dense_cfg.max_seq_len))
+    dense_logits = dense(input_ids).logits
+    dual_ff = dual(input_ids, main_modes=("full", "full")).logits
+    torch.testing.assert_close(dual_ff, dense_logits)
+
+    for modes in (("full", "sparse"), ("sparse", "full"), ("sparse", "sparse")):
+        output = dual(input_ids, main_modes=modes, compute_routing_kl=True)
+        assert output.logits.shape == dense_logits.shape
+        assert set(output.aux) == {"layer_0.routing_kl", "layer_1.routing_kl"}
+        assert torch.isfinite(output.aux["layer_0.routing_kl"])
+        assert torch.isfinite(output.aux["layer_1.routing_kl"])
+
+    with pytest.raises(ValueError, match="不能同时"):
+        dual(input_ids, main_mode="full", main_modes=("full", "full"))
+    with pytest.raises(ValueError, match="每个 Transformer layer"):
+        dual(input_ids, main_modes=("full",))
+
+
 def test_parameter_groups_are_disjoint_exhaustive_and_index_only() -> None:
     cfg = replace(
         _base_model_config(),
@@ -329,3 +364,57 @@ def test_held_out_routing_kl_is_weighted_by_actual_validation_rows() -> None:
 
     assert actual["eval_routing_rows"] == float(routing_rows)
     assert actual["eval_routing_kl"] == pytest.approx(weighted_kl / routing_rows)
+
+
+def test_dual_msa_fixed_segment_trains_and_logs_each_layer(tmp_path: Path) -> None:
+    model_cfg = replace(
+        _base_model_config(),
+        msa_layer_ids=(0, 1),
+        msa_index_dim=3,
+        msa_block_size=2,
+        msa_top_k=2,
+    )
+    config = ExperimentConfig(
+        model=model_cfg,
+        train=TrainConfig(
+            seed=31,
+            batch_size=2,
+            seq_len=8,
+            steps=1,
+            main_mode_policy="fixed_per_layer",
+            main_modes=("full", "sparse"),
+            learning_rate=2e-3,
+            routing_kl_weight=1.0,
+            log_every=1,
+            eval_every=1,
+            eval_batches=1,
+            checkpoint_every=1,
+            run_dir=str(tmp_path),
+        ),
+    )
+
+    result = train(config)
+    metric = json.loads((tmp_path / "metrics.jsonl").read_text().splitlines()[-1])
+    extras = metric["extras"]
+
+    assert metric["run_phase"] == "msa_fs"
+    assert extras["main_mode_is_sparse"] == 0.0
+    assert extras["layer_0_main_mode_is_sparse"] == 0.0
+    assert extras["layer_1_main_mode_is_sparse"] == 1.0
+    assert extras["routing_kl"] == pytest.approx(
+        (extras["layer_0_routing_kl"] + extras["layer_1_routing_kl"]) / 2
+    )
+    assert extras["eval_routing_kl"] == pytest.approx(
+        (extras["eval_layer_0_routing_kl"] + extras["eval_layer_1_routing_kl"]) / 2
+    )
+    for layer_id in (0, 1):
+        assert extras[f"layer_{layer_id}_q_index_grad_norm"] > 0
+        assert extras[f"layer_{layer_id}_k_index_grad_norm"] > 0
+        assert extras[f"layer_{layer_id}_q_index_parameter_delta"] > 0
+        assert extras[f"layer_{layer_id}_k_index_parameter_delta"] > 0
+
+    checkpoint = torch.load(result.checkpoint_path, map_location="cpu", weights_only=False)
+    assert [group["name"] for group in checkpoint["optimizer"]["param_groups"]] == [
+        "main",
+        "index",
+    ]

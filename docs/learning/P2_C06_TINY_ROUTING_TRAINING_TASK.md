@@ -1,6 +1,10 @@
 # P2-C06 — 单层真实文本训练、路由诊断与切换
 
-> 2026-10-20 已批准课程：C06 保留 A–D 与 E1 fault；两层交互移入
+> 2026-10-23：本章已由 learner 确认关闭。`+100` paired switch 与 5-step support trajectory
+> 未发现阻塞性病态；更细 loss/gradient/precision 分解已按触发条件登记，不是未完成 gate。
+
+> 2026-10-22 更新：C06 保留 A–D；E1 fault 在 paired、Oracle 与 forced/unforced 证据完成后
+> 降为可选 stress probe。两层交互移入
 > 全新 P2-C07；四层与 no-warmup 移入高效 backend 后的正式回访 R。详细合同见
 > [训练到执行阶段计划](P2_TRAINING_TO_P3_PLAN.md)。旧 CPT 章与新 C07 主题不同。
 
@@ -153,7 +157,7 @@ Only if this first pass finds a meaningful functional gap, add attribution arms:
 | Attribution arm | Question |
 |---|---|
 | ORACLE-SPARSE | is the loss caused by the sparse budget itself, or by Router selection quality? |
-| FAULT-SPARSE | does this task/checkpoint demonstrably depend on choosing the right non-local blocks? |
+| FAULT-SPARSE（可选） | 若自然证据仍含糊，更强的合法 corruption 会造成多大后果？ |
 
 The mass-maximizing Coverage Oracle is not an LM-loss Oracle. Its NTP result is attribution evidence,
 not a guaranteed lower bound, because values and downstream nonlinearities also matter.
@@ -172,7 +176,7 @@ ROUTER-SPARSE functional gap is not a demonstrated deployment failure.
 | KL high, Attention Mass Loss small, output/NTP gaps small | distribution mismatch is mostly functionally harmless at this budget | proceed to switch/schedule tests; do not expand Router solely for KL |
 | Attention Mass Loss large, output RMS small | missed attention mass carries similar value information | inspect NTP gap before treating Coverage alone as failure |
 | Output RMS large, NTP gap small | internal perturbation lies mostly in task-insensitive directions | retain as engineering risk, but do not call it observed NTP failure |
-| NTP gap meaningful | Sparse execution has a real task consequence | run Oracle/Fault attribution before choosing Router capacity versus sparse geometry |
+| NTP gap meaningful | Sparse execution has a real task consequence | run Oracle attribution; use fault only if natural sensitivity evidence remains ambiguous |
 
 Numeric adequacy thresholds are frozen only after the first paired baseline exposes the natural
 measurement scale. The raw paired deltas and invariants above are frozen before running it; do not
@@ -184,11 +188,12 @@ Reuse C05 authority `global_step < warmup_steps`, same Main parameters, exact-re
 After switching, maintain KL on selected support and use low-frequency Full diagnostics.
 Examine switch-time validation loss gap and continued SPARSE trajectory.
 
-## C06-E — Router fault；no-warmup 移入模型回访 R
+## C06-E — 可选 Router fault；no-warmup 移入模型回访 R
 
-1. **Router fault:** on fixed checkpoint and held-out data, deliberately corrupt valid non-local
-   selected block IDs under support constraints; compare loss and coverage to normal selection.
-   Treat impact as functional evidence, not proof of unique causal dependence.
+1. **Router fault（可选）:** paired FULL/SPARSE、自然 Router/Oracle mismatch 与 forced/unforced
+   合法 support 反事实已经证明当前 checkpoint 存在真实 task sensitivity，并足以支持进入切换。
+   只有需要校准更强 corruption severity、验证 fault 注入工具，或真实切换与离线证据矛盾时，
+   才在固定 checkpoint 上破坏合法 non-local block 并比较 loss/coverage；它不再阻塞 C06。
 2. **No-warmup（迁移到回访 R）:** 相同初始权重、数据顺序和总训练 token 预算，比较直接 SPARSE
    与 warmup 策略。计入 warmup 成本，另记实际时间，不假定 token 预算等于计算预算。
 
@@ -210,14 +215,14 @@ research need, not part of Gate P2 by default.
 ## Interpretation and optional stress probe
 
 Real-text LM loss demonstrates trainability, not necessarily useful long-range routing. Coverage
-demonstrates alignment to Full Main, not task necessity. If these plus paired/fault results are
+demonstrates alignment to Full Main, not task necessity. If these plus paired/selection results are
 ambiguous, use a *small optional* associative-recall synthetic probe with known relevant blocks;
 do not make a special KV language a prerequisite for real-text training.
 
 ## Exit / boundaries
 
 Evidence: real-text Dense baseline, one-layer MSA training, correct Router gradients, Coverage/
-Oracle hand test, paired FULL/SPARSE results, actual warmup switch, one legal Router fault.
+Oracle hand test, paired FULL/SPARSE results, support-policy counterfactual, actual warmup switch.
 Gate P2 还需新 C07 的最小两层交互证据；C06 关闭不等于整个 Phase 2 关闭。
 
 Do not touch frozen C01–C05 semantics absent a proven regression. No custom Triton/CUDA kernel,

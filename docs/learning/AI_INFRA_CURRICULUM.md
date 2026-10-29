@@ -1,6 +1,6 @@
 # 从 MSA 实验走向 AI Infra：合并课程设计
 
-日期：2026-10-20。状态：**learner 已确认，正式课程设计**。
+日期：2026-10-29。状态：**learner 已确认；Gate P2 已通过，P3 尚未自动激活**。
 当前学习状态只读取 `docs/course_context/CURRENT_STATE.md`。
 本文件维护跨阶段详细课程；简要导航见 `LONG_TERM_ROADMAP.md`，
 P2 执行合同见 `PHASE2_CODE_TASKS.md` 与 `P2_TRAINING_TO_P3_PLAN.md`。
@@ -39,6 +39,8 @@ P5（新增）：让执行能力进入真实推理与双卡系统
 - P2 C01–C05 已覆盖 Index/Selection、KL ownership、mode 和 resume；不因新课表重做。
 - C06 已不是“尚未训练”的准备阶段。已有真实语料、训练与固定 teacher 排查、layer0/1
   对照、paired FULL/SPARSE、逐节点传播、token cohort、BF16 margin、mass-Oracle 审计。
+- C07 已完成两层 FF/SF/FS/SS、同步/逐层 schedule、SS 短续训与7 checkpoints×4 batches
+  population interaction；当前两层未见广泛 support 级联，同步切换为默认。
 - FlashAttention 的 online softmax、重算和 dQ/dKV 累加方向已经有算法理解；P3 从映射到
   GPU 开始，不另开一轮纯公式课程。
 
@@ -50,7 +52,7 @@ P5（新增）：让执行能力进入真实推理与双卡系统
 | 中间扰动可传到 logits，但 NLL 后果与中间 RMS 弱耦合 | kernel 除 O/LSE parity，还保留模型级分布/NLL 检查 |
 | BF16 margin/tie 能改变部分 correctness 分类 | 不以逐 token argmax 完全一致替代数值合同 |
 | mass-Oracle 优化 Coverage，不保证改善 NTP | 分开选择质量、功能后果与执行性能 |
-| 现有深入归因主要是两层模型中的末层干预 | 必须补前层扰动到后层 Router 的路径；不需要先证明任意深度都成立 |
+| C06 深入归因主要是末层干预；C07 已补前层扰动到后层 Router | 两层最小闭环已满足 Gate；任意深度稳定性留给正式回访 R |
 | Reference 很透明，但长跑与离线审计成本高 | 为长期训练研究先补执行能力，而非持续增加 Reference 长跑 |
 
 证据入口：`docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md`；
@@ -93,7 +95,7 @@ P3 编号沿用现有 FlashAttention bridge；旧 P4 只有主题级规划，下
 |---|---|---|
 | P2 C01–C05 | 保留、冻结 | 语义与状态合同是所有后续工作的基础 |
 | C06 A/B/C 与 B2.5 | 保留完成证据 | 不重复 LR/seed/token 全量排查 |
-| C06 fault 与单层实际切换 | 保留必做、限定问题 | 补功能敏感性和真实 sparse 训练闭环 |
+| C06 support 反事实与单层实际切换 | 反事实已完成，切换必做 | 已有功能敏感性证据；补真实 sparse 训练闭环 |
 | 新 C07 两层 FF/SF/FS/SS | 保留必做，简化为机制章 | 最小多层反馈证据，不为四个 mode 各跑长训练 |
 | 新 C07 四层/完整 no-warmup 比较 | 迁移到高效 backend 后的模型回访 | 保留研究价值，不再作为 P2 硬门槛；已获 learner 确认 |
 | C07 schedule、didx、全支持监督修复 | 条件性研究 | 只有可复现失败需要区分时启动 |
@@ -115,16 +117,19 @@ P3 编号沿用现有 FlashAttention bridge；旧 P4 只有主题级规划，下
 工作量以“专注学习单元”估计：每单元约 2–3 小时讨论、编码、测试或复盘；不含无人值守
 长训练和环境故障。范围是排课参考，达到 gate 即结束，不按耗时凑章节。
 
-### P2 剩余部分：行为闭环
+### P2 closure record：行为闭环已完成
 
 | 章 / 前置 | 问题与技术 | Learner 实现/阅读边界 | 最小实验与验收 | 估计 |
 |---|---|---|---|---|
-| C06 收口；前置现有 C06 | 合法路由破坏是否有后果，真实切换后怎样适应？ | 参与 fault、分叉和判据设计；沿用已有 trainer，不另造框架 | 同 checkpoint 合法 fault；共同 step-20k 状态 FULL/SPARSE 分叉，0/+100/+1k/+5k review；解释质量、mode、梯度与状态，不要求 sparse 胜出 | 3–5 单元 |
-| C07 最小多层；前置 C06 | 上游稀疏会否改变下游选择与误差？ | 亲自设计每层 mode、KL reduction、局部/累计统计；只增加必要集成 | 同 Main 的 FF/SF/FS/SS replay、后层 support 变化与 NLL 非加性；SS 短续训、梯度/恢复检查；零交互也可关闭 | 4–7 单元 |
+| C06 收口；已完成 | 已知 support 扰动有后果后，真实切换怎样适应？ | 参与分叉和判据设计；沿用已有 trainer，不另造框架 | paired/Oracle/forced-unforced、共同状态 FULL/SPARSE 分叉、+100 endpoint 与5-step trajectory | 2–4 单元（历史） |
+| C07 最小多层；已完成 | 上游稀疏会否改变下游选择与误差？ | 亲自设计每层 mode、KL reduction、局部/累计统计；只增加必要集成 | FF/SF/FS/SS、SS 短续训、schedule 与 population interaction；28/28 audit batches 完成 | 4–7 单元（历史） |
 
 P2 建议 gate：真实单层切换可信、最小多层输入反馈可观测、指标可解释、证据可重放。
 不要求四层获益、最佳 schedule 或 Index 完美拟合。新 C07 的前层 Router 必须基于共同 Main
 准备，不能把独立训练的 layer0/1 直接拼成公平比较。
+
+2026-10-29 review 已按上述边界通过 Gate P2。完整交接见
+[Gate P2 handoff](../course_context/courses/phase2/GATE_P2/HANDOFF.md)。
 
 ### P3：kernel 与编译结果
 

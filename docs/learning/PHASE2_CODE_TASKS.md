@@ -325,7 +325,7 @@ Tiny Shakespeare char-level corpus
 -> LM loss + Routing KL in FULL
 -> Router Coverage / Oracle Coverage and paired FULL/SPARSE evaluation
 -> C05-controlled FULL warmup → SPARSE
--> legal Router fault sensitivity check (execute before switch when useful)
+-> optional legal Router fault stress check (only if later evidence needs stronger severity calibration)
 -> single-layer closure
 ```
 
@@ -341,7 +341,8 @@ definition, forced-local total-k Oracle, and sparse-active-row reduction.
 
 Dense validation-loss baseline; one-layer MSA FULL train/backward and Index update;
 hand-checkable Router/Oracle; paired FULL/SPARSE same-checkpoint evaluation; warmup→SPARSE
-trajectory; one legal Router fault. Two-layer evidence belongs to C07; no-warmup belongs to revisit R.
+trajectory; paired/Oracle/support-policy sensitivity evidence. Two-layer evidence belongs to C07;
+no-warmup belongs to revisit R. A legal Router fault is optional rather than a gate.
 Training on short text is not proof of long-context routing usefulness or kernel speed.
 
 ---
@@ -359,6 +360,33 @@ Training on short text is not proof of long-context routing usefulness or kernel
 代替两层功能验证。回访 R 在 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做。
 详细合同见 [训练到执行阶段计划](P2_TRAINING_TO_P3_PLAN.md)。
 未来章未激活前不创建空 planning workspace。
+
+---
+
+## GATE-P2 — 2026-10-29 review verdict
+
+**Verdict: PASS.** Phase 2 已在声明的 transparent Reference、Tiny Shakespeare、单 seed 与
+两层 tiny model 边界内形成 learned-routing / training-semantics 闭环。
+
+验收链为：
+
+```text
+Index / BlockMax
+-> canonical Selection
+-> support / Main
+-> Routing-KL gradient ownership
+-> FULL/SPARSE mode and exact resume
+-> single-layer functional consequence and adaptation
+-> two-layer propagation, population interaction and schedule
+```
+
+当前完整回归为 `77 passed`。C07 population audit 覆盖7 checkpoints×4 held-out batches，
+未观察到广泛的下游 support 级联；同步切换为当前默认，逐层路径没有有意义的 compute-to-quality
+收益。Gate 通过不表示 Router KL 已趋零、深层/长上下文已验证或 GPU kernel 已经高效。
+
+稳定交接见 [Gate P2 handoff](../course_context/courses/phase2/GATE_P2/HANDOFF.md)。P3-C01
+只进入 GPU execution model / profiler；不重开 P2 Router 拟合，不重写 transparent Oracle，
+也不自动启动模型回访 R。
 
 ---
 

@@ -648,3 +648,149 @@ deferred until this optimizer ambiguity is resolved.
   optimizer step、无 checkpoint 修改。
 - Learner 确认这一分析支线已足够深入。C06-C 单层解释在此收口；label-leaking NTP-Oracle
   不作为进入下一阶段的前置条件，Fault control 仍保留给 C06-E1。
+
+## 2026-10-21 — Attention block morphology 离线审计
+
+- 新增 `scripts/audit_attention_block_morphology.py`：hook 固定 checkpoint 的 Main Q/K，以 FP32
+  重建 causal FULL attention group teacher，并导出 local、peak-selected nonlocal、
+  total-selected nonlocal 三类 block 的 absolute/length-normalized `N_eff`。
+- 新增 `scripts/plot_attention_block_morphology.py`：只读 summary JSON，使用仓库已有 PIL 依赖
+  生成 absolute N_eff、normalized N_eff 与 peak/total block identity 三联图；未安装新依赖。
+- `py_compile` exit 0；单 batch smoke 生成 `6,144` 个 group rows，全部 invariant 通过。
+- 完整 scan exit 0：28 batches、871 windows、167,232 group rows；和既有 83,616-row token
+  audit 身份精确匹配，group probability 最大归一化误差 `2.38e-7`。
+- 完整 scan 重复运行 exit 0；两次 JSON SHA-256 均为 `41c9ea4d...c680`，CSV 均为
+  `fae9dcf4...75cf`。这验证相同环境/输入下 artifact byte-level 稳定。
+- 本轮没有训练、optimizer step、checkpoint 修改、selection 修改、Coverage 或 NLL 计算。
+  数据解释与是否追加 per-head attribution 留给 learner review。
+
+## 2026-10-21 — Recency ranking follow-up
+
+- 新增 `scripts/audit_attention_recency_ranking.py`，复用同一 FULL group teacher，取消
+  forced-local 约束后分别计算 local 的 block-Peak / block-Total stable rank。
+- 完整 held-out scan exit 0，生成 167,232-row CSV 与 summary JSON；概率归一化、rank 范围、
+  公式行数与既有 token audit 行身份检查通过。
+- 统计只回答 local 在 unforced top-2 中的位置；没有改 selection Reference、没有执行 sparse
+  forward、Coverage/NLL 或训练。
+
+## 2026-10-21 — Forced-local counterfactual（已完成）
+
+- 冻结三臂离线回放：FULL、当前 forced-local Index support、相同 Midx 的 unforced top-2；
+  advantage 统一为正数表示 forced 更好，并区分 Coverage 的 higher-is-better 减法方向。
+- 新增 `scripts/audit_forced_local_counterfactual.py`；1-batch gathered smoke exit 0，所有
+  support/unchanged-output invariants 通过。
+- 已冻结 masked-dense Oracle 与 gathered Reference 的 11 个 parity tests 通过。相同 smoke 上
+  两种 execution 的逐 token `ΔAttention/ΔBlock/ΔNLL` exact equal；因此完整离线回放改用
+  masked-dense Oracle，避免透明 gathered Python 三重循环的无关耗时。
+- 第一次完整 masked-dense scan 完成计算和 JSON 汇总后，在逐行 CSV 写出期间进程收到
+  `SIGSEGV`（exit 139），无 Python traceback。JSON 显示 28 batches/871 windows 全部完成且
+  invariants 通过，但 group CSV 仅写出 `142,604/167,232` 行，token CSV 未生成，二者不得视为
+  formal row artifact。
+- 下一尝试不原样重复：CSV 收缩为唯一有机制信息的 changed group rows 与 affected tokens，
+  每 batch 打印进度；完整 population 的全局/offset 聚合仍保留在 JSON。
+- 收缩导出后的首次 `py_compile` 在计算前发现 `row_exports` 缺少 dictionary key；已补为
+  `summary`，没有启动 GPU forward 或覆盖 formal artifact。
+- 修正后完整 28-batch/871-window scan exit 0；83,616 token 与既有 token audit 身份 exact
+  match，未变化 support 的 forced/unforced attention、block、logits 均 exact equal。
+- formal 导出为 5,215 changed group rows、4,681 affected tokens、完整 JSON 聚合；新增
+  `scripts/analyze_forced_local_counterfactual.py` 将 group Coverage 汇合到 token identity，生成
+  三层 winner transition、逐 offset summary 与 progression 图。
+- 首次中断产生的 142,604-row 不完整 `_by_group_row.csv` 已明确删除；formal changed/affected/
+  progression CSV 行数分别为 `5,215 / 4,681 / 4,681`，所有 close checks 通过。
+- `py_compile`、`git diff --check` exit 0；gathered/masked semantic parity tests `11 passed`。
+  本轮未修改冻结 Reference、selection 语义或 checkpoint，也未启动训练。
+
+## 2026-10-22 — 破案过程沉淀与课程 gate 更新
+
+- 将 block morphology、recency ranking、forced/unforced counterfactual 及其与既有 B2/B2.5、
+  paired propagation、token cohort、mass-Oracle 的关系写入 Router 调查笔记第 19–22 节。
+- 在笔记顶部增加按主体组织的调查地图，主顺序固定为：学习性排查 → 功能后果 → selection
+  attribution → support policy → 当前决策。
+- 根据已有自然敏感性与合法 support 反事实，legal non-local fault 从 C06 required gate 降为
+  optional stress probe；同步更新 CURRENT_STATE、active task、handoff、P2→P3 计划与课程索引。
+- 本轮只改文档；没有训练、fault 注入、checkpoint/Reference/source 修改，也没有 commit/push。
+
+## 2026-10-22 — C06-D 分叉准备启动
+
+- 冻结“准备但不启动”边界：正式 FULL/SPARSE `+100/+1k/+5k` 续训仍需 learner 再确认。
+- 新增 `scripts/prepare_c06_d_switch.py`，从 layer1 step-20k source 生成显式 SPARSE policy
+  intervention checkpoint；没有改 source，也没有放宽普通 exact-resume 校验。
+- 准备脚本逐项 exact 比较模型、Adam、scheduler、scaler、trainer、global RNG 和 data-generator
+  state；FULL/SPARSE config 均通过原有 resume compatibility 检查，run directories 独立。
+- source SHA-256 为 `46c0cdc8...2140ce`，SPARSE intervention SHA-256 为
+  `eb890afe...8ae7`；preparation manifest 状态为 `prepared_not_started`。
+- 新增两个正式但尚未启动的 config，均每 100 step log/eval/checkpoint；FULL 直接 exact resume
+  source，SPARSE 从 intervention checkpoint 在 global step 20,000 进入 scheduled sparse。
+- 新增 review checkpoint 离线审计脚本：同权重 FULL/SPARSE NTP、full-/selected-support KL、
+  step-20k support churn、BF16/FP32 support disagreement 与 nonlocal boundary margin。
+- 两个脚本 `py_compile` exit 0；准备脚本 exit 0。尚未创建正式 run directory 或 optimizer step。
+- readiness audit 在 source checkpoint 上完成一批 CUDA replay并写出 JSON/TensorBoard；固定 probe
+  的 BF16/FP32 support disagreement 为 `0.00146484375`，step-20k baseline churn 正确为 0。
+- focused config/warmup/resume/training tests 共 45 项通过（exit 0）。随后在临时目录各执行一个
+  CUDA optimizer step：FULL/SPARSE mode、global step、tokens、LR、resume source 与共同
+  data-generator state 全部符合合同；临时目录自动清理，正式 run 未启动。
+- 当前完整仓库回归 71 项通过（exit 0）。修正 audit 的实际 processed-batch 账本后，又对
+  SPARSE intervention checkpoint 完成 1-batch CUDA replay（exit 0）；数值与 source replay
+  完全一致，证明 intervention 只改变恢复后的 mode 合同，没有改变 step-20k 函数。
+- 正式第一阶段冻结为 FULL/SPARSE 各 `steps=100`，而不是 open-ended run。最终 config diff 只有
+  `main_mode_policy`、`warmup_steps`、独立 `run_dir` 和对应 `resume_from`；step-20k 首 mode
+  readback 为 FULL/SPARSE。两个 formal run directory 均不存在，状态已更新为等待 learner 启动。
+- 最终 preflight 再次核对 source/intervention SHA、两个 resume contract、manifest
+  `prepared_not_started`、正式目录不存在、无 C06-D trainer 进程；`git diff --check` exit 0。
+  准备阶段完成，停止在 learner launch gate；未 commit/push。
+
+## 2026-10-22 — C06-D Stage-100 正式执行与审计
+
+- learner 授权启动后，preflight 确认无其他 compute process、正式目录不存在、source/intervention
+  manifest 与 SHA 未变；在单张 RTX A4000 上先 FULL 后 SPARSE 串行运行，各 100 steps。
+- FULL 于 step 20,100 正常退出，末训练 batch loss `1.3407633`；SPARSE 于 step 20,100 正常退出，
+  末训练 batch loss `1.3428493`。两者均为 `82,329,600` tokens，终点 data-generator state 一致。
+- 两份 checkpoint 的完整 paired audit 均 exit 0，各处理 28 batches / 111,488 held-out tokens；
+  结果保存在 `runs/c06_d_review_stage100/`。SPARSE-trained endpoint 在共同 full 与 sparse execution
+  下均低于 FULL control，且 execution gap 从 `0.013903` 缩至 `0.004663`。
+- TensorBoard 在独立端口启动并经 HTTP 200 检查。逐 event/tag 读回确认 FULL/SPARSE 每个 scalar
+  均只有 step 20,100 一个点，因为 stage-100 config 的 log/eval cadence 都是 100；不是数据丢失。
+- 当前停止在 learner review gate；没有准备或启动 `+900`，也没有改 frozen Reference。
+
+## 2026-10-22 — C06-D 5-step support 轨迹准备
+
+- learner 选择从共同 step-20k 重新运行 100 steps，并每 5 step 采样，以区分 endpoint 漂移与
+  `A→B→A` 式 support 反复切换；该实验不是从 step 20,100 继续的 `+900`。
+- 新增独立 FULL/SPARSE trajectory config；相对已完成的 stage-100 config 只改变
+  `log_every=5`、`checkpoint_every=5` 和 `run_dir`，`eval_every=100` 保持不变。
+- 新增只读 `scripts/audit_c06_d_support_trajectory.py`，在固定 probe 上跨 checkpoint 计算相对
+  起点/相邻 churn、ABA flip-back、回到 baseline、累计 transition、BF16/FP32 disagreement 和
+  boundary margin；未修改 trainer、模型或 frozen Reference。
+- 两份 config 的 exact-resume compatibility 通过；脚本 `py_compile` 与 `git diff --check` exit 0。
+  用已有单 endpoint checkpoint 完成 consumer smoke（exit 0）；重算 endpoint churn 与既有 audit
+  精确一致，JSON/CSV/TensorBoard 临时产物可解析。正式训练尚未启动，下一步做 GPU/process/目录
+  preflight 后按 FULL→SPARSE 串行启动。
+
+## 2026-10-22 — C06-D 5-step support 轨迹完成
+
+- preflight 后在单张 A4000 上从共同 step-20k 重新顺序运行 FULL/SPARSE 各 100 steps；两支均
+  正常到 step 20,100，保存 20 个 5-step checkpoint 与 20 个 JSONL/TensorBoard points，终点
+  data-generator state exact equal。没有启动 `+900`。
+- support consumer 对 baseline + 两支各 20 个 checkpoint 的同一 fixed probe 做只读重放，生成
+  起点 churn、相邻 churn、ABA flip-back、累计 transition、BF16/FP32 disagreement 与 margin。
+- 累计 ABA unique rows 为 FULL `359/6144`、SPARSE `288/6144`；至少两次 transition 为
+  `468/6144` 与 `407/6144`。SPARSE endpoint drift 较大但 temporal transition/ABA 较低，未见
+  sparse switch 放大震荡。
+- 累计统计补丁后的两次启动出现瞬时 native exit 139；最小 CUDA allocation 和单 checkpoint
+  probe 均 exit 0。第三次使用 faulthandler、新输出、无 writer 的隔离运行完整 exit 0；v1/v2
+  共有字段逐点 exact，随后晋升 v2 并单独写出 TensorBoard。错误与处置已记录在 task plan。
+- TensorBoard 6009 保持 HTTP 200；`TRAJ5_FULL`、`TRAJ5_SPARSE` 和
+  `TRAJ5_SUPPORT/{full,sparse}` 均可查看。正式 support event 每 tag 20 points 已读回。
+
+## 2026-10-23 — C06 learner review and closure
+
+- learner review 了 endpoint 与 5-step trajectory，并确认以“是否存在阻止继续推进的病态切换”
+  作为本章结束问题；不再把穷尽 loss/support/gradient 分解当作完成条件。
+- 结论冻结为：当前单层 FULL→SPARSE 有小的初始 approximation cost，100-step 内出现适应；
+  未观察到训练发散、execution gap 扩大、SPARSE 放大 support ABA 或 BF16 主导失稳。
+- `+900`、逐 token loss decomposition、layer0 gradient microscopy 均未启动。它们与 BF16 全
+  FP32 replay、forced-local 深模型复验、legal fault、Router 参数化研究一起按触发条件登记，
+  不作为当前 backlog。
+- C06 单层闭环由 learner 确认关闭；下一动作切到 C07 多层 mode/interface design gate。
+- 本轮为文档收口与章节交接，没有修改 learner-owned source、冻结 Reference、checkpoint，
+  没有启动训练、commit 或 push。

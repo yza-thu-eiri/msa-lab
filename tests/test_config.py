@@ -68,6 +68,41 @@ def test_dense_model_rejects_nonzero_routing_kl_weight() -> None:
         cfg.validate()
 
 
+def test_multiple_msa_layers_round_trip_and_reject_dual_authority(tmp_path) -> None:
+    cfg = ExperimentConfig(model=ModelConfig(n_layers=2, msa_layer_ids=(0, 1)))
+    path = tmp_path / "dual_msa.json"
+    cfg.save(path)
+    loaded = ExperimentConfig.load(path)
+    assert loaded == cfg
+    assert loaded.model.resolved_msa_layer_ids() == (0, 1)
+
+    with pytest.raises(ValueError, match="cannot both"):
+        ExperimentConfig(
+            model=ModelConfig(n_layers=2, msa_layer_id=0, msa_layer_ids=(0, 1))
+        ).validate()
+
+
+def test_fixed_per_layer_modes_round_trip_and_validate(tmp_path) -> None:
+    cfg = ExperimentConfig(
+        model=ModelConfig(n_layers=2, msa_layer_ids=(0, 1)),
+        train=TrainConfig(
+            main_mode_policy="fixed_per_layer",
+            main_modes=("full", "sparse"),
+        ),
+    )
+    path = tmp_path / "fixed_modes.json"
+    cfg.save(path)
+    assert ExperimentConfig.load(path) == cfg
+
+    with pytest.raises(ValueError, match="one main_modes entry per layer"):
+        replace(cfg, train=replace(cfg.train, main_modes=("full",))).validate()
+    with pytest.raises(ValueError, match="requires fixed_per_layer"):
+        replace(
+            cfg,
+            train=replace(cfg.train, main_mode_policy="scheduled"),
+        ).validate()
+
+
 def test_msa_allows_lambda_zero_control() -> None:
     cfg = ExperimentConfig(model=ModelConfig(msa_layer_id=0))
     cfg.validate()

@@ -1,20 +1,112 @@
-# Router 为什么追不上 Main：一次从异常曲线到局部过拟合的调查
+# MSA Router 探案笔记（查账版）：从 KL 异常到多层稀疏切换
 
-> C06-B2/B2.5 调试记录，2026-10-16。本文按证据出现的顺序复原推理；系统背景、指标定义与复现入口放在文末。
+> **文档类型：证据查账版。** 覆盖 P2-C06-B2/B2.5/C/D 与 P2-C07，按“异常 → 假设 →
+> 判别实验 → 判断更新”保留完整推理、控制变量、数据和边界。若目标是快速恢复心智模型，请先读
+> [《MSA Router 调查阅读版》](MSA_ROUTER_REVIEW_GUIDE.md)；需要核对结论来源时再回到本文。
 
-## 案情摘要
+## 如何阅读这份笔记
 
-最初的异常像是两个模块使用了不同的时钟：语言模型在约 20k step 前已经收敛，Router 对
-Main attention 的跟踪误差却一直上升。调查依次排除了“Index 根本没更新”和“全是移动
-teacher 导致”两种解释，并证明 Router 能在固定小样本上产生局部过拟合。
+每宗主案都先给一张统一案卡：
 
-目前最准确的诊断是：**Index 具有局部拟合能力，但在现有参数化与优化设置下很快进入平台；
-增大的参数与有效算子变化没有继续换来总体 KL 改善。** matched LR 排除了“只是 10× 太大”
-这一主解释；checkpoint 审计显示 5k 后真实 logits 只小幅变化，且不同 rows 的改善和恶化几乎
-抵消。平台后 0.1× LR 仅带来微小改善；FP32 重放没有显露被 bf16 掩盖的大幅函数改善。
-下一轮先减少固定序列数量和检查随机初始化敏感性，结构改动放在常规排查之后。
+```text
+触发现象
+-> 当前要判定的问题
+-> 竞争假设
+-> 最小判别实验
+-> 关键数据
+-> 排除 / 保留什么
+-> 结论边界
+-> 为什么进入下一案
+```
 
-## 1. 案发现场：Main 收敛了，Router 却越来越差
+正文中的单个 run、probe 和 token case 是案卡下的证据，不是彼此独立的研究主线。若只想恢复
+全局心智模型，先读“一页回顾”和每宗案的案卡；需要核对数字时，再进入编号小节和附录。
+
+## 一页回顾：整条推理链
+
+| 主案 | 触发问题 | 决定性证据 | 判断更新 | 下一案 |
+|---|---|---|---|---|
+| I. 训练接线与 moving teacher | LM 已收敛，Routing-KL 却持续恶化 | Index 有梯度和位移；冻结 Main 后仍平台 | 不是没更新，也不全是 moving teacher | Router 到底能不能拟合任何东西？ |
+| II. 学习能力与平台位置 | 冻结 teacher 仍不降 | fixed batch 可过拟合；函数审计显示参数/算子继续走、总体 KL 不动 | 有局部学习能力，但多 row 目标进入稳定平台 | 普通优化手段能否突破？ |
+| III. 优化与精度排查 | 平台可能只是 LR、BF16、batch 或初始化问题 | 1×/0.1× LR、FP32 replay、batch8、random init、rotating mb8 都未突破 full-pool 平台 | 当前参数化/目标函数族边界嫌疑增强，未唯一归因 didx=16 | 平台是否真的伤害任务？ |
+| IV. 功能后果 | KL 高不等于 sparse task failure | 83,616 token paired replay；扰动传到 logits，平均后果小但长尾/top-1 flip 真实 | 内部误差与任务后果弱耦合，不能只看 KL | 是 Router 选错，还是预算本身？ |
+| V. Selection 与 support policy | top-1 flip 是否由错误 routing 主导 | mass-Oracle、morphology、recency、forced/unforced | Router 已接近 mass-Oracle；boundary bias 真实；forced-local 当前净效果偏负 | 真实切换会不会形成训练病态？ |
+| VI. 单层真实切换 | frozen 反事实无法回答训练适应 | 共同状态 FULL/SPARSE 分叉；execution gap 缩小66.46%；SPARSE 未放大 ABA | 有小的初始代价，但100步内适应；无阻塞性病态 | 上游层切换会怎样影响下游？ |
+| VII. 两层传播与 schedule | residual stream 可能放大扰动或触发 support 级联 | FF/SF/FS/SS replay；同步/逐层训练；population audit 与 compute-to-quality | 两层中 support 跨界和非加性交互都小；同步切换恢复快，逐层切换无净收益 | C07 关闭；深层出现级联时再重开 |
+
+整条因果链不是一个“准确率”，而是：
+
+```text
+Index score / Routing-KL
+-> selected support 与保留的 attention mass
+-> attention / residual / logits 扰动
+-> token NLL 与 top-1 correctness
+-> 多层传播、训练适应与累计计算成本
+```
+
+## 指标字典：它们分别回答什么
+
+| 层级 | 主要指标 | 它能回答 | 它不能回答 |
+|---|---|---|---|
+| Router 拟合 | Routing-KL、teacher top-1 block match | student 是否复现 teacher 分布/排序 | 最终 token 是否答对 |
+| support 质量 | Coverage、Mass Loss、Router/Oracle agreement | 选中的 block 保留多少 FULL attention mass | value direction 与 NTP 方向 |
+| 算子传播 | attention/block/logit delta、relative RMS | 误差在哪里放大或被 residual/norm 稀释 | 低-margin token 是否翻转 |
+| 任务结果 | token NLL、top-1 accuracy、correctness transition | 当前任务实际受益或受损 | Router 错误与预算损失的责任分配 |
+| 多层动态 | FF/SF/FS/SS、Jaccard、non-additivity、T2C | 上游切换如何传递、逐层 schedule 是否值得 | 更深/更宽模型的规模外推 |
+
+## 假设总账：哪些已经排除，哪些仍然开放
+
+| 假设 | 状态 | 当前最强证据 / 边界 |
+|---|---|---|
+| Index 没有梯度或没有被 optimizer 更新 | 排除 | Main exact 不变时 Index 参数仍产生明确位移 |
+| KL 恶化完全由 moving teacher 引起 | 排除为唯一解释 | 冻结 Main 后 held-out KL 仍平台 |
+| Router 完全没有学习能力 | 排除 | fixed batch 出现明显 train/held-out 分离；batch8 可降至约0.1135 |
+| 只需调整 LR、batch size、初始化或 BF16 即可突破平台 | 当前不支持 | 多组 matched/targeted controls 均未改善完整32条目标 |
+| `didx=16` 单独构成硬容量下限 | 未证明 | shared K、低秩与多 Q-head teacher 混合仍纠缠 |
+| KL 平台等价于任务失败 | 排除 | Coverage 高且平均 task gap 小；但尾部与top-1 flip真实存在 |
+| mass-Oracle 是 NTP Oracle | 排除 | 更高 attention mass 可让个别 target NLL 更差 |
+| forced-local 是已验证有效的安全护栏 | 当前不支持 | 有 boundary 动机，但 unforced 的平均 Coverage/NTP 更好 |
+| BF16 是 KL 平台主因 | 嫌疑明显减弱 | 固定权重 FP32 Index replay 没有显露隐藏改善 |
+| BF16 会影响低-margin 离散决策 | 部分支持 | vocabulary tie 与 block-score disagreement 均存在，但不是全部差异的唯一根因 |
+| SPARSE feedback 会放大 support 震荡 | 当前不支持 | SPARSE endpoint drift 更大，但 transition/ABA 低于 FULL |
+| 两层必须逐层切换才稳定 | 当前不支持 | 同步冲击更大但恢复快；逐层额外计算未换来明确质量收益 |
+| 深层网络会出现传播/support 级联 | 开放 | 当前仅两层；留到深层任务验证 |
+
+## 数值精度判词：BF16 在不同问题中的嫌疑等级不同
+
+- **对 Router KL 平台：嫌疑已明显减弱。** 第 11 节固定权重和输入，只把 Index projection
+  重放为 FP32；KL 没有出现被 BF16 掩盖的大幅改善，checkpoint 间 logit 变化反而更小。这不能
+  排除“全程 FP32 训练会走到另一条优化轨迹”，但不支持“已有函数其实在 BF16 下被量化坏了”。
+- **对低-margin top-1 跳变：BF16 是当前强嫌疑机制。** 第 17.3 节发现大量 FULL/SPARSE
+  margin 精确为零，非零 margin 又集中在 `0.03125/0.0625/0.125` 等 BF16 刻度；一旦量化为
+  exact tie，`argmax` 的 token-id tie-breaking 就会把很小的连续 logit 差异变成离散 correctness
+  跳变。
+- **证据边界：尚未完成完整 FP32 logits 反事实。** 因而目前只能说 BF16 quantization/tie-breaking
+  是观测到的翻转机制之一，不能说它是全部 `3,951` 个 top-1 变化或平均 NTP gap 的唯一根因。
+- **对未来 Router support 切换震荡：是重要但未验证的假说。** Index block score 若在
+  `top_k` 边界附近近似并列，BF16 舍入可能改变第 `k` 与第 `k+1` 名次；离散 `topk/gather`
+  会把很小的 score 变化放大成整块 support 更换。但第 17.3 节测的是最终 vocabulary logits 的
+  `argmax` tie，不是 Router block-score tie，不能把前者当成后者已经发生的证据。
+
+这一区分也决定未来 kernel parity 的读法：连续概率/NTP 差异与低-margin argmax 翻转要分开；
+不能因为若干 token 的 top-1 在不同累加精度下变化，就把整个 sparse 功能差异归因于 kernel bug。
+
+## 主案 I：先确认训练接线，再隔离 moving teacher
+
+| 案卡字段 | 内容 |
+|---|---|
+| 触发现象 | LM loss 约20k step 前收敛，held-out Routing-KL 却持续升高 |
+| 当前问题 | Router 根本没更新，还是在追逐持续变化的 Main？ |
+| 竞争假设 | H1 optimizer/gradient 接线错误；H2 moving teacher 太快；H3 即使 teacher 固定也存在拟合平台 |
+| 判别实验 | 先做参数 ownership/位移 smoke，再冻结 Main 只训练 Index |
+| Primary readout | Main 是否 exact 不变、Index 是否真实更新；冻结 teacher 后 held-out KL 是否持续下降 |
+| Controls | 共同 B2 step-20k 权重；Main/LM 冻结；只有 Index 参数进入 optimizer |
+| 关键数据 | Main Tensor exact 不变，Q/K Index 位移0.2271/0.1449；冻结 Main 后 held-out KL 仍约0.244平台 |
+| 判断更新 | H1 排除；H2 可能加剧问题但不是充分解释；H3 保留 |
+| 结论边界 | 证明“更新发生”和“平台不全由 teacher 移动造成”，尚未证明容量或优化谁负责 |
+| 下一案 | 把数据约束缩小，检查 Router 是否具有任何局部拟合能力 |
+
+### 1. 案发现场：Main 收敛了，Router 却越来越差
 
 我们把 TinyLM 的 layer 1 替换为 MSA，在 FULL Main 模式下联合训练语言模型目标和
 Routing-KL。预期 Router 至少应逐渐接近 Main attention；实际曲线却分道扬镳：
@@ -32,7 +124,7 @@ held-out Routing-KL 从接近 0 持续升到 0.354593。停止于 step 138,900 �
 3. Index 的学习率或优化条件不合适；
 4. 低维且共享参数的 Index 没有足够的表示能力。
 
-## 2. 第一嫌疑：Router 其实没有被更新
+### 2. 第一嫌疑：Router 其实没有被更新
 
 先查最便宜、也最致命的可能。B2 中 Q/K Index 都有非零梯度，距训练起点的参数距离持续
 增加；随后用 B2 step-20k 权重做了 10-step smoke test：冻结 Main/LM，只把 Index 参数
@@ -44,7 +136,7 @@ held-out Routing-KL 从接近 0 持续升到 0.354593。停止于 step 138,900 �
 **第一嫌疑排除：Router 不是没更新。** 但“参数在动”只证明训练接线有效，不证明更新方向
 能降低 Routing-KL。于是调查转向移动 teacher。
 
-## 3. 第二嫌疑：Main 变化太快，Index 永远追不上
+### 3. 第二嫌疑：Main 变化太快，Index 永远追不上
 
 如果问题只来自目标移动，那么把 teacher 冻住以后，Routing-KL 应出现持续下降。我们从同一
 B2 step-20k checkpoint 重新开始，冻结全部 Main/LM 参数，重置 optimizer 与数据流，每步
@@ -59,7 +151,22 @@ B2 step-20k checkpoint 重新开始，冻结全部 Main/LM 参数，重置 optim
 **第二嫌疑只成立一部分：移动 teacher 可能让联合训练更难，却不是平台的充分解释。**
 当 teacher 已经静止，当前的 1× 优化仍无法取得有意义的净进展。
 
-## 4. 第三嫌疑：Router 到底是学不会，还是只在全数据上学不动？
+## 主案 II：Router 有学习能力，但平台发生在函数的哪一层？
+
+| 案卡字段 | 内容 |
+|---|---|
+| 触发现象 | 冻结 Main 后，changing-batch held-out KL 仍无净下降 |
+| 当前问题 | Router 完全学不会，还是只能局部拟合；平台是参数不动、算子不动，还是 row 间互相抵消？ |
+| 竞争假设 | H1 无拟合能力；H2 大 LR 在谷底震荡；H3 双线性分解沿无效方向漂移；H4 多 row 目标存在联合表达/竞争边界 |
+| 判别实验 | fixed batch 10× 制造可过拟合条件；matched 1×；checkpoint 函数层审计 |
+| Primary readout | fixed-batch train/held-out KL 是否分离；参数变化是否传到 `M_h`、logits 与逐 row KL |
+| Controls | 共同 source/teacher/fixed32 batch；matched 1×/10× 除 LR 外保持一致 |
+| 关键数据 | fixed-batch train KL 降至约0.205并与 held-out 分离；5k后 `M_h` 继续大幅变化，但row改善/恶化接近50/50 |
+| 判断更新 | H1排除；H2只解释波动；简单Q/K抵消排除；H4成为当前最强描述 |
+| 结论边界 | “联合目标平台”不等于已证明 didx=16 容量不足，shared K 与 teacher target 结构仍未拆开 |
+| 下一案 | 系统检查更小 LR、精度、样本数、初始化和 microbatch 是否能突破平台 |
+
+### 4. 第三嫌疑：Router 到底是学不会，还是只在全数据上学不动？
 
 接下来把问题缩小：不要求跨样本泛化，只问 Router 能否继续拟合一份有限样本。新 probe
 每一步重复完全相同的 `32×128` token batch，同时把 Index LR 从 `1e-3` 提到 `1e-2`；
@@ -91,7 +198,7 @@ Main 继续冻结。
 它不能证明 Router 足以容纳大量样本，也不能单独证明 `10× LR` 比 `1× LR` 更好，因为两次
 run 使用了不同的数据流。
 
-## 5. 新线索：分布变尖了，但没有对准
+### 5. 新线索：分布变尖了，但没有对准
 
 在 fixed-batch 10× probe 中，Index 的 held-out entropy 下降、top-1 mass 上升，说明
 student 分布确实更集中：
@@ -114,7 +221,7 @@ D_{KL}(P_{main}\|P_{index}) = \sum_j P_{main,j}
 因此“更尖锐”是优化确实改变了输出分布的证据，不是“Router 更正确”的证据。下一轮若要
 判断是否对准，应补 top-k identity/coverage，而不是继续只看 sharpness。
 
-## 6. 参数还在走，为什么 loss 已经不动？
+### 6. 参数还在走，为什么 loss 已经不动？
 
 fixed-batch run 在 step 16,200 后几乎没有 KL 收益，但 Q/K 参数仍持续远离 probe 起点：
 
@@ -140,7 +247,7 @@ Q/K 梯度也不能只按 raw norm 直接比较。实际 Index Q 的 shape 是
 K 梯度变小是否具有机制意义，下一次应比较 parameter RMS、update/parameter ratio、投影后
 Q/K 以及 score/logit 的变化，而不是只比较两个 L2 norm。
 
-## 7. 目前的案情判断
+### 7. 目前的案情判断
 
 | 假设 | 证据后的状态 |
 |---|---|
@@ -159,7 +266,7 @@ matched `1×/10×` 已完成：较小 LR 只带来小幅、持续的改善，未
 随后进行的 checkpoint 函数层审计见第 9 节；下一轮若要继续训练，应直接区分 shared K、
 Index dim 与 teacher/student 目标结构，而不是再次单独延长相同 LR run。
 
-## 8. 下一轮开案：只改变 LR，平台会不会移动？
+### 8. 下一轮开案：只改变 LR，平台会不会移动？
 
 现有证据已经回答了三个问题：Index 确实更新；冻结 Main 不能消除平台；重复小样本能够制造
 train/held-out 分离。它还没有回答最关键的归因问题：fixed-batch train KL 停在约 0.205，
@@ -182,7 +289,7 @@ train/held-out 分离。它还没有回答最关键的归因问题：fixed-batch
 此前误启动的预跑保留在 `fixed_batch_index_lr_1x/` 供溯源；若方案获确认，正式 run 使用新的
 `fixed_batch_index_lr_1x_formal/`，从 source 重新初始化，不续训也不向预跑 event 追加数据。
 
-## 9. 函数层审计：真正停住的是哪一层？
+### 9. 函数层审计：真正停住的是哪一层？
 
 R4 经 learner 确认后安全停止于 step 218,111。它的长期 fixed-batch train KL 约为 0.2048，
 validation KL 约为 0.288；这里的 held-out 与 validation 指同一个固定 validation split。
@@ -229,7 +336,22 @@ fixed-batch Router 函数只发生很小变化，而这些变化主要重新分�
 
 ---
 
-## 10. 平台后再降 LR：改善有多大？
+## 主案 III：常规优化、数值精度和数据组织能否突破平台？
+
+| 案卡字段 | 内容 |
+|---|---|
+| 触发现象 | fixed32 的 train KL 长期停在约0.2048，但参数和梯度仍在变化 |
+| 当前问题 | 平台是否只是 LR、BF16、坏初始化、样本过多或 batch 更新方式造成？ |
+| 竞争假设 | H1 降 LR 可精修；H2 BF16 掩盖更优函数；H3 少样本可拟合说明容量随约束数耗尽；H4 rotating mb8 可改善 full-pool 优化 |
+| 判别实验 | 平台后0.1× LR；固定权重 FP32 replay；batch8；random init；fixed-pool32 rotating-mb8 |
+| Primary readout | 每项干预能否把同一 full-pool KL 持续降到约0.2048平台以下 |
+| Controls | 分别保持 source、fixed pool、teacher 与其余优化条件；跨数据子集时先在同一子集重算基线 |
+| 关键数据 | 0.1×只改善约0.013%；FP32 KL近似不变；batch8可降到约0.1135；rotating末窗0.2047953 vs batch32 0.2047993 |
+| 判断更新 | 单纯LR/BF16/初始化/microbatch解释均削弱；约束减少能显著改善，联合函数族边界嫌疑增强 |
+| 结论边界 | 未做完整FP32训练，也未分别改变didx、shared K或teacher构造，不能唯一定位根因 |
+| 下一案 | 不再无限优化 KL，转而检查它对 sparse attention 和 NTP 的真实功能后果 |
+
+### 10. 平台后再降 LR：改善有多大？
 
 从 R4 final step 218,111 保留权重、Adam moments 与 step，把 LR 从 `1e-3` 降为 `1e-4`。
 原 fixed batch 不变。新 run `fixed_batch_index_lr_0p1x_decay` 的日志截至 291,740，
@@ -253,7 +375,7 @@ train KL 均值仅下降约 0.013%。降 LR 后连续完整 10k 窗口均值依�
 没有持续下降。Main gradient/LR 为零，teacher 与 LM 指标不变；Q/K 仍移动。
 这削弱了“只需降低 LR 就能突破平台”，没有证明容量不足或排除所有优化问题。
 
-## 11. 精度对照：已有权重是否藏着更好的函数？
+### 11. 精度对照：已有权重是否藏着更好的函数？
 
 固定 Router 输入、teacher 和权重，仅切换 Index projection 精度；关闭 TF32。
 脚本 `scripts/audit_router_precision.py`，原始结果在 R4 的
@@ -271,7 +393,7 @@ train KL 均值仅下降约 0.013%。降 LR 后连续完整 10k 窗口均值依�
 更高精度重放没有显露大幅 KL 改善，checkpoint 间 logit 变化反而更小。
 这削弱的是 bf16 forward 掩盖有效变化的猜测；不能回答全程 FP32 训练会走到哪里。
 
-## 12. 下一轮：减少样本约束与更换初始化
+### 12. 下一轮：减少样本约束与更换初始化
 
 learner 确认先从 32×128 缩至 8×128（原 batch 前 8 条），不直接跳到 1 条。
 仍用 B2 step-20k Index 起点、新 Adam、LR 1e-3；先在同 8 条上重放旧 formal final，
@@ -284,7 +406,7 @@ TensorBoard 6007 沿用既有指标；先展示数据，再共同解释，不以
 各 run 的 `preflight.json` 保存 batch hash、source hash、初始 KL 与同样本参照；
 `launch_config.json` 保存配置。准备脚本为 `scripts/prepare_router_batch_seed.py`。
 
-## 13. 保留全部样本，只改变每次更新看到的数据量
+### 13. 保留全部样本，只改变每次更新看到的数据量
 
 batch8-only 证明减少共同拟合对象后，同一 8 条的 KL 可从旧模型的 0.201804 降到约 0.1135；
 它没有回答全部 32 条能否共同改善。下一实验保持原 formal `32×128` fixed pool，按连续
@@ -310,7 +432,7 @@ full-pool KL 为 step 100 `0.216165`、step 1000 `0.205851`、step 3000 `0.20509
 `0.202471 / 0.208640 / 0.207169 / 0.200883`，平均分别 `0.204715 / 0.204791`。
 小 batch 更新只重新分配了各组误差，没有改善完整池目标。
 
-## 14. B2.5 收案：平台更像函数族边界，但先检查功能后果
+### 14. B2.5 收案：平台更像函数族边界，但先检查功能后果
 
 到这里，常规优化路径已经依次检查了移动 teacher、梯度/optimizer ownership、`10×/1×/0.1×`
 学习率、bf16 重放精度、随机 Index 初始化、固定 8 条局部拟合，以及完整 32 条上的 batch32 与
@@ -327,7 +449,22 @@ group 共享 `Kidx`，以及 teacher 为多个 Main Q-head 概率平均的约束
 如果 Coverage 接近 Oracle 且 SPARSE loss gap 很小，约 `0.205` 的 KL 平台可能不构成功能问题；
 如果 Coverage 或 SPARSE 明显受损，再用 `didx 16 -> 32` 作为单变量实验区分容量嫌疑。
 
-## 15. 功能后果：误差没有消失，但多数没有打中 NTP 方向
+## 主案 IV：Routing-KL 平台有没有真正伤害任务？
+
+| 案卡字段 | 内容 |
+|---|---|
+| 触发现象 | Router KL约0.205长期不降，但KL不是 sparse Main 或 NTP 的直接损失 |
+| 当前问题 | selection误差是否传到attention、residual、logits和最终token；平均数是否掩盖长尾？ |
+| 竞争假设 | H1误差被residual完全吸收；H2连续扰动存在但很少击中target方向；H3低-margin token出现离散翻转 |
+| 判别实验 | 固定layer1 step50k，同输入paired FULL/ROUTER-SPARSE；逐节点、逐token与四cohort分析；重放58个odd flips |
+| Primary readout | Mass Loss→attention→block→logits→token NLL/top-1 的同位置传播链 |
+| Controls | 同一checkpoint、held-out输入、Router support与BF16口径；只改变Main FULL/SPARSE execution |
+| 关键数据 | 83,616 positions；平均Mass Loss 4.24%；FULL/SPARSE accuracy 54.988%/54.409%；4.73% top-1改变 |
+| 判断更新 | H1排除；H2为主体；H3在尾部成立。内部RMS、NLL和correctness必须分开 |
+| 结论边界 | 单层、固定checkpoint、BF16；不说明训练适应，也未区分Router选错与稀疏预算责任 |
+| 下一案 | 构造同预算 mass-Oracle 和 support-policy 反事实做责任分配 |
+
+### 15. 功能后果：误差没有消失，但多数没有打中 NTP 方向
 
 第 14 节留下的问题是：Router 的 KL 平台究竟只是“分布没追准”，还是已经让 sparse Main
 破坏语言建模？为避免训练动态混入归因，本轮固定 layer 1 的 step-50k checkpoint，在同一
@@ -346,7 +483,7 @@ positions 均逐 token 保存，不做 optimizer step。
 
 ![layer1 稀疏扰动从 attention 到 NTP 的传播](assets/router_training_diagnostic/06_layer1_token_effect_chain.png)
 
-### 15.1 Attention 出口已经产生真实扰动
+#### 15.1 Attention 出口已经产生真实扰动
 
 Attention Mass Loss 的中位数、均值、P90、P99 分别为 `1.29% / 4.24% / 12.19% / 35.33%`。
 均值显著高于中位数，说明多数 token 丢失的概率质量较少，但存在很重的右尾。对应的
@@ -361,7 +498,7 @@ attention-output relative RMS 为：
 `V_j` 的方向与 sparse renormalization 都会改变向量误差。现有证据已经排除“sparse support
 只改变 block identity、没有改变 attention 函数输出”这一说法。
 
-### 15.2 Residual 稀释了相对比例，没有删除绝对差异
+#### 15.2 Residual 稀释了相对比例，没有删除绝对差异
 
 attention output 与 block output 的平均绝对 delta RMS 分别为 `0.313 / 0.528`；差异没有在
 block 内归零。与此同时，两处 relative RMS 的中位数从 `2.78%` 降到 `0.68%`。这里不能把
@@ -375,7 +512,7 @@ final norm 后的 relative RMS 中位数仍为 `0.57%`，投影到 centered voca
 `0.920 / 0.873 / 0.780`。证据支持“扰动沿计算图传到 logits”，不支持“后续确定性计算把它
 完全修复”。
 
-### 15.3 Logits 改变不等于正确 token 的竞争关系改变
+#### 15.3 Logits 改变不等于正确 token 的竞争关系改变
 
 对每个 target `y`，paired NTP gap 可以精确拆为：
 
@@ -397,7 +534,7 @@ output KL 与 token NTP gap 的 Spearman 仅为 `0.054 / 0.059 / 0.056 / 0.057 /
 vocabulary 竞争者的方向；很大的 hidden/logit 扰动可以主要落在错误 token 之间，或同时移动
 target 与归一化项，从而在 NLL 中近似抵消。
 
-### 15.4 Top-1 改变揭示净指标背后的双向迁移
+#### 15.4 Top-1 改变揭示净指标背后的双向迁移
 
 `83,616` 个 active tokens 中有 `3,951` 个（`4.73%`）改变 top-1，但正确性迁移为：
 
@@ -412,7 +549,7 @@ FULL/SPARSE accuracy 为 `54.988% / 54.409%`，净差 `0.579` percentage point�
 远大于净正确数减少 `484`，因为 sparse 同时制造伤害、修复一部分原错误，并在错误答案之间
 更换选择。只报告净 accuracy 会隐藏这三种不同机制。
 
-### 15.5 当前判断与证据边界
+#### 15.5 当前判断与证据边界
 
 本轮最强结论是：**layer1-50k 的 sparse 误差没有在后续网络中消失；它进入了 centered logits，
 但中间误差幅度与 target NLL 的关系很弱。多数扰动没有显著改变正确 token 的相对竞争位置，
@@ -433,7 +570,7 @@ FULL/SPARSE accuracy 为 `54.988% / 54.409%`，净差 `0.579` percentage point�
 文本位置和主要竞争 token，回答尾部伤害来自 target logit 下跌、竞争者抬升，还是两者共同
 作用。cohort 阈值在看个案前固定，避免按故事挑样本。
 
-## 16. 四类 token：同样的“变化”为什么得到不同任务后果？
+### 16. 四类 token：同样的“变化”为什么得到不同任务后果？
 
 在读取分组结果前，先用全体 `83,616` 个 active tokens 固定阈值：centered-logit delta RMS
 的 P50/P90 为 `0.06644 / 0.44270`，`|NTP gap|` 的 P50/P90 为 `0.01557 / 0.15616`。
@@ -449,7 +586,7 @@ A/B 由这四个阈值定义；C/D 直接由正确性迁移定义。四组允许
 | C：correct -> wrong | 1,175 | 9.23% | 27.43% | 7.37% | 0.19292 | 47.29% | 0.62184 | 100% |
 | D：wrong -> correct | 691 | 8.31% | 19.60% | 5.23% | 0.03726 | 26.12% | 0.21029 | 100% |
 
-### 16.1 A 组：大扰动主要表现为 target 与归一化项同步平移
+#### 16.1 A 组：大扰动主要表现为 target 与归一化项同步平移
 
 A 组虽然 logits relative RMS 中位数达 `8.61%`，但 FULL 下正确 token 概率中位数已经是
 `99.29%`；`2,021` 个 token 中只有 `26` 个改变 top-1。NTP 分解的组均值为：
@@ -465,7 +602,7 @@ NTP gap               = -0.000019
 `logsumexp - target_logit` 中抵消。A 组 output KL 中位数也只有 `0.00101`，进一步表明大 RMS
 可以落在 softmax 不敏感或低概率 vocabulary 坐标上。
 
-### 16.2 B 组：NLL 会放大低概率 target 的相对变化
+#### 16.2 B 组：NLL 会放大低概率 target 的相对变化
 
 B 组的 Mass Loss、attention/logit relative RMS 都很小，output KL 中位数同样只有 `0.00138`，
 但 FULL target probability 中位数只有 `1.79%`，并且 `112` 个 token 全部属于
@@ -476,7 +613,7 @@ B 组的 Mass Loss、attention/logit relative RMS 都很小，output KL 中位�
 坐标对整个 output KL 和 RMS 的贡献仍然很小。B 组正负 gap 为 `55 / 57`，所以 mean gap
 `-0.0095` 是两群抵消后的值，不能代表个体影响；其 `|gap|` 中位数才是 `0.1773`。
 
-### 16.3 C/D 组：正确性翻转平均由 target-logit 项主导
+#### 16.3 C/D 组：正确性翻转平均由 target-logit 项主导
 
 按 `NTP gap = logsumexp_delta - target_logit_delta` 分解组均值：
 
@@ -493,7 +630,7 @@ Top-1 correctness 与 NLL 符号也并非严格绑定：C 中有 `30/1,175` 个 
 反而下降；D 中有 `28/691` 个 token 在变对的同时 NLL 反而上升。原因是 Top-1 只检查 target
 是否越过最高竞争者，而 NLL 读取 target 在整个 softmax distribution 中的概率。
 
-### 16.4 下一项判别证据
+#### 16.4 下一项判别证据
 
 cohort 汇总已经区分了三种机制：同步抵消、低概率 target 的 log-loss 敏感性、以及正确性翻转
 中的 target 项主导。它仍没有回答 C/D 中究竟是哪几个竞争 token 越过 target，也没有解释
@@ -504,7 +641,7 @@ checkpoint 上回放并保存：解码后的上下文、FULL/SPARSE vocabulary t
 logit/probability、target margin，以及两个 Hkv group 的 selected blocks/mass loss。完成这一步后，
 才决定是否需要 Oracle/Fault 归因。
 
-## 17. 异常翻转：概率变好却答错，概率变差却答对
+### 17. 异常翻转：概率变好却答错，概率变差却答对
 
 第 16 节发现两组表面矛盾的 token：C 中有 30 个 `FULL correct -> SPARSE wrong`，但 target
 NLL 反而改善；D 中有 28 个 `FULL wrong -> SPARSE correct`，但 target NLL 反而恶化。本轮不
@@ -521,7 +658,7 @@ vocabulary probability mass。
 | odd D：NLL 恶化却变对 | 0.2877 -> 0.2595 | 0.3361 -> 0.1955 | 0.3762 -> 0.5450 | 1.907 -> 2.211 | -0.142 -> +0.280 |
 | control D：NLL 改善并变对 | 0.2515 -> 0.3077 | 0.3236 -> 0.2624 | 0.4249 -> 0.4299 | 1.867 -> 1.884 | -0.258 -> +0.129 |
 
-### 17.1 Odd C：target 得益，但竞争者得益更多
+#### 17.1 Odd C：target 得益，但竞争者得益更多
 
 30/30 个 odd C 的 target probability 都上升，mean `+0.0081`；最高非 target probability 平均
 上升 `+0.0343`。与此同时，其余 vocabulary mass 平均减少 `0.0424`，entropy 平均减少
@@ -532,7 +669,7 @@ vocabulary probability mass。
 `0.4970`。所以 odd C 不是 bookkeeping 矛盾，而是“target 绝对概率”和“target 相对第一名次序”
 同时向不同方向变化。
 
-### 17.2 Odd D：target 受损，但原竞争者受损更多
+#### 17.2 Odd D：target 受损，但原竞争者受损更多
 
 28/28 个 odd D 的 target probability 都下降，mean `-0.0282`；最高非 target probability
 平均下降得更多，为 `-0.1405`。剩余 vocabulary mass 反而增加 `+0.1688`，entropy 增加
@@ -542,7 +679,7 @@ vocabulary probability mass。
 普通 D 则是直观路径：target 从 `0.2515` 升到 `0.3077`，最高竞争者从 `0.3236` 降到
 `0.2624`。odd D 再次证明 top-1 只读取第一条 margin，NLL 读取 target 的绝对归一化概率。
 
-### 17.3 bf16 tie 是翻转的一部分，不是独立的模型语义
+#### 17.3 bf16 tie 是翻转的一部分，不是独立的模型语义
 
 58 个异常翻转并非全是严格 signed-margin 穿越。odd C 只有 `5/30` 是严格正到负；8 个 FULL
 margin 和 17 个 SPARSE margin 精确为零。odd D 有 `18/28` 严格负到正；7 个 FULL margin 和
@@ -553,7 +690,7 @@ margin 和 17 个 SPARSE margin 精确为零。odd D 有 `18/28` 严格负到正
 对概率质量重分配敏感的边界案例。若未来用 FP32 logits 或改变 kernel，具体哪几个 token 翻转
 可能变化，但“top-1 rank 与 target NLL 可以反向”这一数学关系不会变化。
 
-### 17.4 文本与位置检查
+#### 17.4 文本与位置检查
 
 odd C 的 target/竞争者字符较分散。odd D 中 FULL top-1 为单词空格的有 `18/28`，Sparse 经常
 转而选择真实续写字符。扩展到全部 D，FULL 错预测空格为 `222/691`，确实是最大的单一类别；
@@ -566,7 +703,22 @@ Sparse 改变了空格/换行/标点等字符边界的校准，而不是单向�
 target、最高竞争者和剩余 vocabulary 之间的概率质量流动解释。继续逐 token 考古不会再区分
 Router selection 与 sparse budget；下一项有判别力的实验应回到 Oracle/Fault attribution。
 
-## 18. Mass-Oracle：Router 多久选中同一个非 local block？
+## 主案 V：后果来自 Router、稀疏预算，还是 support policy？
+
+| 案卡字段 | 内容 |
+|---|---|
+| 触发现象 | FULL/SPARSE已有task gap和top-1 flip，但原因仍混合了选块质量与有限budget |
+| 当前问题 | Router是否选错关键block；BlockMax是否漏弥散mass；forced-local是否真的保护recency？ |
+| 竞争假设 | H1 mass-Oracle可显著修复；H2 BlockMax系统性漏掉diffuse block；H3 boundary机会数使local被低估；H4 forced-local净有益 |
+| 判别实验 | 同预算mass-Oracle；16个mismatch定向replay；block morphology；offset recency ranking；forced/unforced反事实 |
+| Primary readout | 同预算Coverage regret、support exact match，以及合法support反事实下的attention/NTP差异 |
+| Controls | 固定模型、输入、Q/K/V、block预算与causal合法性；只替换selection/support规则 |
+| 关键数据 | non-local exact 94.45%；Coverage 0.9576/0.9624；Peak/Total同块95.88%；offset0 local top2仅66.5%/57.3%；unforced NTP更低0.003246 |
+| 判断更新 | H1收益有限且不是NTP Oracle；H2非主体；H3确认；H4当前checkpoint不支持 |
+| 结论边界 | forced-local仍有结构动机；结果限于单层、top_k=2、block16、frozen FULL-trained checkpoint |
+| 下一案 | legal fault已无额外决策价值，进入真实FULL→SPARSE训练切换 |
+
+### 18. Mass-Oracle：Router 多久选中同一个非 local block？
 
 先不重放完整 Oracle-Sparse held-out 路径，只在 layer1 step-50k 的同一 `83,616` 个
 sparse-active token 上计算选择层上界。Oracle 使用 FULL Main attention probability，按 GQA
@@ -597,9 +749,316 @@ KV group 和 key block 聚合 mass；在与 Router 相同的 `top_k=2`、current
 这组数据不允许把 mass-Oracle 当成 NTP-loss Oracle：odd D 的平均 NTP gap 得到改善，但 odd C
 中 mass 最大化反而把平均 gap 推高，其中一个 token 的 Oracle gap 为 `+2.1379`。这与冻结合同
 一致——attention probability mass 没有携带 value direction 和 LM-head task sensitivity。
-因此本节先保存选择上界和 16 个逐 token 结果，不用一个平均数宣布 Router 或 sparse budget
-胜负；下一步解释应直接检查这 16 行中被替换 block 的 mass、value contribution 与目标 logit
-方向。
+因此本节保存选择上界和 16 个逐 token 结果，不用一个平均数宣布 Router 或 sparse budget
+胜负。learner 随后决定不继续扩展 label-leaking NTP-Oracle 或逐 token 考古，而是沿课程主线
+检查 block morphology、recency 与 forced-local policy。
+
+### 19. Block morphology：BlockMax 是否把弥散的 block 错当成不重要？
+
+固定 layer1 step-50k，在完整 held-out sparse-active population 上只读取 FULL Main group
+attention，不读取 Index。对 local、Peak 选中的 nonlocal、Total 选中的 nonlocal block 计算
+
+\[
+N_{eff}=\frac{\sum_{j\in block}p_j}{\max_{j\in block}p_j}.
+\]
+
+若一个 block 的质量集中在单 token，`N_eff` 接近 1；若质量均匀铺开，它会更大。总体均值为
+local `1.8624`、Peak-nonlocal `2.0777`、Total-nonlocal `2.1510`。Peak 与 Total 选中同一个
+nonlocal block 的比例为 `95.8794%`。因此“BlockMax 普遍漏掉弥散但总质量很大的历史 block”
+不是当前 checkpoint 的主体问题。
+
+但 `2.x` 只是均值，不是上界。Peak-selected nonlocal 的 p90/p99/max 为
+`3.288 / 4.778 / 8.680`，尾部仍存在明显弥散。并且 group teacher 混合了同一 Q head 内弥散
+与同组多个 Q heads 峰值不同两种来源；在它真正影响下一决策前，不追加 per-head 考古。
+
+### 20. Recency ranking：local 的边界跳变来自什么？
+
+取消 forced-local 后，用 FULL teacher 分别按 block Peak 和 Total 对所有 visible blocks 排名。
+local 进入 top-2 的总体比例很高：Peak `95.566%`、Total `94.810%`；但它随 query 在当前
+block 内的 offset 呈强烈跳变：
+
+| query block offset | Peak local top-2 | Total local top-2 |
+|---:|---:|---:|
+| 0 | 66.475% | 57.262% |
+| 1 | 89.256% | 86.500% |
+| 7 | 98.163% | 98.393% |
+| 15 | 99.369% | 99.464% |
+
+这确认了我们担心的 **block boundary 机会数偏差**：offset 0 时 local block 只有一个 causal
+visible token，随着 offset 增加才逐渐拥有 16 个机会。把 local window 扩成两个 block 可以减弱
+硬边界，但不会消除“新 local block 从 1 个 visible token 开始”的周期性，也会固定消耗更多
+budget。因此它是另一种 budget/geometry 选择，不是自动修复。
+
+forced-local 的合理解释由此收窄：它不是修复普遍 diffuse-local，而是防止 block boundary
+附近出现 recency hole 的结构护栏。是否值得保留，仍需看真实 Index support 和任务后果。
+
+### 21. Forced-local counterfactual：结构护栏在当前 checkpoint 上是否真的有益？
+
+保持同一模型、输入、Q/K/V 和 Index scores，只比较两种合法 support：
+
+```text
+FORCED   = {current local, best Index nonlocal}
+UNFORCED = Index BlockMax top-2，不覆盖 local
+```
+
+local override 改变 `5,215/167,232 = 3.118%` 个 group rows，对应
+`4,681/83,616 = 5.598%` 个 token；affected rate 从 offset 0 的 `38.079%` 快速降到 offset 15
+的 `0.919%`。所以 forced-local 的确主要处理 boundary，而不是对所有 token 持续生效。
+
+| 指标（全部 sparse-active tokens） | FORCED | UNFORCED | 更接近 FULL |
+|---|---:|---:|---|
+| Coverage | 0.957631 | 0.961279 | UNFORCED |
+| attention-output relative RMS | 0.150886 | 0.134915 | UNFORCED |
+| block-output relative RMS | 0.025006 | 0.022678 | UNFORCED |
+| NTP loss | 1.656358 | 1.653112 | UNFORCED |
+
+在 affected tokens 上，unforced 赢得 attention error 的比例为 `74.73%`，赢得 block error 的
+比例为 `72.21%`；到 NTP 层只剩 `53.83%`，forced 也有 `46.08%` 的 token 更好。这里再次出现
+同一规律：内部“更接近 FULL”不能逐 token 保证 target NLL 更好。但均值上 unforced NTP 仍比
+forced 低 `0.003246`，两者又都差于 FULL 的 `1.641291`。
+
+因此当前证据不支持把 forced-local 描述为已经验证有效的 task guardrail。它有清楚的结构动机，
+也确实避免 boundary recency hole；但在这个 frozen FULL-trained checkpoint 上，付出的另一个
+nonlocal slot 机会成本更大。这个结论只针对单层、`top_k=2`、block size 16 的离线干预，不能
+外推到 SPARSE 训练后的长期平衡或未来 kernel 选择。
+
+### 22. 当前结案决定：为什么不再把 legal non-local fault 当作 gate？
+
+最初规划 FAULT-SPARSE，是为了在自然 Router-Sparse gap 很弱或含义不清时，人为换掉一个合法
+nonlocal block，确认任务是否真的依赖正确 routing。现在这个判别问题已经被三组更自然的证据
+覆盖：
+
+1. FULL/ROUTER-SPARSE 已观察到 active NTP gap `+0.01506`、`3,951` 个 top-1 变化，以及
+   `1,175` 个 correct→wrong 对 `691` 个 wrong→correct；任务敏感性不是零。
+2. Router/mass-Oracle 已直接测到自然 selection mismatch 和长尾 regret；无需先制造错误才能
+   证明 selection 并非处处等价。
+3. forced/unforced 是一个真实、合法、保持 causal 和总预算的 support-policy 反事实，而且覆盖了
+   最关心的 block-boundary 区域。
+
+再做 legal fault 主要会回答“更强的人为破坏能坏到什么程度”，却不会改变当前课程决策：下一项
+有信息增益的实验是从共同 step-20k 状态做 FULL→SPARSE 分叉，观察切换冲击与训练适应。因此
+FAULT-SPARSE 从 C06 必经 gate 降为可选 stress probe；只有未来需要校准 failure severity、验证
+fault 注入工具，或真实切换结果与现有离线证据矛盾时才重开。
+
+这不是说 legal fault 没有任何研究价值，也不是说 routing error 普遍无害。我们只作一个更窄的
+决策：**它对当前是否进入真实切换已经没有额外判别力。**
+
+## 主案 VI：离线功能 gap 会不会变成真实训练病态？
+
+| 案卡字段 | 内容 |
+|---|---|
+| 触发现象 | frozen checkpoint有SPARSE gap，但无法说明参数更新会吸收还是放大它 |
+| 当前问题 | 真正切到SPARSE后是否持续恶化、放大support震荡、受BF16边界主导或破坏resume状态？ |
+| 竞争假设 | H1存在不可恢复冲击；H2模型可在短程内适应；H3 endpoint drift其实是反复A→B→A震荡 |
+| 判别实验 | 从同一step20k完整训练状态分叉FULL/SPARSE各100步；终点同权重paired replay；每5步support trajectory |
+| Primary readout | 同权重FULL/SPARSE execution gap是否缩小；support transition/ABA是否被SPARSE放大 |
+| Controls | model/optimizer/scheduler/scaler/RNG/data cursor exact；单卡串行；首轮保持forced-local |
+| 关键数据 | execution gap 0.013903→0.004663，缩小66.46%；SPARSE endpoint drift更大但transition/ABA更低；held-out gap仅+0.000680 |
+| 判断更新 | H1、H3当前不支持；H2支持。观察到小的初始代价和适应，没有阻塞性病态 |
+| 结论边界 | 单层、100步、单seed；不证明SPARSE长期更优、四层安全或kernel性能 |
+| 下一案 | 把切换层放到上游，检查扰动沿residual stream进入下一层后的交互 |
+
+### 23. 真实切换：离线 gap 会不会变成训练病态？（P2-C06-D）
+
+第 15–22 节使用 frozen FULL-trained checkpoint 做同权重反事实。它们证明 SPARSE 会造成真实但
+多数较小的功能差异，却没有回答一个动态问题：一旦 Main 真正切到 SPARSE，参数更新会吸收这项
+近似误差，还是形成持续 loss 恶化、support 来回震荡或数值边界主导的训练病态？
+
+#### 23.1 判别实验：共同状态分叉，而不是两次独立训练
+
+FULL control 与 SPARSE branch 都从 layer1 step-20k checkpoint 出发。两支保留完全相同的 model、
+optimizer、scheduler、scaler、trainer、RNG 和 data cursor；SPARSE intervention 只把 execution
+合同改成从 step 20,000 起进入 sparse。两支在同一张 A4000 上串行运行100步，避免并发资源争用。
+
+这个设计隔离的是训练 mode。若直接用 `initialize_from`，Adam 与数据游标会被重置；若关闭 resume
+合同校验，又无法证明只改了 mode。最终采用显式 intervention checkpoint，并保存 source SHA 与
+修改 metadata。第一轮继续使用 forced-local，避免把 execution 切换和 support-policy 变化混在一起。
+
+#### 23.2 Endpoint paired replay：SPARSE-trained 权重确实发生了适应
+
+step 20,100 时，对每份 checkpoint 在相同 28-batch、111,488-token held-out stream 上分别强制
+FULL 与 SPARSE execution：
+
+| 训练路径的终点权重 | FULL execution NTP | SPARSE execution NTP | execution gap |
+|---|---:|---:|---:|
+| FULL control | 1.645637 | 1.659541 | +0.013903 |
+| SPARSE branch | 1.640796 | 1.645459 | +0.004663 |
+
+SPARSE-trained 权重下，同权重 execution gap 缩小 `0.009240`，约66.46%。这才是“模型适应了
+sparse execution”的主要证据。训练曲线上的 `loss_sparse-run - loss_full-run` 混合了不同权重
+与不同 execution，不能单独支持这个判断。
+
+同时，SPARSE-trained 权重在 FULL execution 下比 FULL control 低0.004842，在 SPARSE execution
+下低0.014082。它只是100步、单 seed 的短程结果，不证明 SPARSE 长期优于 FULL，也没有授权继续
+`+900`；它只排除了“切换后无法适应”的强病态。
+
+#### 23.3 Support 变化不等于 support 震荡
+
+endpoint 相对 step-20k 的 support churn 是 FULL 3.27%、SPARSE 4.17%。这只能说明最终 support
+离起点多远，不能说明它沿途是否反复 `A→B→A`。而且 SPARSE endpoint 的 BF16/FP32 support
+disagreement 反而更低：0.0488%，FULL 为0.1790%。所以更大的 endpoint drift 不是 BF16 数值
+失稳证据。
+
+为直接检查“切换震荡”，两支从共同起点重跑100步，每5步保存一次，共20个 checkpoint；在同一
+6,144 个 sparse-active group rows 上跟踪 support identity：
+
+| trajectory readout | FULL | SPARSE |
+|---|---:|---:|
+| endpoint churn | 3.337% | 3.988% |
+| 至少两次 transition 的 rows | 7.617% | 6.624% |
+| mean transitions / row | 0.3298 | 0.2847 |
+| 至少一次严格 `A→B→A` | 5.843% | 4.688% |
+| ABA events / row | 0.1092 | 0.0755 |
+
+两支都存在少量低-margin support 回切；但 SPARSE 虽然最终漂得更远，沿途 transition 和 ABA
+反而更少。因此当前数据不支持“sparse feedback 放大 Router support 震荡”。这也是为什么必须
+区分 endpoint drift、相邻 transition、累计 ABA 和同权重 BF16/FP32 disagreement。
+
+20个训练采样点上，SPARSE-FULL batch loss gap 始终为正，但前5点均值从 `+0.01046` 缩到后5点
+的 `+0.00588`；step 20,100 实际 mode held-out loss 为1.644591与1.645271，gap `+0.000680`。
+它与 endpoint paired replay共同支持“小的初始代价被快速吸收”，而不是持续恶化。
+
+#### 23.4 C06 的关闭边界
+
+C06 的问题不是证明 SPARSE 优于 FULL，而是检查单层真实切换有没有阻止课程继续的病态。预先定义
+的危险包括：持续 loss 恶化、同权重 execution gap 扩大、SPARSE 放大 support ABA、BF16 离散
+主导选择、或 checkpoint/resume 状态不可信。现有证据均不支持这些强故障，因此 C06 关闭。
+
+这不证明四层同步切换安全、长上下文有效、Router 已完美拟合或未来 kernel 更快。逐 token NLL、
+完整 FP32 logits、fault severity、扩 didx 等都保留为“出现矛盾时重开”的工具，不再作为默认 backlog。
+
+## 主案 VII：多层传播是否需要逐层切换 schedule？
+
+| 案卡字段 | 内容 |
+|---|---|
+| 触发现象 | C06只切最后一层，无法观察上游扰动改变下游Router/support的路径 |
+| 当前问题 | layer0切换会在layer1被吸收、放大还是触发support级联；逐层切换是否值得额外计算？ |
+| 竞争假设 | H1残差流足够稳健；H2离散support边界引发非线性级联；H3同步冲击大，逐层过渡可改善compute-to-quality |
+| 判别实验 | 同权重FF/SF/FS/SS逐节点重放；同步SS、SF→SS、FS→SS共同状态训练与累计成本比较 |
+| Primary readout | layer1 input/support/node delta与four-state non-additivity；共同horizon quality / cumulative compute |
+| Controls | 共同dual-FF anchor、数据/RNG/optimizer state；相同比较horizon；FP32/BF16 eval分栏 |
+| 关键数据 | 单probe中block output放大而centered logits回落；SF/FS路径质量差仅1e-4量级，却支付1.093×/1.467× Main pairs |
+| 判断更新 | H1在现有两层证据中占优；population 上未见 support 级联；H3当前不支持 |
+| 结论边界 | 7 checkpoints×4 held-out batches 的描述性证据；不是跨 seed 统计，也不能外推深层/宽模型 |
+| 下一案 | C07 关闭；只有深层出现级联或同步恢复变慢才重开逐层 controller |
+
+### 24. 两层切换：上游扰动会被下游吸收还是放大？（P2-C07）
+
+C06 只切最后一层。它看不到用户真正担心的路径：上一层切换产生的 hidden-state 扰动沿 residual
+stream 进入下一层，可能改变下一层的 Index score、跨过 top-k support 边界，再改变下游输出。
+C07 因而把两层都构造成同时拥有 FULL/SPARSE Main 的 MSA，并在同一权重上重放：
+
+| state | layer0 | layer1 | 主要用途 |
+|---|---|---|---|
+| FF | FULL | FULL | reference |
+| SF | SPARSE | FULL | 隔离上游切换传播；layer1 Main 尚未切 |
+| FS | FULL | SPARSE | layer1 在原始输入上的 local switch effect |
+| SS | SPARSE | SPARSE | 两层联合结果 |
+
+这样，FF→SF 测上游传播，FF→FS 测下游局部切换，SF→SS 测下游在受扰输入上的局部切换，而
+`SS-SF-FS+FF` 测两次切换是否近似可加。
+
+#### 24.1 单 probe 看到的 robustness 形态
+
+共同 anchor 的 CPU FP32 batch1 smoke 中，layer0 切换带给 layer1 的 input delta RMS 为0.215908。
+扰动在 layer1 block output 一度放大到 input delta 的1.898倍，但到 centered logits 又回落到
+0.773倍；这说明“中间节点放大”与“task-facing 输出被后续结构吸收”可以同时成立。
+
+该 probe 的 layer1 support change rate 为0、Jaccard 为1，所以这里观察到的是连续表示传播，
+不是 top-k 边界级联。SS-final 的 centered-logit four-state interaction/FF RMS 为0.279%，低于
+anchor 的0.484%和 FF-final 的1.050%；这形成“SS 训练可能提高局部鲁棒性”的假设，但单 batch
+不能升级为 population 结论。
+
+#### 24.2 Schedule 问题：同步切，还是稳定一层后再切下一层？
+
+训练比较保留四条路径：FF→FF、FF→SS、FF→SF→SS、FF→FS→SS。逐层路径允许看完整 pilot
+未来曲线，各选一个大致稳定点进入 SS；这是低成本 hindsight estimate，不搜索每个 checkpoint
+的最优 timing。目标是联合比较：中间态驻留成本 + 第二次切换恢复，而不是只看第二次切换 spike。
+
+实验显示顺序存在不对称：SF 中间态相对 FF 的100步 paired loss gap 均值为0.001733，而 FS 为
+0.008459；先切后层更难吸收。另一方面，SF→SS 的 zero-update jump 为0.008180，晚得多的
+FS→SS jump 只有0.002788。更久等待确实买到了更小的第二次冲击，但也支付了100步较差中间态。
+
+同精度、共同 horizon 的最终 compute-to-quality 对照为：
+
+| schedule | FP32 held-out gap vs 同 horizon 同步 SS | Main pairs ratio | forward-only proxy ratio |
+|---|---:|---:|---:|
+| SF→SS，step 20,100 | -0.00043318 | 1.09333× | 1.00631× |
+| FS→SS，step 20,200 | -0.00016937 | 1.46667× | 1.03155× |
+
+这些 `1e-4` 量级的质量差不足以抵偿逐层路径的额外计算。当前两层模型的结果因此不是“逐层更稳”，
+而是“同步切换瞬时冲击更大，但恢复很快；逐层切换没有显示有意义的净收益”。
+
+#### 24.3 为什么 tiny Reference 的 wall time 不能决定 schedule
+
+当前 N=128、d_model=128、d_ff=256、didx=16、block16/top2 下，两层 SS 的 Main QK/AV pairs
+只有 FF 的34.88%；但把 projection、FFN、LM head 和 Router 的逻辑工作加入 forward proxy 后，
+SS/FF 为0.9812，只省约1.88%。N=512/2048 时 proxy 才降到0.7552/0.4304。
+
+透明 SPARSE Reference 反而比 FULL kernel 慢，这是 Python/非融合执行成本，不是 sparse 算法在
+未来 kernel 上的性能结论。schedule 决策使用逻辑 pairs/proxy 与达到共同质量的步数；Reference
+wall time只记录当前实现成本，不能冒充 production speedup。
+
+#### 24.4 精度口径曾足以翻转微小排名
+
+训练引擎的 token-stream eval 没有进入 autocast，因此训练日志中的 endpoint eval 实际为 FP32；
+standalone evaluator 按 config 进入 BF16。step 20,200 periodic 与 final checkpoint 的 model Tensor
+exact equal，排除了权重差异。BF16 standalone 会把 FS→SS 与同步 SS 的微小排序翻转，说明
+`1e-4–1e-3` 量级差不能跨精度混合解释。BF16 在 C06 中没有解释 KL 平台，但仍能影响低-margin
+logit/support 的离散排序；这两个判断不矛盾。
+
+#### 24.5 Population propagation 与四状态 token correctness
+
+最终在7个冻结 checkpoint、每个4个不重叠 held-out batches×8 sequences上完成 FF/SF/FS/SS
+CUDA BF16 重放；每个 checkpoint 覆盖3,072个 sparse-active prediction positions。首项曾有一次
+未复现的 SIGILL，之后28/28个 batch 全部成功，未再出现 native/runtime failure。
+
+上游 FF→SF 改变 layer1 输入后，layer1 support changed-row rate 的 checkpoint 均值只在
+`0.228%–0.488%`，mean token Jaccard 为 `0.99597–0.99822`。Coverage delta 还保持微小正值，
+说明上游连续表示扰动很少越过下游 top-k 离散边界，没有形成大面积 support 级联。
+
+四状态 centered-logit interaction/FF RMS 为 `1.068%–1.454%`；checkpoint mean loss interaction
+落在 `-0.001164–+0.000107`。因此两次切换不是严格线性相加，但非加性交互相对于主信号很小，
+没有观察到联合路径产生新的量级放大。
+
+token 层仍有真实离散变化：FF→SF、FF→FS、FF→SS 的 top-1 changed rate 分别落在
+`1.986%–2.507%`、`2.767%–4.655%`、`3.678%–5.176%`。但 `correct→wrong` 与
+`wrong→correct` 双向发生；同步 SS 训练权重在 step20,100/20,200 的同权重 SS-vs-FF accuracy gap
+只有 `+0.065/-0.065` percentage point。共同 anchor 的 gap 为 `-1.009` point，因而 population
+横截面也与“短程训练吸收 sparse execution 误差”一致。
+
+这里的 held-out audit 是冻结 checkpoint 的横截面，不补写历史上缺失的 held-out recovery time
+series。C07 的 train trajectory 每5步采样，而完整 held-out 只在少数 endpoint 运行；因此我们能
+判断 endpoint 泛化和 population robustness，不能声称已经观察到 train/held-out 同 cadence 的恢复。
+未来深层切换实验应从一开始同步安排固定 train probe 与轻量 held-out probe。
+
+#### 24.6 当前决策与未来重开条件
+
+当前两层默认选择同步切换，不继续优化逐层 schedule，也不设计 online switching controller。
+只有更深模型出现传播级联、support 大面积跨界或同步恢复明显变慢时，才重开分组/逐层切换。
+用户提出的规模假设保留为后续实验问题：更宽的表示空间可能增强冗余并吸收扰动；更深的网络则
+可能累积传播路径和离散 support 级联。当前数据没有验证二者，不能把假设写成结论。
+
+#### 24.7 Gate P2 review：这条调查线在哪里结束？
+
+2026-10-29 Gate review 对照 C01–C07 contract、P2→P3 交接和当前完整回归，结论为 **PASS**。
+`77` 项测试全部通过；Index→Selection→support→Main、Routing-KL gradient ownership、mode/resume、
+单层功能后果与两层传播都有真实 evidence owner。P2 的目标是让 learned routing 与训练语义可信，
+不是证明 Router 完美、深层必然稳定或 sparse kernel 已经更快。
+
+因此，本案以三层判词结束：
+
+1. **已证明：** 当前透明实现中，Router/Selection/Main 接线和状态 ownership 可信；不完美 KL
+   不自动等于任务失败；单层和两层切换未出现阻塞性的训练/support 病态。
+2. **未证明但不阻塞：** didx 唯一容量归因、完整 FP32、更多 seed、四层/深层、no-warmup、
+   长上下文与 train/held-out 同 cadence recovery。
+3. **交给后续：** P3 用这些冻结 checkpoint、support 与 BF16 边界案例验证 GPU execution parity；
+   回访 R 在实际 backend 成本可接受后验证深层训练问题。
+
+Gate review 还记录一个复现风险：当前 Git base 为 `a72ef443a58913d79fcf6a7c934719f97368c786`，
+P2/C07 source、tests、configs、scripts 与文档仍有未提交工作树改动；runs/checkpoints 是本地产物，
+尚未验证远程备份。这不推翻已观察到的 correctness evidence，但进入 P3 前必须把它当作明确的
+source snapshot / artifact preservation 风险，而不能只引用旧 commit。
 
 ## 附录 A：读懂本案所需的系统背景
 
@@ -608,20 +1067,22 @@ MSA 在这一阶段包含两套 attention score：
 - **Main** 是 teacher，使用完整 attention 分布；
 - **Index** 是低维 Router/student，目标是近似 Main，以便未来选择稀疏 key；
 - **Routing-KL** 衡量两套概率分布的差异，是 Router tracking loss；
-- 本案一直运行 FULL Main，因此 Index 的选择尚不影响 LM 输出。LM loss 与 Routing-KL 可以
-  分别观察，正因如此我们才能看到两个模块的时间尺度分离。
+- 第 1–14 节的 Router fitting 阶段运行 FULL Main，因此 Index 的选择尚不影响 LM 输出。LM loss
+  与 Routing-KL 可以分别观察，正因如此我们才能看到两个模块的时间尺度分离。第 23–24 节随后
+  才真正进入 SPARSE execution 与多层切换。
 
-模型是两层 TinyLM，只替换 layer 1。Main 使用 `Hq=4, Hkv=2`；Index dim 为 16。
+第 1–23 节的 C06 模型是两层 TinyLM，只替换 layer 1；第 24 节 C07 才把 layer0 与 layer1 都构造
+为 dual-path MSA。Main 使用 `Hq=4, Hkv=2`；Index dim 为 16。
 实际 Index Q/K 布局与 Main 不同：Q 按 KV group 输出，K 在 group 间共享。所有 frozen-main
 probe 都从 B2 step-20k 模型权重出发，但重置 optimizer、global step 与数据流，所以它们是
 共同起点的新实验，不是原 run 的 exact resume。
 
-本案的所有真实训练和 B2.5 拟合排查都只覆盖零下标 `msa_layer_id=1`，即第二个
-Transformer block。layer 0 与 layer 1 只做过构造、相同 Dense anchor/Index 初始化和初始 FULL
-logits parity；在 layer-position matched control 完成前，本文的平台结论不能外推成与层位置
-无关的 MSA 架构性质。
+C06 的真实训练和 B2.5 拟合排查只覆盖零下标 `msa_layer_id=1`，即第二个 Transformer block；
+因此 KL 平台与单层功能结论不能外推成与层位置无关的 MSA 架构性质。C07 虽然把两层都改成
+dual-path MSA，但 layer0 Index 来自显式 transplant initializer，不是 layer-position matched
+Router-fitting control；它回答层间 execution 交互，不补上这个参数化归因缺口。
 
-## 附录 B：实验账本与指标口径
+## 附录 B：Router fitting 阶段实验账本与指标口径
 
 | 编号 | 实验 | Main | 数据流 | Index LR | 终点 |
 |---|---|---|---|---:|---:|
@@ -703,6 +1164,42 @@ SHA-256 为 `c04b1940a444d22e53d44980ce5462491b45515a1f10fd8d79747e460a1c9e9a`�
 由
 [`scripts/replay_layer1_oracle_mismatches.py`](../../scripts/replay_layer1_oracle_mismatches.py)生成。
 
+第 19 节的 block morphology 产物为
+[summary JSON](../../runs/c06_c_historical_paired_audit/layer1_step50000_attention_block_morphology.json)、
+[group-row CSV](../../runs/c06_c_historical_paired_audit/layer1_step50000_attention_block_morphology_by_group_row.csv)
+与[报告图](../../runs/c06_c_historical_paired_audit/layer1_step50000_attention_block_morphology.png)，
+由 [`scripts/audit_attention_block_morphology.py`](../../scripts/audit_attention_block_morphology.py)
+和 [`scripts/plot_attention_block_morphology.py`](../../scripts/plot_attention_block_morphology.py)生成。
+
+第 20 节的 recency ranking 产物为
+[summary JSON](../../runs/c06_c_historical_paired_audit/layer1_step50000_attention_recency_ranking.json)
+与 [group-row CSV](../../runs/c06_c_historical_paired_audit/layer1_step50000_attention_recency_ranking_by_group_row.csv)，
+由 [`scripts/audit_attention_recency_ranking.py`](../../scripts/audit_attention_recency_ranking.py)生成。
+
+第 21 节的 forced/unforced 主汇总为
+[counterfactual JSON](../../runs/c06_c_historical_paired_audit/layer1_step50000_forced_local_counterfactual.json)
+与 [progression JSON](../../runs/c06_c_historical_paired_audit/layer1_step50000_forced_local_counterfactual_progression.json)；
+changed group rows、affected tokens、progression CSV 和报告图保存在同一目录。计算与聚合脚本为
+[`scripts/audit_forced_local_counterfactual.py`](../../scripts/audit_forced_local_counterfactual.py)
+和 [`scripts/analyze_forced_local_counterfactual.py`](../../scripts/analyze_forced_local_counterfactual.py)。
+
+第 23 节的单层真实切换 endpoint 产物为
+[FULL-control paired audit](../../runs/c06_d_review_stage100/full_checkpoint_audit.json) 与
+[SPARSE-trained paired audit](../../runs/c06_d_review_stage100/sparse_checkpoint_audit.json)；5-step
+support 时间序列为
+[support_trajectory.json](../../runs/c06_d_review_trajectory5/support_trajectory.json)。对应重建入口是
+[`scripts/audit_c06_d_switch_checkpoint.py`](../../scripts/audit_c06_d_switch_checkpoint.py) 与
+[`scripts/audit_c06_d_support_trajectory.py`](../../scripts/audit_c06_d_support_trajectory.py)。
+
+第 24 节的 schedule/cost 主汇总为
+[schedule_analysis.json](../../runs/c07_prepared/schedule_analysis.json)，四状态传播审计入口为
+[`scripts/audit_c07_layer_interaction.py`](../../scripts/audit_c07_layer_interaction.py)，population
+聚合入口为
+[`scripts/aggregate_c07_interaction_audits.py`](../../scripts/aggregate_c07_interaction_audits.py)。
+原 SIGILL 的相同参数成功重放保存在
+[c07_sigill_repro batch0](../../runs/c07_sigill_repro.7LDgyT/batch_0.json)；它是单项诊断产物，
+不是最终 population summary。
+
 这些 run 的 manifest 记录相同 base commit `b8164e5b25fd4f407e934bfb2068c6a141eeb887`，但运行时
 存在未提交修改且没有保存完整 patch。因此 run/config/metrics 可以核对本次结论，历史源码却
 不能仅靠该 commit 完整还原；后续实验应把 dirty patch 或源码快照纳入 artifact。
@@ -712,6 +1209,57 @@ SHA-256 为 `c04b1940a444d22e53d44980ce5462491b45515a1f10fd8d79747e460a1c9e9a`�
 本案采用的最小结构是：**异常 → 竞争假设 → 最小区分实验 → 关键数据 → 判断更新 → 下一项
 判别实验**。一个 run 只是证据，不必单独成文；只有当某个分支形成独立问题、方法和结论时
 再拆专题。背景、指标字典、全量配置和溯源信息统一后置，让正文只承担推理。
+
+### D.1 新排查的必填案卡
+
+后续每开启一项非平凡排查，先填写下面的案卡，再决定是否运行实验：
+
+```markdown
+## 主案 <编号>：<要判定的问题，不写成实验名>
+
+| 案卡字段 | 内容 |
+|---|---|
+| 触发现象 | 已经观察到的事实；包含对象、范围、精度和量级 |
+| 当前问题 | 这轮只需要判定的一个因果/设计问题 |
+| 竞争假设 | 至少两个能被本轮证据区分的解释；为每个假设编号 |
+| 最小判别实验 | 只改变什么；保持哪些 state/input/weight/precision 不变 |
+| Primary readout | 预先指定哪个指标改变判断，方向/阈值如何解释 |
+| Controls | 共同 checkpoint、数据、RNG、optimizer、execution mode 等 |
+| 关键数据 | 实际观察值与样本范围；不写预期值冒充结果 |
+| 判断更新 | 哪个假设排除、削弱、增强或仍未区分 |
+| 结论边界 | 证据不能证明什么；是否只限单 batch/seed/layer/precision |
+| 下一案 | 当前结果为什么使下一项排查具有信息增益 |
+| Artifact | config、checkpoint、JSON/CSV、脚本、图和必要 SHA |
+```
+
+### D.2 实验启动前的四个门槛
+
+1. **单变量边界：**若同时改变数据流、LR、初始化或 execution mode，必须明确本轮只能回答哪一个
+   更窄的问题，不能事后当作单因素归因。
+2. **共同状态：**涉及训练动态时，优先从相同 model/optimizer/RNG/data cursor 分叉；若无法 exact
+   保持，必须把差异写进案卡，而不是藏在 config 里。
+3. **指标归属：**Routing-KL、Coverage、node RMS、NTP 和 top-1 correctness 必须注明消费者；不能
+   用内部指标代替 task-facing 结论。
+4. **停止与升级条件：**启动前说明什么结果足以关闭、什么结果才触发更贵的实验，避免看到更多
+   可分析维度就无限扩张。
+
+### D.3 结果写作规则
+
+- 先写 observation，再写 interpretation；没有 stdout/artifact 的预期不得写成已验证事实。
+- 一个数字必须带 measurement boundary：checkpoint、population、precision、execution mode 与
+  是否同权重 paired。
+- `排除` 只用于证据直接冲突的假设；`当前不支持` 表示没有看到预期信号；`未证明` 表示实验没有
+  区分能力。三者不能混用。
+- 平均数、尾部、离散翻转和时间动态分开报告。endpoint drift 不能替代 oscillation，Coverage
+  不能替代 token accuracy，同 horizon quality 不能自动称为 convergence。
+- 新 run 只追加到附录账本；只有它改变了判断，才更新正文案卡和假设总账。
+- 每宗案关闭时必须留下：当前默认决策、明确重开条件、以及不属于当前结论的外推范围。
+
+### D.4 当前开放案
+
+截至本文最新状态，主案 VII 的 population propagation / 四状态 token correctness 已闭合，C07
+没有剩余 gate。更深层传播与 train/held-out 同 cadence 的切换动态作为后续回访边界保留。
+其余入口属于条件性重开工具，不应被误读为同时在做的 backlog。
 
 记录方式参考了 [Google SRE 复盘](https://sre.google/workbook/postmortem-culture/)
 对事实、影响与行动的区分，以及 [MLflow Tracking](https://mlflow.org/docs/latest/ml/tracking/)
