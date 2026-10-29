@@ -88,7 +88,7 @@ P3/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登
 
 证据正文：[Router 调查笔记](../learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md)。
 C06-C 数据：`runs/c06_c_historical_paired_audit/`。
-运行日志与 checkpoint 属于本地实验产物，不因代码上库就视为已远程备份。
+运行日志与 checkpoint 属于本地实验产物，不因源码已有本地 commit 就视为已远程备份。
 C06 真实文本训练、路由诊断、配置、分析脚本与 71-test 回归基线已保存于
 commit `be81a97`；该提交本身早于 C06 closure，当前关闭结论由后续本地文档与实验产物记录，
 且本地 runs/checkpoint 未进入 Git。课程和旧动态状态冻结于 `4e4858e`；两个提交均已推送到
@@ -105,8 +105,8 @@ P3-C01 只在 learner 确认后激活。其第一个问题是“为什么算法�
 Reference 的真实执行边界。它不重开 Router 拟合，不先写完整 sparse kernel，也不把 Python wall time
 当成算法性能结论。
 
-进入 P3 前保留两项交接风险：当前 Git base 为 `a72ef443a58913d79fcf6a7c934719f97368c786`，
-P2/C07 工作树仍未提交；runs/checkpoints 仍是本地产物，未验证远程备份。未获授权前不 commit/push。
+Phase 2 source/config/tests/scripts/docs 已保存在本地 closure commit `2371cda`。该 commit 尚未 push；
+runs/checkpoints 仍是本地产物，未验证远程备份。PDF exports 因尚未重渲染 Gate review 而未纳入提交。
 
 Legal non-local fault 不再阻塞 C06：paired task gap、自然 Router/Oracle mismatch 与
 forced/unforced 合法反事实已回答当前敏感性问题。它只在未来需要校准更强 corruption severity

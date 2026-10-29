@@ -1055,10 +1055,10 @@ series。C07 的 train trajectory 每5步采样，而完整 held-out 只在少�
 3. **交给后续：** P3 用这些冻结 checkpoint、support 与 BF16 边界案例验证 GPU execution parity；
    回访 R 在实际 backend 成本可接受后验证深层训练问题。
 
-Gate review 还记录一个复现风险：当前 Git base 为 `a72ef443a58913d79fcf6a7c934719f97368c786`，
-P2/C07 source、tests、configs、scripts 与文档仍有未提交工作树改动；runs/checkpoints 是本地产物，
-尚未验证远程备份。这不推翻已观察到的 correctness evidence，但进入 P3 前必须把它当作明确的
-source snapshot / artifact preservation 风险，而不能只引用旧 commit。
+Gate review 后，P2/C07 source、tests、configs、scripts 与文档已保存在本地 closure commit
+`2371cda`。该 commit 尚未 push，runs/checkpoints 仍是本地产物且未验证远程备份；PDF exports
+也因尚未重渲染最终 Gate review 而未纳入。这不推翻 correctness evidence，但 remote source 与
+experiment-artifact preservation 仍是明确的交接风险。
 
 ## 附录 A：读懂本案所需的系统背景
 

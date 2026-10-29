@@ -84,8 +84,8 @@ pair counts remain different evidence types.
 
 ## Reproducibility boundary
 
-The Git base at review time is `a72ef443a58913d79fcf6a7c934719f97368c786`. The working tree contains
-uncommitted P2/C07 source, tests, configs, scripts and documentation; local runs/checkpoints have not
-been verified as remotely backed up. The gate therefore passes semantic/training correctness, while
-source snapshot and artifact backup remain an explicit handoff risk. No commit or push was authorized
-or performed during this review.
+Phase 2 source, tests, configs, scripts and documentation are preserved in local closure commit
+`2371cda` (`feat: close phase 2 routing training loop`). It has not been pushed. Local runs/checkpoints
+have not been verified as remotely backed up. PDF exports were intentionally excluded because they have
+not yet been rerendered with the final Gate review. The remaining handoff risk is therefore remote source
+and experiment-artifact preservation, not an unidentified dirty source snapshot.

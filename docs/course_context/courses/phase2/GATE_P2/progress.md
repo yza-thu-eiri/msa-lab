@@ -48,6 +48,14 @@
   `git diff --check` exit 0。
 - 按 learner 要求未重渲染 PDF；现有 PDF 可能落后于最新 Gate review，Markdown 是当前真源。
 
+## 2026-10-29 — Phase 2 closure committed
+
+- learner 授权先提交再继续；创建本地 commit `2371cda`：`feat: close phase 2 routing training loop`。
+- commit 包含61个文件、8,668 additions / 310 deletions；完整测试结果仍为77 passed。
+- `runs/` 未进入 Git；未重渲染的 PDF exports 也未纳入。本地 commit 尚未 push。
+- Gate handoff 与 `CURRENT_STATE.md` 已从“dirty source”校正为“source 已本地提交、remote/artifact
+  backup 尚未验证”。
+
 ## 5-question reboot check
 
 | Question | Answer |

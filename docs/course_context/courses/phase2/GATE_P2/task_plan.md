@@ -55,7 +55,7 @@ next: learner explicitly activates P3-C01
 | Gate review 不新增实验 | C07 evidence contract 已满足；review 的消费者是阶段交接而非扩大研究问题 |
 | 暂不重渲染 PDF | learner 明确说 PDF 不急；先保持 Markdown 与状态真源正确 |
 | 新建独立 GATE_P2 planning workspace | C07 workspace 已冻结，Gate review 是独立复杂任务 |
-| Gate verdict 为 pass，附带本地 artifact/dirty source 交接风险 | 77项回归通过且所有语义 evidence contract 已满足；未提交/未远程备份影响复现保障，不构成已观察到的 correctness failure |
+| Gate verdict 为 pass；source snapshot 已提交，本地 artifact/未 push 风险保留 | 77项回归通过；`2371cda` 保存源码状态，但 commit 与 runs/checkpoints 尚未远程备份 |
 
 ## Errors encountered
 
