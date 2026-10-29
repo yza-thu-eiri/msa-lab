@@ -2,7 +2,9 @@
 
 > 2026-10-29 建立。**课程进度**始终以 [CURRENT_STATE](../course_context/CURRENT_STATE.md) 为准；本文件仅持有“哪些知识值得长期独立提取、曾有哪些学习证据、将在哪里再使用”的静态索引。
 >
-> 基线：P1 frozen、P2 Gate PASS、P3 计划但尚未激活。P1/P2 的代码及实验验收**不是** 7/30 天后能无提示重建的证据；下列“历史证据”不应直接改写成当前记忆水平。来源主要是 [P1 学习复盘](../course_context/PHASE1_LEARNING_RETROSPECTIVE.md)、[P1 总结](../course_context/PHASE1_SUMMARY.md)、[P2 Gate handoff](../course_context/courses/phase2/GATE_P2/HANDOFF.md)、[P2→P3 交接](P2_TRAINING_TO_P3_PLAN.md) 与 [AI Infra 课程](AI_INFRA_CURRICULUM.md)。
+> 版本边界：远端 `learn/phase2` 的 `CURRENT_STATE` 仍写 P2 Gate PASS、P3-C01 planned_not_active；但 2026-10-29 的《P02整体复盘》对话中 learner **已实际开始 P3-C01/S01**，并采用 CS149/PMPP 引导式 S01–S09 课程。其 v2.1 教学包尚未在本次读取的远端分支得到核验。课程文件同步前，两种状态不得混为一谈：远端文件记录的是 Git 进度，不是 learner 当前实际上课进度。
+>
+> P1/P2 的代码及实验验收**不是** 7/30 天后能无提示重建的证据；下列“历史证据”不应直接改写成当前记忆水平。来源主要是 [P1 学习复盘](../course_context/PHASE1_LEARNING_RETROSPECTIVE.md)、[P1 总结](../course_context/PHASE1_SUMMARY.md)、[P2 Gate handoff](../course_context/courses/phase2/GATE_P2/HANDOFF.md)、[P2→P3 交接](P2_TRAINING_TO_P3_PLAN.md) 与 [AI Infra 课程](AI_INFRA_CURRICULUM.md)。
 
 ## 1. 使用边界
 
@@ -47,7 +49,7 @@
 
 | 章节 | 开始前优先无提示提取（1–2 项即可） | 新任务提供的迁移检验 |
 |---|---|---|
-| P3-C01 GPU/Profiler | F06、F07 | 从 Reference 的执行时间定位 host/device 边界和主要成本 |
+| P3-C01（CS149/PMPP S01–S09，已在对话中开始） | F06、F07（等到相应性能/测量问题实际需要时再提取） | S01 已进入 Work/Span 与调度粒度学习；不逆转进度或插入补考。后续由并行成本模型自然过渡到 Reference 的 host/device 测量。 |
 | P3-C02 Triton/online softmax | F05、FA01 | tile state、mask、numerical parity 与编译产物 |
 | P3-C03 Index kernel | R01、R02 | score 生产即 reduce、低 margin/tie 与整体 selector 成本 |
 | P3-C04 Sparse Main | F02、F03（兼顾 R03） | fixed support → tiled Main，O/LSE parity |
@@ -61,6 +63,8 @@
 | P5-C03/C04 双卡/系统论文 | F06、F07、R06 | 通信/计算分界与机制—证据—代价判断 |
 
 表中“优先”不意味着每次全部考：若近期已在真实任务中无提示成功使用过，跳过重复题，改选长期闲置或曾失败的 A 项；章节的技术目标、次序、Gate 始终按现有课程。
+
+**已开始章节的迁入规则（P3-C01 实例）**：不为落实新制度重启 S01，也不把此前的 Work/Span 对话练习自动记为“隔周复习绿灯”。在下一次自然复盘/实际使用 F06、F07 的节点先独立预测再反馈；S01 当前的 Work/Span、任务粒度属于新学知识，应在将来跨日或跨周调用时检查，而不是此刻重复同一道题。P3 后续实际章序以正式同步的 v2.1 task/handbook 为准，不能让本矩阵旧版路标覆盖它。
 
 ## 5. 复习结果写在哪里
 
