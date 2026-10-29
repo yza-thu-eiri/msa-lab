@@ -133,6 +133,9 @@ P2 建议 gate：真实单层切换可信、最小多层输入反馈可观测、
 
 ### P3：kernel 与编译结果
 
+**长期保持入口（不新增章节）**：每个 C01–C06 正式激活时，按 [长期知识矩阵](KNOWLEDGE_RETENTION_MATRIX.md) 第 4 节选 1–2 项最贴近本章消费者的旧机制，先做 5–10 分钟无提示重建；已经在近期新实现中独立使用过的可以直接跳过。典型映射：C01→F06/F07，C02→F05/FA01，C03→R01/R02，C04→F02/F03，C05→F01/F06，C06→F04/R04。这里只规定调用位置，不预先创建 P3 章卡，也不重复旧算法教学。
+
+
 | 章 / 前置 | 问题与技术 | Learner 实现/阅读边界 | 最小实验与验收 | 估计 |
 |---|---|---|---|---|
 | C01；P2 gate | 为什么少算还慢？SM/warp、寄存器/shared/global、launch、带宽、占用率 | 亲画工作与数据生命周期；使用 profiler，不造 profiler | 一段现有 Reference trace + 一个连续/跨步访存微实验；能区分 host gap、带宽与计算限制，记录测量边界 | 3–5 |
@@ -153,6 +156,9 @@ P3 gate：有可信 forward 路径、能解释 compiler 输出与资源权衡、
 
 ### P4：稀疏执行、compiler 与 runtime
 
+**跨阶段复用**：C01 对接 P1/P2 support/selection；C02 对接 P1 backward 与 P3 hybrid；C03–C05 复用此前的系统 dataflow、性能证据和反事实诊断。冷启动与每周滚动抽检沿用 [COACHING_PROTOCOL](COACHING_PROTOCOL.md)；P4 Gate 抽检 P1–P4 的部分核心能力，不逐 Phase 全量重考。
+
+
 | 章 / 前置 | 问题与技术 | Learner 实现/阅读边界 | 最小实验与验收 | 估计 |
 |---|---|---|---|---|
 | C01；P3 | 谁消费每块 K/V？正向/反向 metadata、worklist、分布偏斜 | 手构小 reverse map，再实现必要 metadata；不先做通用 allocator | uniform/hot-block 两种 support；无遗漏重复、确定映射；把构建成本计入，说明何时可复用 | 4–7 |
@@ -171,6 +177,9 @@ P4-C04 是 runtime 机制实验，不是把全部 MSA 塞进队列。若工具�
 的选择依赖。先画 DAG、测独立任务量与元数据成本，再决定是否实现。
 
 ### P5：推理与双卡系统（新增的长期模块）
+
+**历史知识不过期**：P5 继续从已学 A 类机制抽样，借推理与双卡的真实实现验证 P3 性能/内存、P4 调度/ownership、P1/P2 数学/研究判断。P5 Gate 不因早期 Phase 数目变多而线性加长复习，优先用跨层变形问题。
+
 
 | 章 / 前置 | 问题与技术 | Learner 实现/阅读边界 | 最小实验与验收 | 估计 |
 |---|---|---|---|---|
@@ -245,6 +254,9 @@ lithos-metal README 明示借鉴 MPK task-based 思路，不证明与 LithOS 是
 不同来源的性能数字、版本、硬件和测量边界不得拼接；本方案不以宣传速度比设课程目标。
 
 ## 9. 记录方式与 gate：复用，不加框架
+
+课程的**correctness/evidence Gate** 与学习者的**延迟记忆/迁移检查**彼此独立：前者照旧决定实现和实验证据是否可信；后者通过章节冷启动、每周抽检与 Phase 混合迁移检查运行，具体规则见 [COACHING_PROTOCOL](COACHING_PROTOCOL.md)，知识范围见 [KNOWLEDGE_RETENTION_MATRIX](KNOWLEDGE_RETENTION_MATRIX.md)。复习的黄色/红色不是把已冻结 P1/P2 重新设成未完成；只有真实的当前 correctness blocker 才中断主线。复习发现只写现有 progress/handoff 的有信息增益部分，不增加并行的流程状态文件。
+
 
 继续使用：`COACHING_PROTOCOL.md` 的设计与教学流程、当前 chapter 的三份 planning 文件、
 实际 task card、现有 JSONL/TensorBoard 和调查笔记。
