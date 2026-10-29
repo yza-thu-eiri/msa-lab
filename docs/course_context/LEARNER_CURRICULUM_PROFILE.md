@@ -336,6 +336,12 @@ C06 中已反复展现的数据阅读、假设修订和证据边界判断应作�
 保持先商定实验和 TensorBoard、再启动、再共同解释的节奏；不把这条偏好解释成
 每个异常都必须无限排查。当前路线详见 `docs/learning/AI_INFRA_CURRICULUM.md`。
 
+### 2026-10-29 确认的长期记忆机制（待实测）
+
+learner 认可在继续 P3–P5 主线时建立简单、持续的知识保持机制，不接受“P1/P2 复习一次就算永久掌握”，也不希望在每个 Phase 结束时按历史阶段逐章重学。试行：新章相关旧知识 5–10 分钟无提示冷启动、学习活跃周约 20 分钟滚动抽检、Phase 结束 45–60 分钟跨阶段迁移；通过旧机制在新工程任务中的真实复用提高保持。只对数学/Tensor/ownership 等关键能力保持长期独立提取；API 和实验历史数字按需查阅。错因分提取不足与机制/迁移缺口，不因简单 API 遗忘重教整章。
+
+这些是**已确认的课程试行规则，不是该机制已经有效或 learner 已经长期记牢的实证结论**。知识优先级和历史证据见 `docs/learning/KNOWLEDGE_RETENTION_MATRIX.md`；执行规则由 `docs/learning/COACHING_PROTOCOL.md` 唯一维护。经过 P3 实际使用后再评价是否调整频率、负担或是否值得准备离线 PDF 题册。
+
 This profile should evolve after every major learning phase.
 
 New observations should be classified as one of:
