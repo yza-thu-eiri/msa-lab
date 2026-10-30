@@ -37,9 +37,18 @@
 | P2-19 | P2 C07 | FF/SF/FS/SS population replay 下 layer1 changed-support rows 仅0.228%–0.488%，但这是横截面不是恢复时序 | source-reported 28-batch population audit | [Router Playbook #L1010](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L1010) | tiny两层、7 checkpoint、BF16、有限 held-out；深层未知 |
 | P2-20 | P2 C07 | 逐层切换的微小 quality delta 未抵偿相较同步 SS 的额外 Main work；FP32/BF16 混口径曾翻转排序 | source-reported schedule comparison | [Router Playbook #L972](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L972) | 只对当前 two-layer 和比较 horizon；非通用调度定律 |
 
+## C06 token 异常 / C07 执行轨迹：新增来源主张（第三批）
+
+| ID | 范围 | 源报告中的主张 | 证据级别 | 回查位置 | 本轮限制 |
+|---|---|---|---|---|---|
+| P2-21 | C06 cohort | 四类预冻结 cohort 的规模 A=2021/B=112/C=1175/D=691，分别区分大内部/小任务、小内部/大任务和双向 correctness flip | source-reported token cohort | [Playbook §16](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L573) | cohort允许少量重叠，不能将A/B因果归为唯一原因 |
+| P2-22 | C06 odd flips | C 30例 NLL改善却从对变错；D 28例 NLL恶化却从错变对，概率排序与 target 的全分布 NLL 观察对象不同 | math + source-reported replay | [C06 Findings](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L481) | 某些零margin有BF16 tie，不推广所有预测翻转 |
+| P2-23 | C06 artifacts | Playbook 69个链接中有32个 runs 相对路径远端未跟踪，且历史run manifest记录运行期dirty patch未完整保存 | artifact availability / historical report | [本次路径审计](P2_EXPERIMENT_ARTIFACT_AVAILABILITY.md) | 不是说运行没做，而是无法从远端原始文件独立复现 |
+| P2-24 | C07 execution | C07 自动队列早期失败后已恢复，历史最后记录28/28个CUDA BF16 batch成功；population audit是冻结横截面而非同步恢复曲线 | source-reported run progression | [C07 Progress](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/progress.md#L216) | 本轮未重新读取原始JSON；不能把早期SIGILL误记成最终失败 |
+
 ## 仍需推进
 
-- **C06 Router 调查**：已对主案 I–VII 的核心判别段落进行**分段阅读与主张提取**，但附录/细分 cohort/全部实验命令与运行产物尚未完成逐项核查；不能标成全量证据验证。
+- **C06 Router 调查**：已对主案 I–VII 的核心判别段落进行**分段阅读与主张提取**，且已补读 token cohort/odd flips、附录 R0–R8 账本；**raw runs、历史 dirty patch 和独立统计重算尚未完成**，不能标全量证据验证。
 - **C07 两层统计**：已对当前模型的 7 checkpoint × 4 batch population 横截面、CPU FP32 batch1 probe 与训练 schedule 数据进行层次区分；真实本地 GPU checkpoint/运行日志仍未复验，深层外推仍开放。
 - **P3-C01 个人卡点**：需要 GPT 原始对话的更多可核查片段，确认某些 Work/Span、SM/Warp、Scan 误解是否真的由 learner 纠正。
 - **Wiki ingest**：把上表 ID 与机制页逐条对齐，区分 `math`、`source-reported observation`、`new device evidence`，不能用不完整引用或概念页之间的互相引用代替原始来源。

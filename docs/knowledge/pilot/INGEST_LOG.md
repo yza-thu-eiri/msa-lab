@@ -9,3 +9,10 @@
 - **没有做的事**：没有宣称真正验证 Wiki 检索效率、LLM 增量写入的自动性、跨端性能实验或学习保持；不能把本次受控人工/模型整理看成完全自动化 ingest 已通过。
 
 参考复盘：[七案决策索引](../../course_context/P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)。
+
+## 2026-10-30：C06 token 反例、既有阅读版与工件风险
+
+- **新主题**：[token-decision-boundaries.md](token-decision-boundaries.md)：从 C06 预冻结 cohort 与 58 个异常翻转，提炼 target NLL、最高竞争者排名、BF16 exact tie 三种不同判读。
+- **旧页修订**：[routing-evidence.md](routing-evidence.md) 加入反例入口，[README](README.md) 增加主题导航，[EVALUATION](EVALUATION.md) 增加跨页核验题。没有因此修改技术 Gate。
+- **防止重复写笔记**：发现原有 [MSA Router 阅读版](../../learning/MSA_ROUTER_REVIEW_GUIDE.md) 已能承担完整 C06/C07 精炼阅读任务；P2 Review 已改为指向该唯一主入口，本次 [七案导航](../../course_context/P2_ROUTER_INVESTIGATION_DECISION_INDEX.md) 只服务于逐案核查。
+- **无法远端复现的原始证据**：参见 [32 项 runs 引用审计](../../course_context/P2_EXPERIMENT_ARTIFACT_AVAILABILITY.md)。本次所有实验数字仍是 `source-reported`，不是本轮从原始 CSV/Checkpoint 重新算出的 `reproduced`。

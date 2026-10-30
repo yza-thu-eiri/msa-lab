@@ -8,6 +8,8 @@ P2 的 tiny model / transparent Reference 范围内，Router / selection / Main 
 
 这些观察不能把 `Routing-KL≠0` 改写成 `任务肯定失败`，也不能反向写成 `稀疏误差不影响任务`。[为何 KL 可平台](optimizer-function-gap.md) 与 [为何训练可吸收部分误差](sparse-transition-dynamics.md) 是两种不同的判别问题。
 
+**数值判定的反例**：C06 有 30 个 correct→wrong 但 NLL 改善、28 个 wrong→correct 但 NLL 恶化的 token；少量 margin 为 BF16 exact tie。它们的机制和适用范围见 [NLL 与 top-1](token-decision-boundaries.md)，不能用总体 accuracy 净变化替代全部分布分析。
+
 **关联**：[Support 语义](support.md)，[执行成本](execution-cost.md)（改善任务质量不等于 kernel 快）。
 
 **来源扩展**：[单层 token 功能证据](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L460)（`source-reported paired audit`，不是本次新实测）；[七案追溯索引](../../course_context/P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)。
