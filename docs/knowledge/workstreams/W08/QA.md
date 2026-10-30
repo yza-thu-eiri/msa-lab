@@ -1,0 +1,49 @@
+# W08 · QA：个人学习事实与原始证据边界
+
+> 此 QA 审核**有没有把对话片段/摘要/历史笔记误写成个人掌握事实**；并未运行旧 GPU 或远端训练，也未取得全部 GPT conversations。审查目标是认知/学习证据，不是技术 Gate。
+
+## 1. 十六条高价值主张独立交叉核对
+
+| ID | 可用的原始/准原始材料 | 此次保留的最窄事实 | 结果 |
+|---|---|---|---|
+| W08-01 | 2026-07-28 历史消息检索 + P1 Retrospective GQA 段 | 曾参与 `Hq/Hkv/G` 与 dV 聚合推理；未声称独立精通所有 backward | PASS with M+R |
+| W08-02 | 2026-07-30 历史消息检索 | 当时明确缺可逐行观察 Tensor 的 debug 流程；不是“不会 causal” | PASS with M |
+| W08-04 | 2026-08-30 用户反馈摘要 + P1 Retrospective | C04 code mapping 和 Profiler 新域为困难，没据此断言整个 P1 没学会 | PASS with M+R |
+| W08-05 | 2026-09-02 历史检索中的手推反馈 | 仅记 dV 转置曾漏写，不把全部推导及答案写成逐字原话 | PASS with M |
+| W08-07 | 2026-08-26 项目消息片段 | 只说明希望增量解释新 Profiler API，不从中认定熟练全参数配置 | PASS with D |
+| W08-08 | 2026-09-03 项目消息片段 + 09-06 检索 | C02 local/+inf/-inf/sentinel/-1 用户真正参与了决策；无法重建完整每轮原话 | PASS with D+M |
+| W08-10/11 | 2026-09-07 项目片段 + C03 Closure §3 | C03 主动要求理解模块架构而非重讲 helper；把结果限定为设计摩擦 | PASS with D+R |
+| W08-12 | 2026-09-13/16 仅有短章节续学对话 | 没有编出完整 C04/C05 独立作答或 Gate 细节 | PASS: excluded inference |
+| W08-13 | C07 Findings 用户纠正与收敛成本记录 | 是第二次记录的研究问题修正，不是完整聊天全文或最终理论结论 | PASS with R |
+| W08-14 | 2026-10-29 P3-CS149 摘要 | Work/Span 记录不升格为 S01–S07 稳定掌握 | PASS with M |
+| W08-15 | P3 S08 Learner Notes | 保留当场误区/纠正与延迟未测限制，没有写“已独立完成 GPU Scan Kernel” | PASS with R |
+| W08-16 | 2026-10-29 项目消息 | 用户明确提出 AI 对话学习遗忘担忧，但没有伪造记忆效果实验 | PASS with D |
+| W08-17 | Coaching Protocol 与学习偏好历史 | 把“自动归档、精炼 Review”作为写作约束，不作为具体知识熟练度 | PASS with D+P |
+| W08-18 | 2026-10-30 W02 验收反馈 | “总体问题不大”只表示认可整理方向，不作为 19 项无提示闭卷通过 | PASS with D |
+
+其余 W08 主张按同一证据规则阅读，但**本次没有原始 transcript 逐字对照全量 18 条**，不能声称全部历史消息已独立重放。
+
+## 2. 信息完整性 / 去重
+
+- [x] 已读三份 W08 必读 GitHub 资料，其中 P1 Retrospective、P3 C01 Notes 为明确标记的历史复盘；Coaching Protocol 为流程权威。
+- [x] 已检查旧课程与 LOCAL_ONLY 模拟审计资料属性，排除把课程“学习者模拟过程”当真实个人学习。
+- [x] 已明确分级：D = 直接项目片段、M = 历史检索摘要、R = 二次复盘、P = 规则、X = 排除、U = 不可访问；**没有可认定 full-conversation coverage 的证据**。
+- [x] 不替代 P1 Retrospective、C03 Closure、Router Playbook、P3 S08 Notes；提出机制级短回忆卡。
+- [ ] 逐条读取所有 GPT 原始历史/已归档会话及 Codex 本地对话：**不可完成，需相应数据渠道**。
+- [ ] 对真实 A 类机制的跨周无提示保持做新测：**W08 不执行，保持 UNKNOWN**。
+
+## 3. 最易形成假证据的四个陷阱
+
+1. `用户确认懂了` ≠ `可以独立推导` ≠ `间隔 7/30 天依然掌握`。
+2. `AI 写出的优质完整答案` ≠ `用户当时提出的完整模型`。
+3. `source-reported historical test passed` ≠ `本轮独立运行`。
+4. `可搜索的摘要片段` ≠ `已枚举并阅读整个项目聊天档案`。
+
+## 4. 退出结论
+
+- `material_quality = PASS_WITH_LIMITATIONS`：对当前实际可访问的用户消息片段、历史检索摘要和仓库复盘，已保留证据类型、否定词及不能外推之处；缺少逐字独立核对的原始聊天。
+- `source_coverage = PARTIAL`：没有全量 GPT 消息（含归档）可枚举集合，不提供虚构百分比。
+- `GPT_full_transcript = UNAVAILABLE`；`local_Codex_original_session = NOT_ACCESSED`。
+- `learner_long_term_retention = UNKNOWN`。
+- `worker_merge = NOT_MERGED`，`learn/phase3` 和所有历史实验/代码未改。
+- **W08 文档级阶段性交付完成，停止等待后续用户验收；W09 可以对本地工程日志继续只读补证，但不能代替 ChatGPT 聊天档案。**
