@@ -2,7 +2,7 @@
 
 > **定位**：本篇是一份五章机制深读稿，统一 W06 第一阶段的三张卡与第二阶段的两个专题；不取代原始 Findings/Progress/查账版。快速复习请先读 [QUICK_RECALL.md](QUICK_RECALL.md)。历史数字均为**源文记录**，本轮没有重新跑 CUDA，也不宣称已实现完整 final convergence。
 >
-> 图示：![状态迁移及唯一训练 authority](figures/ownership.svg)　![切换时间轴](figures/schedule.svg)　![层间传播四状态](figures/propagation.svg)
+> 图示导航：[Checkpoint 迁移图](figures/ownership.svg) · [逐层切换时间轴](figures/schedule.svg) · [四状态因果图](figures/propagation.svg)。三幅图只在所属正文位置展示一次。
 
 ## 阅读导航：先分清五种问题
 
