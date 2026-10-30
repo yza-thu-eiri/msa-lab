@@ -11,6 +11,8 @@
 
 **重要反例**：student entropy 下降、top-1 mass 增加不等于 KL 降低；分布更尖却错对 key，KL 仍会恶化。
 
+**层位置是一个真实混杂维度**：C06 首次固定池平台只在 layer1 被观察到；配对的 layer0 FULL-only 训练却有明显不同的 KL 动态和 Q-head teacher disagreement。详见 [层位置与 GQA Teacher 混合](layer-position-teacher-mixture.md)，不能把 layer1 的平台写成所有层共有的参数化定律。
+
 **关系**：是否需要继续优化 Router 应由真正 [Routing 的功能证据](routing-evidence.md) 决定；不能把内部 KL 目标直接等同于 [NTP 结果](routing-evidence.md)；其输入与 selected support 合同见 [Support](support.md)。
 
 **来源**：[Router 探案主案 I–III](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L109)（`source-reported experiment`）；[同池 batch/precision/optimizer 判别](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L339)（`source-reported experiment`）；[七案索引](../../course_context/P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)（复习导航，不是原始实验）。
