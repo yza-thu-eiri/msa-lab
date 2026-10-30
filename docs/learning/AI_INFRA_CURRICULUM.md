@@ -1,6 +1,6 @@
 # 从 MSA 实验走向 AI Infra：合并课程设计
 
-日期：2026-10-29。状态：**learner 已确认；Gate P2 已通过，P3 尚未自动激活**。
+日期：2026-10-30。状态：**learner 已确认；Gate P2 已通过，P3-C01 经 learner 授权进入网页教学；C02–C06 尚未激活**。
 当前学习状态只读取 `docs/course_context/CURRENT_STATE.md`。
 本文件维护跨阶段详细课程；简要导航见 `LONG_TERM_ROADMAP.md`，
 P2 执行合同见 `PHASE2_CODE_TASKS.md` 与 `P2_TRAINING_TO_P3_PLAN.md`。
@@ -132,6 +132,9 @@ P2 建议 gate：真实单层切换可信、最小多层输入反馈可观测、
 [Gate P2 handoff](../course_context/courses/phase2/GATE_P2/HANDOFF.md)。
 
 ### P3：kernel 与编译结果
+
+**P3-C01 的正式细化教学入口**：[当前任务与真实进度](../course_context/courses/phase3/C01/TASK.md)；[CS149 S01–S09 导读](phase3/C01_CS149_GUIDED/00_GUIDED_STUDY_INDEX.md)、[逐单元深度讲义](phase3/C01_CS149_GUIDED/02_S01_TO_S09_TEACHING_NOTES.md)、[无提示题库](phase3/C01_CS149_GUIDED/03_QUESTION_BANK_AND_CHECKPOINTS.md)。CS149/PMPP 为机制教学主线，S08 Reduction/Scan、S09 端到端性能分析之后才进入 C01 硬件实验与 C02 Triton。不能以六章概要替代 S01–S09，也不能因已经谈过概念而直接宣称 C01 完成。
+
 
 **长期保持入口（不新增章节）**：每个 C01–C06 在**实际调用旧机制的自然节点**，按 [长期知识矩阵](KNOWLEDGE_RETENTION_MATRIX.md) 第 4 节选 1–2 项贴近当前消费者的旧知识，做 5–10 分钟无提示重建；近期在真实实现中独立使用过的可跳过。映射建议：C01→F06/F07，C02→F05/FA01，C03→R01/R02，C04→F02/F03，C05→F01/F06，C06→F04/R04。**已经开始的 C01 不回退重做章节开场**，等学到成本模型/Profiler 的对应位置再回忆 F06/F07。
 

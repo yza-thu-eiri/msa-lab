@@ -300,7 +300,8 @@ semantic freeze != permanent implementation freeze
 
 * `main`：稳定 dense GQA baseline 与已晋级里程碑。
 * `learn/phase1`：冻结的 Phase 1 cumulative line。
-* `learn/phase2`：当前 Phase 2 cumulative learning line。
+* `learn/phase2`：已冻结的 Phase 2 cumulative learning line。
+* `learn/phase3`：当前 Phase 3 cumulative learning line；由 `6f834f1` 的 P2 Gate closure/retention 更新建立。
 * 不把学习工作直接推到 `main`。
 * 不未经授权切换学习分支、commit 或 push learner 工作。
 * 文档维护可使用专门的 `chore/*` 分支，验证后再合并回目标学习分支。

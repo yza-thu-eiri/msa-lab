@@ -1,0 +1,34 @@
+# P3-C01 · CS149 引导式并行计算与 GPU 执行（当前任务）
+
+**branch:** `learn/phase3`  
+**status:** in_progress (web conceptual study, 2026-10-30)  
+**upstream:** Gate P2 frozen; `6f834f1` + P2 `2f4f205` / `2371cda` pushed  
+**stable materials:** [S01–S09 教学索引](../../../../learning/phase3/C01_CS149_GUIDED/00_GUIDED_STUDY_INDEX.md)  
+**dynamic progress authority:** [CURRENT_STATE](../../../CURRENT_STATE.md)
+
+## 当前确认的学习进度
+
+- S01–S07：已进行网页端机制推导，内容包括 Work/Span、任务粒度、warp divergence、coalescing、cache/tiling、M/N/K、A/B/C 数据复用、Grid/Block/Warp/SM、Register/Shared、occupancy、spill/性能失效模式。**这是当下对话证据，不等于原课程各节完整 Gate 或跨周记忆保留证明。**
+- **正在衔接 S08**：先解释 Reduction 中并行读取/写入同一目标的竞争，再推导树形归约、Warp/Block 边界、同步、Scan 的索引所有权。让 learner 独立回答一项问题，逐步升级至 MSA 变长 worklist。
+- S09：尚未开始；构造 MSA Index+Selection+Main 完整成本模型、对照历史 P1-C05 GPU trace。
+- C01 实验：尚未执行；需一次 Reference trace 和连续/跨步访存微实验，不宣称有新 A6000 测量。
+- 课程后续：C02 Triton reduction/online softmax 与 IR，C03 Index BlockMax，C04 Sparse Main，C05 GQA reuse，C06 Hybrid Autograd；不抢先代写 learner-owned kernel。
+
+## 本章结束前应有的证据
+
+1. **并行算法**：能用 Work/Span、线程任务组织、同步和 write ownership 解释 Reduction/Scan 的正确性与执行成本。
+2. **性能模型**：能区分物理内存字节、逻辑 load、FLOPs、Arithmetic Intensity、延迟/带宽、occupancy/eligible 与 Spilling；数据和假设分开。
+3. **真实 GPU 观察**：在可用设备上运行与记录已有 Reference trace、至少一个连续/跨步访存对照；用 CUDA Event/Profiler 分辨 host gap 与 device 时间，证据不冒称通用速度。
+4. **自然知识保持**：F06/F07 仅在新任务需要处进行 5–10 分钟无提示恢复；已在当天对话练过的题不当天机械重复，也不凭对话宣布长期记忆稳定。
+
+**退出条件**：learner 确认并完成最窄证据后再关闭 C01/进入 C02，不以题目数量或课程包存在替代 Gate。
+
+## 不做的事
+
+- 不回滚重学 S01，不重开 P2 Router 研究，不污染 frozen P1 Reference。
+- 不擅自生成完整 Triton Kernel 或证明尚未测量的性能改进。
+- 不新增独立的复习调度器或另一套动态状态文件。
+
+## 维护约定
+
+对话中达到实质 checkpoint 时，可以经 learner 授权及时更新本任务和 `CURRENT_STATE`；无需等整次网页学习结束。记录真实理解证据及仍未验证项，不把本页变成逐轮答题流水。

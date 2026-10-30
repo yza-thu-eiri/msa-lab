@@ -3,16 +3,16 @@
 ```yaml
 project: MSA-based AI Systems learning
 repository: yza-thu-eiri/msa-lab
-learning_branch: learn/phase2
+learning_branch: learn/phase3
 hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
-active_phase: P2
-active_chapter: GATE-P2
-active_task: docs/course_context/courses/phase2/GATE_P2/HANDOFF.md
+active_phase: P3
+active_chapter: P3-C01
+active_task: docs/course_context/courses/phase3/C01/TASK.md
 active_planning: none
-current_checkpoint: Gate P2 passed; Phase 2 evidence and P3 handoff frozen
-status: p2_complete_awaiting_p3_activation
-prepared_next_chapter: P3-C01 planned_not_active
+current_checkpoint: P3-C01 conversational study at S08 Reduction/Scan entry; S01-S07 mechanisms discussed; hardware experiment and C01 gate not yet done
+status: p3_c01_web_study_in_progress
+prepared_next_chapter: P3-C02 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
@@ -29,6 +29,7 @@ p2_c06_e1: optional_stress_probe_not_gate
 p2_c06: complete_evidence_preserved
 p2_c07: complete_and_evidence_preserved
 p2_gate: complete_and_reviewed
+p3_c01: in_progress
 forward_half: closed
 flashattention_algorithm_bridge: complete_initial
 ```
@@ -44,21 +45,23 @@ flashattention_algorithm_bridge: complete_initial
 P2 C01–C05 已完成
 → C06 单层诊断与真实切换已完成；深入入口按条件重开
 → C07 最小两层交互已完成
-→ Gate P2 已通过（当前交接点）
-→ P3 GPU/kernel/IR/hybrid autograd（P3-C01 待显式激活）
+→ Gate P2 已通过（冻结交接点）
+→ P3-C01 CS149 引导式并行计算与 GPU 执行（网页学习已开始，S08 入口）
+→ P3-C02–C06 GPU/kernel/IR/hybrid autograd（尚未启动）
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
 ```
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登录与设备已验证；
+P3-C01 已获 learner 授权激活并处于网页学习中；P3-C02/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登录与设备已验证；
 每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
 - 详细课程与取舍：[AI Infra 课程](../learning/AI_INFRA_CURRICULUM.md)
 - P2 合同：[Phase 2](../learning/PHASE2_CODE_TASKS.md)
 - 下一实验与回访合同：[P2→P3 交接](../learning/P2_TRAINING_TO_P3_PLAN.md)
+- 当前 P3-C01 任务：[CS149 引导式学习](courses/phase3/C01/TASK.md)
 
 ## 已有证据：不要重新从头排查
 
@@ -94,19 +97,17 @@ commit `be81a97`；该提交本身早于 C06 closure，当前关闭结论由后�
 且本地 runs/checkpoint 未进入 Git。课程和旧动态状态冻结于 `4e4858e`；两个提交均已推送到
 `origin/learn/phase2`。
 
-## 下一步：显式激活 P3-C01
+## P3-C01 已激活：CS149 引导式学习与待完成验收
 
 Gate P2 review 已通过：完整回归 `77 passed`，C01–C07 的 semantic、gradient/state、单层功能与
 两层 interaction evidence 均有 owner。稳定交接入口为
 [Gate P2 handoff](courses/phase2/GATE_P2/HANDOFF.md)。
 
-P3-C01 只在 learner 确认后激活。其第一个问题是“为什么算法少算，当前 Reference 却不一定更快？”：
-建立 SM/warp、register/shared/global memory、launch、带宽与 profiler 的最小硬件心智模型，测量现有
-Reference 的真实执行边界。它不重开 Router 拟合，不先写完整 sparse kernel，也不把 Python wall time
-当成算法性能结论。
+P3-C01 已按 learner 的直接授权进入 CS149/PMPP 引导式网页学习，当前从 S08（Reduction/Scan）继续；S01–S07 涉及 Work/Span、调度、访存、tile、SM/Block/Warp、occupancy、spilling 和性能诊断的对话练习，但这不等于已经做过跨周保持检测或 C01 Gate。详细学习路线及状态见 [P3-C01 TASK](courses/phase3/C01/TASK.md)。
+下一步是完成 S08、S09，并在 GPU 上复用现有 Reference trace 与连续/跨步访存实验。此章不重开 Router 拟合、不先写完整 sparse kernel，也不把 Python wall time 当算法性能结论。
 
-Phase 2 source/config/tests/scripts/docs 已保存在本地 closure commit `2371cda`。该 commit 尚未 push；
-runs/checkpoints 仍是本地产物，未验证远程备份。PDF exports 因尚未重渲染 Gate review 而未纳入提交。
+Phase 2 source/config/tests/scripts/docs 已由 `2371cda` 提交，P2 closure 快照由 `2f4f205` 记录；二者均已推送到 `origin/learn/phase2`（2026-10-30 远端已核实）。
+`runs/`、checkpoints 的远程备份仍未验证；PDF exports 未含最新 Gate review，未纳入该次提交。
 
 Legal non-local fault 不再阻塞 C06：paired task gap、自然 Router/Oracle mismatch 与
 forced/unforced 合法反事实已回答当前敏感性问题。它只在未来需要校准更强 corruption severity
@@ -147,4 +148,4 @@ active task → 必要消费者；复杂工作再读取 active planning 三文�
 历史单层交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`；Phase 2 总交接入口为
 `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md`。C06/C07 planning workspaces 已冻结。
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
-只有真实 evidence 与 learner 确认后才关闭/激活章节。
+只有真实 evidence 与 learner 确认后才关闭/激活章节；本次仅激活 P3-C01，不把 S01–S07 对话练习等同 C01 Gate。
