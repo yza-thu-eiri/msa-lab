@@ -24,7 +24,7 @@
 | 18 | 本轮 02_PHASE_PACKETS_P2、06_FULL_COURSE_ARCHIVE_LOCAL_ONLY、04_LOCAL_CODEX ZIP 索引检查 | 早期课程骨架没有 2026 Oct run logs/codex session | PASS；限制为已提供归档 |
 | 19 | Gate Handoff L83–92；Playbook L1198–1206 | 源码已保存、本地工件存在、日志重算、实验重跑属不同层级 | PASS；没有凭 source claim 升级 |
 
-共 **19 组覆盖 20 条 CLAIMS**，覆盖数值、文档时态、源码文件存在性、实际未执行、实验复现范围、上传归档的时间边界。其他来源提到的额外运行数字，只保存到原始 Findings/Playbook，不重复冒充本轮已审 run。
+共 **17 组覆盖 20 条 CLAIMS**，覆盖数值、文档时态、源码文件存在性、实际未执行、实验复现范围、上传归档的时间边界。其他来源提到的额外运行数字，只保存到原始 Findings/Playbook，不重复冒充本轮已审 run。
 
 ## 真实检查与可复现能力的分界
 
