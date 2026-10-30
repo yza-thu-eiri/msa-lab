@@ -83,3 +83,23 @@
 **结论**：修订稿属于**可读性改写**，保持原先 `material_quality=PASS`（源文忠实性）；用户是否认为“能快速恢复理解”仍需实际阅读后的独立验收，不应自称体验已通过。原来 `source_coverage=PARTIAL` 不变。
 
 **通俗复习版落盘后补查**：四份交付 Markdown 共 84 处链接；本地检查了相对路径是否存在、固定 GitHub 来源是否使用同一个原始 SHA，未发现断链或来源版本漂移。此项仅验证链接目标及路径规则，非对远端页面逐个重新下载。复习卡统一为标准 Markdown，并将 CUDA Event 明确限定为划定范围内的 GPU 执行时间。
+
+
+## 二次审阅：历史学习记录、复习权重与代码实施（2026-10-30）
+
+**为什么改**：这轮检查的不只是技术主张准确性，而是复习材料是否真正对准 learner 当时暴露的困难。[历史对话审计](HISTORY_DIALOGUE_AUDIT.md) 用冻结 Retrospective 与可恢复的摘要线索重建了粗粒度学习路径；**摘要不是原文引用**。
+
+| 二次审阅检查 | 来源对照结果 | 处理 |
+|---|---|---|
+| C01/C02 的因果 support、GQA 是否值得每次重讲？ | 既有 Retrospective 将这些列为当时 fluent/quick recall | 保留两张短恢复卡，但标为 30 秒确认，不要求反复练习 |
+| C04 的主要困难只是能否说出 dQ/dK/dV 公式吗？ | Retrospective 明确指出全图位置、张量形状和写回 ownership 更脆弱 | 卡 3 增加“临时选中位置→原序列写回”的三步代码检查 |
+| C04 的 LSE 为何反复难懂？ | Retrospective/C04 Task 均区分 saved state 与可微输出 | 卡 4 使用单分数从 2→3 的具体反例，保留 output-only 的限定 |
+| C05 已知“少算不一定更快”，为何还要复习？ | Retrospective 把 FLOPs/AI 边界列为较熟悉，但 Profiler 表/时间线检索列为脆弱 | 卡 5 转为“先确定诊断问题→选工具→回到代码”，不把 Event 与 Profiler 的统计范围混淆 |
+| API 语法是否全部加进复习正文？ | API Notes 的 where/arange/broadcast/Profiler 配置仍有历史未内化记录 | 不新增长 API 卡；在文末提供按需查阅入口 |
+| GPT/Codex 原始对话是否全查过？ | 目前只有 GitHub 历史复盘和部分项目对话摘要；原始 session/完整用户回复不可得 | source_coverage 保持 PARTIAL；单独 [只读 Codex 提取任务](CODEX_LOCAL_P1_EXTRACTION_TASK.md)，不假称已找到原始会话 |
+
+**源文一致性复核**：未改动原 19 条 CLAIMS 的任何公式、数值或设备结论；新增的 C04 写回检查与 C05 诊断路径都明确来自原 Retrospective 的历史困难描述及 P1 Task/Freeze。LSE 从 2 变 3 的例子属于直接按单元素 logsumexp 定义构造的**教学算例**，不是设备读数或历史用户答题。
+
+**改进范围**：`REVIEW_CANDIDATES.md`、`SOURCES.md`、本 QA，新增 `HISTORY_DIALOGUE_AUDIT.md` 与 `CODEX_LOCAL_P1_EXTRACTION_TASK.md`。仍不编辑既有 Phase Summary/Retrospective、CURRENT_STATE、src/tests、Gate 或原始证据。**material_quality=PASS（待用户最终体验验收）**；**source_coverage=PARTIAL**（历史对话和 Codex 原始记录未全面核验）。
+
+本次自验收完成后继续停止在 W01，不扩展到 W02 或进行 W90 合并。
