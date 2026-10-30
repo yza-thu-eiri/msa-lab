@@ -46,3 +46,23 @@
 分支：`knowledge/w03-p2-training`；共同祖先：`f533c6411a0b5c4b16f5eac7087618a733769321`。变更允许路径为 `docs/knowledge/workstreams/W03/`，不触碰源码、测试、AGENTS、CURRENT_STATE、原始 C04/C05 文档。
 
 [CLAIMS](CLAIMS.md) · [REVIEW_CANDIDATES](REVIEW_CANDIDATES.md)。
+
+## 第二轮：补齐来源后的整合验收（2026-10-30）
+
+本轮按用户要求，优先搜本项目历史对话与用户上传的归档，而**不是**扩大 GPU 测试。
+
+| 验收项 | 对照情况 | 文档质量判断 |
+|---|---|---|
+| 12 份必读 GitHub 原文 | 已补读 C04 Task L1–72、engine L1–134/L554–589，至此 12 份必读源码/文档的正文均已读取 | **PASS**（范围为冻结 GitHub 文件） |
+| C04/C05 当时学习过程 | 对话检索恢复 C04 teacher/reduction、GQA 概率均值、梯度讨论及 C05 warmup 先困惑再理解的过程；部分仅有摘要无原始完整消息 | **PASS with evidence-tier caveat**：仅当作个人复习线索，不升级为独立掌握 |
+| 2026-07 旧课包与 2026-09 正式合同 | v1.5 旧包写“保存 mode/以 update step 或 tokens 触发”，定稿改为只保存 global_step+compatible warmup_steps，mode 为 derived | **PASS**：并列作为版本演进；不静默把旧设计合并进现行合同 |
+| C04/C05 测试源是否缺失 | GitHub 已有 `tests/test_routing_kl.py`、`test_msa_routing_integration.py`、`test_warmup_mode.py`、`test_msa_warmup_integration.py`、`test_msa_exact_resume.py`，且检查了部分原断言 | **PASS**：无需 Codex 再提取同一份已提交测试文件；历史 stdout 仍未证实 |
+| Codex 原会话/本地 runs | 此环境没有原始本地 Codex session 和全部历史运行输出；已写定向只读提取任务 | **PENDING**，不编造、不视为代码错误 |
+
+**原文一致性结论**：现有 15 条源文主张与三个核心 ownership 复习模型，未发现需推翻的关键结论。新增“历史对话线索”和“旧课程 v1.5 差异”与最终 C05 实现**有意分层**，不把旧版写成今日合同。
+
+**避免重复**：保留 3 张机制恢复卡为候选，未创建第二份 C04/C05 章节大教材，也未改原始 Findings/Progress。与项目内完整旧聊天的逐句对照仍缺，最终只能将 learner-specific 证据标 `summary-reported`。
+
+**当前状态**：`material_quality=PASS (bounded source fidelity)`；`mandatory_Git_sources=COMPLETE`；`full_historical_dialogue=PARTIAL`；`local_Codex_runtime_artifacts=NOT_CHECKED`；`overall_source_coverage=PARTIAL`。**没有完成最终用户验收；不允许合并。**
+
+**需交给用户直接查看**：三张候选复习卡是否真正值得保留、对个人难点的概括是否符合当时实际理解。其余原始技术历史无需用户逐篇重审，缺失的 Codex 原始证据交 [LOCAL_CODEX_EXTRACTION_TASK](LOCAL_CODEX_EXTRACTION_TASK.md)。
