@@ -1,6 +1,6 @@
 # P3-C01 · CS149 × MSA 引导式学习入口
 
-> v2.1 课程资料从已提供的原创课程包迁入 GitHub（2026-10-30）。本页是稳定导航；**动态进度仅以 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md) 为准**，实际对话 checkpoint 见 [C01 TASK](../../../course_context/courses/phase3/C01/TASK.md)。
+> v2.1 课程资料从已提供的原创课程包迁入 GitHub（2026-10-30）。本页是稳定导航；**动态进度仅以 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md) 为准**。章节合同见 [C01 TASK](../../../course_context/courses/phase3/C01/TASK.md)，已完成单元的实际学习难点见 [学习笔记](05_LEARNER_NOTES.md)。
 
 ## 学习资料
 
