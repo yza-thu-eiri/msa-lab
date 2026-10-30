@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img"><style>text{font-family:'Noto Sans CJK SC','Noto Sans SC',Arial,sans-serif;fill:#193342}.head{font-size:21px;font-weight:700}.sub{font-size:14px;fill:#506675}.card{fill:#F4F8FA;stroke:#B6CCD4;stroke-width:1.5}.strong{font-weight:700;font-size:16px}.small{font-size:13px}.note{font-size:14px;fill:#657887}.line{fill:none;stroke:#537A89;stroke-width:2.3}.teal{fill:#D8F2E9;stroke:#328477;stroke-width:1.6}.warm{fill:#FFF1D5;stroke:#CB9230;stroke-width:1.6}.blue{fill:#DFEBF9;stroke:#5282B6;stroke-width:1.6}</style><defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#537A89"/></marker></defs><rect width="960" height="440" fill="white"/>
+<text x="36" y="42" class="head">Checkpoint Migration · 唯一训练状态 Authority</text>
+<text x="36" y="66" class="sub">共同 step 并不代表 Main / Adam 来自同一条轨迹</text>
+<rect x="36" y="100" rx="14" width="520" height="116" class="blue"/>
+<text x="56" y="131" class="strong">C06 layer1 Source @ step 20000</text>
+<text x="56" y="159" class="small">保留：Main、Layer1 Index、匹配 Adam states</text>
+<text x="56" y="181" class="small">Scheduler / Scaler / Step / RNG / Data Cursor</text>
+<rect x="614" y="100" rx="14" width="310" height="116" class="warm"/>
+<text x="634" y="131" class="strong">C06 layer0 Donor</text>
+<text x="634" y="158" class="small">仅迁移 Layer0 Index weights</text>
+<text x="634" y="182" class="small">不迁移原 Adam moments</text>
+<path d="M295 216 V258 H395 V271" class="line" marker-end="url(#a)"/>
+<path d="M770 216 V258 H550 V271" class="line" marker-end="url(#a)"/>
+<rect x="205" y="274" rx="14" width="555" height="86" class="teal"/>
+<text x="237" y="307" class="strong">Prepared Dual-MSA · FF Anchor</text>
+<text x="237" y="331" class="small">新 Layer0 Index optimizer state 为空 · Mode = FF</text>
+<path d="M480 360 V383" class="line" marker-end="url(#a)"/>
+<text x="480" y="407" text-anchor="middle" class="strong">FF logits parity = exact → CUDA 20000→20001 smoke</text>
+<text x="480" y="428" text-anchor="middle" class="note">原文报告的验证顺序；不是新运行，也不是长期收敛证明</text></svg>
