@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C01
 active_task: docs/course_context/courses/phase3/C01/TASK.md
 active_planning: none
-current_checkpoint: P3-C01 conversational study at S08 Reduction/Scan entry; S01-S07 mechanisms discussed; hardware experiment and C01 gate not yet done
+current_checkpoint: P3-C01 S08 Reduction/Scan code-reading covered; next compare Hillis-Steele vs work-efficient scan costs, then S09; hardware experiment and C01 gate not yet done
 status: p3_c01_web_study_in_progress
 prepared_next_chapter: P3-C02 planned_not_active
 p1_gate: complete_and_frozen
