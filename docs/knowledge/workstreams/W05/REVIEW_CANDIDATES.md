@@ -1,68 +1,128 @@
-# W05 · REVIEW_CANDIDATES｜阶段 1（只保留增量）
+# W05 · 复习稿候选（清晰版 v2）
 
-> 现有的 [MSA Router 调查阅读版](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L103) 已经完整解释“Router 不完美，任务究竟受了什么伤害”。**不再另写第二份 Router 教材。** 本页只是面向未来 P3 GPU 数值 parity 与训练分析的**一张迁移卡**，仍属候选。
+> 这不是实验流水账，也不要求记住当时所有统计数字。**先恢复问题、原因和结论，再用数字确认有多大影响。** 原始试验记录和精确名词仍在 [44 条来源主张](CLAIMS.md) 中；正式复习资料是否采用，待用户验收。
 
-## 迁移卡 · 指标变化怎样才能传到最终预测？
+## 一、模型少看了部分历史信息，会不会把下一个字预测错？
 
-```text
-Sparse support / missed mass
-        ↓  （V 向量方向 + softmax renormalization）
-Attention output Δ
-        ↓  （Residual 相对稀释，不是绝对消失）
-Block / final norm / centered logits Δ
-        ├── target NLL:   Δlogsumexp − Δtarget_logit
-        └── top-1:        target 与 highest competitor 的排序
-```
+### 问题是什么？
 
-**必须能分别解释的三件事**：
+原来的注意力计算可以读取前面所有允许看到的字。稀疏注意力为了降低计算量，只挑选一部分历史字所在的块。于是我们担心：**丢掉的信息，会不会影响模型预测下一个字？**
 
-- **传播**：Mass Loss 均值 4.24%，但 logits 误差与它并非同一种量。即使 post-residual 相对误差较小，绝对差值仍然存在，最终 centered logits 的变化不能略去。
-- **投影**：target NLL 不读取整体 logits RMS，而读取整个 vocab 归一化后的 `-log p(target)`。在当次 83,616 token 的 fixed-layer1 paired replay 中，signed NTP gap 的中位数接近零，上游幅度与它的 Spearman 很弱；**不能推导泛化到其它模型**。
-- **离散决策**：top1 可以由对变错，同时 target probability 变大（odd C 30 条）；也可以由错变对，同时 target probability 下降（odd D 28 条）。BF16 exact ties 是部分案例的判定边界，不是这种数学现象的唯一成因。
+这里至少要区分三件事，不能直接画等号。
 
-### 一个适合 P3 的自然复习问题
+1. **少看了多少注意力权重？** 注意力权重可理解为模型这一步给不同历史位置分配的关注比例。未选中的比例可以统计，但它只告诉我们忽略了多少权重。
+2. **模型内部的计算结果变了多少？** 被忽略位置的信息内容不同，权重损失相似也可能造成不同的中间计算变化。中间变化还会传到最终的预测分数。
+3. **最后预测受到多大伤害？** 这取决于正确答案的预测概率，以及正确答案与最高分竞争答案的相对大小。内部变化很大，最终损失也可能很小；反过来，内部变化很小也可能改变第一名。
 
-> 两个 attention Kernel 产生不同的 logits，某些低 margin token 的 top-1 改变，但目标 token 的 NLL 更好。应该如何将“数值偏差 / 功能损失 / 离散排名”分开报告，而不把这三者混成一个 correctness 判断？
+### 为什么“更不确定”不一定等于“预测错了”？
 
-这只是**未来使用时的复习提示**，不是已经完成的新测试或你已经能独立答出的证据。
+看一个**帮助理解的假设例子，并非历史实验中的某个 token**：
 
-## 原始内容在哪里？
+- 原来，正确字的预测概率是 20%，最高竞争字是 19%：模型猜对。
+- 稀疏计算后，正确字概率升到 22%，但竞争字升到 25%：**正确字变得更有可能，最终第一名却变成错误答案**。
 
-- [Router 阅读版 · 问题二](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L103)：日常完整复习入口。
-- [Playbook · 主案 IV §15–17](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L452)：全部原始数学解读、cohort 与反例。
-- [C06 Findings · token CSV / cohort / replay](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L417)：日期、数据出处和阶段确认。
-- [本批主张索引](CLAIMS.md)：15 条源文一致性与实验口径。
+因此，“正确答案的概率”与“得分最高的是不是正确答案”是两个不同的评价对象。前者可以用正确答案的负对数概率损失来度量，**数值越低越好**；后者是预测是否正确。
 
-## 第二张迁移卡 · Mass 最优、策略最优与任务最优不是一回事
+### 原始实验说明了什么？
 
-**先分三层目标**：
+在当时的单层、同一模型参数、同一批数据上比较两种计算方式，共检查了 **83,616 个相关位置**：
 
-- 选块器：`same-budget mass-Oracle` 只让**保留的 FULL attention mass** 最大化。它与 Router 同样只用两个 block slot、且 local 必选；不是“可以多看几个块”。
-- 执行效果：一个 block 的 mass 高，不代表 `V` 方向与 target token NLL 相符。现有 Oracle/Router Coverage 是 `0.962351/0.957631`，但 16 个特殊 mismatch replay 里 Oracle 可能让 NLL 更差。
-- Support-policy：`forced-local` 在 query 跨 block 边界时防止 recency hole，但占一个 slot；冻结单层模型中 unforced NTP `1.653112`，forced `1.656358`。**特定 checkpoint、top_k=2、block16 的经验判断，不是取消 local 的一般法则。**
+- 3,951 个位置的最高分预测字发生改变；
+- 其中 1,175 个从正确变错误，691 个从错误变正确；两者抵消后，净减少 484 个正确预测；
+- 还发现 30 个“从对变错，但正确答案概率反而升高”的特殊案例，以及 28 个方向相反的案例。
 
-两个容易忘的反例：`N_eff` 均值2.x不代表任何 block 都只分布在2个token；Peak/Total 对 local 的总体高排名，不代表 offset0 也高（Peak/Total分别66.475%/57.262%）。
+**该记住的结论**：少看信息确实能一路影响到最终预测，但“少看多少”“内部变多少”“预测损失变多少”不能相互代替。这里还观察到部分数值精度造成的并列第一名，不能据此说所有预测变化都是精度错误。
 
-**复习答案回查**：[Playbook §18–22](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L721)；[Router 阅读版 · 问题三](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L146)。详细表不在这里复写。
+来源：[完整读者版：问题二](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L103)；[逐条调查与计算解释](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L452)。
 
-## 第三张迁移卡 · 如何证明“模型学会适应执行近似”，而不是混淆两条训练曲线？
+---
 
-```text
-共同 step20k 完整状态
-   ├─ FULL train 100 steps ── checkpoint A ── FULL / SPARSE paired replay
-   └─ SPARSE train 100 steps ─ checkpoint B ── FULL / SPARSE paired replay
-                                           ↑ 同一权重、同一 held-out
-```
+## 二、为什么强制模型看最近的一段历史，有时反而效果更差？
 
-- **同权重 gap**：A 的 SPARSE−FULL NTP gap `+0.013903`；B 为 `+0.004663`，降低66.46%。这才是被支持的短程 adaptation 证据。两个 branch 训练时的实际模式 loss gap 混合了不同权重和 execution。
-- **endpoint drift != temporal churn**：要知道 support 有无频繁来回切换，必须固定 row 身份、跨 checkpoint 追踪相邻 transitions 与严格 A→B→A。重新从20k开始的5-step轨迹表明 SPARSE endpoint drift 较大，累计 ABA 反而较小。
-- **只得到弱结论**：没有观察到阻塞 C06 的单层、100步、单seed病态；未推导出长期 SPARSE 更好、多层安全或 GPU 加速。原 C06-D 使用同一 A4000 串行做短程控制实验，不是当前重新执行。
+### 问题是什么？
 
-**复习答案回查**：[Playbook §23](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L861)；[Router 阅读版 · 问题四](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L177)。
+稀疏注意力有一个负责**挑选历史信息块**的模块。假如一次最多只能看两个块，我们就需要决定：
 
-## W05 去重和用户验收边界
+- **强制保留当前所在的最近一块**，剩下的名额再让选块模块决定；
+- 还是**把两个名额都交给选块模块**，让它根据预测的重要程度自主选择。
 
-三张候选卡统一保留最小迁移机制：**目标不同、权重不同、时间不同**。已有 Router 阅读版已经完整覆盖 C06 的主叙事，因此 W90 不应把本页整体粘贴成又一份主题总结；优先合入可迁移机制或在 Review 中添加链接。
+强制保留最近一块有合理动机：刚进入一个新的块时，这块可能只有一两个已经出现的字。如果此时排除它，模型就可能错过近在眼前的上下文。
 
-目前能凭历史源码/文本证明这些分析曾完成，却不能凭 `learner review` 字样保证用户今天还能无提示回答。因此标 `learner_retention=UNCONFIRMED`；是否值得继续保留三张卡由用户在手机验收稿中判断。
+但注意，一个固定名额也有成本：**如果最近这块暂时没有多少有用内容，它就会挤掉另一个较远但可能更重要的块。**
 
+### 历史实验怎么比较？
+
+当时采用同一个冻结模型、同样的两个名额，分别用上述两种规则计算。结果：
+
+| 两种策略 | 预测损失（越低越好） |
+|---|---:|
+| 强制保留最近的块 | 1.656358 |
+| 由选块模块自主选择两个块 | 1.653112 |
+
+在这组数据中，自主选择的损失略低。不过这只说明**在当时那组模型参数、块大小和两个名额的条件下**，强制保留最近块的机会成本超过了它的收益；并不是证明“最近一块永远没有用”。
+
+还有另一个容易混淆的参照：如果事后根据完整注意力给各块分配的权重，挑出权重总量最高的块，可以比现有选块方式保留略多的权重。**但保留的权重更多，不保证正确答案的预测损失更低**。这是因为历史信息的具体内容同样重要。
+
+**该记住的结论**：保护“最近的历史”是一个结构上的安全选择；“固定名额下最终预测更好”是另一个需要测量的问题。不能只凭结构直觉认定一定更好，也不能用一次平均结果废弃这种保护。
+
+来源：[完整读者版：问题三](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L146)；[原始策略比较](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L570)。
+
+---
+
+## 三、训练中切换到“只看部分历史”，误差会不会越来越大？
+
+### 问题是什么？
+
+前两节都是**固定模型参数**，直接比较“看全部历史”和“只看选中的块”的结果。
+
+但训练会改变模型参数。模型可能慢慢适应这种计算方式，也可能因为频繁换块而变得不稳定。**所以一次静态对比回答不了训练后会怎样。**
+
+### 怎样设计公平比较？
+
+实验先把同一个训练进度、相同参数、优化器状态和数据位置作为起点，分成两条路线：
+
+- 路线甲：继续使用完整注意力训练 100 步；
+- 路线乙：改为稀疏注意力训练 100 步。
+
+到了各自终点，**再分别固定各自的模型参数**，让它各跑一遍完整注意力和稀疏注意力。这样测出的差距才代表“这套参数目前有多不适应稀疏计算”，而不是简单比较两个不同模型的训练损失。
+
+### 结果说明什么？
+
+| 训练路线 | 在该路线终点，用稀疏计算额外带来的预测损失 |
+|---|---:|
+| 继续完整注意力训练 | +0.013903 |
+| 改用稀疏注意力训练 | +0.004663 |
+
+同一参数下的额外损失缩小约 **66%**。这说明在这次短期实验中，模型能通过继续训练吸收部分稀疏计算带来的影响。
+
+研究还想知道：**选中的历史块是不是不断来回改变，造成训练不稳定？**
+
+为此需要每隔几步记录一次选块结果，观察“这一步换了什么”“后面有没有换回去”。只比较训练开始和结束时选块差异有多大，不足以回答它是否在中间反复切换。另一组每隔五步记录的实验中，稀疏训练的最终选块变化虽然较大，但反复来回切换并没有比完整注意力路线更频繁。
+
+**该记住的结论**：在这次单层、100 步的对照里，模型表现出一定适应能力，也没有观察到阻碍继续研究的持续震荡。但它**不证明**长期训练、多层模型或未来的高性能 GPU 实现一定稳定。
+
+来源：[完整读者版：问题四](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L177)；[训练分叉与跟踪记录](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L861)。
+
+---
+
+## 最后，用三个问题检查自己是不是理解了
+
+1. **为什么模型少看了很多历史信息，但最终预测不一定损失很大？** 请区分注意力权重、内部计算与正确答案概率。
+2. **如果一次只能看两个历史块，为什么强制保留最近一块可能有利，也可能有害？** 请解释它保护了什么，又挤占了什么。
+3. **为什么比较两个训练终点的损失，还不能证明模型适应了稀疏计算？** 怎样让每个终点“使用同样的参数，切换两种计算方式”？
+
+**这些是复习问题，不是已完成的个人掌握证明。**
+
+## 需要查原始代码时才看这份术语对照
+
+| 原始文档术语 | 在本复习稿中的说法 |
+|---|---|
+| FULL / SPARSE | 看全部允许的历史 / 只看选中的历史块 |
+| Router、support | 选块模块 / 实际允许读到的历史位置集合 |
+| local、forced-local | 最近的当前块 / 强制保留最近块 |
+| mass、coverage、mass-Oracle | 注意力权重及被选中块保留的权重总量 / 事后按权重选择的理想参照 |
+| logit、NLL、top-1 | 预测分数 / 正确答案的负对数概率损失 / 分数最高的预测 |
+| checkpoint、paired replay | 保存的模型训练状态 / 固定同一套参数分别执行两种计算 |
+| endpoint drift、transition、ABA | 起终点选块差异 / 相邻两次记录的改变 / 先换掉又换回原块 |
+
+**使用建议**：平时只读前三个问题；碰到论文或源码里的专有术语再看最后的对照表。数值和来源细节可追溯到 [CLAIMS](CLAIMS.md)，不要要求自己背所有小数。
