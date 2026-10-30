@@ -15,6 +15,8 @@
 - docs/course_context/PHASE1_SUMMARY.md
 - docs/learning/MSA_ROUTER_REVIEW_GUIDE.md
 
+Karpathy 原始 LLM Wiki 提案入口：https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f 。这是外部资料，任务执行时须记录访问时间/版本；不可访问时明确标记，不从二手总结冒充原文。
+
 来源只在真实阅读后标 Read；必须在 SOURCES 记精确已读章节/行号及 commit。其它可按需只读，不用推测缺失资料。
 
 ## 独立任务
