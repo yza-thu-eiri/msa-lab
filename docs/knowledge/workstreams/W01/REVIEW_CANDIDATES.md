@@ -1,6 +1,6 @@
 # Phase 1 快速复习：五个容易混淆的问题
 
-这是一份**帮助自己想起来**的复习卡，不是新的教材。建议先遮住解释，试着回答每张卡的标题；答不清，再看小例子。技术细节和历史学习记录仍以 [P1 技术总结](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_SUMMARY.md) 和 [学习复盘](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_LEARNING_RETROSPECTIVE.md) 为准。
+这是一份**帮助自己想起来**的复习卡，不是新的教材。**建议优先看第 3、4、5 张**：历史学习记录中，C04 的数学到代码、C05 的 Profiler 使用是真正费力的地方。第 1、2 张是你当时已较熟悉的内容，30 秒回忆即可，不必反复重新学习。先遮住解释回答问题；答不清，再看例子。技术细节和历史学习记录仍以 [P1 技术总结](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_SUMMARY.md) 和 [学习复盘](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_LEARNING_RETROSPECTIVE.md) 为准。
 
 ## 1. 选中了一个块，为什么还不能直接读取它？
 
@@ -12,7 +12,7 @@
 
 **一句话自测**：选中了未来块，什么时候可以忽略它，什么时候必须报错？
 
-*术语对照：原始块编号是 `block_ids`；经过边界和因果过滤后，真正可读取的词位置叫 *有效支持集（effective support）*。块编号原本可以无序，实际取词时按位置排序是另一件事。*
+**代码中的名称**：原始块编号叫 `block_ids`；过滤之后真正能读取的词位置，叫“有效支持集”（effective support）。块编号无序和实际取词按位置排列并不冲突。
 
 来源：[C01 选块与因果限制](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C01_SUPPORT_TASK.md) · [对应主张](CLAIMS.md)。
 
@@ -40,6 +40,8 @@ Q 则不同：每个查询头在自己的查询位置有对应的 Q 梯度，把
 
 一个从来没有被任何有效查询读到的 K/V 位置，梯度应保持为 0。本阶段只讨论**选块已经固定**的反向传播，不对“为何选了这个块”这一离散决定求导。
 
+**回到代码时的检查顺序**：先确认当前查询选中了哪些 K/V；再判断刚算出的梯度属于“临时选中的位置”还是“原序列的位置”；最后才决定是直接写回还是相加写回。**先认清位置归属，再写 Tensor 操作**，比背下某个函数名更可靠。
+
 **一句话自测**：两个查询都读取了同一个 K，为什么回写 dK 时必须相加？
 
 来源：[C04 反向与写回](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C04_NUMERICS_GRADIENTS_TASK.md) · [对应主张](CLAIMS.md)。
@@ -53,6 +55,8 @@ Q 则不同：每个查询头在自己的查询位置有对应的 Q 梯度，把
 但 LSE（对匹配分数做指数求和后取对数的量）还包含分数的信息：只有一个可读位置时，LSE 就等于那个位置的分数。如果损失函数**额外使用 LSE 这个输出**，它仍然可以把梯度传回 Q/K。
 
 因此要分清：**LSE 只是被保存下来供反向计算使用**，和 **LSE 本身被损失函数使用**，是两回事。
+
+**用一个数字想明白**：只有一个分数且它等于 2，注意力权重仍是 1，输出仍是 V；如果把这个分数改成 3，输出不变，但 LSE 会从 2 变成 3。于是两种损失的梯度行为不同。
 
 **一句话自测**：只有一个可读词时，为什么“只看注意力输出”和“额外把 LSE 放进损失”会得到不同的 Q/K 梯度？
 
@@ -68,6 +72,8 @@ P1 的 A4000 小规模 FP32 实验中，在一个固定测试条件下，按选�
 
 以后看 GPU 性能时，分清三种证据：**CUDA Event 测划定范围内的 GPU 执行时间**，**Profiler 帮助找哪部分开销大**，**时间线帮助看先后顺序与等待**。它们互相补充，不能把某个算子的耗时直接当成整段程序的耗时。
 
+**遇到 Profiler 不知道看哪里时**：先说清问题——是整段运行慢，还是想找出哪一类操作拖慢了它？前者用 CUDA Event 做可比较的计时；后者先看 Profiler 汇总表；需要解释 CPU 等 GPU、零碎 kernel 的先后关系时，再看时间线，并回到具体调用它的代码。**先定问题，再选工具**，不必先背下全部配置参数。
+
 **一句话自测**：看到“计算量减少 2.65 倍”，还需要什么证据才能说程序真的加速？
 
 来源：[P1 技术总结](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_SUMMARY.md) · [C05 性能记录](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/P1_C05_FREEZE.md)。
@@ -76,6 +82,6 @@ P1 的 A4000 小规模 FP32 实验中，在一个固定测试条件下，按选�
 
 ## 怎么复习最有效？
 
-先只看五个标题，能用自己的话讲出原因就往下走；讲不出时读例子，重新解释一遍。**不需要背英文术语、数组形状或历史实验小数。** 这些东西在真正要写代码、比较性能时再打开来源查。
+优先花时间复述第 3、4、5 张；第 1、2 张只作快速确认。能用自己的话讲出机制就往下走，讲不出时再读例子。**不要求背英语术语或历史实验小数。** 真正写代码遇到 `torch.where(...)[0]`、`torch.arange` 的设备/类型、广播和矩阵乘法轴时，按需查原有 [PyTorch 学习笔记](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/PYTORCH_PHASE1_NOTES.md)，而不是提前背 API。
 
 这五张卡只是复习候选，不意味着现在已经完成了无提示测试，也不替代原有的 P1 Summary 和学习复盘。
