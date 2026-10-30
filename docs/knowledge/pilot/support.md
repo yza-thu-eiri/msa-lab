@@ -8,4 +8,6 @@
 
 **相关**：[执行成本](execution-cost.md)解释支持集大小怎样影响真实 IO；[Routing 证据](routing-evidence.md)解释在同一有效支持集上对齐 teacher/student。
 
+**Policy vs objective 的证据边界（source-reported offline counterfactual）**：强制当前 local block 能避免刚过 block boundary 时只有很少 causal local token 的 recency hole；然而在 C06 的冻结 layer1、top_k=2、block16、单层离线对照中，forced/unforced Coverage 分别为 0.957631/0.961279，NTP loss 为 1.656358/1.653112。结构约束有动机，不等于当前质量目标最优；同预算的 mass-Oracle 更高 coverage 也不能自动降低 NTP。参见 [Router 证据](routing-evidence.md) 和 [Router 主案 V](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L721)（`source-reported offline counterfactual`）。
+
 **来源**：[P1 Summary](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_SUMMARY.md)（`math`）；[P2-C02](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C02_SELECTION_DESIGN_TASK.md)（`code-contract`）。

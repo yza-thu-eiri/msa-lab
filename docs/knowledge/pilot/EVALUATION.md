@@ -13,3 +13,7 @@
 后续再以一次真实 S09 Profiler 结果做 incremental ingest，检查是否修订旧成本页、是否产生错误泛化。
 
 **当前状态**：种子页面已创建，真实跨端试验和 GPU 数据还未执行，不得声称已经证明 Wiki 收益。
+6. 即使 Index 权重、梯度和有效矩阵都变化，固定池的 KL 为什么仍可能不变？提出可以区分优化问题与函数表达边界的证据路径。（[函数平台](optimizer-function-gap.md)）
+7. 同一模型短程从 FULL 切到 SPARSE 后，为什么不能只拿 endpoint drift 判定 support flapping，或只拿某次 switch spike 选 schedule？（[动态切换](sparse-transition-dynamics.md)）
+
+**增量维护记录**：见 [INGEST_LOG](INGEST_LOG.md)。历史材料的追加已做概念链接和来源边界检查；A/B 问答速度和 GPT/Codex 实际交接仍未实测。

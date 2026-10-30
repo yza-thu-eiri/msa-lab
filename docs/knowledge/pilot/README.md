@@ -11,6 +11,8 @@
 | FLOPs 少为何端到端更慢？ | [执行成本](execution-cost.md) |
 | Scan 中 Work/Span 如何转换成时间？ | [Scan 与同步](scan-cost.md) |
 | KL/Coverage 是否代表 NTP 表现？ | [Routing 证据层级](routing-evidence.md) |
+| Index 明明在更新，为什么 KL 仍平台？ | [优化与函数拟合](optimizer-function-gap.md) |
+| 静态差异为什么不等于真实训练病态？ | [稀疏切换与多层传播](sparse-transition-dynamics.md) |
 
 这些知识页互相链接，并用固定 Git commit 引用已存在的来源。原始资料不复制进这里；知识页可以随着新实测修订，但必须保留原有证据边界。
 
@@ -21,3 +23,6 @@
 3. Lint：按 [Schema](SCHEMA.md) 核查链接、来源、证据等级、过度泛化；用 [评估问题](EVALUATION.md) 与普通 Archive+Review 做对照。
 
 试点不预设 Wiki 优于现有笔记，也不自动导入用户私密会话或更改 CURRENT_STATE。
+## 增量来源更新
+
+历史 C06/C07 证据的第一次受控 ingest 记录在 [INGEST_LOG](INGEST_LOG.md)。这里的“生长”既包括创建新机制页，也包括修订旧页，而非统计 Markdown 文件数。
