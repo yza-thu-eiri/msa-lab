@@ -82,3 +82,10 @@
 - **来源主张增量**：记录 A/B/C/D cohort、58 个 odd flips、历史 runs 保存边界与 C07 队列最终状态等 4 条可定位结论；来源账本当前累计 **29 条**，均不代表 learner 延迟保持成功。
 - **本批静态检查**：检查新改 9 份 Markdown 中 64 个相对链接，0 断链；对比源提交 `be0f2c8`：原有文件 257，当前整理分支 281，新增 24、删除 0，只修改两份原有 docs 文件，`src/` 与 `tests/` 无变动；`learn/phase3` 仍为原 head。此审计不等于 Python lint 实机执行。
 - **下批可自主工作**：继续 C06 早期 Findings/Progress 与 Router 研究附录的源码契约对读，检查 Wiki 新页面是否覆盖关键真实边界；逐项追溯 C07 训练状态 / 评估精度相关源码，但不执行训练、不修改 learner-owned source。用户不必在此节点加入。
+
+## 第四批：层位置对照与 C07 源码自校验（2026-10-30）
+
+- 来源账本现将 P2 `C06/findings.md`、`C07/findings.md`、`C07/progress.md` 标为**全文阅读并提取**，但原始实验工件不可从此环境独立复验，故不是 `Verified`。C06 Progress 早期片段及实验未推送状态仍待检查。
+- [层位置与 GQA teacher 混合 Wiki](../knowledge/pilot/layer-position-teacher-mixture.md) 使用 matched layer0/layer1 的历史训练对照，保留 teacher entropy 与 Q-head disagreement 的解释假说及尚未消融的因果边界。
+- [C07 源码/证据审计](C07_SOURCE_CODE_EVIDENCE_AUDIT.md) 对读 checkpoint intervention、optimizer authority、same-horizon schedule analyzer、population batch runner/aggregator 和 run manifest；发现 HEAD 不包含 dirty patch 与独立聚合缺强制 4-batch assert 的可复现性短板。**不修改历史 training source、测试、checkpoint。**
+- 近期已有另一批文档同步落到相同整理分支，提交 SHA 通过远端读取确认；所有修改按当时最新 blob SHA 更新，并没有覆盖并行提交。后续继续遵守此原则。
