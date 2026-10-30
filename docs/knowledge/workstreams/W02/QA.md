@@ -40,9 +40,9 @@
 - 旧 Gate 数字属于 source-reported evidence；本轮**没有运行**旧测试、没有更改历史源码或 checkpoint。
 - 生产 Kernel/未来 P3/P4 只作概念迁移，不作实现级事实判断。
 
-## 4. 完成状态（需通过分支 diff/链接终检后确认）
+## 4. 完成状态（远端 GitHub 实际核验结果）
 
-- `material_quality`: **PENDING_FINAL_DIFF_AND_LINK_CHECK**（主张文本核对 19/19 暂无须修改项）。
+- `material_quality`: **PASS（限 W02 本次整合文本）**。19/19 主张逐条对照，未发现原意、数字、否定或来源范围的错误改写；不是运行验证。
 - `source_coverage`: **COMPLETE_WITHIN_W02_FIXED_SOURCES**（5 必读 + 3 额外源）；历史原始对话和全课程归档不在此承诺范围。
 - `legacy_code_or_gpu_reproduced`: **NO**。
 - `learner_long_term_retention`: **UNKNOWN**。
@@ -50,7 +50,7 @@
 
 ## 5. 最终合格条件
 
-- [ ] 远端分支相对 W00 仅添加 `docs/knowledge/workstreams/W02/`。
-- [ ] 四份交付文件同时存在；相对链接及固定源路径有效。
-- [ ] W00 / learn/phase3 源分支 SHA 未改变。
-- [ ] 根据上述检查将材料 QA 更新为 PASS 或记录失败后修订；随后 **STOP**，交由用户独立验收。
+- [x] 远端分支相对 W00 仅添加 `docs/knowledge/workstreams/W02/`，共 4 份文件；0 项越界修改。
+- [x] 四份交付文件同时存在；全部 7 个相对链接无断链，74 个 pinned source blob URL 均指向冻结源提交下存在的路径。
+- [x] W00 HEAD 为 `f533c6411a0b5c4b16f5eac7087618a733769321`；learn/phase3 HEAD 为 `be0f2c8df17592b4a000fc71f8e7c85b79a5c282`，与启动时一致。
+- [x] 已按固定源文与分支差异完成 W02 的文档层自审；**STOP**，交由用户独立验收。
