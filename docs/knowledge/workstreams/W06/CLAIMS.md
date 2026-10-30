@@ -29,7 +29,7 @@
 | 23 | P2 Gate 判定 | 2026-10-29 Gate P2=PASS；原记录为77 pytest passing、learned routing/training-semantics tiny/Reference 闭环 | Gate P2 不包含生产级 Sparse CUDA 加速、四层/no-warmup 或长期语言能力 | [GATE_P2/HANDOFF.md:L1](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md#L1) | DOC-CHECKED |
 | 24 | Gate 交付的未证边界 | 四层/深层、width、long-context、same-cadence recovery、full FP32、additional seeds 等留后续回访 | 已列 deferred 不等于 P2 Gate 失败，也不代表后续已完成 | [GATE_P2/findings.md:L39](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/GATE_P2/findings.md#L39) | DOC-CHECKED |
 | 25 | 本地工件与远端文档 | Gate Handoff 记录三份 C07 artifact SHA256，且当时称 closure commit2371cda 未推、runs 未验证备份 | ‘当时未推’是历史时态；本轮 Git Tree runs 文件0个，不能断言原机器遗失 | [GATE_P2/HANDOFF.md:L39](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md#L39) | DOC-CHECKED |
-| 26 | 课程设计历史迁移 | 早期 P2-C07 是 optional Dense→MSA CPT；2026-10-23 最新课程改为最小两层稀疏交互 | 两个不同时期的课程规划，不能将旧 optional 的退出规则套到新 C07 Gate | [C07/task_plan.md:L3](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/task_plan.md#L3) | DOC-CHECKED |
+| 26 | 课程设计历史迁移 | 早期 P2-C07 是 optional Dense→MSA CPT；2026-10-23 最新课程改为最小两层稀疏交互 | 两个不同时期的课程规划，不能将旧 optional 的退出规则套到新 C07 Gate | 上传归档 `02_PHASE_PACKETS_P2.zip/P2/08_P2-C07_OPTIONAL_CPT.md`（v1.5）+ [2026-10-23 C07 Task](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C07_TWO_LAYER_INTERACTION_TASK.md#L1) | ARCHIVE-VERSION-CHECKED |
 
 ## 特别防止的五种整理错误
 
