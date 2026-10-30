@@ -202,5 +202,5 @@
 ## 第四批小阶段：C06-B2/B2.5 的源码合同核查（2026-10-30）
 
 - **实际读过**：`C06/findings.md` L34–269；`C06/progress.md` L247–420；源码 `model/msa_attention.py` L115–255、`reference/routing_kl.py` L214–303、`training/engine.py` L135–225/L238–416/L482–555、`training/eval.py` L106–191、`training/parameter_groups.py` L9–34、`training/mode.py` L1–42。
-- **产出**：[七案决策索引中的 B2/B2.5 源码合同验收段](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md#第四批小阶段验收c06-b2b25-的源码合同与历史证据2026-10-30)，对照六项训练/评估/初始化合同与源报告。该链接应随 Markdown 标题变更复核。
+- **产出**：[七案决策索引中的 B2/B2.5 源码合同验收段](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)，对照六项训练/评估/初始化合同与源报告。该链接应随 Markdown 标题变更复核。
 - **当前状态**：选定段落 `Read+Cross-checked (source contract)`；**不是**整个 C06 `Verified`。历史训练指标、GPU 复现、raw runs 和 learner 保持均未复验。本阶段停止等待验收，不自动推进其他章节。
