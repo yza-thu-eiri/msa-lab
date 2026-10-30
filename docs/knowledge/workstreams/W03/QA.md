@@ -66,3 +66,7 @@
 **当前状态**：`material_quality=PASS (bounded source fidelity)`；`mandatory_Git_sources=COMPLETE`；`full_historical_dialogue=PARTIAL`；`local_Codex_runtime_artifacts=NOT_CHECKED`；`overall_source_coverage=PARTIAL`。**没有完成最终用户验收；不允许合并。**
 
 **需交给用户直接查看**：三张候选复习卡是否真正值得保留、对个人难点的概括是否符合当时实际理解。其余原始技术历史无需用户逐篇重审，缺失的 Codex 原始证据交 [LOCAL_CODEX_EXTRACTION_TASK](LOCAL_CODEX_EXTRACTION_TASK.md)。
+
+## 用户确认状态（2026-10-30）
+
+用户明确反馈：**目前记不起 W03 的机制内容，需要进一步确定**。这不否定历史 C04/C05 的工程事实，也不允许将已有历史对话中的“当时理解”升级为“当前长期保持”。因此将 `learner_retention = UNCONFIRMED`、`user_acceptance = ON_HOLD`，保留已审文档候选与历史 Codex 补查清单，不进入 W90 staging。待自然复习或后续用户验收时再确认；**无需阻塞 W05 等独立工作包**。
