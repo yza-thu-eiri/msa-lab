@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C01
 active_task: docs/course_context/courses/phase3/C01/TASK.md
 active_planning: none
-current_checkpoint: P3-C01 S08 Reduction/Scan code-reading covered; next compare Hillis-Steele vs work-efficient scan costs, then S09; hardware experiment and C01 gate not yet done
+current_checkpoint: P3-C01 S08 concepts and cost example covered in conversation; learner notes filed; next S09 performance ledger; GPU experiment and C01 gate pending
 status: p3_c01_web_study_in_progress
 prepared_next_chapter: P3-C02 planned_not_active
 p1_gate: complete_and_frozen
@@ -46,7 +46,7 @@ P2 C01–C05 已完成
 → C06 单层诊断与真实切换已完成；深入入口按条件重开
 → C07 最小两层交互已完成
 → Gate P2 已通过（冻结交接点）
-→ P3-C01 CS149 引导式并行计算与 GPU 执行（网页学习已开始，S08 入口）
+→ P3-C01 CS149 引导式并行计算与 GPU 执行（网页学习进行中）
 → P3-C02–C06 GPU/kernel/IR/hybrid autograd（尚未启动）
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
@@ -103,8 +103,8 @@ Gate P2 review 已通过：完整回归 `77 passed`，C01–C07 的 semantic、g
 两层 interaction evidence 均有 owner。稳定交接入口为
 [Gate P2 handoff](courses/phase2/GATE_P2/HANDOFF.md)。
 
-P3-C01 已按 learner 的直接授权进入 CS149/PMPP 引导式网页学习，当前从 S08（Reduction/Scan）继续；S01–S07 涉及 Work/Span、调度、访存、tile、SM/Block/Warp、occupancy、spilling 和性能诊断的对话练习，但这不等于已经做过跨周保持检测或 C01 Gate。详细学习路线及状态见 [P3-C01 TASK](courses/phase3/C01/TASK.md)。
-下一步是完成 S08、S09，并在 GPU 上复用现有 Reference trace 与连续/跨步访存实验。此章不重开 Router 拟合、不先写完整 sparse kernel，也不把 Python wall time 当算法性能结论。
+P3-C01 已按 learner 授权进入 CS149/PMPP 引导式网页学习。S01–S07 已涉及 Work/Span、调度、访存、tile、SM/Block/Warp、occupancy、spilling 等机制；S08 Reduction/Scan 和假设时间模型已完成当场讨论，学习难点汇总见 [C01 Learner Notes](../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)。这不等于独立 Kernel 实现、跨周保持或 C01 Gate 已完成。章节合同见 [P3-C01 TASK](courses/phase3/C01/TASK.md)。
+下一步是 S09 端到端性能账本，并在 GPU 上复用现有 Reference trace 与连续/跨步访存实验。此章不重开 Router 拟合、不先写完整 sparse kernel，也不把 Python wall time 当算法性能结论。
 
 Phase 2 source/config/tests/scripts/docs 已由 `2371cda` 提交，P2 closure 快照由 `2f4f205` 记录；二者均已推送到 `origin/learn/phase2`（2026-10-30 远端已核实）。
 `runs/`、checkpoints 的远程备份仍未验证；PDF exports 未含最新 Gate review，未纳入该次提交。
