@@ -9,10 +9,20 @@
 ## 当前确认的学习进度
 
 - S01–S07：已进行网页端机制推导，内容包括 Work/Span、任务粒度、warp divergence、coalescing、cache/tiling、M/N/K、A/B/C 数据复用、Grid/Block/Warp/SM、Register/Shared、occupancy、spill/性能失效模式。**这是当下对话证据，不等于原课程各节完整 Gate 或跨周记忆保留证明。**
-- **正在衔接 S08**：先解释 Reduction 中并行读取/写入同一目标的竞争，再推导树形归约、Warp/Block 边界、同步、Scan 的索引所有权。让 learner 独立回答一项问题，逐步升级至 MSA 变长 worklist。
+- **S08（当前，Scan 机制理解与代价比较入口）**：64-Thread/2-Warp Max Reduction 的 warp shuffle、shared partial、write ownership、block barrier 代码已完成网页讲解与 learner 问答；Hillis–Steele 4-Thread Inclusive/Exclusive Scan 已通过货架位置分配解释，learner 已阅读 CUDA 逐行代码，并能指出输出数组与原数组分离消除原地覆盖。**尚未完成** Scan 的并行 Work/Span/同步成本对照、Blelloch work-efficient Scan 的树结构理解与 S08 小结；仍无新 GPU 运行证据。不要因为 learner 尚不能从零写完整 Scan 而误判 C01 不通过；本章定位为机制与代码阅读，独立实现归 C02。
 - S09：尚未开始；构造 MSA Index+Selection+Main 完整成本模型、对照历史 P1-C05 GPU trace。
 - C01 实验：尚未执行；需一次 Reference trace 和连续/跨步访存微实验，不宣称有新 A6000 测量。
 - 课程后续：C02 Triton reduction/online softmax 与 IR，C03 Index BlockMax，C04 Sparse Main，C05 GQA reuse，C06 Hybrid Autograd；不抢先代写 learner-owned kernel。
+
+## S08 当前授课顺序（依据已修订正式讲义）
+
+1. **已讲完，不重复考试**：Reduction 的 warp/block 线程映射、`__shfl_down_sync`、`partial[warp_id]`、`__syncthreads()` 和起始合同；Scan 的实际用途、Inclusive/Exclusive、两个 distance 的读写、`s` 与 `offsets` 的数据所有权。
+2. **下一节点**：对比 Hillis–Steele 的 `O(n log n)` work、`O(log n)` span 与每轮读写/Barrier 开销，建立“并行深度短 ≠ 总工作量少”的直觉。
+3. **随后**：Blelloch upsweep/downsweep 的 `O(n)` work、`O(log n)` span，先讲手工图与最小对应代码，不延伸到完整 CUDA scan 库；比较它为何未必在很小 n 更快。
+4. **S08 结束后**：只需一句回看 count→scan→scatter 与跨 Block 的分层难点，不提前进入 P4 worklist 工程。然后进入 S09 性能账本，再执行 C01 实际 GPU 证据。
+5. **教学门槛**：每个新机制先答“解决什么问题/为什么需要”，再给最小代码、逐行指明线程、数据驻留、所有权和同步条件；让 learner 追踪必要的一两个迭代。不能把独立写完整 Kernel 当作 C01 gate。
+
+如发现教材次序、代码机制或 gate 深度不适合学习，先在**正式课程讲义**修订知识内容和边界，再更新本 TASK 的授课步骤，最后依据新版授课，不得在对话中绕过课程随意改路线。
 
 ## 本章结束前应有的证据
 
