@@ -140,3 +140,21 @@
 - [ ] **用户复核待进行**：用户是否认为三问结构比旧版本更容易在几周后重新理解，需要看新的手机验收稿后确认。
 
 **验收状态拆分**：`source_text_fidelity=PASS`（此前原文逐条对照的范围）；`readability_self_check=PASS`；`user_readability_acceptance=PENDING`；`learner_retention=UNCONFIRMED`；`integration=NO`。文本风格改写不应被算成用户已经掌握。
+
+## v3：技术深度与可读性的第二次修订（用户反馈）
+
+用户指出 v2 “通俗版”过度去技术化，读起来像扫盲或基础入门，**未通过用户阅读体验验收**。原本的改写原则“少用缩略语”不能演变为“删掉必要技术概念与公式”。因此该版本现已被 v3 技术手稿替代，**不再把 v2 的 readability_self_check=PASS 当成用户认可**。
+
+v3 `REVIEW_CANDIDATES.md` 保留并解释 support、attention mass、NLL、Coverage、Mass-Oracle、checkpoint、execution gap、support transition 等术语；恢复 attention 输出误差、NLL 恒等式、同权重执行差距三个公式，明确三个实验的控制变量、两份不同来源的 support 时间数据与适用边界。每部分采用技术问题→变量定义/机制→实验设计→数值证据→可推导结论，不是口语化故事。
+
+**重新核查重点**：
+
+- [x] 公式 `O_sparse−O_full=m(μ_S−μ_out)` 明确限定在选中 logits 不变且正常重归一化；mass 只给权重比例，不单独决定向量误差。
+- [x] `ΔNLL=Δlogsumexp−Δtarget_logit` 与 top1 排名分开，保持 30/28 个反例和 BF16 tie 的限定。
+- [x] Mass-Oracle 为同预算 Coverage 上界，非任务损失上界；forced/local 的机会成本限于冻结 checkpoint/预算。
+- [x] 训练对照定义 `g(θ)=L(θ,sparse)−L(θ,full)`；+0.013903→+0.004663 仅表明100步短程适应，不能推导长期优势。
+- [x] 重新每5步采样的固定行轨迹与先前仅终点测量的运行分开；transition 与 A→B→A 回切定义独立。
+- [x] W05 `CLAIMS.md` 44 条来源主张与本地 Codex 提取任务保持不变，供完整查账。
+- [ ] `user_readability_acceptance=PENDING`：v3 仍需用户抽样阅读确认技术密度和叙述结构适当。
+
+最终状态：`source_text_fidelity=PASS`（限定在历史源文的抽检范围），`technical_depth_restored=YES`，`user_style_acceptance=PENDING`，`learner_retention=UNCONFIRMED`，`merge=NO`。
