@@ -242,9 +242,42 @@ Triton 的 `program_id` 是一个 program instance 的标识，它的执行最�
 
 参考：NVIDIA CUDA Programming Guide 的 Warp Shuffle、Warp Synchronization、Block Synchronization，以及 Independent Thread Scheduling 章节。
 
-### 2. 一组最小例子
+### 2. 先不谈 MSA：Scan 解决的现实问题与最小代码（教学顺序修订 2026-10-30）
 
-有四个 query 各产生 `[2, 0, 3, 1]` 个目标任务，exclusive scan 得 `[0, 2, 2, 5]`，总数为 6。query0 写目标槽 `[0,1]`，query1 不写，query2 写 `[2,3,4]`，query3 写 `[5]`。只要 scan 正确、每个 query 不重叠写槽，就可以让所有 query 并行填各自目标区域。这样可避免所有生产者竞争一个全局 `append` 指针，但要支付 count 和 scan 成本。
+**第一步：为什么需要 Scan。** 四个人分别要把 `[2, 0, 3, 1]` 件商品放进一排连续、编号为 0–5 的货架。Reduction 只给出总数 6，无法告知各人起始位置；**Exclusive Scan** 算出起点 `[0, 2, 2, 5]`，各人独占半开区间 `[0,2)、[2,2)、[2,5)、[5,6)`。第二个人零件商品，与第三个人起点同为 2，但不写入所以不冲突。Scan 可提前分配不重叠写入区间，而不要求多个生产者抢一个 append 指针；这是一种算法选择，并非对所有小规模输入都比 atomic 更快。
+
+**第二步：区分两种前缀。** Inclusive Scan 得 `[2,2,5,6]`（包含自己）；Exclusive Scan 得 `[0,2,2,5]`（不含自己），恰好作为区间起点。Serial reference：`running=0; for(i=0;i<n;++i){ offsets[i]=running; running+=counts[i]; }`。先会手推，再问如何把串行 `running` 依赖变成并行通信。
+
+**第三步：Hillis–Steele 的 4 个 Thread 手推。** 每个 Thread 负责一个位置，同一轮只能使用**上一轮**的状态；`distance=1` 后 `[2,2,3,4]`，`distance=2` 后 `[2,2,5,6]`。一个输出位置的前缀信息覆盖范围逐轮扩大。对 4 个元素为两轮；一般 n 个元素，该算法的 work 为 `O(n log n)`、并行深度 `O(log n)`，不应误称 work-efficient。
+
+**第四步：机制与 CUDA 代码逐行对应。** 下面仅用于理解，启动合同为 `exclusive_scan_4<<<1,4>>>(counts, offsets)`：一个 Block、4 Threads、4 个有效整数；`counts` 和 `offsets` 指向 GPU 上**不重叠**且足够大的数组。不是任意 n 的通用 Kernel。
+
+```cpp
+__global__ void exclusive_scan_4(const int* counts, int* offsets) {
+    int tid = threadIdx.x;     // Thread 0~3，负责索引相同的输出
+    __shared__ int s[4];      // 当前 Block 共用的中间状态
+    s[tid] = counts[tid];      // Global → Shared，每个 Thread 写一个槽位
+    __syncthreads();          // 确保初始化完成，后续才能互读
+    for (int distance = 1; distance < 4; distance *= 2) {
+        int self = s[tid];     // 本轮旧状态，读到当前 Thread 私有变量
+        int left = (tid >= distance) ? s[tid - distance] : 0;
+        __syncthreads();      // 所有 Thread 读完旧状态后才能覆盖 s
+        s[tid] = self + left;  // 每个 Thread 只写自己负责的 s[tid]
+        __syncthreads();      // 所有写入完成才可开始下一轮
+    }
+    offsets[tid] = (tid == 0) ? 0 : s[tid - 1]; // Inclusive → Exclusive
+}
+```
+
+- `tid` 是 Block 内 Thread ID；`s` 是 Block 共享数组、`self/left` 是当前 Thread 私有局部值（通常驻留寄存器）；`offsets[tid]` 由该 Thread 独占写入。
+- 第一次 Barrier 防止某个 Thread 太早覆盖 `s`，使邻居在同一轮读到新值；第二次防止某个 Thread 太早进入下一轮，读到尚未更新的值。
+- **Barrier 不保证所有 Thread 同时开始下一条指令**；它保证相同 Block 中全部参与线程到达同步点，并使同步点之前的相关内存写入对这些线程可见。不能用一句“加 sync 就不会有数据竞争”替代分轮读写分析。
+- 最终转换不是原地右移：大家从只读的 `s` 取上一位置、写入独立的 `offsets`；因此本次右移不破坏还没有被其他线程读取的 `s`。如果改成 `s[tid] = s[tid-1]` 的就地更新，必须另行处理读写竞争。
+- 该示例为**讲清机制的教学版本**，同步/Shared Memory 开销很大；此刻只要求读懂、追踪、指出 race 和边界，不要求 learner 从零写通用 Scan。
+
+**第五步：与 Reduction 比较成本与执行映射。** Reduction 最终通常由单一所有者写一个结果；Scan 每个位置都要拥有前缀结果。Hillis–Steele 每轮最多 n 次合并、共 `O(n log n)` work。**Blelloch / work-efficient scan** 以 upsweep（求各子树和）和 downsweep（分发前缀）两段树结构做到 `O(n)` work 和 `O(log n)` span（适当实现及通常假定 2 的幂长度），但增加数据交换阶段与同步，故不能仅凭理论 work 推断小 n 时更快。先对照复杂度、数据移动与 barrier；完整高性能实现、Warp Shuffle Scan 和分层多 Block 实现在 C02/P4 才做代码工程化，不作为本章从零编码门槛。
+
+**第六步：回到 MSA（知识迁移而不是开场定义）。** 四个 query 各产生 `[2,0,3,1]` 个任务时，同一份 Exclusive Scan 可以分配输出区间，供之后各自 scatter；跨 query 的区间不相交不意味着每个 query 内部的所有并发写入自然安全，仍须定义槽位所有者。
 
 ### 3. 为什么 GPU Scan 没有一个完全免费的单步解法
 
