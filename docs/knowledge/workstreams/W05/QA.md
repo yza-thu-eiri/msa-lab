@@ -1,4 +1,6 @@
-# W05 · QA｜第一小阶段：C06-C token 功能后果
+# W05 · QA｜S1/S2/S3 分阶段文档一致性验收
+
+> **整体状态：内容整理已完成，等待用户验收；本地 runs 与完整 learner 对话证据仍为 PARTIAL/UNKNOWN。** 下文保留各阶段 QA，不把之前“仅 S1 已完成”的历史状态误作最终状态。
 
 > **自验收对象是本次写入的 SOURCES、CLAIMS 和 REVIEW_CANDIDATES 与冻结 C06 原文是否一致。** 不是对原训练结果的复现，也不是验收完整 W05。原始 source SHA：`be0f2c8df17592b4a000fc71f8e7c85b79a5c282`。
 
@@ -88,3 +90,32 @@
 | C44 | 退出条件是没见阻塞单层病态，不是SPARSE优于FULL或四层/未来kernel已验证；+900未运行 | PASS |
 
 **S3 material_quality=PASS（限定范围）**。存在性和数值均从原文交叉核对，不意味着 JSON 被本次重新解析、训练被独立复现或 learner 当下可以无提示解释。
+
+## 全工作包最终整合验收（W05）
+
+**文档内容已完整覆盖 W05 委派的 C06-C/D 三组机制**：S1 token 影响、S2 Oracle/Support policy、S3 同源训练分叉与 support 轨迹。**这个 PASS 指文本整合，不代表用户已经认可或本地原始 runs 已验证**。
+
+| 验收项 | 结果 | 依据和保留边界 |
+|---|---|---|
+| W05 委派的文档主题覆盖 | PASS | S1 15条 + S2 13条 + S3 16条，合计 **44条** source-bound 主张；均有固定 Git 来源 |
+| 原意/数值/否定条件 | PASS（文本一致性） | S1 合并12组、S2 13条、S3 16条按原文逐项核查；未把 mass-Oracle 当NTP oracle、未把 sparse endpoint drift 当 ABA、未混两次跑的 churn |
+| 旧文去重 | PASS | Router 阅读版已经有四大问题与主叙事；本 W05 的 `REVIEW_CANDIDATES` 仅保留三张跨阶段机制恢复卡，供 W90 **择优吸收**，不新增第二份 C06 读者教材 |
+| 审核报告可访问性 | PASS | `SOURCES` 列明每阶段已读取的具体章节；本地 runs 实际文件不在这里也不会被虚报为已读 |
+| 个人掌握证据 | NOT ESTABLISHED | 只发现历史 Findings/Progress 的 learner-review 陈述，未获得 C06-C/D 的完整 GPT 逐字对话；不得写“用户现在记得/会解” |
+| 运行证据独立验证 | NOT EXECUTED | 本轮没有读取实际 JSON/CSV/checkpoint 或运行 GPU；`LOCAL_CODEX_EXTRACTION_TASK` 给出 S1–S3 后续一次性只读核对清单 |
+| 文档编辑隔离 | 待最终 Git diff 再验 | 只允许新增/更新 `docs/knowledge/workstreams/W05/`，不修改源课程、源码或其它 WID |
+
+### 五项容易在最终集成中失真的信息
+
+1. **分母**：全部 held-out labels 111,488；sparse-active tokens 83,616；group rows 167,232。不能将它们无标注替换。
+2. **Mass Oracle**：0.004720 是同预算的 coverage headroom；不是 target-NLL 上界，也不能由此证明 Router 选块没有任何缺陷。
+3. **forced-local**：其 boundary 结构动机与这个 frozen checkpoint 的平均 NTP 净亏必须同时保留；不能二选一。
+4. **adaptation**：只按**同一个 endpoint checkpoint 内** FULL/SPARSE paired replay 才能说 execution gap 从 0.013903 缩到 0.004663；不同 branch 的 actual-mode loss gap 不可替代。
+5. **时间**：stage100 单点 churn 和重新跑的20个5-step轨迹不同；endpoint drift、相邻 transition、累计 ABA、BF16/FP32 同权重选择分歧各自回答不同问题。
+
+### 最终状态（给 W90）
+
+- `workstream=W05`, `material_quality=PASS`（**文本范围限定**），`document_topic_coverage=COMPLETE`。
+- `raw_runtime_source_coverage=PARTIAL`，`verbatim_learnermessages=NOT_AVAILABLE`，`learner_retention=UNCONFIRMED`。
+- `branch_user_acceptance=PENDING`；**不能**自动纳入 staging 或课程分支。
+- 本轮默认不再启动 GPU、不追溯全部 token 原始数据；除非本地只读审计真的发现关键数值/来源矛盾，否则无需改写 44 条已核对的历史文档主张。
