@@ -199,11 +199,14 @@
 
 本批新形成的跨章节知识对象是 [token NLL / top-1 / BF16 边界](../knowledge/pilot/token-decision-boundaries.md)。它引用原始实验材料，而非从一般教材反推 learner 的理解状态。
 
-## 第四批小阶段：C06-B2/B2.5 的源码合同核查（2026-10-30）
+## 第四批小阶段：C06-B2/B2.5 整合质量验收
 
-- **实际读过**：`C06/findings.md` L34–269；`C06/progress.md` L247–420；源码 `model/msa_attention.py` L115–255、`reference/routing_kl.py` L214–303、`training/engine.py` L135–225/L238–416/L482–555、`training/eval.py` L106–191、`training/parameter_groups.py` L9–34、`training/mode.py` L1–42。
-- **产出**：[七案决策索引中的 B2/B2.5 源码合同验收段](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)，对照六项训练/评估/初始化合同与源报告。该链接应随 Markdown 标题变更复核。
-- **当前状态**：选定段落 `Read+Cross-checked (source contract)`；**不是**整个 C06 `Verified`。历史训练指标、GPU 复现、raw runs 和 learner 保持均未复验。本阶段停止等待验收，不自动推进其他章节。
+- 来源对照：C06 Findings L34–269、Progress L247–420，以及原有 Router 阅读版与查账版。
+- **忠实性**：原七案索引把 B2 更新检查、B2.5 冻结 Main smoke 和正式 1× 试验的顺序写得不够清楚；已按原记录修正。
+- **完整性**：保留“参数更新不等于 KL 下降”“moving teacher 非唯一原因”“不能唯一归因 didx=16”。
+- **去重**：删除七案索引后面重复的六行源码合同表；原有 Router 阅读版是复习主入口，七案索引仅用于查证。
+- **入口**：[Router 阅读版](../learning/MSA_ROUTER_REVIEW_GUIDE.md) → [七案证据索引](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md) → 原始 Findings/Progress。
+- **验收**：上述范围的整合一致性检查在修订后通过；不是实验复现或整章审计。至此暂停，不进入下一块。
 
 ## 第四批：C06/C07 章节全文与源码合同交叉审阅（2026-10-30）
 
