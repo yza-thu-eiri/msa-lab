@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""检查 MSA Markdown Wiki 的内链、来源路径和基本证据字段；标准库实现。"""
+"""检查 MSA Markdown Wiki 的内链、来源路径和基本证据字段；新机制页自动纳入。"""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 WIKI = ROOT / "docs" / "knowledge" / "pilot"
-CONTENT_PAGES = {"gqa-sharing.md", "support.md", "execution-cost.md", "scan-cost.md", "routing-evidence.md"}
+NON_CONTENT_PAGES = {"README.md", "SCHEMA.md", "EVALUATION.md", "INGEST_LOG.md"}
 LINK_RE = re.compile(r"\]\(([^)]+)\)")
 SOURCE_RE = re.compile(
     r"https://github\.com/yza-thu-eiri/msa-lab/blob/[0-9a-f]{40}/([^)\s#]+)"
@@ -24,7 +24,7 @@ def lint() -> tuple[int, int, list[str]]:
     errors: list[str] = []
     for page in sorted(WIKI.glob("*.md")):
         data = page.read_text(encoding="utf-8")
-        if page.name in CONTENT_PAGES:
+        if page.name not in NON_CONTENT_PAGES:
             for required in ("核心命题", "来源"):
                 if required not in data:
                     errors.append(f"{page.relative_to(ROOT)}: 缺少 {required}")
@@ -41,8 +41,8 @@ def lint() -> tuple[int, int, list[str]]:
             source = ROOT / unquote(m.group(1))
             if not source.is_file():
                 errors.append(f"{page.relative_to(ROOT)}: 缺失源码来源 {m.group(1)}")
-    missing_pages = CONTENT_PAGES - {p.name for p in WIKI.glob("*.md")}
-    errors.extend(f"缺少必要概念页 {name}" for name in sorted(missing_pages))
+    if not any(p.name not in NON_CONTENT_PAGES for p in WIKI.glob("*.md")):
+        errors.append("Wiki 不包含任何机制页")
     return len(list(WIKI.glob("*.md"))), checked, errors
 
 
