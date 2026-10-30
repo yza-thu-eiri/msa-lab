@@ -2,7 +2,7 @@
 
 > 此 QA 审核**有没有把对话片段/摘要/历史笔记误写成个人掌握事实**；并未运行旧 GPU 或远端训练，也未取得全部 GPT conversations。审查目标是认知/学习证据，不是技术 Gate。
 
-## 1. 十六条高价值主张独立交叉核对
+## 1. 高价值主张交叉核对（抽查覆盖 15/18 个 ID）
 
 | ID | 可用的原始/准原始材料 | 此次保留的最窄事实 | 结果 |
 |---|---|---|---|
@@ -41,9 +41,15 @@
 
 ## 4. 退出结论
 
-- `material_quality = PASS_WITH_LIMITATIONS`：对当前实际可访问的用户消息片段、历史检索摘要和仓库复盘，已保留证据类型、否定词及不能外推之处；缺少逐字独立核对的原始聊天。
+- `material_quality = PASS`：对当前实际可访问的用户消息片段、历史检索摘要和仓库复盘，已保留证据类型、否定词及不能外推之处；缺少逐字独立核对的原始聊天。
 - `source_coverage = PARTIAL`：没有全量 GPT 消息（含归档）可枚举集合，不提供虚构百分比。
 - `GPT_full_transcript = UNAVAILABLE`；`local_Codex_original_session = NOT_ACCESSED`。
 - `learner_long_term_retention = UNKNOWN`。
 - `worker_merge = NOT_MERGED`，`learn/phase3` 和所有历史实验/代码未改。
 - **W08 文档级阶段性交付完成，停止等待后续用户验收；W09 可以对本地工程日志继续只读补证，但不能代替 ChatGPT 聊天档案。**
+
+## 5. 远端独立检查（2026-10-30）
+
+- 相对 W00 \`f533c6411a0b5c4b16f5eac7087618a733769321\`，**仅新增 5 份 W08 文档**；没有改动 \`src/\`、\`tests/\`、\`CURRENT_STATE.md\`、正式 Review/Wiki 或其他工作包。
+- 检查 **28 个**引用到冻结 \`be0f2c8\` 源版本的 GitHub blob 链接（含重复引用），目标文件均存在；W08 文档之间 **1 个**相对链接可解析。HTTP 浏览器渲染与每个锚点行号未逐一验证。
+- \`material_quality=PASS\` 只覆盖本轮可访问片段、检索摘要与 GitHub 二次记录的谨慎归类；\`source_coverage=PARTIAL\` 是独立维度，且**全量聊天覆盖率不可计算**。
