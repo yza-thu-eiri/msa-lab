@@ -182,3 +182,19 @@
 4. 同权重 `execution gap` 与训练后的 adaptation 需要跨 checkpoint 且对每个 checkpoint 再作同权重比较。
 5. endpoint support churn、相邻 transition、ABA、BF16 tie 分别回答不同稳定性问题。
 6. 训练 schedule 要比较同质量下累计成本，CPU/GPU 不同精度的微小 ranking 不能混用。
+
+## 第三批：C06 token 异常与工件风险（2026-10-30）
+
+本批是**选定段落已读 / 结论已抽取 / 原始 runs 未检验**，不把 111 个 Markdown 的 `Indexed` 整表改成 `Verified`。
+
+| 已阅读来源 | 本轮实际阅读的范围与确认 | 剩余缺口 |
+|---|---|---|
+| `ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` | L573–720：4 个 cohort、58 个 odd correctness/NLL 反例与 BF16 tie；L1063–1269：模型/实验边界、R0–R8、32 个 runs 引用、写作/证据合同 | 原始 runs/CSV/checkpoints 未取得，统计数值只交叉核对文档 |
+| `C06/findings.md` | L462–530：cohort 阈值、odd flips、mass-Oracle；与 Playbook 双向核对 | C06 其余章节尚未完整逐段审查 |
+| `C06/progress.md` | L580–797：token cohort/odd-flip 执行、SIGSEGV/重试、C06-D 真实分叉与 5-step trajectory、learner closure | 历史原始 stdout/run_manifest 还需在真正的本地环境检查 |
+| `C07/progress.md` | L84–160、L160–275：双层迁移、测试的失败与恢复、自动队列、精度差异、population 28/28 完成 | 缺少本地完整 checkpoint、queue JSON 与 raw population result |
+| `MSA_ROUTER_REVIEW_GUIDE.md` | 已检查完整 261 行，确认其已是成熟 C06/C07 精炼阅读版 | 无需另建竞争的主题正文；本次新增的七案索引只定位证据 |
+
+[实验工件可访问性审计](P2_EXPERIMENT_ARTIFACT_AVAILABILITY.md) 已核对 Router 查账版 69 个 Markdown 链接：33 个 tracked、32 个 `runs/` 不在 Git Tree、4 个外部参考。**“未远程跟踪”不等于“本地损坏”或“当时实验未做”。** 历史 runs 使用过未保存完整 patch 的 dirty worktree，属于可复现性缺口。
+
+本批新形成的跨章节知识对象是 [token NLL / top-1 / BF16 边界](../knowledge/pilot/token-decision-boundaries.md)。它引用原始实验材料，而非从一般教材反推 learner 的理解状态。
