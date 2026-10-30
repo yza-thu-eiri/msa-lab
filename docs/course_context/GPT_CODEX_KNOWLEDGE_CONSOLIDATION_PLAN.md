@@ -1,8 +1,8 @@
 # GPT × Codex 知识沉淀与跨端交接：一次性整理计划
 
-> 状态：**PROPOSED / 待实施**。2026-10-30 制定。该文件是一次性整改的任务与验收清单，**不是第二套课程表、动态 CURRENT_STATE 或强制新增 Gate**。
+> 状态：**IN PROGRESS / 独立整改分支**。2026-10-30 启动。该文件是一次性整改的任务与验收清单，**不是第二套课程表、动态 CURRENT_STATE 或强制新增 Gate**。
 >
-> 工作分支：`learn/phase3`。已有历史整理方案见 `DOCUMENTATION_CONSOLIDATION_PLAN.md`（P2 时代的 control-plane 清理）；本计划继承其「单一 authority / 旧资料冷存 / 不改 learner-owned 源码」原则，不重新执行已完成工作。
+> 整改工作分支：`chore/gpt-codex-knowledge-rebuild`，自 `learn/phase3@be0f2c8` 分出；原 `learn/phase3` 不写入。已有历史整理方案见 `DOCUMENTATION_CONSOLIDATION_PLAN.md`（P2 时代的 control-plane 清理）；本计划继承其「单一 authority / 旧资料冷存 / 不改 learner-owned 源码」原则，不重新执行已完成工作。
 
 ## 1. 要解决的实际问题
 
@@ -51,9 +51,9 @@
 
 ### A. 制度与同步（优先）
 
-- [ ] **T1 — 文件与信息 owner 审计**。列出当前课程/状态/Coaching/API Notes/Review/Findings/Progress/Gate 文件、主要入口、重复权威和断链；不删除独有历史证据。**产出**：一张紧凑审计矩阵。**通过**：每种关键信息可定位唯一 owner；旧文档被正确分类为冷档或当前文件。
-- [ ] **T2 — 固定 Archive / Review / Chapter / Phase 总结合同**。沿用已有 `COACHING_PROTOCOL` 的收口触发；只在确实必要处明确模板和路径规则，避免另建第二套协议。**产出**：短执行规范与一个单元样板。**通过**：不必由 learner 提醒便能收束新 S 单元，且不额外修改 TASK。
-- [ ] **T3 — GPT ↔ Codex 双端交接合同**。规定读取、提交、SHA 防覆盖、本地未同步、实验引用和 provenance。**产出**：可照着做的跨端交接步骤。**通过**：双方都能从同一 commit 恢复一致的 active chapter、证据边界和下一动作。
+- [x] **T1 — 文件与信息 owner 审计**。列出当前课程/状态/Coaching/API Notes/Review/Findings/Progress/Gate 文件、主要入口、重复权威和断链；不删除独有历史证据。**产出**：一张紧凑审计矩阵。**通过**：每种关键信息可定位唯一 owner；旧文档被正确分类为冷档或当前文件。
+- [x] **T2 — 固定 Archive / Review / Chapter / Phase 总结合同**。沿用已有 `COACHING_PROTOCOL` 的收口触发；只在确实必要处明确模板和路径规则，避免另建第二套协议。**产出**：短执行规范与一个单元样板。**通过**：不必由 learner 提醒便能收束新 S 单元，且不额外修改 TASK。
+- [x] **T3 — GPT ↔ Codex 双端交接合同**。规定读取、提交、SHA 防覆盖、本地未同步、实验引用和 provenance。**产出**：可照着做的跨端交接步骤。**通过**：双方都能从同一 commit 恢复一致的 active chapter、证据边界和下一动作。
 
 ### B. 历史与当前知识（在不重跑 P1/P2 Gate 的前提下）
 
@@ -100,3 +100,8 @@ Karpathy 原始提案：`https://gist.github.com/karpathy/442a6bf555914893e9891c
 
 对 GPT / Codex 的正常学习和开发不增加繁重手续；新知识能存入 Archive，结束单元后稳定提炼 Review，跨主题价值足够高的机制可进一步进入可增长 Wiki（**若试点证明必要**）。所有重要结论有来源，复习可以按个人薄弱点启动，代码证据与数学知识能相互链接；原课程体系、唯一进度 authority 和 learner-owned 权限不被改写。
 
+
+## 7. 整理分支工作记录
+
+- 2026-10-30：已创建独立整理分支，基线 `learn/phase3@be0f2c8`。T1 审计见 [KNOWLEDGE_FILE_AUDIT](KNOWLEDGE_FILE_AUDIT.md)；T2 直接复用现有 `COACHING_PROTOCOL`，未重造协议；T3 双端交接见 [GPT_CODEX_HANDOFF](GPT_CODEX_HANDOFF.md)。
+- 本分支的任务勾选仅描述**文档产物**已创建，不能冒充 T6 在真实 GPU 上完成了实验。
