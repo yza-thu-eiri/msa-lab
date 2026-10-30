@@ -176,3 +176,16 @@ v3 `REVIEW_CANDIDATES.md` 保留并解释 support、attention mass、NLL、Cover
 **排版与语义校验**：v4 PDF 经过 XeLaTeX 重排，检查了5页的页眉页脚、公式及两幅图的完整显示；图是明确标注的**概念示意**，不是本次实际绘制的历史数据结果。完整精确数据仍以44条固定来源 `CLAIMS.md` 为准，历史设备和用户长期保持状态不因此变化。
 
 **验收状态**：`source_text_fidelity=PASS`（原 W05 已核来源范围）；`formula_diagram_edit=SELF_CHECKED`；`user_utility_acceptance=PENDING`；`learner_retention=UNCONFIRMED`；`merge=NO`。用户最终验收须检验**复习时是否好用**，不以排版形式本身作为通过依据。
+
+## v4.1：实用性精修复核
+
+本轮审核的是已经经过用户初步认可的 v4 **个人技术手稿**，而不是重做 44 条历史证据。逐页核对 PDF（4页）和 Markdown，明确只处理以下四点：
+
+1. `μ_S / μ_{¬S}` 明确为**在各自集合总概率质量下归一化的 Value 条件均值**，公式附 `0<m<1` 适用条件；防止读者把未归一化概率加权和代入输出误差恒等式。
+2. “Mass-Oracle 与 Router 平均 Coverage 相近”的论述加入**尾部误差不被均值控制**的限制；来源 C06 Findings 仍报告若干 group rows 的较大 coverage regret。本次没有更改 `0.957631/0.962351` 数字。
+3. 在 support 时间轨迹小节明确 `block support` 是块编号集合，不同于前文展开后的 token-level support；保留终点偏移、相邻 transition 与 ABA 的不同含义。
+4. 合并第一公式后的重复结论；让两张图明确是解释固定预算/训练干预的**示意图**，其中 local 只有1个可见 token 是 offset0 的演示，不是全局条件。
+
+三条公式、两幅已有示意图保留，没有额外引入新公式、实验结果或装饰性配图。手机版 PDF 重新排版至4页，已渲染核对，无图像裁切或公式缺字。PDF 可能因换页导致个别表格跨页，但完整可读。
+
+**W05 v4.1 只做精度与使用体验的有限改进**，未改变 `CLAIMS.md` 的44条事实、旧运行结果或最终研究判断。状态仍为 `source_text_fidelity=PASS (historical text)`、`user_utility_acceptance=PENDING`、`learner_retention=UNCONFIRMED`、`merge=NO`。
