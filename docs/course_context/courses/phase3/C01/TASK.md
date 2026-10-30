@@ -18,7 +18,7 @@
 
 1. **已讲完，不重复考试**：Reduction 的 warp/block 线程映射、`__shfl_down_sync`、`partial[warp_id]`、`__syncthreads()` 和起始合同；Scan 的实际用途、Inclusive/Exclusive、两个 distance 的读写、`s` 与 `offsets` 的数据所有权。
 2. **下一节点**：对比 Hillis–Steele 的 `O(n log n)` work、`O(log n)` span 与每轮读写/Barrier 开销，建立“并行深度短 ≠ 总工作量少”的直觉。
-3. **随后**：Blelloch upsweep/downsweep 的 `O(n)` work、`O(log n)` span，先讲手工图与最小对应代码，不延伸到完整 CUDA scan 库；比较它为何未必在很小 n 更快。
+3. **当前焦点（先补图，暂缓性能跳转）**：Blelloch 的 Up-sweep 区间和 `Σ[left]` 究竟怎样成为 Down-sweep 右子区间的前缀增量；用同一棵树分别标出历史区间和与当前前缀，逐层显示 `P(left)=P(parent)`、`P(right)=P(parent)+Σ(left)` 的来源箭头，并对照原地共享数组 `s[]` 的前后状态，明确 `Σ` 和 `P` 在图中共存不代表实际有双份存储。学员能自行追踪叶子 `[5]` 的前缀 `10` 后，再比较 work/同步成本，不延伸到完整 CUDA scan 库。
 4. **S08 结束后**：只需一句回看 count→scan→scatter 与跨 Block 的分层难点，不提前进入 P4 worklist 工程。然后进入 S09 性能账本，再执行 C01 实际 GPU 证据。
 5. **教学门槛**：每个新机制先答“解决什么问题/为什么需要”，再给最小代码、逐行指明线程、数据驻留、所有权和同步条件；让 learner 追踪必要的一两个迭代。不能把独立写完整 Kernel 当作 C01 gate。
 
