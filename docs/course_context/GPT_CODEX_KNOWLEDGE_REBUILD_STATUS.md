@@ -2,16 +2,16 @@
 
 > **工作分支**：`chore/gpt-codex-knowledge-rebuild`，基于 `learn/phase3@be0f2c8df17592b4a000fc71f8e7c85b79a5c282`。这是文档整改进度，不是 P3 学习进度，也不表示已通过 T6 GPU 实验。
 
-## 已落盘
+## 已落盘的首轮样板（并非全面任务完成）
 
 | 任务 | 文件 | 状态 |
 |---|---|---|
-| T1 文档 owner 审计 | [KNOWLEDGE_FILE_AUDIT](KNOWLEDGE_FILE_AUDIT.md) | 已写 / 核心 owner 明确 |
-| T2 Archive 与 Review 收口 | [现有 COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md)，未制造第二套规则 | 已固化 |
+| T1 文档 owner 初审 | [KNOWLEDGE_FILE_AUDIT](KNOWLEDGE_FILE_AUDIT.md) | **局部审计**；未逐文件完成全面盘点 |
+| T2 Archive 与 Review 收口 | [现有 COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md)，未制造第二套规则 | 文字规则已写；自动触发未实测 |
 | T3 GPT-Codex 交接 | [GPT_CODEX_HANDOFF](GPT_CODEX_HANDOFF.md) | 已写；真实跨端调用未测 |
-| T4 P2 技术学习复习入口 | [P2_LEARNING_REVIEW](P2_LEARNING_REVIEW.md) | 初版完成 / 保留全部历史原档 |
-| T4 P2 个人学习复盘 | [PHASE2_LEARNING_RETROSPECTIVE](PHASE2_LEARNING_RETROSPECTIVE.md) | 初版完成 / 长期记忆状态 unknown |
-| T5 P3-C01 历史学习难点 | [C01 Learner Notes](../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md) | S01–S08 按可恢复对话证据标注；S09 待实际学习 |
+| T4 P2 技术学习复习入口 | [P2_LEARNING_REVIEW](P2_LEARNING_REVIEW.md) | 少数关键来源的初稿；未全面逐章核对 |
+| T4 P2 个人学习复盘 | [PHASE2_LEARNING_RETROSPECTIVE](PHASE2_LEARNING_RETROSPECTIVE.md) | 初稿；未逐条回溯全部 GPT/Codex 对话 |
+| T5 P3-C01 历史学习难点 | [C01 Learner Notes](../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md) | S08 较完整，其余为局部摘要；未全面核对原对话 |
 | Karpathy Wiki 试点 | [Wiki 导航](../knowledge/pilot/README.md) | 五个跨阶段机制页 + Schema + A/B 评估问题 |
 | Wiki 静态检查工具 | [lint_knowledge_wiki.py](../../scripts/lint_knowledge_wiki.py) | 文件已写；尚未在目标仓库终端执行 |
 
@@ -40,3 +40,7 @@
 - 课程正常启动继续读 `CURRENT_STATE → active TASK → Learner Notes`，需要细节再到 Archive/Wiki。
 - 用户对个人理解的提取和真正无提示恢复，仍由实际学习中的教练负责；Wiki 不测记忆。
 - 本文件可做整改任务状态单一查询入口；**它不承担课程运行中的任何动态状态**。
+
+## 状态纠错（2026-10-30）
+
+此前对外声称“主要整改已完成”“T1–T5 完成”**不准确**。现统一改为：**阶段性框架与样板已落盘，完整整理尚未通过任何 T1–T7 全范围验收**。文件数和静态无断链只说明改动风险较低，不能衡量知识覆盖率、理解准确性、自动增长机制或复习收益。正式计划中的 T1–T5 勾选已恢复未完成。后续必须按来源清单与逐项覆盖证据核验后才重新标记完成。
