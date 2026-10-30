@@ -46,3 +46,28 @@
 - `source_coverage=PARTIAL`：仓库核心 C07/Gate 文档读完，但原始 Codex 会话、GPU local runs 和部分历史源码快照尚未取得。
 - `user_acceptance=PENDING`：须由用户检查手机 PDF/QA；没有合并 W00、W90 或正式课程。
 - **STOP**：W06 暂停，等待独立验收，不自动推进其它 WID。
+
+## 补充小阶段 QA（状态所有权 + 动态实验设计）
+
+**此补充针对新建立的两份机制文档**：[STATE_OWNERSHIP_AND_MIGRATION.md](STATE_OWNERSHIP_AND_MIGRATION.md) 和 [SCHEDULE_EXPERIMENT_DESIGN.md](SCHEDULE_EXPERIMENT_DESIGN.md)。它们是有来源边界的深入复习稿，不新增 C07 实验数据，也不修改此前 26 条原始主张。以下只核查**源文 → 新提炼稿的语义一致性**。
+
+| 抽检项 | 原始章节/核心事实 | 新稿是否忠实与需要保留的边界 | 结果 |
+|---|---|---|---|
+| O1 四执行态 | C07 Findings L53–68：双 MSA 共享结构，FULL/SPARSE 是 mode | 不把 FF/SF/FS/SS 写成四结构、四组权重；mode 不进 Parameter | PASS |
+| O2 mode ownership | Findings L166–192：segment fixed_per_layer 与 intervention，不预建 controller | 模型 forward、segment config、外部 orchestration 三者分工清楚，exact resume 不跨 mode contract | PASS |
+| O3 Checkpoint authority | Findings L215–225：step20k trainer/RNG exact，Main/Adam 不 exact | 没有因 step 相同就合并；层1 Main/optimizer 是唯一 authority | PASS |
+| O4 Index 迁移读数 | Findings L224–236：2.989763→0.224693、FF KL/LM loss 保持 | 新稿保留 held-out 条件、仅移植 layer0 Index weights、Adam 不移植 | PASS |
+| O5 迁移分层验收 | Findings L183–195、L224–236；Progress L99–145 | FF logits exact、30 原参数状态、两块新增参数空 state、20000→20001 smoke 被解释为不同门槛 | PASS |
+| O6 per-layer KL | Findings L205–214、L53–67：KL mean、逐层监控；sum=2×mean | 避免写成算法分叉，也不将不同 support 域的 KL 直接按大小判断 Router 优劣 | PASS |
+| E1 comparator | Findings L69–91：相对立即同步 vs 延迟同步对逐层成本判断相反 | 保留两类比较对象与 W(C_F−C_S)，四条 arm 中 FF continuation 是 control | PASS |
+| E2 T2C estimand | Findings L89–124；C07 Task Evidence Contract | 严格分 instantaneous jump、100-step adaptation 与最终收敛时间；C07 实际未完整测后者 | PASS |
+| E3 hindsight 规则演进 | Findings L125–165；task_plan L39–55 | 明确先提最优 oracle、后收缩到每顺序一条轨迹一次 continuation；晚期 threshold 不是启动前已知 | PASS |
+| E4 cost scope | Findings L266–291 | 1 / .674419 / .674419 / .348837 是 Main pairs；0.9812 是 N=128 whole forward proxy，不能当 GPU 加速 | PASS |
+| E5 matched schedule readout | Findings L330–366 | SF/FS 比较使用各自共同 sync horizon；−0.00043318 与 −0.00016937 不是同 horizon 横向直接排名 | PASS |
+| E6 precision & evidence | Findings L344–379；Gate P2 Findings L39–49 | 训练内 FP32 与独立 BF16 评价必须分开；held-out endpoint、population 横截面不能冒充同 cadence recovery | PASS |
+
+**去重验收**：原有 [REVIEW_CANDIDATES.md](REVIEW_CANDIDATES.md) 的 A/B/C 只负责一屏机制导览；新两份是深入推导和 owner/实验设计判断表；Router Reading Guide 仍是最短首选入口。没有复制 C07 长流水、没有重写 Gate、没有把 W04/W05 的诊断加入本包。
+
+**来源未取得/待 Codex**：仍是此前 [LOCAL_CODEX_FOLLOWUP.md](LOCAL_CODEX_FOLLOWUP.md) 指向的 prepared dual-FF、optimizer migration 运行记录、schedule JSON、hindsight criteria、精度重放等；此次没有新增独立的实验缺口，**不另开重复 Codex 任务**。W08 仍负责缺失 GPT 原始 learner 对话。记录文件不在 Git 中不等于运行未完成。
+
+**小阶段结果**：`material_quality=PASS_FOR_TWO_ADDED_MECHANISMS`；`source_coverage=PARTIAL`（仅技术历史原文核对，非 runs 重算/会话全量）；`user_acceptance=PENDING`。本包继续停在 W06 分支，不自动合并。
