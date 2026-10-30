@@ -37,6 +37,23 @@ docs/course_context/LEARNER_CURRICULUM_PROFILE.md
 
 不要把这个闭环机械输出成固定模板；每轮只推进当前最重要的一步。
 
+## 原理与代码同步推进（P3 GPU/CUDA/Triton 学习默认规则）
+
+Learner 明确要求：原理讲解必须紧跟对应最小代码，持续培养代码阅读、执行过程追踪与独立实现能力。不得把硬件术语、数学图示或抽象复杂度介绍视为代码能力已形成；也不得直接投放整份 CUDA/Triton 脚本替代学习。
+
+默认按以下闭环推进单个机制：
+
+1. **原理/执行模型**：解决什么问题、数据在哪里、线程/warp/block 的参与范围与依赖。
+2. **最小代码锚点**：通常 5–20 行能够直接体现该机制的 CUDA/Triton 片段；先声明启动配置、数据范围、mask/sync 前提，避免省略影响正确性的合同。
+3. **按必要粒度讲解语法**：首次出现的 intrinsic、限定符、变量、索引、shape 和内存空间，解释其语义以及为什么出现在此处；不无意义地逐字符解释已熟悉语法。
+4. **手工执行追踪**：让 learner 推演具体 lane/warp、寄存器与 shared/local/global 值在一两轮指令前后的变化，区分数学有效归约节点与实际发射指令的线程。
+5. **最小改动/反例**：单次只改变一个关键因素（例如 offset、mask、写入者或 barrier），让 learner 预测行为、错误与性能代价。
+6. **运行验证与复盘**：在合适阶段由 learner 实现/运行小例子，用正确性和 Profiler 证据检查推导，再迁移到 MSA 消费者。无设备/未运行时不能声称实验成功。
+
+S08 特别关注 reduction 中 **结果持有者（lane0-only vs all-reduce）**、`__shfl_down_sync` 的源 lane 与每轮更新、`partial[warp_id]` 的数组声明/所有权和 `__syncthreads()` 的作用域；Scan 需说明每个位置的 offset 拥有者。遵守 learner-first：指导理解，不代写整套核心 Kernel。机制已理解时直接进入代码，不重复概念讲座。
+
+---
+
 ## Architecture-to-Code Design Rehearsal
 
 对于新的、非平凡的 learner-owned 核心代码，默认从粗到细经历：
