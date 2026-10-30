@@ -52,3 +52,12 @@
 - **自动 / 外部环境 / learner 权限拆分**：在 [主整改计划 §9](GPT_CODEX_KNOWLEDGE_CONSOLIDATION_PLAN.md) 列出 A01–A07、B01–B04、U 类决策。当前只完成部分基础产物，不代表 T1–T7 任一通过全部验收。
 - **上传的初始课程包**：已核实 P1–P5 packets、P3 v2.0/v2.1、Phase Summary Template 等为历史课程来源；包含 `LOCAL_ONLY` 的完整归档明确禁止把原包上传到日常项目。整理分支不复制这些 ZIP 内容。
 - **当前真正未完成的自动化基础工作**：按账本逐批精读重要原档、形成 claim/source 对照、修正初版 Review 的证据边界、做 Wiki 增量更新与静态质量再核查。由于 GitHub 批量读取受单次操作限制，按批处理并留下覆盖证据，不跳过核查直接标已完成。
+
+## 本轮自主基础工作（2026-10-30，继续批次）
+
+- [全仓 Markdown 来源覆盖账本](KNOWLEDGE_SOURCE_LEDGER.md)：已结构盘点 111 份 Markdown，全部保留 Indexed 与后续 Read/Verified 区分；不包含未 push 的 runs/私有对话。
+- [GPT 项目对话来源地图](GPT_CONVERSATION_SOURCE_MAP.md)：按可恢复会话主题定位个人学习难点，明确 summary-only 限制，不写原话级假引用。
+- [主张来源对照首批](KNOWLEDGE_CLAIM_PROVENANCE.md)：从 P1 Summary、P1 Retrospective、P2 C03 Closure、C04/C05/C07 Findings、P2 Gate 和 P3 教学材料提取并限定 15 个代表性技术/学习主张。**它是首批而不是完整 C06/C07 深读。**
+- [整改计划 §9](GPT_CODEX_KNOWLEDGE_CONSOLIDATION_PLAN.md)：拆分可自主做的 A01–A07、有环境门槛的 B01–B04、需 learner 判断的 U 类；明确不逐文件请示，不对资料缺失虚构已掌握。
+- **安全再核验**：与源 commit `be0f2c8` 对比（本条更新前），原文件 `257` 个，整理分支 `275` 个，增加 `18` 个，删除 `0` 个；仅修改原有的计划与 P3-C01 Notes 两份文档；`src/`、`tests/` 无修改。已检查本轮新增的四份核心文档内部相对链接，未发现断链。
+- 当前仍是**材料索引 + 首批来源核验**，**不是**历史文档全面整改完成。T1–T7 不应仅凭文件数量或此状态报告标完成。
