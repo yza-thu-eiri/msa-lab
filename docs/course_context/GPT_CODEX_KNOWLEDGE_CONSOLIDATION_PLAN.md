@@ -1,6 +1,6 @@
 # GPT × Codex 知识沉淀与跨端交接：一次性整理计划
 
-> 状态：**IN PROGRESS / 独立整改分支**。2026-10-30 启动。该文件是一次性整改的任务与验收清单，**不是第二套课程表、动态 CURRENT_STATE 或强制新增 Gate**。
+> 状态：**IN PROGRESS / 首轮样板阶段，所有 T1–T7 尚未通过完整验收**。2026-10-30 启动。该文件是一次性整改的任务与验收清单，**不是第二套课程表、动态 CURRENT_STATE 或强制新增 Gate**。
 >
 > 整改工作分支：`chore/gpt-codex-knowledge-rebuild`，自 `learn/phase3@be0f2c8` 分出；原 `learn/phase3` 不写入。已有历史整理方案见 `DOCUMENTATION_CONSOLIDATION_PLAN.md`（P2 时代的 control-plane 清理）；本计划继承其「单一 authority / 旧资料冷存 / 不改 learner-owned 源码」原则，不重新执行已完成工作。
 
@@ -51,14 +51,14 @@
 
 ### A. 制度与同步（优先）
 
-- [x] **T1 — 文件与信息 owner 审计**。列出当前课程/状态/Coaching/API Notes/Review/Findings/Progress/Gate 文件、主要入口、重复权威和断链；不删除独有历史证据。**产出**：一张紧凑审计矩阵。**通过**：每种关键信息可定位唯一 owner；旧文档被正确分类为冷档或当前文件。
-- [x] **T2 — 固定 Archive / Review / Chapter / Phase 总结合同**。沿用已有 `COACHING_PROTOCOL` 的收口触发；只在确实必要处明确模板和路径规则，避免另建第二套协议。**产出**：短执行规范与一个单元样板。**通过**：不必由 learner 提醒便能收束新 S 单元，且不额外修改 TASK。
-- [x] **T3 — GPT ↔ Codex 双端交接合同**。规定读取、提交、SHA 防覆盖、本地未同步、实验引用和 provenance。**产出**：可照着做的跨端交接步骤。**通过**：双方都能从同一 commit 恢复一致的 active chapter、证据边界和下一动作。
+- [ ] **T1 — 文件与信息 owner 审计**。列出当前课程/状态/Coaching/API Notes/Review/Findings/Progress/Gate 文件、主要入口、重复权威和断链；不删除独有历史证据。**产出**：一张紧凑审计矩阵。**通过**：每种关键信息可定位唯一 owner；旧文档被正确分类为冷档或当前文件。
+- [ ] **T2 — 固定 Archive / Review / Chapter / Phase 总结合同**。沿用已有 `COACHING_PROTOCOL` 的收口触发；只在确实必要处明确模板和路径规则，避免另建第二套协议。**产出**：短执行规范与一个单元样板。**通过**：不必由 learner 提醒便能收束新 S 单元，且不额外修改 TASK。
+- [ ] **T3 — GPT ↔ Codex 双端交接合同**。规定读取、提交、SHA 防覆盖、本地未同步、实验引用和 provenance。**产出**：可照着做的跨端交接步骤。**通过**：双方都能从同一 commit 恢复一致的 active chapter、证据边界和下一动作。
 
 ### B. 历史与当前知识（在不重跑 P1/P2 Gate 的前提下）
 
-- [x] **T4 — P1/P2 历史整改**。P1 优先复用 `PHASE1_SUMMARY`/`PHASE1_LEARNING_RETROSPECTIVE`，不机械重写。P2 从 `PYTORCH_PHASE2_NOTES`、C03 Closure、C04–C07 Findings/Progress、Gate P2 Handoff 中提炼**精炼学习入口**与缺失的个人学习复盘。原始文件保留并引用。**产出**：P2 Review + Learner Retrospective（可引用现有技术 Handoff）。**通过**：无虚构的无提示保持或新实验结论。
-- [x] **T5 — P3-C01 样板整理**。保留既定 S01–S09 课程，已覆盖的 S01–S07 依据可查对话/课程材料谨慎补记，证据不足标明未知；S08 原笔记减轻重复教材内容、增强回查来源；S09 依固定流程执行。**产出**：可快速阅读的 P3-C01 Review 与完整引用。**通过**：GPT/Codex 任一端无需遍读课程讲义即可知道已学、弱点与待测。
+- [ ] **T4 — P1/P2 历史整改**。P1 优先复用 `PHASE1_SUMMARY`/`PHASE1_LEARNING_RETROSPECTIVE`，不机械重写。P2 从 `PYTORCH_PHASE2_NOTES`、C03 Closure、C04–C07 Findings/Progress、Gate P2 Handoff 中提炼**精炼学习入口**与缺失的个人学习复盘。原始文件保留并引用。**产出**：P2 Review + Learner Retrospective（可引用现有技术 Handoff）。**通过**：无虚构的无提示保持或新实验结论。
+- [ ] **T5 — P3-C01 样板整理**。保留既定 S01–S09 课程，已覆盖的 S01–S07 依据可查对话/课程材料谨慎补记，证据不足标明未知；S08 原笔记减轻重复教材内容、增强回查来源；S09 依固定流程执行。**产出**：可快速阅读的 P3-C01 Review 与完整引用。**通过**：GPT/Codex 任一端无需遍读课程讲义即可知道已学、弱点与待测。
 
 ### C. 真正验证和收口
 
@@ -104,7 +104,13 @@ Karpathy 原始提案：`https://gist.github.com/karpathy/442a6bf555914893e9891c
 ## 7. 整理分支工作记录
 
 - 2026-10-30：已创建独立整理分支，基线 `learn/phase3@be0f2c8`。T1 审计见 [KNOWLEDGE_FILE_AUDIT](KNOWLEDGE_FILE_AUDIT.md)；T2 直接复用现有 `COACHING_PROTOCOL`，未重造协议；T3 双端交接见 [GPT_CODEX_HANDOFF](GPT_CODEX_HANDOFF.md)。
-- 本分支的任务勾选仅描述**文档产物**已创建，不能冒充 T6 在真实 GPU 上完成了实验。
+- 此前误将文档初稿创建视作任务完成，现已纠正：T1–T5 均仅形成首轮产物，尚未按任务定义完成全面审查与验证；T6/T7 也未通过。不得将种子页面数量或初版复盘等同于知识库整体整理完成。
 
 - 2026-10-30：T4 已形成 `P2_LEARNING_REVIEW.md` 和 `PHASE2_LEARNING_RETROSPECTIVE.md`，不修改既有 P2 Gate 事实；T5 已在 P3-C01 Learner Notes 补齐**有对话证据**的 S01–S07 回顾，证据不足处明确标 unknown，S09 未学不先写。Wiki 试点见 `docs/knowledge/pilot/`（五个机制页 + schema/index/evaluation），目前没有 A/B 结果。
 - 2026-10-30：静态 GitHub 审计发现一次 branch-local 错误的中间 Tree 提交，已在 `0fc7b63` 完全恢复。后续比较源提交 `be0f2c8` 的最终文件树，无历史文件删除；记录见 `GPT_CODEX_KNOWLEDGE_REBUILD_STATUS.md`。T6 的**真实 GPU 双端往返**与完整的 T7 真实环境验收仍待执行。
+
+## 8. 2026-10-30 状态纠正
+
+由于此前在只生成样板和摘要的情况下错误勾选了 T1–T5，现统一恢复为未通过验收。当前已有：独立安全分支、文件归属初审、交接合同草稿、P2 Review/Retrospective 初稿、P3-C01 部分对话摘要、五个 Wiki 种子概念页、静态链接检查。**没有完成**：P1–P3 逐章逐来源的覆盖审计、完整项目对话和 Codex 记录检索、材料级结论核验与纠错、增量 Wiki 维护试验、双端真实交接、设备证据/质量 A/B、全链路自动化验证。
+
+完成标记今后只在**交付范围得到实证覆盖、验收条件被实际核验**后勾选；创建文件本身不能作为充分条件。
