@@ -54,3 +54,38 @@
 - [x] 四份交付文件同时存在；全部 7 个相对链接无断链，74 个 pinned source blob URL 均指向冻结源提交下存在的路径。
 - [x] W00 HEAD 为 `f533c6411a0b5c4b16f5eac7087618a733769321`；learn/phase3 HEAD 为 `be0f2c8df17592b4a000fc71f8e7c85b79a5c282`，与启动时一致。
 - [x] 已按固定源文与分支差异完成 W02 的文档层自审；**STOP**，交由用户独立验收。
+
+## 6. 第二轮独立复核（2026-10-30；用户要求继续 W02）
+
+本轮直接读取**冻结源文件而不是只引用既有 W02 摘要**。复核对象：C01 数学合同、C02 算法合同与 `selection.py`、Phase 1 `support.py`、C03 Closure 的 ownership/evidence 段落、当前 `msa_attention.py` 的动态/固定分支、P2 API Notes。**这是独立文档/代码阅读抽查，不是重新执行仓库测试。**
+
+| 重点抽检 ID | 独立证据交叉检查 | 结论 |
+|---|---|---|
+| W02-01/02 | C01 的 `Qidx/Kidx` head 维与 `k<=q` causal score → BlockMax 的先后关系，与 C01 Task 原文一致 | PASS |
+| W02-04/05 | `selection.py` `ranking_score.scatter(+inf)`、stable descending sort、`top_values[:k]`；local 只占一个名额，tie 维持较小 block ID | PASS |
+| W02-06 | 实际源码用 `torch.isneginf(top_values)`、`sentinel_id=Nb`、ID 升序排序后 `-1` padding；没有把 local +inf 判为无效 | PASS |
+| W02-08 | Phase 1 validator docstring 明确允许合法 ID 任意顺序，实际代码只约束范围、重复、padding 尾部；C02 另外承诺有效前缀升序 | PASS，producer 更严格 |
+| W02-10/11 | C03 §3.4–3.7 的 Parameter/临时 Tensor、detach intended boundary、fixed-vs-real 在 `block_ids` 汇合，与当前源模型基本路径相符 | PASS，梯度 probe 归 C04 |
+| W02-12/13 | 原始 support consumer 把 block 元数据展开并 causal 剪裁；Main 头维输出 flatten 后经 `o_proj` 返回 public width | PASS |
+| W02-14/19 | C03 §8.3–8.5 确有 real-to-fixed exact equal、O `4.47e-8` / LSE `2.38e-7` 的历史报告；§11 明确 C04 routing supervision 未在 C03 完成 | PASS，历史报告非本次复跑 |
+| W02-15/17/18 | 当前模型包含后续 FULL/SPARSE、KL；C03 §7/§9 的生产布局和理论 work 是未来设计/教学账本，非 C03 GPU 性能证据 | PASS，时间与测量边界明确 |
+
+### 手工算法边界样例（独立小模型；非 PyTorch Reference 实测）
+
+为了防止对正确算法**仅机械复述**，以 `Nb=4`、`block_size=4`、`k=2` 检查三个输入（分数 `-inf` 是 future-only）：
+
+| 条件 | 原始 Midx score | 预期 block_ids / valid_count | 区分的合同 |
+|---|---|---|---|
+| `q=0`，早期 query | `[-1,-inf,-inf,-inf]` | `[0,-1]` / `1` | fixed k slots 允许有效块少于 k；local 合法 |
+| `q=9`，local=2 | `[0.2,0.6,0.1,-inf]` | `[1,2]` / `2` | local 强制进入预算，在最终 ID 升序中排后 |
+| `q=8`，tie | `[0.4,0.4,0.1,-inf]` | `[0,2]` / `2` | stable tie：低 ID 0 优先于 1，local 2 强制保留 |
+
+上述仅用最小数学/列表排序逻辑核对不变量，**没有导入或运行** `src/msa_lab/reference/selection.py`。举例：同样 `q=8` 若 selected IDs 为 `[0,2]`，effective keys 为 `{0,1,2,3,8}`，共 `5` 个；`valid_count=2` **不**表示有 `8` 个 causal keys。
+
+### 引用与权限的二次独立检查
+
+- 现有四份 W02 交付含 **74 条** source-pinned GitHub 引用，涉及 **8 个不同的源文件**；SHA 均为冻结源 `be0f2c8df17592b4a000fc71f8e7c85b79a5c282`，目标文件均存在于该 commit 的 Git Tree。
+- 已核对四份文件中直接使用的相对 Markdown 链接，未发现断链；外部 GitHub HTTP 可打开性与锚点页面渲染未作浏览器端验证。
+- 当前活动学习分支及其他 worker 不参与本轮写入；W02 只更新本 `QA.md`。
+
+**第二轮结论：material_quality = PASS（针对抽查范围；没有发现足以重写 19 条 CLAIMS 的矛盾）；source_coverage = COMPLETE_WITHIN_W02_FIXED_SOURCES（沿用首轮来源边界）；code_reproduction = NO；delayed_recall = UNKNOWN。** W02 继续保持隔离并等待统一验收，不自动合并。
