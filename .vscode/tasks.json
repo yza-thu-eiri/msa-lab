@@ -1,0 +1,148 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MSA: baseline tests",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "pytest", "-q"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "MSA: compile source",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "compileall", "-q", "src"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C01: acceptance",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "pytest", "-q", "learning_tasks/phase1/test_p1_c01_support.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C02: acceptance",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "pytest", "-q", "learning_tasks/phase1/test_p1_c02_masked_dense.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C03: gathered-row diagnostic",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c03_debug_cases.py"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C03: acceptance",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "pytest", "-q", "learning_tasks/phase1/test_p1_c03_gathered.py"],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C03: core gate",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "P1-C01: acceptance",
+        "P1-C02: acceptance",
+        "P1-C03: acceptance",
+        "MSA: compile source",
+        "MSA: baseline tests"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C04: gradient-row diagnostic",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c04_debug_cases.py::test_debug_one_gradient_row"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C04: one-token diagnostic",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "learning_debug/phase1/test_p1_c04_debug_cases.py::test_debug_one_token_support_boundary"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C04: acceptance",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "learning_tasks/phase1/test_p1_c04_numerics_gradients.py"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C04: low-precision transfer",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "-m",
+        "pytest",
+        "-q",
+        "learning_transfer/phase1/test_p1_c04_low_precision_transfer.py"
+      ],
+      "options": {"cwd": "${workspaceFolder}"},
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "P1-C04: core gate",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "P1-C01: acceptance",
+        "P1-C02: acceptance",
+        "P1-C03: acceptance",
+        "P1-C04: acceptance",
+        "MSA: compile source",
+        "MSA: baseline tests"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
