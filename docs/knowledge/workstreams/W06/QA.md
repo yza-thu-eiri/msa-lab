@@ -1,0 +1,48 @@
+# W06 · QA：整合稿与 C07/Gate 原始资料的自验收
+
+> **QA 对象是 SOURCES、CLAIMS 和 REVIEW_CANDIDATES 的整合质量**：不能将此表写成新 GPU 验证或对早期 run 正确性的重新证明。基线 `learn/phase3@be0f2c8`，共同 W00 `f533c641`，分支 `knowledge/w06-p2-c07-gate`。
+
+## 文档事实抽检（覆盖关键类别）
+
+| CLAIM ID | 原档证据（见 CLAIMS 中固定行链接） | 整合稿必须保留的语义 | 自验收 |
+|---|---|---|---|
+| 01–04 | C07 Findings L53–69、L166–215 | 四状态=相同 dual-MSA 权重的 mode；四路径=训练计划；KL mean/sum 可由 λ 缩放 | PASS |
+| 05–06 | Findings L215–236；Progress L99–145 | step20k 两条 run 不能拼 Main/Adam；transplant 只为 layer0 Index；单步 resume 是 smoke | PASS |
+| 07–09 | C07 Task Evidence Contract；Findings L253–276 | upstream/local/cumulative/interaction 是不同量；CPU batch1 与 logical Main pair 不等于性能结论 | PASS |
+| 10–11 | Findings L277–315 | 100-step SS held-out gap0.000190 非最终 convergence；N=128 proxy0.9812，长 N 仅 geometry 外推 | PASS |
+| 12–13 | Findings L125–165、L330–343；Progress L160–195 | SF/FS 中间态恢复不对称；FS 第二切换小 jump 不代表整体更省；仅 coarse hindsight | PASS |
+| 14–15 | Findings L344–366；Progress L216–237 | 质量差只有1e-4量级；SF horizon20100、FS horizon20200；FP32/BF16 不能混排名 | PASS |
+| 16–17 | Progress L216–275 | 中途 SIGILL 未完成 → 恢复同参数→最终28/28；每 checkpoint3072，而不是整个实验只3072 | PASS |
+| 18–20 | Findings L389–402；Router Playbook VII | support change0.228%–0.488%、Jaccard0.99597–0.99822，interaction非零；top1变化双向抵消 | PASS |
+| 21–22 | Findings L378–402；Gate Findings L39–49 | frozen population 不能倒填为 train/held-out 同 cadence recovery；同步仅当前默认 | PASS |
+| 23–25 | Gate Handoff L1–92、Findings L17–52、Progress L21–59 | Gate PASS/77 tests 为**历史记录**；未证 P3/deep/production；本地 runs 备份未知，‘未推’是当时状态 | PASS |
+| 26 | 上传 v1.5 P2 ZIP 中原 P2-C07 optional CPT、2026-10-23 的现行 C07 Task | 历史不同课程版本，非同一状态互相矛盾；此条使用归档实源而非错误固定 Git 行号 | PASS（已修正） |
+
+**覆盖**：以上逐组审阅 **26/26** 条候选主张的结构、数字、否定/限定以及来源归属。没有宣称逐个本地原始 JSON 或 CUDA 输出重算。
+
+## 小阶段 QA 中发现并修复的问题
+
+1. **来源错配**：原先 CLAIM 26 只链接 2026-10 的 C07 task，不能证明 2026-07 v1.5 optional CPT。已改为实际上传的 `02_PHASE_PACKETS_P2.zip/P2/08_P2-C07_OPTIONAL_CPT.md` 与最终 Task 双来源，并明确该包不进入公开 Git。
+2. **时态陷阱**：Progress 10-29 早期“SIGILL/未聚合”与同日最终“28/28完成”是不同进展时点；整合稿采用最终结论并保留中途失败历史。
+3. **推断强度**：Gate 报告给出 tiny/two-layer 范围；整理稿没有把“同步作为默认”升级成全模型/长期的最优 schedule，也没有把 proxy 当速度。
+4. **检索缺口**：已从本项目历史线索与两份上传课程包尝试恢复 C07 对话/旧版本，但缺完整 10-23 逐条消息、local runs。单独输出 `LOCAL_CODEX_FOLLOWUP.md`，范围限定、不凭空补数值。
+
+## 去重与实际整理价值
+
+- 现有 `MSA_ROUTER_REVIEW_GUIDE.md` 是主阅读版，`ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` 主案 VII 是深查账版。本次三张候选卡面向跨章转移，**不新增第三份 Router 全章教材**。
+- 候选 A：同权重四态与连续/离散层间传播的因果辨识；B：共同质量/累计成本的 schedule 判断；C：population 横截面与恢复时序不能混淆。若未来 Wiki 已有同内容，W90 应保留链接而非再发布一份重复正文。
+- 真实 learner correction 在 Findings/Progress 中有记录，但由于缺逐条对话原文，不声称当前长期保持。旧课程归档的 Optional CPT 不覆盖后续两层 C07 定义。
+
+## 工具层静态校验与未知项
+
+- 在本 QA 创建之前，W00 以来修改只有 `docs/knowledge/workstreams/W06/` 下四份 Markdown；核对 38 个 Markdown 链接，**无相对路径断链**。
+- 最终落盘 QA 后必须再执行 branch diff 和相对链接检查；当前脚本层静态检查未包含 GPU/pytest。
+- `source_reported=true` 的数字：7×4、precision split、checkpoint hashes、77 tests，都由固定历史文档报告，本轮未独立重算。
+- 本地未跟踪 `runs/c07_*`：是否存在于原 GPU 工作树、hash 是否一致、完整 config 是否可恢复、当时异常是否有本地记录，仍待只读 Codex；缺失不是本分支文档 QA 错误。
+
+## 自验收结论
+
+- `material_quality=PASS`：声明范围内、与现存源文的一致性自审通过（包含历史版本纠正）。
+- `source_coverage=PARTIAL`：仓库核心 C07/Gate 文档读完，但原始 Codex 会话、GPU local runs 和部分历史源码快照尚未取得。
+- `user_acceptance=PENDING`：须由用户检查手机 PDF/QA；没有合并 W00、W90 或正式课程。
+- **STOP**：W06 暂停，等待独立验收，不自动推进其它 WID。
