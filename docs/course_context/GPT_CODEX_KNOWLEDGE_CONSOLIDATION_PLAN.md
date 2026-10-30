@@ -57,8 +57,8 @@
 
 ### B. 历史与当前知识（在不重跑 P1/P2 Gate 的前提下）
 
-- [ ] **T4 — P1/P2 历史整改**。P1 优先复用 `PHASE1_SUMMARY`/`PHASE1_LEARNING_RETROSPECTIVE`，不机械重写。P2 从 `PYTORCH_PHASE2_NOTES`、C03 Closure、C04–C07 Findings/Progress、Gate P2 Handoff 中提炼**精炼学习入口**与缺失的个人学习复盘。原始文件保留并引用。**产出**：P2 Review + Learner Retrospective（可引用现有技术 Handoff）。**通过**：无虚构的无提示保持或新实验结论。
-- [ ] **T5 — P3-C01 样板整理**。保留既定 S01–S09 课程，已覆盖的 S01–S07 依据可查对话/课程材料谨慎补记，证据不足标明未知；S08 原笔记减轻重复教材内容、增强回查来源；S09 依固定流程执行。**产出**：可快速阅读的 P3-C01 Review 与完整引用。**通过**：GPT/Codex 任一端无需遍读课程讲义即可知道已学、弱点与待测。
+- [x] **T4 — P1/P2 历史整改**。P1 优先复用 `PHASE1_SUMMARY`/`PHASE1_LEARNING_RETROSPECTIVE`，不机械重写。P2 从 `PYTORCH_PHASE2_NOTES`、C03 Closure、C04–C07 Findings/Progress、Gate P2 Handoff 中提炼**精炼学习入口**与缺失的个人学习复盘。原始文件保留并引用。**产出**：P2 Review + Learner Retrospective（可引用现有技术 Handoff）。**通过**：无虚构的无提示保持或新实验结论。
+- [x] **T5 — P3-C01 样板整理**。保留既定 S01–S09 课程，已覆盖的 S01–S07 依据可查对话/课程材料谨慎补记，证据不足标明未知；S08 原笔记减轻重复教材内容、增强回查来源；S09 依固定流程执行。**产出**：可快速阅读的 P3-C01 Review 与完整引用。**通过**：GPT/Codex 任一端无需遍读课程讲义即可知道已学、弱点与待测。
 
 ### C. 真正验证和收口
 
@@ -105,3 +105,6 @@ Karpathy 原始提案：`https://gist.github.com/karpathy/442a6bf555914893e9891c
 
 - 2026-10-30：已创建独立整理分支，基线 `learn/phase3@be0f2c8`。T1 审计见 [KNOWLEDGE_FILE_AUDIT](KNOWLEDGE_FILE_AUDIT.md)；T2 直接复用现有 `COACHING_PROTOCOL`，未重造协议；T3 双端交接见 [GPT_CODEX_HANDOFF](GPT_CODEX_HANDOFF.md)。
 - 本分支的任务勾选仅描述**文档产物**已创建，不能冒充 T6 在真实 GPU 上完成了实验。
+
+- 2026-10-30：T4 已形成 `P2_LEARNING_REVIEW.md` 和 `PHASE2_LEARNING_RETROSPECTIVE.md`，不修改既有 P2 Gate 事实；T5 已在 P3-C01 Learner Notes 补齐**有对话证据**的 S01–S07 回顾，证据不足处明确标 unknown，S09 未学不先写。Wiki 试点见 `docs/knowledge/pilot/`（五个机制页 + schema/index/evaluation），目前没有 A/B 结果。
+- 2026-10-30：静态 GitHub 审计发现一次 branch-local 错误的中间 Tree 提交，已在 `0fc7b63` 完全恢复。后续比较源提交 `be0f2c8` 的最终文件树，无历史文件删除；记录见 `GPT_CODEX_KNOWLEDGE_REBUILD_STATUS.md`。T6 的**真实 GPU 双端往返**与完整的 T7 真实环境验收仍待执行。
