@@ -23,19 +23,17 @@ Qidx/Kidx → token relevance → causal BlockMax (C01)
 | MSA module integration | 参数归 Module，Tensor/metadata 归一次 forward；Index 和 Main 在 block_ids 合流 | 写了三个正确 helper，但说不清公开接口和消费者 | [C03 closure](../learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md) |
 | Routing-KL | Teacher/Student 在相同有效 support 上比概率，detach 约束梯度流向 Index | 单看 KL 标量，不追踪 teacher 和输入 ownership | [C04 findings](courses/phase2/C04/findings.md) |
 | FULL/SPARSE 与 resume | mode 是 execution control，切换 authority 是完成的 global_step；resume 需要 RNG/optimizer/data cursor | 错把 mode 作为待训练或额外持久参数 | [C05 findings](courses/phase2/C05/findings.md) |
-| 功能影响 | KL、Coverage、support 改变、logit 和 NTP 分属不同因果层级 | KL plateau ≠ 模型任务必然失败 | [Router playbook](../learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md) |
+| 功能影响 | KL、Coverage、support 改变、logit 和 NTP 分属不同因果层级 | KL plateau ≠ 模型任务必然失败 | [Router 阅读版](../learning/MSA_ROUTER_REVIEW_GUIDE.md) |
 | 两层系统与公平实验 | FF/SF/FS/SS 是同权重模型的不同 execution states；评价策略时统一比较预算和终态 | 用单步节省替代 time-to-final-convergence | [C07 findings](courses/phase2/C07/findings.md) |
 
-## Router 调查与两层切换：优先恢复的四个判断
+## Router 专题：统一使用原有阅读版
 
-这部分已经按**七个决策问题**从大规模原始调查材料核对，详细数值、假设竞争和适用范围见 [P2-C06/C07 决策索引](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)。这里只保留需要你未来能重新解释的机制：
+这部分原本就有一份完整、成熟的 [MSA Router 调查阅读版](../learning/MSA_ROUTER_REVIEW_GUIDE.md)，已按四个问题、术语、关键实验、结论边界和 30 秒记忆卡组织。**它才是 C06/C07 的首选复习正文**；本页只做 P2 全局知识导航，不另造一份相同教材。
 
-1. **参数更新 ≠ 函数拟合**：Index 有梯度、optimizer 更新，冻结 Main 后也仍出现 full-pool KL 平台；固定小样本可更好拟合，不能直接得出“`didx=16` 是唯一根因”。
-2. **代理指标 ≠ 任务后果**：Sparse support 丢失概率质量并影响 logits，但 token NLL 读取 `Δlogsumexp − Δtarget_logit`；对 83,616 个 token 的历史单层数据，4.73% 的 top-1 更换不等于同等程度的 accuracy 净下降。
-3. **结构保护 ≠ 当前任务最优**：forced-local 主要防止 block boundary 的 recency hole；与 unforced 相比，这次冻结模型的平均 Coverage、NTP 反而略差。mass-Oracle 也不等于 NTP Oracle。
-4. **端点漂移 ≠ 时序震荡；短期扰动 ≠ 长期病态**：真正切换要保留共同 checkpoint/optimizer/RNG/data cursor。C06 的 100-step 对照未见 sparse feedback 放大 ABA；C07 的两层 population 观察也未见广泛 downstream support 级联。但两层不证明深层。
-
-**真实 learner 的历史修正**：两层是同一个双路径 MSA 模型的 FF/SF/FS/SS 状态；切换策略应比较**同质量目标下累计 compute/time-to-convergence**，而不是只比较第一次或第二次切换的 spike。需要跨日保持时，优先要求对新的实验独立设计一个控制变量对照，而不是背诵 C06/C07 的所有小数。
+- 想快速恢复 Router 结论：读 **Router 阅读版**。
+- 需要重建“竞争假设如何被实验淘汰”：读 [七案决策证据索引](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)，再查 [Router 查账版](../learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md)。
+- 需要逐 token 解释 NLL / top-1 的反直觉例子：读 [Wiki 的概率与离散判定机制](../knowledge/pilot/token-decision-boundaries.md)。
+- 需要核对历史 run 的可访问性：读 [实验产物清单](P2_EXPERIMENT_ARTIFACT_AVAILABILITY.md)。目前 GitHub 未跟踪其中 32 个 `runs/` 引用，不代表本地不存在。
 
 ## 下次怎么复习
 
