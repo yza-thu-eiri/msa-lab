@@ -35,6 +35,13 @@
 
 原文：[C07 Findings §recovery](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L378)；[Gate P2 未证范围](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/GATE_P2/findings.md#L39)。
 
+## 两个机制深读入口（本轮增量，不复制 A/B/C）
+
+- **[状态所有权与 checkpoint 迁移](STATE_OWNERSHIP_AND_MIGRATION.md)**：用于回答“相同 global step 为什么不能 merge optimizer”“能移植 Index weights 却不移植 Adam moments”“exact resume 与 mode intervention 差别是什么”。它将 CLAIM 01–06 中原本较薄的 owner 合同恢复为可推导规则。
+- **[公平的动态 schedule 实验设计](SCHEDULE_EXPERIMENT_DESIGN.md)**：用于回答 comparator、time-to-final-convergence、hindsight coarse/optimal oracle、同质量累计成本与精度口径；它补足 CLAIM 10–15/21–22 的实验设计推理，而非增加一遍结果摘要。
+
+**阅读建议**：快速恢复先看原 Router 阅读版；需要自己设计下一轮双层/深层实验时，才读这两篇。二者已独立标注原文证据与未证边界，不代表新一轮实验或用户延迟提取通过。
+
 ## 不新增的内容
 
 - 不复制 C07 402 行 Findings、275 行 Progress 或 Router Playbook 主案 VII 的长篇研究叙事。
