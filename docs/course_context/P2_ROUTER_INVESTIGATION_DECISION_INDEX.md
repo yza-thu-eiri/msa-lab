@@ -112,3 +112,23 @@ Index 有参数更新 → 固定 teacher 后仍有 KL 平台
 - 真实“恢复”若要证明泛化，未来实验需要可对齐的 train 和 held-out cadence；本次 population 复核只是横截面而非 recovery time series。参见 [C07 后期纠正](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L378)。
 
 **学习状态边界**：这是有来源记录的**历史学员决策和疑问**，不证明今日无提示掌握；应在 P3/P4 的真实自然消费者处检查，而不是重新给 P2 安排一轮完整课程。
+
+## 第四批小阶段验收：C06-B2/B2.5 的源码合同与历史证据（2026-10-30）
+
+> **本小阶段只核对训练接线与早期 KL 平台，不重新评估 Router 全章，也不产生新的 Gate。** 源码确认的是当前基线实现合同；实验结果是历史文档声称的结果，不是本次独立重跑。
+
+| 需确认的问题 | 当前源码合同（独立查阅） | 历史执行记录（已读） | 可下结论及不能下结论 |
+|---|---|---|---|
+| FULL-only 时 Index 是否仍参加学习？ | `main_mode_for_policy(full_only)→full`；Full Main 调用 `full_backend`，但 `compute_routing_kl` 仍触发 Index Q/K 与 KL | B2 的 logged `main_mode_is_sparse=0`，Q/K grad、parameter delta 非零 | 排除“FULL 模式自动关闭 Router 优化”，不由此保证 Router 最终拟合 |
+| Index-only 是否真的隔离 Main？ | 参数分组交集为空且覆盖全体；`main_parameters.requires_grad_(False)`；optimizer 只加入 Index，total loss 仅 `lambda·KL` | B2.5 10-step smoke 的 Main tensors exact unchanged，Index Q/K 位移，Main effective LR=0 | 代码与历史验证相符；这里的“冻结”是训练/参数归属，不把它说成未来所有实验都 exact deterministic |
+| teacher/student 与梯度的职责？ | `x_idx=x_attn.detach()`；同一 support 上 Main 每 head softmax 后按 G 平均，再 `teacher_prob.detach()`，student 仍可导 | Index-only 的 gradient 和 fixed-main probe 有独立指标 | 教师对 KL 是常量，Index 可以接梯度；不能从 detach 单独推导 KL 一定下降 |
+| held-out Routing-KL 如何聚合？ | `evaluate_token_stream` 在 `no_grad` 下扫描，`row_weight=batch×seq×Hkv`，先累计再除总 rows；LM loss 独立按 token 数加权 | B2 记录明确防止 smaller final validation batch 被误加权 | 当前合法 causal support 非空的合同下，row-weighted 聚合成立；不把 batch 均值简单平均 |
+| 初始化是否等于 exact resume？ | `initialize_model_from_checkpoint` 只初始化模型权重，独立启动新 optimizer、step、RNG/data stream；`resume_from` 才恢复训练状态 | B2.5 从 step20k source 开新实验，不能当 B2 原 run 续训 | 需要相同 source、数据池、LR/precision 口径才能解释受控对照 |
+| 数据相同是否意味着 GPU 结果逐位相同？ | 工程有数据 generator 与 eval 路径；浮点执行逐位一致不由该合同保证 | C06-A 相同 seeded generator/data state，但两次 CUDA BF16 模型轨迹并非 bitwise equal | “数据来源一致”与“GPU 浮点确定性”是独立属性 |
+
+**源码回查**：[mode.py L14](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/training/mode.py#L14)；[msa_attention.py L124](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/model/msa_attention.py#L124)；[routing_kl.py L214](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/routing_kl.py#L214)；[parameter_groups.py L9](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/training/parameter_groups.py#L9)；[engine.py L135](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/training/engine.py#L135)；[engine.py L320](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/training/engine.py#L320)；[eval.py L106](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/training/eval.py#L106)。
+
+**历史回查**：[findings.md L54](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L54)；[findings.md L115](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L115)；[findings.md L153](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L153)；[progress.md L247](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/progress.md#L247)；[progress.md L350](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/progress.md#L350)。
+
+**本阶段通过条件**：这些合同都能在当前源码找到，关键历史 readout 对应 Findings/Progress，未把源报告数据当新实测。**尚未验证**：完整 B2.5 runs、checkpoint 数值重算、所有历史 dirty patch 下的代码一致性、当前 learner 无提示掌握度。
+
