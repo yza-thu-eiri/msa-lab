@@ -1,0 +1,48 @@
+# W02 · V2_QA：新版恢复稿来源保真、类型匹配与自审
+
+> 本次核验新 [V2_MAIN_REVIEW](V2_MAIN_REVIEW.md) 相对于冻结源事实及旧 `CLAIMS/QA`。全部数字示例系**手工构造并逐步推演**，不是历史实验输出；本轮不声称运行 `pytest`、`torch`、GPU、训练或真实 learner 无提示测验。
+
+## 1. 关键来源复核（10 项）
+
+| ID | 源位置（固定 commit） | 新稿主张和判别范围 | 自审结果 |
+|---|---|---|---|
+| V2-01 | [C01 公式](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md#L57) / [Index 实现](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/index_blockmax.py#L69) | `Qidx[B,N,Hkv,didx]`、`Kidx[B,N,1,didx]`，Kidx singleton 仅指 Index branch | PASS |
+| V2-02 | [Index 实现 mask→pad→max](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/index_blockmax.py#L96) | causal `key≤q` 必须在 BlockMax 前；partial block `-inf` pad | PASS |
+| V2-03 | [C02 总预算](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C02_SELECTION_DESIGN_TASK.md#L7) | local 必须恰好一次，且在 `k` 内，不产生 `k+1` | PASS |
+| V2-04 | [Selection rank](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/selection.py#L76) | local `+inf` 仅作用于临时 ranking；stable descending score tie 低 ID 优先 | PASS |
+| V2-05 | [Selection validity](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/selection.py#L112) | `isneginf` 只把 `-inf` 标无效，`+inf` local 合法 | PASS |
+| V2-06 | [Selection canonical](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/selection.py#L135) | 先 `Nb` sentinel 再升序、最后 `-1`；有效 ID 升序 | PASS |
+| V2-07 | [support consumer](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/contracts/support.py#L110) | 展开 block 内 token，再以 `inrange & causal` 得 exact support；`valid_count` 不数 token | PASS |
+| V2-08 | [fixed validator](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/contracts/support.py#L5) / [C02 output](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C02_SELECTION_DESIGN_TASK.md#L28) | Phase1 consumer 允许任意顺序合法 ID，C02 producer 承诺更严格的 canonical 升序 | PASS |
+| V2-09 | [C03 §3](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md#L119) / [Current model](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/model/msa_attention.py#L95) | Main/Index Parameter ownership、`detach` 是设计边界、fixed/real 于 `block_ids` 汇合 | PASS，C04 才做梯度证据 |
+| V2-10 | [C03 §8/§11](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md#L575) | real-to-fixed exact equality，all-visible O `4.47e-8`、LSE `2.38e-7` 为**历史报告**；未等于 Kernel/训练或新测 | PASS（source-reported only） |
+
+## 2. 两行构造样例的独立纸面一致性
+
+**固定 `N=14,Bk=4,Nb=4,k=2`：**
+
+- `q=9`：token score 的未来高分 9.0/9.5/12/13 经 causal 变 `-inf`，`Midx=[0.7,0.7,0.2,-inf]`；local=2；stable rank `ids=[2,0,1,3]`、values `[+inf,0.7,0.7,-inf]`；top ids `[2,0]`；canonical `[0,2]`；`valid_count=2`；support `{0,1,2,3,8,9}` 为 6 个。**与正文一致。**
+- `q=1`：`Midx=[0.4,-inf,-inf,-inf]`；local=0；top `[0,1]`、values `[+inf,-inf]`；invalid `[false,true]`；sentinel `[0,4]` → canonical `[0,-1]`；`valid_count=1`；support `{0,1}` 为 2 个。**与正文一致。**
+- 新题 `N=11,Bk=3,Nb=4,k=2,q=6`：local=2，`Midx=[0.5,0.5,0.1,-inf]`；top `[2,0]`，canonical `[0,2]`，support `{0,1,2,6}` 共 4 个。**与答案锚点一致。**
+- 这是**手工条件演算 QA**，没有执行 `src/msa_lab/reference/index_blockmax.py` 或 `select_topk_blocks`。未来 PyTorch 验证应与源 Reference 输出逐项比对。
+
+## 3. 适配性/去重/缺失核对
+
+- 主类型 **I** 的必要元素：目标/shape ledger → 中间临时表示与 owner → 具体值的全链路 → 每步 invariant → 失败反例与最短测试 → real/fixed 汇合、未来 kernel 迁移 → 新情境题。**已覆盖**。
+- 只建立一份 `V2_MAIN_REVIEW`，没有复制 P2 API Notes 的语法条目表或 C03 Closure 的完整章节结构；旧 `REVIEW_CANDIDATES` 仍保留作短入口。
+- **事实区分**：C03 关闭时的 intended detach 不等于 C04 gradient probe；后续 FULL/SPARSE/KL 是冻结源码较新的能力，未倒填 C03 历史。
+- **历史研究缺口**：没有原始 GPT 逐轮对话、未重跑旧测试/性能、未获取新 Kernel 或用户延迟保持证据。上述 `PASS` 只限材料忠实性和纸面自审。
+- **待核查**：远端 Git 树中新文件路径/Markdown 相对链接/越界 diff；正式提交后再进行仓库自检，不能先标已执行。
+
+## 4. QA 结论（不得等同用户验收）
+
+| 维度 | 状态 | 理由 |
+|---|---|---|
+| `source_fidelity` | **PASS (document-level)** | 10 项重要源合同已对照，构造样例与历史实验数值明确分离 |
+| `type_fit` | **PASS (I)** | 有形状、算法中间态、有效 support、fault test 和模块边界 |
+| `recoverability_self_check` | **PASS (author self-check only)** | 新旧例子均能从给定值逐步重算；**未由 learner 闭卷验证** |
+| `source_coverage` | **COMPLETE_WITHIN_W02_FIXED_SOURCES / PARTIAL_OVERALL** | 旧轮 5/5 必读 + 3 补充实现，V2 对要点再次核查；全量 GPT 和本地 runs 不在 W02 |
+| `user_acceptance` | **PENDING** | 用户已认可 W02 旧整理方向，但尚未比较新版长期恢复效果 |
+| `test_execution` | **NOT_RUN** | 未启动 pytest/GPU，历史 Gate 只引用原报告 |
+
+**建议决策：`RESTRUCTURE`——保留旧稿速读，增加 V2 主文稿供需要重新实现的读者使用；最终选择由用户/W90 决定。**
