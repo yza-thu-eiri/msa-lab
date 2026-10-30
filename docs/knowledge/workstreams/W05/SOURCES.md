@@ -22,3 +22,12 @@
 ## 阶段完成条件
 
 本批只要求 `CLAIMS.md` 的 token-level 主张逐条对应上述冻结来源、`REVIEW_CANDIDATES.md` 只提炼未在阅读版充分展开的模型、`QA.md` 完成不少于 8 条原文一致性抽核，并明确 source coverage 的限定。不自动改变课程总结或正式 Wiki。
+
+## S2：Oracle / Support-policy 文档追加覆盖
+
+- `docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` L706–855：主案 V 的全部决策表、第 18–22 节，包含 Oracle/support mismatch、`N_eff` 及 group teacher 边界、recency offset、合法 forced/unforced 和 legal fault 降级。
+- `docs/course_context/courses/phase2/C06/findings.md` L505–614：原始数值/实验范围/源报告中的首轮错误、FP32/BF16 问题分级。
+- `docs/course_context/courses/phase2/C06/progress.md` L635–713：Oracle 局部重放的批次证据、morphology 重跑、forced-local 的部分 CSV 被弃用及正式导出。
+- `docs/learning/MSA_ROUTER_REVIEW_GUIDE.md` L140–177：确认已有阅读版已讲清 Oracle 与 forced-local 结论；不重建竞争版本。
+
+**S2 限定**：实际本地 `runs/c06_c_historical_paired_audit/` 的 JSON/CSV/manifest 尚未取得；所有数据仍为 `source-reported`。S2 的“文本符合原文”与“数据被本轮独立复算”不同。
