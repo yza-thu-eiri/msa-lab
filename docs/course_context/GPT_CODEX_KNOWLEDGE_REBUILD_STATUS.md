@@ -61,3 +61,14 @@
 - [整改计划 §9](GPT_CODEX_KNOWLEDGE_CONSOLIDATION_PLAN.md)：拆分可自主做的 A01–A07、有环境门槛的 B01–B04、需 learner 判断的 U 类；明确不逐文件请示，不对资料缺失虚构已掌握。
 - **安全再核验**：与源 commit `be0f2c8` 对比（本条更新前），原文件 `257` 个，整理分支 `275` 个，增加 `18` 个，删除 `0` 个；仅修改原有的计划与 P3-C01 Notes 两份文档；`src/`、`tests/` 无修改。已检查本轮新增的四份核心文档内部相对链接，未发现断链。
 - 当前仍是**材料索引 + 首批来源核验**，**不是**历史文档全面整改完成。T1–T7 不应仅凭文件数量或此状态报告标完成。
+
+## P2 Router 证据深挖与 Wiki 增量（第二批，2026-10-30）
+
+- **历史来源处理**：真实逐段读取 Router Playbook 的七个主要判别案（当前完成的是所列关键章节，不含完整细分 cohort/附录）、C07 的用户决策、双层实验与 population judgment。详见 [SOURCE_LEDGER 分段阅读记录](KNOWLEDGE_SOURCE_LEDGER.md)。
+- **七案因果账**：[P2_ROUTER_INVESTIGATION_DECISION_INDEX](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)：Index 是否真的训练、全池 KL 平台、优化/精度、token 功能后果、policy/Oracle、100步真实适应、两层传播与 compute-to-quality；含竞争假设、主要实验读数与边界。
+- **来源主张增量**：[KNOWLEDGE_CLAIM_PROVENANCE](KNOWLEDGE_CLAIM_PROVENANCE.md) 新增 10 条 C06/C07 主张，区分 source-reported 与本轮独立复现。
+- **精炼复习**：[P2_LEARNING_REVIEW](P2_LEARNING_REVIEW.md) 增加四个可恢复机制，引用七案 Archive 导航，不复制长实验流水。
+- **Wiki 增量**：新建 `optimizer-function-gap.md`、`sparse-transition-dynamics.md`，并修订 `support.md`、`routing-evidence.md`、`README.md`、`EVALUATION.md`；[INGEST_LOG](../knowledge/pilot/INGEST_LOG.md) 保留来源、改动和未完成对照。Schema 加入 `source-reported` vs `reproduced` 的独立维度。
+- **静态检验（本批）**：变更 23 份 Markdown 的 143 个相对/文档内链接经过 GitHub 远端路径检查，0 断链；七个 Wiki 机制页均具备核心命题与来源，共 15 个 pinned source 引用指向本仓库基线存在的文件。尚未在本地执行 Python lint，也未做 Wiki A/B 用户收益测量。
+- **历史保留/安全**：本批审计记录 `learn/phase3@be0f2c8` 未改变；源树原 257 个文件，整理分支在本次最终报告更新前共 279 个文件、0 删除，未修改 `src/` 或 `tests/`。整理期的 Git diff 仍须在最终 T7 重做。
+- **不可宣称完成**：C06/C07 的原始 local runs、checkpoint、完整源码执行并未重验；C06/C07 全文/附录也未逐条核对；T1–T7 仍需按完整验收条件推进。
