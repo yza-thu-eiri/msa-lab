@@ -239,7 +239,7 @@ gradient / state ownership（若相关）
 ## 每次 branch-specific 工作前
 
 1. 运行 `git branch --show-current`。
-2. 读取 `docs/course_context/CURRENT_STATE.md` 并核对其声明的学习分支；不一致时停止并报告，不自行切换学习分支。
+2. 读取 `docs/course_context/CURRENT_STATE.md` 并核对其声明的学习分支；普通教学/代码工作分支不一致时停止并报告。只有下文明确授权的知识整理分支，且所有窄权限条件满足时，才豁免这一个分支名一致条件。
 3. 读取 `docs/learning/COACHING_PROTOCOL.md`。
 4. 读取 `CURRENT_STATE.md` 指向的 active task card。
 5. 只按 active task 的真实消费者继续读取必要 source / handoff / API notes；不要默认预加载未来章节、历史 task、hint 或 acceptance assertions。
@@ -297,6 +297,17 @@ semantic freeze != permanent implementation freeze
 ---
 
 ## Git / 分支
+
+### 并行知识整理文档分支的窄权限例外（用户授权 2026-10-30）
+
+本例外只用于此次文档整合，**仅放宽分支名必须等于 CURRENT_STATE.learning_branch** 这一项。普通教学与代码工作继续严格遵守原规则。
+
+- 明确授权分支：`knowledge/dispatch-base`、`knowledge/w01-phase1`、`knowledge/w02-p2-index`、`knowledge/w03-p2-training`、`knowledge/w04-p2-c06-fitting`、`knowledge/w05-p2-c06-function`、`knowledge/w06-p2-c07-gate`、`knowledge/w07-phase3`、`knowledge/w08-gpt-dialogs`、`knowledge/w09-engineering-evidence`、`knowledge/w10-wiki-platform`、`knowledge/integration-staging`。其它名字的 knowledge 分支不自动获授权。
+- `knowledge/dispatch-base` 只管理 `docs/knowledge/dispatch/` 与本段 AGENTS 授权说明；`knowledge/wXX-...` 只可新增/修改 `docs/knowledge/workstreams/WXX/`，不得写其它 WID 目录，必须从调度基线完成提交 SHA 派生。
+- `knowledge/integration-staging` 只能根据 `docs/knowledge/dispatch/W90_INTEGRATION.md` 逐个接纳**经用户验收**的工作包；正式复习/Wiki 文档归位只在该集成阶段执行。
+- 所有分支仍须读取 AGENTS、CURRENT_STATE、COACHING_PROTOCOL 和自己的任务卡，核验任务范围、当前分支、工作树及源版本。此例外不允许修改 `src/`、`tests/`、`CURRENT_STATE.md`、当前章节 TASK、旧 Gate、历史 Findings/Progress、冻结 Reference 或其它核心课程文档；不得自动推进 Phase/Chapter。
+- 遇到不匹配的 WID、错误分支、越界文件改动、来源不清、无法公开的用户对话、checkpoint 或 LOCAL_ONLY 课程包时，**停止报告**，不自动 force push 或把工作并回 `learn/phase3`。
+
 
 * `main`：稳定 dense GQA baseline 与已晋级里程碑。
 * `learn/phase1`：冻结的 Phase 1 cumulative line。
