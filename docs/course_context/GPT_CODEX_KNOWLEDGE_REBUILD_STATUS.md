@@ -1,0 +1,42 @@
+# GPT × Codex 知识整理：实际工作报告（2026-10-30）
+
+> **工作分支**：`chore/gpt-codex-knowledge-rebuild`，基于 `learn/phase3@be0f2c8df17592b4a000fc71f8e7c85b79a5c282`。这是文档整改进度，不是 P3 学习进度，也不表示已通过 T6 GPU 实验。
+
+## 已落盘
+
+| 任务 | 文件 | 状态 |
+|---|---|---|
+| T1 文档 owner 审计 | [KNOWLEDGE_FILE_AUDIT](KNOWLEDGE_FILE_AUDIT.md) | 已写 / 核心 owner 明确 |
+| T2 Archive 与 Review 收口 | [现有 COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md)，未制造第二套规则 | 已固化 |
+| T3 GPT-Codex 交接 | [GPT_CODEX_HANDOFF](GPT_CODEX_HANDOFF.md) | 已写；真实跨端调用未测 |
+| T4 P2 技术学习复习入口 | [P2_LEARNING_REVIEW](P2_LEARNING_REVIEW.md) | 初版完成 / 保留全部历史原档 |
+| T4 P2 个人学习复盘 | [PHASE2_LEARNING_RETROSPECTIVE](PHASE2_LEARNING_RETROSPECTIVE.md) | 初版完成 / 长期记忆状态 unknown |
+| T5 P3-C01 历史学习难点 | [C01 Learner Notes](../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md) | S01–S08 按可恢复对话证据标注；S09 待实际学习 |
+| Karpathy Wiki 试点 | [Wiki 导航](../knowledge/pilot/README.md) | 五个跨阶段机制页 + Schema + A/B 评估问题 |
+| Wiki 静态检查工具 | [lint_knowledge_wiki.py](../../scripts/lint_knowledge_wiki.py) | 文件已写；尚未在目标仓库终端执行 |
+
+## 安全审计（GitHub 远端静态检查）
+
+- 以原起点 commit 比对，在建立 Wiki 页面后记录：原有 `257` 个文件，`0` 个删除，新增 `12` 份 Markdown，修改 `2` 份 Markdown；之后新增 lint 工具与本报告，最终以 GitHub diff 为准。
+- 变更目录仅为 `docs/` 和 `scripts/lint_knowledge_wiki.py`；未修改 `src/`、`tests/`、`AGENTS.md`、`CURRENT_STATE.md`、现行课程 `TASK.md`。
+- 已对当时新增/修改的 Markdown 做相对链接解析检查：`0` 处断链；已核实 Wiki 的固定 source GitHub permalink 在基线 Git Tree 中对应实际路径。
+- **中间事故透明留档**：首次使用 Git Tree API 时错误选择 base_tree，造成只在整理分支的中间提交 `14e08b4` 未完整继承原文件；`0fc7b63` 提交重新以原始 Tree 完整恢复，经最终 Git diff 验证原文件并无删除。源分支自始未被写入。
+- 原始 `learn/phase3` 在审计时仍指向 `be0f2c8`，`learn/phase2` 与 `main` 也仍在原先各自 commit；没有合并、重写历史或 force-push。
+
+## 仍必须实际验证
+
+1. **T6：真实 GPT → Codex → GPT**：以 P3-C01 S09 的设备测量为例，Codex 读取并执行允许的测试，在本地保留 GPU/shape/dtype/命令/输出，push 后 GPT 回读；当前环境不能凭 GitHub 文档模拟真实本地 GPU 证据。
+2. **T7：真实仓库运行 lint**：在有该分支工作树的环境执行 `python scripts/lint_knowledge_wiki.py`，若出错按 diff 修复；对 GitHub 静态审计已经有初步结果，但不冒充本地 Python 执行成功。
+3. **Wiki A/B 的可量化收益**：现有 `docs/knowledge/pilot/EVALUATION.md` 是预注册对照题，尚未记录相同条件下的检索时间、信息误差、维护耗时。
+4. **GPT 项目对话的原文级核验**：当前 P3 S01–S07 来源是可恢复的项目对话摘要（非完整可版本化原文），对无法核实的个人掌握程度保持 unknown；不得通过教材反推 learner 已经独立回答。
+5. **人工验收**：抽样看 P2 Retrospective、P3 S08 Review、Wiki 一条跨章链，决定是否进入现有学习分支。这是最终选择，不改变已冻结 P1/P2 技术 Gate。
+
+## 合并策略
+
+**保持隔离，不直接 merge。** 所有内容经复核后，优先通过 PR 的 **squash merge** 合入目标 `learn/phase3`，避免把整理分支的中间错误提交作为待长期回放的迁移步骤。最终差异核验仍以目标 head 为准；不得自动将未验证的 Wiki 机制页升级成项目权威教材。
+
+## 后续运行指南
+
+- 课程正常启动继续读 `CURRENT_STATE → active TASK → Learner Notes`，需要细节再到 Archive/Wiki。
+- 用户对个人理解的提取和真正无提示恢复，仍由实际学习中的教练负责；Wiki 不测记忆。
+- 本文件可做整改任务状态单一查询入口；**它不承担课程运行中的任何动态状态**。
