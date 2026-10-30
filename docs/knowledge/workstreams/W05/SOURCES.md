@@ -31,3 +31,24 @@
 - `docs/learning/MSA_ROUTER_REVIEW_GUIDE.md` L140–177：确认已有阅读版已讲清 Oracle 与 forced-local 结论；不重建竞争版本。
 
 **S2 限定**：实际本地 `runs/c06_c_historical_paired_audit/` 的 JSON/CSV/manifest 尚未取得；所有数据仍为 `source-reported`。S2 的“文本符合原文”与“数据被本轮独立复算”不同。
+
+## S3：真实训练切换和 support time series
+
+- `docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` L846–930：主案 VI，第23节分叉/endpoint/trajectory/closure 原因与数值。
+- `docs/course_context/courses/phase2/C06/findings.md` L614–726：D 的 safe intervention design、100-step endpoint 与5-step trajectory（包括两套 endpoint 的不同分母和来源）、最后的 learner closure。
+- `docs/course_context/courses/phase2/C06/progress.md` L713–797：准备阶段 `prepared_not_started`、正式各100步、从20k另起的trajectory配对、native exit139的处理和最终 closure。
+- `docs/learning/MSA_ROUTER_REVIEW_GUIDE.md` L177–261：问题四、当前已知/未知和成熟读者版复习入口；已确认 W05 不应新增竞争的第四份总结。
+- `docs/course_context/courses/phase2/C06/HANDOFF.md` L1–66：历史 Gate 已关闭及 run 在本地的声明；其 Linux/TensorBoard 地址不等于当前服务在线。
+
+## 全工作包漏项补读与外部来源确认
+
+- `C06/findings.md` L269–356：C06-C 进入前 layer-position fairness、Coverage 的 GQA group teacher 合同、first-pass 四个 conceptual arms、后续按已观测 gap 收缩的判别范围。**其中初始设计里的 Fault arm 不是“已运行”**；后期被自然 support 反事实取代。
+- `C06/progress.md` L515–545：layer0 matched control 与 C06-C evidence standard，确认初始化/执行对照口径。
+- `ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` L25–93：总案地图、三种 BF16 嫌疑分别处理；W04 所有 KL fitting 数字仅为上下文，不属于 W05 主张。
+- 已检索本项目历史对话相关材料，**未恢复 2026-10-19–23 C06-C/D 的用户逐字完整消息链**；仅有当前仓库 Findings/Progress 的 learner-review 记录和课程主题汇总。这部分记 `summary-reported`，不是 `verbatim-user-confirmed`。不可因此得出用户现在完全掌握 C06。
+
+## W05 最终覆盖界限
+
+- `text_scope=C06-C/D COMPLETE`：W05 职责内的冻结 Findings、Progress、Handoff、Router Playbook 主案 IV–VI、阅读版问题二至四、必要上游过渡已读并比对。未逐字通读 Router Playbook 的 W04 主案 I–III、W06 主案 VII，不计入 W05 必需覆盖。
+- `historical_source_coverage=PARTIAL`：原始 C06-C/D 的本地 runs/checkpoint、部分当时 Codex 对话/dirty patch、全量 GPT 逐字聊天依然未被当前环境验证；定向本地补查可后置，不必把这些内容伪装成“技术 Gate 未通过”。
+- `review_content=COMPLETE_CANDIDATE`：W05 可以进入**用户文档质量验收**，不表示 learner retention 已确认或可直接合并。
