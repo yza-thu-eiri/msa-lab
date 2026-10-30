@@ -32,7 +32,8 @@
 - 只建立一份 `V2_MAIN_REVIEW`，没有复制 P2 API Notes 的语法条目表或 C03 Closure 的完整章节结构；旧 `REVIEW_CANDIDATES` 仍保留作短入口。
 - **事实区分**：C03 关闭时的 intended detach 不等于 C04 gradient probe；后续 FULL/SPARSE/KL 是冻结源码较新的能力，未倒填 C03 历史。
 - **历史研究缺口**：没有原始 GPT 逐轮对话、未重跑旧测试/性能、未获取新 Kernel 或用户延迟保持证据。上述 `PASS` 只限材料忠实性和纸面自审。
-- **待核查**：远端 Git 树中新文件路径/Markdown 相对链接/越界 diff；正式提交后再进行仓库自检，不能先标已执行。
+- **本轮已执行的远端静态检查**：相对 W00 基线只看到 W02 目录下的 8 个新增文件，0 越界；新三份文件共 29 个固定来源 GitHub blob 链接、5 个相对链接，目标文件在相应远端 Git Tree 中均存在。未验证 GitHub 网页锚点在手机端的打开效果。
+- **构造算例校验**：另用与 Reference 独立的小型 JavaScript 列表排序/筛选逻辑计算了两个案例，分别得到 q=9 的 canonical `[0,2]`/support `[0,1,2,3,8,9]` 和 q=1 的 `[0,-1]`/support `[0,1]`；这仅是示例一致性检查，**不等于执行仓库 Reference、pytest 或 GPU**。
 
 ## 4. QA 结论（不得等同用户验收）
 

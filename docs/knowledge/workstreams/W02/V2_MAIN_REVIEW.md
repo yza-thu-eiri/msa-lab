@@ -91,7 +91,7 @@ Nb → -1 padding          [0,-1]
 effective support        {0,1}，仅 2 个 key tokens
 ```
 
-这解释了三种**外表相似但角色不同**的“无效标记”：
+这解释了四种**外表相似但角色不同**的分数与占位标记：
 
 - `-inf`：**浮点 score**，使未来 block 不参与合法 selection；允许在 block reduction 中传播；
 - `+inf`：只用在 **ranking score** 上的 local 优先级，不是模型真实学到的 relevance；
