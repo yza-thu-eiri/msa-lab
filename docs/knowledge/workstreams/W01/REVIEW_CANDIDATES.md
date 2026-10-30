@@ -1,63 +1,81 @@
-# W01 · 精炼复习候选（供 W90 挑选，非正式 Review）
+# Phase 1 快速复习：五个容易混淆的问题
 
-> **使用原则**：P1 已经有完整的 [技术 Summary](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_SUMMARY.md) 和 [Learner Retrospective](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_LEARNING_RETROSPECTIVE.md)。本页只建议 **5 张快速恢复/跨阶段迁移卡**，不再重复讲一遍 P1 数学、全部代码和测试流水。每张附原来源；W90 应优先引用已有正文。
+这是一份**帮助自己想起来**的复习卡，不是新的教材。建议先遮住解释，试着回答每张卡的标题；答不清，再看小例子。技术细节和历史学习记录仍以 [P1 技术总结](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_SUMMARY.md) 和 [学习复盘](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_LEARNING_RETROSPECTIVE.md) 为准。
 
-## 卡 1：我拿到的是 selected block，还是可供 Main 读取的 token？
+## 1. 选中了一个块，为什么还不能直接读取它？
 
-**恢复问题**：某一 query 选了一个未来 block，为什么它有时合法、有时必须报错？
+**先记住：选块只是圈定候选范围，真正能读取哪些位置，还要看当前词能否看到它们。**
 
-**最小模型**：raw `block_ids [B,N,Hkv,Ksel]` → 选块的 token 区间 → clip 最后 partial block → causal `k<=q` → 当前 row 的 effective token support。一个未来块可以是 no-op，但**整个 row 的最终 support 不能为空**。raw IDs 无序和 selected token index 升序两件事不冲突。
+比如序列长度为 10，每块放 4 个词。第 2 块包含位置 8、9（位置从 0 开始）。假设当前正在处理位置 5：即使选中了第 2 块，也不能读取 8、9，因为它们在“未来”。这就是因果限制：当前位置只能看位置 5 及以前的词。
 
-**迁移消费者**：P2 Selection/canonical adapter 需要继承的是这个可见性语义，而不是当前 C03 的循环/索引方式。
+如果还选了第 1 块（位置 4～7），那么其中只有 4、5 能读取，未来的 6、7 会被排除。这一行仍然合法，因为最终至少剩下两个可读取的位置。反过来，如果只选第 2 块，最终一个都读不到，就必须拒绝，而不是对空集合计算注意力。
 
-回查：[CLAIMS P1-01–03](CLAIMS.md)；[C01 task](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C01_SUPPORT_TASK.md)。
+**一句话自测**：选中了未来块，什么时候可以忽略它，什么时候必须报错？
 
-## 卡 2：一个 KV group 的共享轴在哪里？
+<small>术语对应：原始块编号是 `block_ids`；经过边界和因果过滤后，真正可读取的词位置叫 *有效支持集（effective support）*。块编号原本可以无序，实际取词时按位置排序是另一件事。</small>
 
-**恢复问题**：组内多个 query heads 的 K/V 共享，为什么 O/LSE 仍分别计算？为什么数学 GQA 不保证显存 IO 减少？
+来源：[C01 选块与因果限制](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C01_SUPPORT_TASK.md) · [对应主张](CLAIMS.md)。
 
-**最小模型**：`Hq=Hkv*G`，从 Q 的连续 Hq head 排列解释成 `[Hkv,G]`；`Q_group [G,D]` 对同一 `K_selected [M,D]` 产生 `S [G,M]`，在 M 轴归一化，每个 query head 得 `O [D]`、`LSE scalar`。共享数学 operand 不等于 kernel 物理只搬一次——expanded head 还可能 materialize。
+## 2. 多个查询头共享 K/V，为什么结果仍不同？
 
-**迁移消费者**：后续 Tensor view、tile/KV staging、真实 kernel IO 预算，必须分开讨论形状语义与搬运证据。
+**先记住：共享的是“被查询的资料”，不是“提的问题”。**
 
-回查：[CLAIMS P1-04–07、13](CLAIMS.md)；[C02](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C02_MASKED_DENSE_TASK.md)、[C03](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C03_GATHERED_REFERENCE_TASK.md)。
+例如有 4 个 Q 头、2 个 KV 头，那么每 2 个 Q 头共用一组 K/V。第 0、1 个 Q 头看到同一批 K/V，但它们的 Q 不同，因此计算出的匹配分数、注意力权重和最终输出也可以不同。这就是 GQA（分组查询注意力）的基本含义。
 
-## 卡 3：dQ 为什么覆盖写回，dK/dV 为什么跨 row 累加？
+把这一组想成：**两个人查同一本资料，各自问不同的问题，所以得到不同答案。** 同一组内的两个 Q 头要分别计算自己的注意力，不能直接复用对方的结果。
 
-**恢复问题**：两个不同 query 看中了同一个原 token，backward 写回时能不能直接赋值？
+再多记一层：**数学上共享 K/V，不等于程序已经减少了显存读取。** 如果代码把 K/V 复制成多份，GPU 仍可能搬运重复数据。是否真正节省访存，要看具体实现。
 
-**最小模型**：本 row 的 Q 对应唯一 owner，可以把 `dQ_group [G,D]` 映回原 Hq 位置；同一个 K/V token 可能被多个 query、多个同组 query-head 消费，因此 `dK_selected/dV_selected [M,D]` 要 `scatter-add` 到原布局。全部 effective support 外的 K/V gradient 保持 exact zero。固定 discrete block selection 本身不求导。
+**一句话自测**：GQA 中哪些东西共享，哪些仍要每个 Q 头单独计算？
 
-**容易混淆**：一个 row 内 index unique ≠ 全部 queries 之间目标位置 unique；PyTorch 的 `=` 或 `+=` 是 ownership 决策，不只是语法。
+来源：[C02 分组与形状](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C02_MASKED_DENSE_TASK.md) · [C05 性能边界](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/P1_C05_FREEZE.md)。
 
-**迁移消费者**：P2 routing 梯度 owner 与后续 sparse backward metadata，不应以 P1 的 fixed-selection dK/dV 去替代 selection learning 的梯度。
+## 3. 为什么 Q 的梯度可以直接写回，K/V 的梯度通常要累加？
 
-回查：[CLAIMS P1-09–10、12](CLAIMS.md)；[C04](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C04_NUMERICS_GRADIENTS_TASK.md)。
+**先记住：看同一个位置的人可能有很多，但每个人自己的提问只有一个归属。**
 
-## 卡 4：LSE 是状态，还是一个需要求梯度的输出？
+设查询位置 3 和查询位置 4，都读取了位置 1 的 K/V。反向传播时，两个查询都对“位置 1 的 K/V 应该怎样改变”提出了贡献，所以要**相加**，不能让后一次写入覆盖前一次。
 
-**恢复问题**：如果 attention 只输出 `O`，和同时把 `LSE` 返回给 loss，dS 有什么区别？
+Q 则不同：每个查询头在自己的查询位置有对应的 Q 梯度，把这一份结果写回它自己的位置即可。在当前计算组织下，Q 的位置归属明确；而 K/V 的同一位置可能被许多查询反复使用。
 
-**最小模型**：LSE 可以作为 backward softmax reconstruction 使用的 saved state；**只有作为可微输出收到显式 `grad_lse` 时**，它才额外向 score 贡献梯度。单 token support 的 output-only 路径对 scores 的梯度为零；但显式 LSE upstream gradient 可以让 score gradient 非零。
+一个从来没有被任何有效查询读到的 K/V 位置，梯度应保持为 0。本阶段只讨论**选块已经固定**的反向传播，不对“为何选了这个块”这一离散决定求导。
 
-**迁移消费者**：未来 fused attention/kernel 的返回值与 backward ABI，要先明确谁真的消费 LSE，不能因为 forward 算过就默认其梯度从某个 loss 进入。
+**一句话自测**：两个查询都读取了同一个 K，为什么回写 dK 时必须相加？
 
-回查：[CLAIMS P1-08、11](CLAIMS.md)；[C04](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C04_NUMERICS_GRADIENTS_TASK.md)。
+来源：[C04 反向与写回](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C04_NUMERICS_GRADIENTS_TASK.md) · [对应主张](CLAIMS.md)。
 
-## 卡 5：一次“Sparse 少算却更慢”的证据到底证明什么？
+## 4. 为什么只有一个可读位置时，Q/K 的梯度可能为零？
 
-**恢复问题**：为什么在 A4000 的 tiny FP32 测试里，gathered 的 Main FLOPs 少约 2.65 倍，运行仍更慢？
+**先记住：只有一个选项，就不需要比较分数；但如果损失直接关心分数本身，情况又不同。**
 
-**最小模型**：数学 `FLOPs/bytes/AI` 估算有效 support 的计算下界；透明 gathered Reference 包含 Python 逐 row 控制、动态 indexing、DtoH/sync、小矩阵和大量 tiny kernels，执行开销可超过节省。CUDA Event 用于端到端设备计时样本；Profiler 表定位算子/运行时成本；timeline 展示调度空隙。**三者不互相替代**。
+当一个查询只能读到一个词时，注意力权重必然是 1，输出直接等于那个词的 V。此时无论 Q 与 K 的匹配分数是多少，输出都不变。所以**如果损失只依赖输出**，由这条路径传回 Q/K 的梯度为零，V 仍然可以收到梯度。
 
-**迁移消费者**：P3 的 kernel/tile 性能讨论应重新定义 input shape、dtype、scope 与 device evidence；不能拿 P1 tiny Reference 的慢推论“稀疏注意力不值得做”。
+但 LSE（对匹配分数做指数求和后取对数的量）还包含分数的信息：只有一个可读位置时，LSE 就等于那个位置的分数。如果损失函数**额外使用 LSE 这个输出**，它仍然可以把梯度传回 Q/K。
 
-回查：[CLAIMS P1-13–16](CLAIMS.md)；[C05 freeze](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/P1_C05_FREEZE.md)。
+因此要分清：**LSE 只是被保存下来供反向计算使用**，和 **LSE 本身被损失函数使用**，是两回事。
+
+**一句话自测**：只有一个可读词时，为什么“只看注意力输出”和“额外把 LSE 放进损失”会得到不同的 Q/K 梯度？
+
+来源：[C04 LSE 与梯度](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P1_C04_NUMERICS_GRADIENTS_TASK.md) · [对应主张](CLAIMS.md)。
+
+## 5. 稀疏注意力少做了计算，为什么反而更慢？
+
+**先记住：数学计算量减少，不等于整段程序的运行时间必然减少。**
+
+P1 的 A4000 小规模 FP32 实验中，在一个固定测试条件下，按选中块读取 K/V 的实现，其主要计算量约为完整计算的 **1/2.65**，但运行反而更慢。这不是数学算错了，而是当时的实现需要 Python 逐行循环、索引、CPU/GPU 间等待，以及大量零碎的小计算。这些额外开销可能盖过省下的乘加运算。
+
+一个直观比喻：原来一次搬 100 箱货，现在只搬 40 箱；但如果要为每一箱单独登记、叫车、等待，最后反而更慢。
+
+以后看 GPU 性能时，分清三种证据：**CUDA Event 测实际耗时**，**Profiler 帮助找哪部分开销大**，**时间线帮助看先后顺序与等待**。它们互相补充，不能把某个算子的耗时直接当成整段程序的耗时。
+
+**一句话自测**：看到“计算量减少 2.65 倍”，还需要什么证据才能说程序真的加速？
+
+来源：[P1 技术总结](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_SUMMARY.md) · [C05 性能记录](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/P1_C05_FREEZE.md)。
 
 ---
 
-## 与你个人学习证据的关系（不提前判定）
+## 怎么复习最有效？
 
-[Retrospective](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_LEARNING_RETROSPECTIVE.md) 记录了历史上 GQA、softmax 和 FLOPs/AI 边界比较熟悉，而 LSE 双角色、backward 全局 ownership、axis layout、Profiler 检索和部分 API 仍易混淆。上述卡 1–5 是 **未来自然使用时可以做 cold recall 的候选**；它们**不是本次已经进行了无提示抽检**。
+先只看五个标题，能用自己的话讲出原因就往下走；讲不出时读例子，重新解释一遍。**不需要背英文术语、数组形状或历史实验小数。** 这些东西在真正要写代码、比较性能时再打开来源查。
 
-如果只能保留一个 Review 入口：应继续使用已有的 **Phase1 Summary + Learner Retrospective**。本页只是在新知识消费者出现时补一张可定位的恢复卡，不推动修改原文。
+这五张卡只是复习候选，不意味着现在已经完成了无提示测试，也不替代原有的 P1 Summary 和学习复盘。
