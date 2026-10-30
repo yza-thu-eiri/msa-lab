@@ -297,6 +297,21 @@ __global__ void exclusive_scan_4(const int* counts, int* offsets) {
 
 **官方依据**：NVIDIA CUDA C++ Programming Guide 12.6 `https://docs.nvidia.com/cuda/archive/12.6.0/cuda-c-programming-guide/index.html`；CUB BlockScan `https://nvidia.github.io/cccl/unstable/cub/api/classcub_1_1BlockScan.html`；CUB WarpScan `https://nvidia.github.io/cccl/unstable/cub/api/classcub_1_1WarpScan.html`；GPU Gems Ch39 `https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda`；NVIDIA CUDA Graph launch estimate `https://docs.nvidia.com/dl-cuda-graph/latest/cuda-graph-basics/quantitative-benefits.html`。
 
+**第五步算账示范：给出能代入数字的时间模型（2026-10-30 补足）。** 课程不应停留在“Shuffle 更快 / barrier 更贵 / work 少”定性描述；必须展示两算法**每类时间成本的显式项、计算样例及交叉位置**。统一比较前述 naive shared-memory 教学实现：Hillis–Steele 每轮先读旧 `s`，一次 barrier 后写 `s`，再一次 barrier 进入下轮；Blelloch 每一树层一次 barrier，根节点初始化之后额外一次 barrier。初始化 `s` 的共同 barrier 不计入两方案差异。两者只考虑 2 的幂长度且一 CTA 内实现。
+
+构造**教学假设，绝非 A4000/A6000 实测**：Kernel launch 3µs，输入+输出共同成本 0.15µs；每次 block barrier 有效等待 70ns；每轮固定控制/寻址成本 20ns；每 ns 全 block 的有效加法吞吐 8 ops/ns。非常粗糙地按 `T≈T_launch+T_IO+N_barrier*t_barrier+N_round*t_round+W/R_add` 相加，实际这些项可能重叠，单 CTA 有效吞吐依活动 lanes 与 occupancy 变化，绝不是严格 GPU 执行时间公式。Hillis–Steele `N_round=log2(n), N_barrier=2log2(n), W=nlog2(n)-(n-1)`；Blelloch `N_round=2log2(n), N_barrier=2log2(n)+1, W=2(n-1)`（仅计算合并加法，不包含 down-sweep 值搬移）。
+
+| n | Hillis–Steele 成本分解 (µs) | Blelloch 成本分解 (µs) | 在假设模型下谁快 |
+|---|---|---|---|
+| 32 | 3+.15+.70+.10+.016=**3.966** | 3+.15+.77+.20+.008=**4.128** | H 快约 .162µs |
+| 256 | 3+.15+1.12+.16+.224=**4.654** | 3+.15+1.19+.32+.064=**4.724** | H 快约 .070µs |
+| 512 | 3+.15+1.26+.18+.512=**5.102** | 3+.15+1.33+.36+.128=**4.968** | B 快约 .134µs |
+| 1024 | 3+.15+1.40+.20+1.152=**5.902** | 3+.15+1.47+.40+.256=**5.276** | B 快约 .626µs |
+
+数学交叉在 **256 与 512 之间，只对自造参数和 naive 具体代码成立**。真正单 Warp 执行时，H 的 shfl-up 实现可避免 block barrier，瞬间改变模型；Blelloch 的 down-sweep 不止加法，还要寄存器保存、Shared Memory 写入；大规模时每轮实际有效并发加法吞吐也不恒为 8 ops/ns。**不能把此 crossover 当 GPU 硬件事实。** 同一设备上测量每个实现真正的 device time 和 bottleneck，才能校准模型。
+
+每次评估明确：`算法/具体 CUDA 实现/通信边界/n/组数/时钟&硬件/计时边界`。拿 profiler 验证 launch 主导、barrier 等待、shared 读写、每轮是否 warp shuffle，给出两个实现的实际 `T_kernel`，不能从 1 次测量断言通用阈值。提示：C01 不是手写两个完整优化 Kernel 的 Gate；这是成本归因的手算例。
+
 **第六步：回到 MSA（知识迁移而不是开场定义）。** 四个 query 各产生 `[2,0,3,1]` 个任务时，同一份 Exclusive Scan 可以分配输出区间，供之后各自 scatter；跨 query 的区间不相交不意味着每个 query 内部的所有并发写入自然安全，仍须定义槽位所有者。
 
 ### 3. 为什么 GPU Scan 没有一个完全免费的单步解法
