@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img"><style>text{font-family:'Noto Sans CJK SC','Noto Sans SC',Arial,sans-serif;fill:#193342}.head{font-size:21px;font-weight:700}.sub{font-size:14px;fill:#506675}.card{fill:#F4F8FA;stroke:#B6CCD4;stroke-width:1.5}.strong{font-weight:700;font-size:16px}.small{font-size:13px}.note{font-size:14px;fill:#657887}.line{fill:none;stroke:#537A89;stroke-width:2.3}.teal{fill:#D8F2E9;stroke:#328477;stroke-width:1.6}.warm{fill:#FFF1D5;stroke:#CB9230;stroke-width:1.6}.blue{fill:#DFEBF9;stroke:#5282B6;stroke-width:1.6}</style><defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#537A89"/></marker></defs><rect width="960" height="470" fill="white"/>
+<text x="36" y="42" class="head">同一 Checkpoint 的四态因果拆分</text>
+<text x="36" y="66" class="sub">同数据、同权重、同 precision；只改逐层 execution state</text>
+<rect x="75" y="98" rx="12" width="235" height="75" class="blue"/><text x="100" y="129" class="strong">FF</text><text x="100" y="152" class="small">上游 F，下游 F · baseline</text>
+<rect x="650" y="98" rx="12" width="235" height="75" class="warm"/><text x="674" y="129" class="strong">SF</text><text x="674" y="152" class="small">只切 layer0</text>
+<rect x="75" y="240" rx="12" width="235" height="75" class="blue"/><text x="100" y="271" class="strong">FS</text><text x="100" y="294" class="small">只切 layer1</text>
+<rect x="650" y="240" rx="12" width="235" height="75" class="teal"/><text x="674" y="271" class="strong">SS</text><text x="674" y="294" class="small">layer0 + layer1 都切</text>
+<path d="M310 134 H642" class="line" marker-end="url(#a)"/><text x="475" y="123" class="small" text-anchor="middle">FF→SF：上游输入效应</text>
+<path d="M192 173 V232" class="line" marker-end="url(#a)"/><text x="211" y="207" class="small">下游局部效应</text>
+<path d="M770 173 V232" class="line" marker-end="url(#a)"/><text x="787" y="208" class="small">扰动输入上局部效应</text>
+<path d="M310 277 H642" class="line" marker-end="url(#a)"/><text x="475" y="265" class="small" text-anchor="middle">FS→SS：上游影响</text>
+<rect x="55" y="350" rx="12" width="850" height="87" class="card"/>
+<text x="480" y="380" text-anchor="middle" class="strong">layer0 mode → layer1 input → Index/support → Main → logits/NLL</text>
+<text x="480" y="411" text-anchor="middle" class="small">I = L(SS) − L(SF) − L(FS) + L(FF)　·　非加性不等于必然放大</text></svg>
