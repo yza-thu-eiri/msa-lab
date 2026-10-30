@@ -1,0 +1,161 @@
+# 全仓 Markdown 来源覆盖账本（第一阶段：结构盘点）
+
+> 2026-10-30 自动从整理分支 Git Tree 建立。**覆盖状态是“路径已清点 / 内容未系统核验”**，并非逐文件深读完成。此表不是课程表和学习进度状态，不能据此声称个人已掌握。开发源码、运行产物的证据需要后续单独盘点。
+>
+> Source branch: `chore/gpt-codex-knowledge-rebuild`。单一课程进度 authority 仍是 `docs/course_context/CURRENT_STATE.md`。
+
+## 量化口径
+
+- 清点对象：Git Tree 中所有被追踪的 `.md` 文件（包含第三方工具说明和非课程材料）。共 **111** 份。
+- 分类层级：`Role` = 当前应承担的用途，`Priority` = **后续提取优先级**，不是当前完成状态。
+- 处理状态：所有行现在为 `Indexed`；只有后来记录“来源全文已读 / 事实已抽取 / 交叉证据已核对 / 复习入口已验收”才算真正推进。
+- Markdown 文件之外的 `src/`、`tests/`、`benchmarks/`、本地未 push 的 `runs/`、GPT/Codex 会话和原始课程 ZIP **未计入此张表**；它们另行追踪，不允许误认为已覆盖。
+
+## 职责数量
+
+| Role | Count |
+|---|---:|
+| Chapter contract | 17 |
+| Curriculum/reference | 17 |
+| Other | 15 |
+| Wiki seed | 8 |
+| Tooling instructions | 7 |
+| Course context | 6 |
+| P3 curriculum | 6 |
+| Code-specific policy | 6 |
+| Reasoning Archive | 5 |
+| Experiment/event Archive | 5 |
+| Migration control | 5 |
+| Learner Review | 4 |
+| Chapter/Phase handoff | 3 |
+| Codex policy | 2 |
+| API learning Archive/Review | 2 |
+| Dynamic authority | 1 |
+| Teaching protocol | 1 |
+| Deep investigation Archive | 1 |
+
+## 每份来源的覆盖定位
+
+| 来源路径 | 大小 KiB | 应属层级 | 提取优先级 | 当前进度 |
+|---|---:|---|---|---|
+| `.agents/skills/academic-researcher/SKILL.md` | 8.2 | Tooling instructions | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `.agents/skills/planning-with-files/references/examples.md` | 4.3 | Tooling instructions | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `.agents/skills/planning-with-files/references/reference.md` | 7.9 | Tooling instructions | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `.agents/skills/planning-with-files/SKILL.md` | 6.5 | Tooling instructions | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `.agents/skills/planning-with-files/templates/findings.md` | 3.5 | Tooling instructions | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `.agents/skills/planning-with-files/templates/progress.md` | 3.9 | Tooling instructions | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `.agents/skills/planning-with-files/templates/task_plan.md` | 4.5 | Tooling instructions | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `AGENTS.md` | 12.1 | Codex policy | C (role audit only) | Indexed；未全面核验 |
+| `docs/A4000_KERNEL_SCOPE_BUDGET_DRAFT.md` | 1.6 | Other | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/CODE_OWNERSHIP_AND_REPLACEMENT_PLAN.md` | 5.4 | Course context | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C04/findings.md` | 7.1 | Reasoning Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C04/progress.md` | 6.5 | Experiment/event Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C04/task_plan.md` | 3.4 | Chapter contract | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C05/findings.md` | 6.7 | Reasoning Archive | B (source-level review) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C05/progress.md` | 8.7 | Experiment/event Archive | B (source-level review) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C05/task_plan.md` | 1.6 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C06/AI_INFRA_CURRICULUM_REVIEW.md` | 0.5 | Course context | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C06/findings.md` | 56.2 | Reasoning Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C06/HANDOFF.md` | 4.7 | Chapter/Phase handoff | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C06/progress.md` | 53.3 | Experiment/event Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C06/task_plan.md` | 31.4 | Chapter contract | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C07/findings.md` | 32.8 | Reasoning Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C07/progress.md` | 21.1 | Experiment/event Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C07/task_plan.md` | 9.1 | Chapter contract | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/GATE_P2/findings.md` | 4.1 | Reasoning Archive | B (source-level review) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md` | 4.5 | Chapter/Phase handoff | A (study synthesis) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/GATE_P2/progress.md` | 3.7 | Experiment/event Archive | B (source-level review) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/GATE_P2/task_plan.md` | 2.4 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase3/C01/TASK.md` | 2.9 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/CURRENT_STATE.md` | 8.8 | Dynamic authority | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/DOCUMENTATION_CONSOLIDATION_PLAN.md` | 20.9 | Migration control | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/GPT_CODEX_HANDOFF.md` | 3.5 | Migration control | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/GPT_CODEX_KNOWLEDGE_CONSOLIDATION_PLAN.md` | 14.1 | Migration control | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/GPT_CODEX_KNOWLEDGE_REBUILD_STATUS.md` | 5.0 | Migration control | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/KNOWLEDGE_FILE_AUDIT.md` | 4.3 | Migration control | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/LEARNER_CURRICULUM_PROFILE.md` | 17.6 | Course context | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/P1_C04_FREEZE.md` | 4.0 | Course context | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/P1_C05_FREEZE.md` | 3.8 | Course context | C (role audit only) | Indexed；未全面核验 |
+| `docs/course_context/P2_LEARNING_REVIEW.md` | 3.4 | Learner Review | A (study synthesis) | Indexed；未全面核验 |
+| `docs/course_context/PHASE1_LEARNING_RETROSPECTIVE.md` | 12.2 | Learner Review | A (study synthesis) | Indexed；未全面核验 |
+| `docs/course_context/PHASE1_SUMMARY.md` | 7.3 | Chapter/Phase handoff | A (study synthesis) | Indexed；未全面核验 |
+| `docs/course_context/PHASE2_LEARNING_RETROSPECTIVE.md` | 3.4 | Learner Review | A (study synthesis) | Indexed；未全面核验 |
+| `docs/course_context/WORKSPACE_BOOTSTRAP.md` | 5.3 | Course context | C (role audit only) | Indexed；未全面核验 |
+| `docs/HYBRID_TRAINING_CONTRACT_DRAFT.md` | 1.5 | Other | C (role audit only) | Indexed；未全面核验 |
+| `docs/knowledge/pilot/EVALUATION.md` | 1.2 | Wiki seed | C (role audit only) | Indexed；未全面核验 |
+| `docs/knowledge/pilot/execution-cost.md` | 1.4 | Wiki seed | C (role audit only) | Indexed；未全面核验 |
+| `docs/knowledge/pilot/gqa-sharing.md` | 0.9 | Wiki seed | C (role audit only) | Indexed；未全面核验 |
+| `docs/knowledge/pilot/README.md` | 1.4 | Wiki seed | C (role audit only) | Indexed；未全面核验 |
+| `docs/knowledge/pilot/routing-evidence.md` | 1.2 | Wiki seed | C (role audit only) | Indexed；未全面核验 |
+| `docs/knowledge/pilot/scan-cost.md` | 1.2 | Wiki seed | C (role audit only) | Indexed；未全面核验 |
+| `docs/knowledge/pilot/SCHEMA.md` | 1.2 | Wiki seed | C (role audit only) | Indexed；未全面核验 |
+| `docs/knowledge/pilot/support.md` | 1.1 | Wiki seed | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/AI_INFRA_CURRICULUM.md` | 29.3 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/COACHING_PROTOCOL.md` | 17.8 | Teaching protocol | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/FLASHATTENTION_ALGORITHM_BRIDGE.md` | 8.0 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/FOUNDATION_DENSE_SOURCE_DIFF_LEDGER.md` | 8.1 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/FOUNDATION_DENSE_SOURCE_READING_GUIDE.md` | 7.8 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/FOUNDATION_INTERLUDE_DENSE_REBUILD_TASK.md` | 8.7 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/hints/P1_C01_HINTS.md` | 2.2 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/hints/P1_C02_HINTS.md` | 2.0 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/hints/P1_C03_HINTS.md` | 1.9 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/hints/P1_C04_HINTS.md` | 2.5 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/KNOWLEDGE_RETENTION_MATRIX.md` | 11.3 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/LONG_TERM_ROADMAP.md` | 2.2 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/MSA_ROUTER_REVIEW_GUIDE.md` | 15.3 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P1_C01_SUPPORT_TASK.md` | 4.3 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P1_C02_MASKED_DENSE_TASK.md` | 7.0 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P1_C03_GATHERED_REFERENCE_TASK.md` | 5.0 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P1_C04_NUMERICS_GRADIENTS_TASK.md` | 7.9 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md` | 8.6 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P2_C02_SELECTION_DESIGN_TASK.md` | 5.1 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md` | 19.6 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P2_C04_ROUTING_KL_DESIGN_TASK.md` | 9.7 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P2_C05_WARMUP_SWITCH_RESUME_TASK.md` | 6.7 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P2_C06_TINY_ROUTING_TRAINING_TASK.md` | 13.3 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P2_C07_TWO_LAYER_INTERACTION_TASK.md` | 7.1 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/P2_TRAINING_TO_P3_PLAN.md` | 11.3 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/PHASE1_CODE_TASKS.md` | 6.0 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/PHASE2_CODE_TASKS.md` | 13.8 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/phase3/C01_CS149_GUIDED/00_GUIDED_STUDY_INDEX.md` | 3.1 | P3 curriculum | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/phase3/C01_CS149_GUIDED/01_CS149_ALL_18_LECTURES_MAP.md` | 1.9 | P3 curriculum | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/phase3/C01_CS149_GUIDED/02_S01_TO_S09_TEACHING_NOTES.md` | 32.3 | P3 curriculum | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/phase3/C01_CS149_GUIDED/03_QUESTION_BANK_AND_CHECKPOINTS.md` | 4.8 | P3 curriculum | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/phase3/C01_CS149_GUIDED/04_S01_FULL_LESSON.md` | 5.0 | P3 curriculum | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md` | 4.2 | Learner Review | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/phase3/C01_CS149_GUIDED/06_S08_DISCUSSION_ARCHIVE.md` | 5.7 | P3 curriculum | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/PYTEST_DEBUG_WORKFLOW.md` | 4.8 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/learning/PYTORCH_PHASE1_NOTES.md` | 8.6 | API learning Archive/Review | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/PYTORCH_PHASE2_NOTES.md` | 9.5 | API learning Archive/Review | A (study synthesis) | Indexed；未全面核验 |
+| `docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` | 84.0 | Deep investigation Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/learning/TASK_REPORT_TEMPLATE.md` | 1.1 | Curriculum/reference | C (role audit only) | Indexed；未全面核验 |
+| `docs/OFFICIAL_SOURCE_SNAPSHOT.md` | 1.3 | Other | C (role audit only) | Indexed；未全面核验 |
+| `docs/PLANNED_API_MIGRATIONS.md` | 0.6 | Other | C (role audit only) | Indexed；未全面核验 |
+| `docs/SCALE_READINESS_CORE_APPENDIX.md` | 0.9 | Other | C (role audit only) | Indexed；未全面核验 |
+| `docs/SEED_DECISION.md` | 2.2 | Other | C (role audit only) | Indexed；未全面核验 |
+| `docs/SEED_V0_2_CHANGES.md` | 0.6 | Other | C (role audit only) | Indexed；未全面核验 |
+| `docs/SEED_VALIDATION.md` | 1.1 | Other | C (role audit only) | Indexed；未全面核验 |
+| `docs/TINY_ROUTING_TASK_SPEC_DRAFT.md` | 1.6 | Other | C (role audit only) | Indexed；未全面核验 |
+| `evidence/p1_c05_gpu_facts.md` | 4.3 | Other | C (role audit only) | Indexed；未全面核验 |
+| `evidence/profiler_traces/README.md` | 0.5 | Other | C (role audit only) | Indexed；未全面核验 |
+| `evidence/seed_adoption_a4000.md` | 1.1 | Other | C (role audit only) | Indexed；未全面核验 |
+| `learning_scratch/README.md` | 1.1 | Other | C (role audit only) | Indexed；未全面核验 |
+| `learning_transfer/README.md` | 0.4 | Other | C (role audit only) | Indexed；未全面核验 |
+| `README.md` | 4.3 | Other | C (role audit only) | Indexed；未全面核验 |
+| `src/msa_lab/backward/README.md` | 0.2 | Code-specific policy | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `src/msa_lab/contracts/README.md` | 0.5 | Code-specific policy | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `src/msa_lab/integration/README.md` | 0.2 | Code-specific policy | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `src/msa_lab/kernels/README.md` | 0.2 | Code-specific policy | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `src/msa_lab/reference/AGENTS.md` | 2.3 | Codex policy | C (role audit only) | Indexed；未全面核验 |
+| `src/msa_lab/reference/README.md` | 1.6 | Code-specific policy | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+| `src/msa_lab/sparse_metadata/README.md` | 0.1 | Code-specific policy | C (exclude from knowledge extraction) | Indexed；未全面核验 |
+
+## 升级完成状态的标准
+
+- `Indexed`：知道文件存在；**不能**声称已经读过。
+- `Read`：实际逐段读取内容，列明主要 claim 和范围。
+- `Extracted`：抽取可重复利用的知识、个人卡点、工程决策与未证事项，附路径/章节来源。
+- `Verified`：与独立代码、测试、实验或原始对话对照，排除从教案倒填学习状态。
+- `Published`：已归入 Archive/Review/Wiki，并在统一入口导航中有可用路径；经过链接/重复/范围检查。
+
+**验收规则**：关键源没有逐项 `Read/Extracted/Verified`，不得标记历史知识整改完成。对第三方技能/纯工具协议保持 `Excluded` 即可，不要求抽象为学员知识。
