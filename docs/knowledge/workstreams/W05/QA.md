@@ -68,3 +68,23 @@
 | C28 | fault gate 降级只改变 C06 的下一步研究决策，不等于原实验或工具无效 | PASS |
 
 **S2 material_quality=PASS（阶段限定）**。S1/S2 技术事实仍受原来的 local-runs provenance 约束。本批没有改变旧 Reader、Findings、Progress 或硬件测试，W05 仍须做 S3 才能整体验收。
+
+## S3 · 真实分叉 / endpoint / 时序轨迹的独立验收
+
+本阶段对照 Playbook §23、C06 Findings L614–726 与 Progress L713–797，检查新增 16/16 条主张。**两个实验是“stage100 endpoint 对照”与“重新从20k出发的5-step轨迹”，不可把读数混成一条时间序列。**
+
+| Claim | 文档对原文的一致性检查 | 结果 |
+|---|---|---|
+| C29–30 | 共同完整状态（非 model-only init）；显式 intervention checkpoint 改 policy/warmup、保留 resume contract；单卡 A4000 各100步 | PASS |
+| C31 | 两支都到20,100/82,329,600 tokens，held-out 28 batch/111,488 labels，数据状态一致；原文报告而非本轮复跑 | PASS |
+| C32–34 | 两 checkpoint 各自 FULL/SPARSE execution 的 1.645637/1.659541 和1.640796/1.645459；0.013903→0.004663；适应证据与不同权重比较明确分离 | PASS |
+| C35–36 | stage100只有一个日志点不等于 event 丢失；endpoint churn 和 BF16/FP32 disagreement 保留各自定义 | PASS |
+| C37 | 另一次从step20k配对重跑，20个5-step snapshots，固定6,144 row probe；不是续训+900 | PASS |
+| C38 | 轨迹 endpoint 3.337/3.988 与 stage100 3.2715/4.1667 不混用；两类统计分账 | PASS |
+| C39–40 | transition至少两次与严格ABA不是同一统计；FULL的359/6144与SPARSE的288/6144、events/row 分清 | PASS |
+| C41 | train前/后5点差距与endpoint actual-mode held-out gap 0.000680不代表同权重 execution gap | PASS |
+| C42 | 上游layer0的forward输入不变、后续gradient可分叉；这属于正常联合训练可能性，非异常证据 | PASS |
+| C43 | Native exit139的两次中断与第三次无writer隔离运行成功均在源文；不隐藏失败或把最终run误标无效 | PASS |
+| C44 | 退出条件是没见阻塞单层病态，不是SPARSE优于FULL或四层/未来kernel已验证；+900未运行 | PASS |
+
+**S3 material_quality=PASS（限定范围）**。存在性和数值均从原文交叉核对，不意味着 JSON 被本次重新解析、训练被独立复现或 learner 当下可以无提示解释。
