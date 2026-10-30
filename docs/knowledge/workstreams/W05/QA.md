@@ -158,3 +158,21 @@ v3 `REVIEW_CANDIDATES.md` 保留并解释 support、attention mass、NLL、Cover
 - [ ] `user_readability_acceptance=PENDING`：v3 仍需用户抽样阅读确认技术密度和叙述结构适当。
 
 最终状态：`source_text_fidelity=PASS`（限定在历史源文的抽检范围），`technical_depth_restored=YES`，`user_style_acceptance=PENDING`，`learner_retention=UNCONFIRMED`，`merge=NO`。
+
+## v4：公式与配图的功能性筛选
+
+本次修订基于用户新的接受标准：W05 是**给自己反复使用的技术手册**，不是论文形式化陈列、也不是基础扫盲。**是否写公式/画图由其对理解问题的贡献决定**，不是追求无公式、全图解或最大数学密度。
+
+| v3 候选 | v4 处理 | 保留/删减理由 |
+|---|---|---|
+| 完整注意力 softmax 定义、损失概率质量 m 的逐行求和、完整输出加权分解 | 合并为一句变量定义与一个核心关系 | 已掌握的基础定义可用文字回忆，不重复推导数行 |
+| 输出扰动 \(\Delta O=m(\mu_{S}-\mu_{\bar S})\) | **保留** | 明确“丢失的概率质量”与“Value 内容差异”是两个独立因素 |
+| NLL 的定义式和 NLL 差分式 | **保留差分式，定义写进正文** | 只有差分恒等式直接解释为何 logits 改变与正确 token 损失可能不同 |
+| Coverage 的单行求和式 | 改成一句严格定义 | 一般求和并不提供新的判断能力 |
+| 同权重 execution gap \(g(\theta)\) | **保留** | 确保实验里确实固定模型参数，避免混入训练参数变化 |
+| local/远端选择示意 | **新增 1 图** | 显示 top-2 预算下强制 local 如何挤占远端块，是文字较难快速恢复的空间关系 |
+| 从共同训练状态分叉、终点两模式对照 | **新增 1 图** | 显示真实训练干预与同权重评估的两层实验设计，是避免错误因果归因的关键 |
+
+**排版与语义校验**：v4 PDF 经过 XeLaTeX 重排，检查了5页的页眉页脚、公式及两幅图的完整显示；图是明确标注的**概念示意**，不是本次实际绘制的历史数据结果。完整精确数据仍以44条固定来源 `CLAIMS.md` 为准，历史设备和用户长期保持状态不因此变化。
+
+**验收状态**：`source_text_fidelity=PASS`（原 W05 已核来源范围）；`formula_diagram_edit=SELF_CHECKED`；`user_utility_acceptance=PENDING`；`learner_retention=UNCONFIRMED`；`merge=NO`。用户最终验收须检验**复习时是否好用**，不以排版形式本身作为通过依据。
