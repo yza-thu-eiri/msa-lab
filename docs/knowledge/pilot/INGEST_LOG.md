@@ -16,3 +16,9 @@
 - **旧页修订**：[routing-evidence.md](routing-evidence.md) 加入反例入口，[README](README.md) 增加主题导航，[EVALUATION](EVALUATION.md) 增加跨页核验题。没有因此修改技术 Gate。
 - **防止重复写笔记**：发现原有 [MSA Router 阅读版](../../learning/MSA_ROUTER_REVIEW_GUIDE.md) 已能承担完整 C06/C07 精炼阅读任务；P2 Review 已改为指向该唯一主入口，本次 [七案导航](../../course_context/P2_ROUTER_INVESTIGATION_DECISION_INDEX.md) 只服务于逐案核查。
 - **无法远端复现的原始证据**：参见 [32 项 runs 引用审计](../../course_context/P2_EXPERIMENT_ARTIFACT_AVAILABILITY.md)。本次所有实验数字仍是 `source-reported`，不是本轮从原始 CSV/Checkpoint 重新算出的 `reproduced`。
+
+## 2026-10-30：层位置配对控制（增量补充）
+
+- 从原始 [C06 Findings](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L293) 与 Progress 对照中发现：layer0/1 的 FULL-only Router KL 轨迹有显著层位置差异，且更难拟合的 layer1 的 teacher **并非更尖锐**；它的 GQA 同组 Q heads 分歧更大。
+- 新增 [层位置与 teacher 混合](layer-position-teacher-mixture.md)；同步给已有 [优化与函数平台](optimizer-function-gap.md) 补充不能跨层泛化的边界，不覆盖旧数值。
+- 该机制是**有数据支持的解释假说**，还不是 didx/shared-K/head-mixture 的唯一因果归因；原始 run 不在当前远端 Git Tree，不称独立复现。
