@@ -242,85 +242,64 @@ Triton 的 `program_id` 是一个 program instance 的标识，它的执行最�
 
 参考：NVIDIA CUDA Programming Guide 的 Warp Shuffle、Warp Synchronization、Block Synchronization，以及 Independent Thread Scheduling 章节。
 
-### 2. 先不谈 MSA：Scan 解决的现实问题与最小代码（教学顺序修订 2026-10-30）
+### 2. Scan 的具体用途：分配连续位置
 
-**第一步：为什么需要 Scan。** 四个人分别要把 `[2, 0, 3, 1]` 件商品放进一排连续、编号为 0–5 的货架。Reduction 只给出总数 6，无法告知各人起始位置；**Exclusive Scan** 算出起点 `[0, 2, 2, 5]`，各人独占半开区间 `[0,2)、[2,2)、[2,5)、[5,6)`。第二个人零件商品，与第三个人起点同为 2，但不写入所以不冲突。Scan 可提前分配不重叠写入区间，而不要求多个生产者抢一个 append 指针；这是一种算法选择，并非对所有小规模输入都比 atomic 更快。
+四个人分别要放置 `[2,0,3,1]` 件物品。Reduction 只知道总共 6 件；Exclusive Scan 给出每个人的起始位置 `[0,2,2,5]`，因此各自拥有互不重叠的半开区间 `[0,2)、[2,2)、[2,5)、[5,6)`。先说明实际用途，再引入后续 MSA worklist；零元素区间允许和下一段起点相同。
 
-**第二步：区分两种前缀。** Inclusive Scan 得 `[2,2,5,6]`（包含自己）；Exclusive Scan 得 `[0,2,2,5]`（不含自己），恰好作为区间起点。Serial reference：`running=0; for(i=0;i<n;++i){ offsets[i]=running; running+=counts[i]; }`。先会手推，再问如何把串行 `running` 依赖变成并行通信。
+Serial reference：`running=0; for (i=0;i<n;i++) { offsets[i]=running; running+=counts[i]; }`。Inclusive Scan 是 `[2,2,5,6]`，Exclusive Scan 是 `[0,2,2,5]`。
 
-**第三步：Hillis–Steele 的 4 个 Thread 手推。** 每个 Thread 负责一个位置，同一轮只能使用**上一轮**的状态；`distance=1` 后 `[2,2,3,4]`，`distance=2` 后 `[2,2,5,6]`。一个输出位置的前缀信息覆盖范围逐轮扩大。对 4 个元素为两轮；一般 n 个元素，该算法的 work 为 `O(n log n)`、并行深度 `O(log n)`，不应误称 work-efficient。
+### 3. 并行 Scan：算法状态如何映射 CUDA
 
-**第四步：机制与 CUDA 代码逐行对应。** 下面仅用于理解，启动合同为 `exclusive_scan_4<<<1,4>>>(counts, offsets)`：一个 Block、4 Threads、4 个有效整数；`counts` 和 `offsets` 指向 GPU 上**不重叠**且足够大的数组。不是任意 n 的通用 Kernel。
+**Hillis–Steele：** 每个 Thread 持有一个位置，每轮从左侧距离 `1,2,4,...` 读取**上一轮**结果后合并；每轮覆盖范围倍增。对 `[2,0,3,1]`：初始 `[2,0,3,1]` → 距离 1 后 `[2,2,3,4]` → 距离 2 后 `[2,2,5,6]`。此时是 Inclusive；读取 `s[tid-1]` 写进独立 `offsets[tid]`，首位补零，得到 Exclusive。源 `s` 在这一步只读，不发生原地右移竞争。
+
+与前面 4-Thread 教学 Kernel 对应的核心循环：
 
 ```cpp
-__global__ void exclusive_scan_4(const int* counts, int* offsets) {
-    int tid = threadIdx.x;     // Thread 0~3，负责索引相同的输出
-    __shared__ int s[4];      // 当前 Block 共用的中间状态
-    s[tid] = counts[tid];      // Global → Shared，每个 Thread 写一个槽位
-    __syncthreads();          // 确保初始化完成，后续才能互读
-    for (int distance = 1; distance < 4; distance *= 2) {
-        int self = s[tid];     // 本轮旧状态，读到当前 Thread 私有变量
-        int left = (tid >= distance) ? s[tid - distance] : 0;
-        __syncthreads();      // 所有 Thread 读完旧状态后才能覆盖 s
-        s[tid] = self + left;  // 每个 Thread 只写自己负责的 s[tid]
-        __syncthreads();      // 所有写入完成才可开始下一轮
-    }
-    offsets[tid] = (tid == 0) ? 0 : s[tid - 1]; // Inclusive → Exclusive
+// 启动合同：1 block × 4 threads；s[4] 已由每个 tid 初始化并经 __syncthreads()
+for (int distance = 1; distance < 4; distance *= 2) {
+    int self = s[tid];
+    int left = tid >= distance ? s[tid - distance] : 0;
+    __syncthreads();                 // 所有 Thread 读完本轮旧状态
+    s[tid] = self + left;            // 各自独占写 s[tid]
+    __syncthreads();                 // 写完才开始下一轮
 }
+offsets[tid] = tid == 0 ? 0 : s[tid - 1];  // 假定 offsets 与 s 的有效存储不重叠
 ```
 
-- `tid` 是 Block 内 Thread ID；`s` 是 Block 共享数组、`self/left` 是当前 Thread 私有局部值（通常驻留寄存器）；`offsets[tid]` 由该 Thread 独占写入。
-- 第一次 Barrier 防止某个 Thread 太早覆盖 `s`，使邻居在同一轮读到新值；第二次防止某个 Thread 太早进入下一轮，读到尚未更新的值。
-- **Barrier 不保证所有 Thread 同时开始下一条指令**；它保证相同 Block 中全部参与线程到达同步点，并使同步点之前的相关内存写入对这些线程可见。不能用一句“加 sync 就不会有数据竞争”替代分轮读写分析。
-- 最终转换不是原地右移：大家从只读的 `s` 取上一位置、写入独立的 `offsets`；因此本次右移不破坏还没有被其他线程读取的 `s`。如果改成 `s[tid] = s[tid-1]` 的就地更新，必须另行处理读写竞争。
-- 该示例为**讲清机制的教学版本**，同步/Shared Memory 开销很大；此刻只要求读懂、追踪、指出 race 和边界，不要求 learner 从零写通用 Scan。
+Barrier 不是让线程下一条指令同时开始，而是在 Block 范围建立各轮的读写边界与内存可见性。第一次防止过早覆盖，第二次防止下一轮过早读取。`self/left` 是 Thread 私有局部值，`s` 是 Block 的 Shared Memory。
 
-**第五步：与 Reduction 比较成本与执行映射。** Reduction 最终通常由单一所有者写一个结果；Scan 每个位置都要拥有前缀结果。Hillis–Steele 每轮最多 n 次合并、共 `O(n log n)` work。**Blelloch / work-efficient scan** 以 upsweep（求各子树和）和 downsweep（分发前缀）两段树结构做到 `O(n)` work 和 `O(log n)` span（适当实现及通常假定 2 的幂长度），但增加数据交换阶段与同步，故不能仅凭理论 work 推断小 n 时更快。先对照复杂度、数据移动与 barrier；完整高性能实现、Warp Shuffle Scan 和分层多 Block 实现在 C02/P4 才做代码工程化，不作为本章从零编码门槛。
+**Blelloch：** Up-sweep 像 Reduction 一样保存连续区间的总和 `Σ`；Down-sweep 利用旧左区间和传播区间起点前缀 `P`：
 
-**第五步补充：必须用同一棵树展示 Up 的信息怎样真正被 Down 消费。** 学员已经理解“先二分汇总、再反向展开”，但只画两张分别标 Σ/P 的树，无法知道 Down 的右子节点 `+6` 究竟从哪里读取。修订为如下图解合同（先用二维概念账本，最后再映射到真实 `s[]`）：
+```text
+P[left]  = P[parent]
+P[right] = P[parent] + Σ[left]
+```
 
-- 对每个区间节点，`Σ[a..b]` = **Up-sweep 早先计算的此区间总和**；`P[a..b]` = **Down-sweep 分发来的区间之前的累计和**。它们语义不同，图中分别标记“历史区间和”和“当前前缀”。
-- 最重要的公式是 `P[left] = P[parent]`，`P[right] = P[parent] + Σ[left]`。**右子区间需要的是左兄弟在 Up 时保存的总和，并不是左兄弟当前的前缀**。
-- 8 元素固定例 `x=[2,0,3,1,4,2,1,3]`：根 `Σ[0..7]=16`、置 `P[0..7]=0`；首轮分成 `P[0..3]=0` 与 `P[4..7]=0+Σ[0..3](6)=6`。第二轮左父区间 `[0..3]` 分得 `P[0..1]=0`、`P[2..3]=0+Σ[0..1](2)=2`；右父区间 `[4..7]` 分得 `P[4..5]=6`、`P[6..7]=6+Σ[4..5](6)=12`。第三轮四组分别使用左叶子和 `Σ[0]=2,Σ[2]=3,Σ[4]=4,Σ[6]=1`，得到 `P[0..0]=0,P[1..1]=2,P[2..2]=2,P[3..3]=5,P[4..4]=6,P[5..5]=10,P[6..6]=12,P[7..7]=13`。
-- 特别追踪叶子 `[5]` 的 Down 路径：`P[0..7]=0` → 进入右半 `[4..7]`，加 **Up 保存的** `Σ[0..3]=6` → 进入左半 `[4..5]`，不加 → 进入右叶 `[5]`，加 **Up 保存的** `Σ[4]=4` → `P[5]=10`。用颜色/箭头指明每个 `+Σ[left]` 的数值来源，避免只画全树数值不画依赖。
-- **物理存储澄清**：概念图允许在同一节点同时显示 `Σ` 与 `P` 以解释因果，但最小 Blelloch CUDA 实现没有复制两棵树；它只在 `s[8]` 上原地复用槽位。根 `s[7]=16` 被写成 `0` 后，`s[3]=6` 仍保存左区间和，供第一次下传读取。执行 `t=s[3];s[3]=s[7];s[7]+=t`，使 `s[3]=0,s[7]=6`。之后 `s[1]=2,s[5]=6` 仍是下一层尚未被消耗的子区间和。先读旧左和到私有 `t` 再覆盖、每层 block barrier，保证原地更新正确。强调原地覆盖可行的原因是**旧和在恰当层级被恰好消费后才可覆盖**，而不是两个数组都永久存在。
-- 在实际授课中优先用可逐层操作的 **同树双标签图/数据依赖箭头**：一条代表 Up 历史 Σ 的来源、一条代表 Down 当前 P 的传播；显示某轮的“父 P → 左 P = P、右 P = P + 旧左 Σ”，并列出本轮前/后 `s[]` 快照。在树读法没有建立前，暂缓更复杂的 Scan code rewrite 和性能模型。
+对 `[2,0,3,1,4,2,1,3]`，Up 得 `Σ[0..3]=6`、`Σ[4..7]=10`、`Σ[0..7]=16`；根前缀 `P[0..7]=0`，第一次 Down 得 `P[0..3]=0`、`P[4..7]=0+6=6`。下一层使用 Up 留下的 `Σ[0..1]=2`、`Σ[4..5]=6` 得 `P[2..3]=2`、`P[6..7]=12`，最后再分发到各元素。紧记：**Down 的右子区间加的是 Up 保存的左兄弟总和，不是左兄弟当前前缀。**
 
-**第五步再补：无数量级就不能选择算法——GPU Scan 规模与成本心智模型（2026-10-30）。** 用户指出此前只谈 `O(n)`/`O(nlogn)` 与轮数，没有给出单指令、Warp Shuffle、Shared Memory、Block Barrier、Kernel Launch、Global Memory 的可比较尺度；这不满足 S08 性能判断 gate。**在解释比较之前务必先交代：没有跨硬件、跨实现的固定 n=某值 的切换点，不能把未测的 cycles/µs 说成 A4000/A6000 实测。**
+Shared Memory 版通常复用同一个 `s[]`，而不是在设备上长期保存两棵树。Down 一轮的最小代码：`t=s[left]; s[left]=s[right]; s[right]+=t;`，要求先保存将被覆盖的旧区间和、分层同步，才能正确原地复用。概念图允许同时画 `Σ` 与 `P` 以帮助理解，但应标注它们不是两份永久物理存储。
 
-1. **成本层级（只作数量级直觉，不直接相加）：** GPU 以约 GHz 的时钟运转，单周期量级约 1ns；寄存器整数/FP32 运算常为几个时钟周期的数据依赖量级（吞吐和延迟不同）；Warp Shuffle 是 Warp 内专用寄存器交换指令而非 Block Barrier，通常避免 shared-memory 中介；Shared Memory 是片上，但会受 bank conflicts/访存指令影响；`__syncthreads()` 不只有指令本身，还要等最慢 Thread/warp，无法给普适固定 ns；HBM load 的依赖延迟可达数百时钟，但多个在途请求可掩藏；单独 launch 的 CPU/GPU 开销常为**微秒级**而不是 ns 级，NVIDIA 的某 CUDA Graph 指南用节省每次 launch ~1–5µs 作估算（平台、同步、测量方式不同会显著变化）。`__syncthreads()` 的 8.x **throughput** 文档是每 SM 每时钟 16 operations，此值**不是**某次屏障的 latency，也不能直接乘倍数得具体 kernel 时间。来源：NVIDIA CUDA C++ Programming Guide 12.6 §5.2/5.4.3；NVIDIA CUDA Graph Best Practice Quantitative Benefits；NVIDIA GPU Gems 3 Ch39。不要给单次 Shuffle/Shared/Barrier 虚构固定 cycles。
-2. **两个坐标轴**：`n_{​segment}`（每组扫描的长度）vs `segments`（独立组数），不是仅看全部输入元素数量；附加 `items/thread`、线程/Block 数、dtype、Warp/Block 或 Grid 通信边界。长度 <=32 且每 lane 一个元素可用单 Warp Shuffle；几十～数百/数千可能以多个元素/Thread 或多个 Warp 的单 CTA 实现（没有硬固定边界）；跨 CTA 时需考虑分块扫描+block sums+prefix fixup，或更高级单次扫描算法，不能只把单 CTA Blelloch 循环做 n 倍扩展。
-3. **在相同语义、相同数据尺寸与假定 n 为 2 次幂时数有效合并：** Hillis–Steele `W_H=n*log2(n)-(n-1)`、`D_H=log2(n)`；Blelloch `W_B=2(n-1)` 计入 up 和 down 的加法（downsweep 还有交换/移动）、`D_B=2*log2(n)`。例：n=32，H:129 加法 /5轮，B:62加法 /10轮；n=128，H:769/7，B:254/14；n=1024，H:9217/10，B:2046/20。运算数不是指令发射数；原样 Shared Memory Hillis–Steele 和 Warp Shuffle 实现的测量不能直接当同一算法的硬件成本。
-4. **实际选择（非 benchmark 断言）：** 小组、少数独立 scan 且延迟敏感时偏向 `WarpScan`（通常有 SHFL，避免跨 Warp Block Barrier），传统 Hillis–Steele 的概念变体适合理解与部分低延迟实现，但不能说 CUB WarpScan 就等同原生 Hillis–Steele；多组或较长扫描、吞吐优先时比较 warp-aggregated/raking/work-efficient variants，优先 CUB BlockScan 已调实现，再在真实需要时手写；规模跨 Block 时必须转向 DeviceScan/分层方案。CUB BlockScan 官方算法 `BLOCK_SCAN_WARP_SCANS` 标注 low latency，`BLOCK_SCAN_RAKING` 标注 high throughput；`ITEMS_PER_THREAD` 增加局部性也增加寄存器压力。
-5. **粗成本模型**：`T ≈ T_launch + T_device_critical_path`，其中 device critical path 受轮次×真实通信/同步等待、每级发射指令、数据流量/吞吐、占用/调度共同影响；这些项可重叠，不能把理论 W 直接乘“单条加法 latency”当 kernel 延迟。若额外一次 launch 需要微秒级而某组扫描只需很少片上指令，先考虑 fusion/批量处理；若数据量足够大，访存带宽和多 CTA 并发可能是主导。
-6. **P3-C01 的证据要求（无需现在写三个完整 scan kernel）：** 形成假设表：若单 warp 32、跨 warp 128、单 CTA 1024、跨 CTA 1M，每种预计同步在哪一层、负载哪里受限、会优先用哪种 CUB/warp/block/device 实现，哪些依据可由 CUDA API/Profiler 推翻。实机仅在本章原定 CUDA Event/Profiler 实验中观察短 kernel launch 与 device 时间，不能假定每个 Scan 的实测拐点已知。后续 C02 真正编译对照不同 primitive 时按同一 correctness、同一 dtype、热身和事件计时，尺寸 sweep 才决定切换点。
+### 4. Work/Span 与真实时间账
 
-**官方依据**：NVIDIA CUDA C++ Programming Guide 12.6 `https://docs.nvidia.com/cuda/archive/12.6.0/cuda-c-programming-guide/index.html`；CUB BlockScan `https://nvidia.github.io/cccl/unstable/cub/api/classcub_1_1BlockScan.html`；CUB WarpScan `https://nvidia.github.io/cccl/unstable/cub/api/classcub_1_1WarpScan.html`；GPU Gems Ch39 `https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda`；NVIDIA CUDA Graph launch estimate `https://docs.nvidia.com/dl-cuda-graph/latest/cuda-graph-basics/quantitative-benefits.html`。
+对长度为 2 的幂 `n`：Hillis–Steele 有效加法 `n log2(n)-(n-1)`，深度 `log2(n)`；Blelloch 两阶段加法 `2(n-1)`，深度 `2 log2(n)`（还涉及搬移/交换）。因此 Blelloch 总 Work 少，但轮数更多。对于 `n=1024`，两者分别约 **9217 次/10 轮**和 **2046 次/20 轮**，不能只用加法次数判断延迟。
 
-**第五步算账示范：给出能代入数字的时间模型（2026-10-30 补足）。** 课程不应停留在“Shuffle 更快 / barrier 更贵 / work 少”定性描述；必须展示两算法**每类时间成本的显式项、计算样例及交叉位置**。统一比较前述 naive shared-memory 教学实现：Hillis–Steele 每轮先读旧 `s`，一次 barrier 后写 `s`，再一次 barrier 进入下轮；Blelloch 每一树层一次 barrier，根节点初始化之后额外一次 barrier。初始化 `s` 的共同 barrier 不计入两方案差异。两者只考虑 2 的幂长度且一 CTA 内实现。
+为了练习真正算时间，**示意模型**：`T ≈ T_launch + T_IO + N_barrier·t_barrier + N_round·t_round + W/R_add`。假设两者相同的 launch=3 µs、IO=0.15 µs，barrier=70 ns/次，额外每轮=20 ns，平均有效加法吞吐=8 ops/ns；以本文 naive shared-memory 实现的 `n=1024` 为例：
 
-构造**教学假设，绝非 A4000/A6000 实测**：Kernel launch 3µs，输入+输出共同成本 0.15µs；每次 block barrier 有效等待 70ns；每轮固定控制/寻址成本 20ns；每 ns 全 block 的有效加法吞吐 8 ops/ns。非常粗糙地按 `T≈T_launch+T_IO+N_barrier*t_barrier+N_round*t_round+W/R_add` 相加，实际这些项可能重叠，单 CTA 有效吞吐依活动 lanes 与 occupancy 变化，绝不是严格 GPU 执行时间公式。Hillis–Steele `N_round=log2(n), N_barrier=2log2(n), W=nlog2(n)-(n-1)`；Blelloch `N_round=2log2(n), N_barrier=2log2(n)+1, W=2(n-1)`（仅计算合并加法，不包含 down-sweep 值搬移）。
+```text
+Hillis–Steele ≈ 3 + .15 + (20×.07) + (10×.02) + 9217/8000 = 5.902 µs
+Blelloch      ≈ 3 + .15 + (21×.07) + (20×.02) + 2046/8000 = 5.276 µs
+```
 
-| n | Hillis–Steele 成本分解 (µs) | Blelloch 成本分解 (µs) | 在假设模型下谁快 |
-|---|---|---|---|
-| 32 | 3+.15+.70+.10+.016=**3.966** | 3+.15+.77+.20+.008=**4.128** | H 快约 .162µs |
-| 256 | 3+.15+1.12+.16+.224=**4.654** | 3+.15+1.19+.32+.064=**4.724** | H 快约 .070µs |
-| 512 | 3+.15+1.26+.18+.512=**5.102** | 3+.15+1.33+.36+.128=**4.968** | B 快约 .134µs |
-| 1024 | 3+.15+1.40+.20+1.152=**5.902** | 3+.15+1.47+.40+.256=**5.276** | B 快约 .626µs |
+单位：`W/8000` 为微秒。全部系数是**教学假设，不是 A4000/A6000 实测**；有些执行成本会重叠，实际有效吞吐和等待不恒定，Blelloch 还有未单独建模的搬移成本，所以结果和交叉点不具有通用性。改变实现（例如单 Warp Shuffle，避免 Block Barrier）会改变时间模型。优先区分每组长度与独立组数；Warp、Block、跨 Block 分层实现的比较必须明确同步范围、内存移动和真实计时边界。
 
-数学交叉在 **256 与 512 之间，只对自造参数和 naive 具体代码成立**。真正单 Warp 执行时，H 的 shfl-up 实现可避免 block barrier，瞬间改变模型；Blelloch 的 down-sweep 不止加法，还要寄存器保存、Shared Memory 写入；大规模时每轮实际有效并发加法吞吐也不恒为 8 ops/ns。**不能把此 crossover 当 GPU 硬件事实。** 同一设备上测量每个实现真正的 device time 和 bottleneck，才能校准模型。
+### 5. 执行边界与迁移
 
-每次评估明确：`算法/具体 CUDA 实现/通信边界/n/组数/时钟&硬件/计时边界`。拿 profiler 验证 launch 主导、barrier 等待、shared 读写、每轮是否 warp shuffle，给出两个实现的实际 `T_kernel`，不能从 1 次测量断言通用阈值。提示：C01 不是手写两个完整优化 Kernel 的 Gate；这是成本归因的手算例。
+Block 内 Scan 可用 Shuffle/Shared Memory；跨 Block 需要局部结果与区间前缀的合并（分层 Kernel 或其他明确正确性合同），不能假设一个普通 `__syncthreads()` 能同步整个 Grid。本章掌握**机制、代码阅读、成本拆账和错误模式**，不要求从零写高性能 Scan 库。
 
-**第六步：回到 MSA（知识迁移而不是开场定义）。** 四个 query 各产生 `[2,0,3,1]` 个任务时，同一份 Exclusive Scan 可以分配输出区间，供之后各自 scatter；跨 query 的区间不相交不意味着每个 query 内部的所有并发写入自然安全，仍须定义槽位所有者。
+[MSA 迁移] 后续通过 count → exclusive scan → scatter 构建变长输出位置，仍要明确每个写槽的所有者。复杂的反向邻接、runtime/跨 Block 工程属于 P4，不抢先实现。
 
-### 3. 为什么 GPU Scan 没有一个完全免费的单步解法
+**S08 检查问题：** 给 `[0,3,1,2]` 求 Exclusive Scan、列出输出区间；解释一处 Shared Memory read/write hazard；给一个包含 barrier、加法、launch 的假设时间模型并说明哪些值必须实测。
 
-Block 内 scan 可以通过共享内存/warp shuffle 做局部前缀；跨多个 blocks 需要合并局部总和并分发偏移，最小安全实现可能是多个 kernel phases。更高阶 single-pass scan 需要仔细分析通信和 forward-progress；P3 只需掌握分层扫描结构，不必提前写高度优化的通用库。
-
-[MSA 迁移] C03 Selection 可能在每个 query 固定 k 下使用 canonical `block_ids`；P4 的 reverse adjacency/worklist 则更自然利用 count→scan→scatter 建立 K/V block 到 consumer queries 的反向映射，并解释 atomic 的替代成本。
-
-**问题：** 对有效计数 `[0,3,1,2]`，给出 exclusive scan、总输出大小和每个 query 的写入区间。若所有 query 同时 `atomicAdd(counter, valid_count)` 来分配空间，正确性可能成立，但确定性和争用与 scan 有什么不同？
 
 ---
 
