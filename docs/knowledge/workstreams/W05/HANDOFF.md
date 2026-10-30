@@ -24,3 +24,10 @@
 - 文档范围已完成不等于该 worker 分支已经被用户接受；后者需用户单独验收后才会进入 W90。
 
 **状态**：`document_topic_coverage=COMPLETE`, `material_quality=PASS (source-text fidelity)`, `raw_source_coverage=PARTIAL`, `learner_retention=UNCONFIRMED`, `user_acceptance=PENDING`, `merge=NO`。
+
+## 给 W90 的表达约束（经用户反馈）
+
+- **面向用户的 Review 不要复制证据账本的术语密度**。应该按「直接的问题 → 直观解释 → 为什么 → 原文证据 → 适用范围」组织。
+- “同权重差值”“回切”“理想选块”等术语第一次出现就讲清楚实际指什么；不是研究必需的缩略语尽量删去，英文术语放末尾小对照表以便回源码。
+- 先讲数字用来判别什么，减少没有直接解释意义的比率、设备名、case ID；保持 `CLAIMS.md` 的完整精确数字，不牺牲溯源。
+- 当前 `REVIEW_CANDIDATES.md` 已按上述规则重写，待用户对新的手机稿确认可读性。**原来 QA 的技术一致性 PASS 不等于阅读体验已被接受。**
