@@ -204,6 +204,44 @@ Triton 的 `program_id` 是一个 program instance 的标识，它的执行最�
 - `filter/stream compaction`: 先算每元素是否保留，再 scan 得到紧密写入位置。
 - `groupByKey/segmented reduction`: 将相同 key 的元素聚集/分别归约，涉及排序、直方图或分桶的设计权衡。
 
+### 1.1 S08 的必修机制链：先弄清执行，再判断效率（2026-10-30 补充）
+
+> 本补充源于 S08 讨论中暴露的实际 gap：原讲义的树形 reduce 描述没有讲明“哪些 lane 持有结果、warp 数据如何交换、shared 数组由谁写、何时需要 barrier”。不可仅凭理论 Work/Span 就跳到 Scan 或复杂 Kernel。先完成下列桥接，再用原来的 Scan 例题。
+
+**A. 数学归约树与线程映射是两个不同对象。**
+
+- 数学上 max 的有效子问题规模由 32→16→8→4→2→1；Work 为 31 次有效的二元合并，Span 为 5 层。
+- CUDA 执行上，32 个 lane 不一定逐轮“退场”；典型 shuffle-down loop 中 32 lane 都调用 5 轮 shuffle/max，但只有 lane 0 在最后保证持有完整 max。数学上的有效子树数量下降，不等于每轮执行指令的活跃硬件 lane 数下降。
+- 另一种 all-reduce 使用 XOR/butterfly shuffle；所有 lane 都能获得完整结果，通常不是只为一个写入者求 max 时最小的必要工作。要求 learner 比较这两种结果所有权，不能把二者混淆。
+
+**B. Warp 内：private register → shuffle → private register。**
+
+- 每个 CUDA thread 有自己的局部寄存器值 `v`；`__shfl_down_sync(mask, v, delta)` 读取同 warp、指定 lane 提供的 `v`，将返回值保存到调用线程自己的寄存器，不经 shared memory。必须保证源 lane 和 mask 中的参与者按 CUDA 合同执行；shfl 的同步约束不等于一般 memory barrier。
+- 精确跟踪 8 lane 的小例子，再扩展到实际 32 lane（delta=16/8/4/2/1）；每轮标注源 lane、目标 lane、旧值与新值，最后明确 lane 0 拥有结果。
+- 代码级最小锚点：`v = max(v, __shfl_down_sync(mask, v, delta));`。先理解它如何实现一轮，再讨论循环。不能在第一次接触时只给黑箱 intrinsic。
+
+**C. Block 内：每个 Warp 一个结果槽 + 明确的唯一写入者 + barrier。**
+
+- 示例为 **64 threads/block = 2 warps**：`warp_id = threadIdx.x / 32`，`lane_id = threadIdx.x % 32`；`__shared__ float partial[2]` 是程序员声明的 block-shared 临时数组，并非 CUDA 预置变量。
+- 仅每个 Warp 的 lane 0 执行 `partial[warp_id] = warp_max`，所以两个地址的 write ownership 分别归 warp0/lane0 与 warp1/lane0；`__syncthreads()` 必须由整个 block 的所有非退出线程共同到达，不能放在 `if(lane_id==0)` 中。
+- barrier 后由 thread 0 读 `partial[0]`、`partial[1]` 做最后合并。区分“发生了存储”与“其他线程已保证可见”。使用共享内存不等于自动同步。
+- 对照：若单 warp 使用 shuffle 寄存器通信，通常不需要额外 block barrier；若 warp 内通过共享内存完成跨线程读写，则需匹配正确的 warp/barrier 内存顺序。
+
+**D. Grid 层：无普适的普通 block 间 barrier。**
+
+- 跨 block 的正确最小方案是第一 kernel 输出各 block 的 partial 到 global memory，第二 kernel 在同一 stream 的前序结果完成后继续归约。
+- 原子操作、cooperative launch、cluster 等替代方法存在，但需明确限制和正确性合同；S08 不深入 C++ memory_order、forward-progress、lock-free 原语与复杂单 kernel 全局同步。
+
+**E. 把正确性验证和性能实验连起来。**
+
+- 首先检验边界元素数、写入所有权、mask 合法性、跨 warp 等待、block 非整倍数、单与双 warp 数值 parity。
+- 再比较单线程、单 warp、block/shared 和分 kernel 方案，记录元素数与 block 数、kernel 时间、同步次数和额外全局访存；不能只靠“shuffle 更快”下结论。
+- 看一眼编译结果中的 `shfl.sync` / `bar.sync`（只要求识别作用，不要求手写 PTX）。C02 才负责系统学习 layout/IR/PTX 和 Triton kernel 实现。
+
+**验收点：** Learner 能在不看答案时，给出 64 个输入的线程→寄存器→warp result→shared result→block result 的每层数据所有权、一次必要 barrier 的位置、若屏障错误的失效模式，并区分 shuffle-down (lane0 输出) 与 butterfly all-reduce (所有 lane 输出)。正确后进入 Scan：count→exclusive scan→write offset→scatter 的输出所有权。此处不凭一次对话判定跨周知识保持成功。
+
+参考：NVIDIA CUDA Programming Guide 的 Warp Shuffle、Warp Synchronization、Block Synchronization，以及 Independent Thread Scheduling 章节。
+
 ### 2. 一组最小例子
 
 有四个 query 各产生 `[2, 0, 3, 1]` 个目标任务，exclusive scan 得 `[0, 2, 2, 5]`，总数为 6。query0 写目标槽 `[0,1]`，query1 不写，query2 写 `[2,3,4]`，query3 写 `[5]`。只要 scan 正确、每个 query 不重叠写槽，就可以让所有 query 并行填各自目标区域。这样可避免所有生产者竞争一个全局 `append` 指针，但要支付 count 和 scan 成本。
