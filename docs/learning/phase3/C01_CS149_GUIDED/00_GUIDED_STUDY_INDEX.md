@@ -7,6 +7,7 @@
 - [S01–S09 深度机制讲义](02_S01_TO_S09_TEACHING_NOTES.md)：按 CS149 L1–L9 讲解原理、代价、反例和 MSA 迁移。
 - [独立思考题与 Checkpoints](03_QUESTION_BANK_AND_CHECKPOINTS.md)：问题先行，不预先公布参考答案。
 - [S01 完整教案](04_S01_FULL_LESSON.md)：历史入门材料，**不要求当前重做**。
+- [Learner 学习笔记与难点](05_LEARNER_NOTES.md)：按 S 单元记录实际理解、难点和未验证项；不同于预编写的教案。
 - [CS149 L1–L18 知识覆盖与归属](01_CS149_ALL_18_LECTURES_MAP.md)：后九讲在 P4/P5 阅读或迁移；不是 C01 先修门槛。
 
 ## P3-C01 的九个单元
@@ -20,12 +21,17 @@
 | S05 | L5 | 任务粒度、负载均衡、调度开销 |
 | S06 | L6 | Locality、Communication、Tiling、Arithmetic Intensity |
 | S07 | L7 | GPU Grid/Block/Warp/SM、SIMT、Coalescing、Occupancy、Spilling |
-| **S08（当前）** | L8 | **Reduction、Scan、数据竞争、变长输出位置所有权** |
+| S08 | L8 | Reduction、Scan、数据竞争、变长输出位置所有权 |
 | S09 | L9 | Matmul/Attention、端到端 Performance Ledger、Profiler |
 
-## 当前进度边界
+## 进度与笔记分工
 
-用户已在网页端推导 S01–S07 的大量核心机制，最近已完成对 Register/Shared Memory、Block/Warp、Tile 复用、occupancy 与 spill 的诊断讨论；**下一自然学习点为 S08 Reduction/Scan 的正确性与并行映射**。不从 S01 重教，也不把当日练习判定为延迟保持成功。S09 与 C01 的真实 GPU 性能/访存实验尚未完成。
+真实当前进度只读取 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md)，本索引不重复维护“正在 S08/S09”等动态信息。
+
+- 预先规定**学什么**：课程索引和正式讲义。
+- 课堂遇到困难时**怎么讲**：直接调整对话中的图、解释和最小代码，通常不修改课程计划。
+- S 单元学完**真正留下什么**：汇总到一份 [学习笔记](05_LEARNER_NOTES.md)，只记录关键模型、个人难点和必要证据，不归档逐轮问答。
+- Phase 完成后的长期总结：沿用既有 Phase Summary / Learner Retrospective 结构，提炼重要机制、实际证据与后续脆弱点。
 
 ## 教学规则
 
