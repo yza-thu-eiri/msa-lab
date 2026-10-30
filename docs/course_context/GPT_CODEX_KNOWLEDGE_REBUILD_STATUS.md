@@ -17,9 +17,9 @@
 
 ## 安全审计（GitHub 远端静态检查）
 
-- 以原起点 commit 比对，在建立 Wiki 页面后记录：原有 `257` 个文件，`0` 个删除，新增 `12` 份 Markdown，修改 `2` 份 Markdown；之后新增 lint 工具与本报告，最终以 GitHub diff 为准。
+- **最新远端 Tree 差异审计（本报告更新前）**：起点 `257` 个原文件，整理分支 `272` 个文件；新增 `15` 个，删除 `0` 个，修改原有文档 `2` 个（整改计划、P3-C01 Learner Notes）。未修改 `src/` 或 `tests/`。
 - 变更目录仅为 `docs/` 和 `scripts/lint_knowledge_wiki.py`；未修改 `src/`、`tests/`、`AGENTS.md`、`CURRENT_STATE.md`、现行课程 `TASK.md`。
-- 已对当时新增/修改的 Markdown 做相对链接解析检查：`0` 处断链；已核实 Wiki 的固定 source GitHub permalink 在基线 Git Tree 中对应实际路径。
+- **最新静态链接检查**：在整改分支全部新增/修改的 Markdown 中检查 `58` 个相对链接，`0` 处断链；Wiki 的 pinned-source permalink 对应原始 Tree 中存在的文件路径。此检查不等于真实运行本地 Python lint 脚本。
 - **中间事故透明留档**：首次使用 Git Tree API 时错误选择 base_tree，造成只在整理分支的中间提交 `14e08b4` 未完整继承原文件；`0fc7b63` 提交重新以原始 Tree 完整恢复，经最终 Git diff 验证原文件并无删除。源分支自始未被写入。
 - 原始 `learn/phase3` 在审计时仍指向 `be0f2c8`，`learn/phase2` 与 `main` 也仍在原先各自 commit；没有合并、重写历史或 force-push。
 
