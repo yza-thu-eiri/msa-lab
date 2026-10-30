@@ -55,12 +55,12 @@
 | `docs/course_context/courses/phase2/C05/progress.md` | 8.7 | Experiment/event Archive | B (source-level review) | Indexed；未全面核验 |
 | `docs/course_context/courses/phase2/C05/task_plan.md` | 1.6 | Chapter contract | C (role audit only) | Indexed；未全面核验 |
 | `docs/course_context/courses/phase2/C06/AI_INFRA_CURRICULUM_REVIEW.md` | 0.5 | Course context | A (large evidence source) | Indexed；未全面核验 |
-| `docs/course_context/courses/phase2/C06/findings.md` | 56.2 | Reasoning Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C06/findings.md` | 56.2 | Reasoning Archive | A (large evidence source) | Read+Extracted（历史文档全文；raw runs 未独立复验） |
 | `docs/course_context/courses/phase2/C06/HANDOFF.md` | 4.7 | Chapter/Phase handoff | A (large evidence source) | Indexed；未全面核验 |
 | `docs/course_context/courses/phase2/C06/progress.md` | 53.3 | Experiment/event Archive | A (large evidence source) | Indexed；未全面核验 |
 | `docs/course_context/courses/phase2/C06/task_plan.md` | 31.4 | Chapter contract | A (large evidence source) | Indexed；未全面核验 |
-| `docs/course_context/courses/phase2/C07/findings.md` | 32.8 | Reasoning Archive | A (large evidence source) | Indexed；未全面核验 |
-| `docs/course_context/courses/phase2/C07/progress.md` | 21.1 | Experiment/event Archive | A (large evidence source) | Indexed；未全面核验 |
+| `docs/course_context/courses/phase2/C07/findings.md` | 32.8 | Reasoning Archive | A (large evidence source) | Read+Extracted（历史文档全文；raw runs 未独立复验） |
+| `docs/course_context/courses/phase2/C07/progress.md` | 21.1 | Experiment/event Archive | A (large evidence source) | Read+Extracted（历史文档全文；raw runs 未独立复验） |
 | `docs/course_context/courses/phase2/C07/task_plan.md` | 9.1 | Chapter contract | A (large evidence source) | Indexed；未全面核验 |
 | `docs/course_context/courses/phase2/GATE_P2/findings.md` | 4.1 | Reasoning Archive | B (source-level review) | Indexed；未全面核验 |
 | `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md` | 4.5 | Chapter/Phase handoff | A (study synthesis) | Indexed；未全面核验 |
@@ -204,3 +204,10 @@
 - **实际读过**：`C06/findings.md` L34–269；`C06/progress.md` L247–420；源码 `model/msa_attention.py` L115–255、`reference/routing_kl.py` L214–303、`training/engine.py` L135–225/L238–416/L482–555、`training/eval.py` L106–191、`training/parameter_groups.py` L9–34、`training/mode.py` L1–42。
 - **产出**：[七案决策索引中的 B2/B2.5 源码合同验收段](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)，对照六项训练/评估/初始化合同与源报告。该链接应随 Markdown 标题变更复核。
 - **当前状态**：选定段落 `Read+Cross-checked (source contract)`；**不是**整个 C06 `Verified`。历史训练指标、GPU 复现、raw runs 和 learner 保持均未复验。本阶段停止等待验收，不自动推进其他章节。
+
+## 第四批：C06/C07 章节全文与源码合同交叉审阅（2026-10-30）
+
+- **全文已读、结论已抽取**：`C06/findings.md` L1–726；`C07/findings.md` L1–402；`C07/progress.md` L1–275。上方对应三行由 `Indexed` 升为 `Read+Extracted`，**没有升为 `Verified`**：真实 checkpoint、raw metrics、日志与原运行时 dirty patch 当前不在远端可核验。
+- **C06 layer-position 对照**：比对 C06 Findings L293–384 与 Progress L515–545（其余合适文段），发现 layer0 与 layer1 matched FULL-only 训练的 KL 轨迹显著不同；layer1 的 GQA 同组 Q heads 更异质。形成 [层位置与 teacher 混合 Wiki](../knowledge/pilot/layer-position-teacher-mixture.md)；这是合理机制假说，不是唯一归因。
+- **C07 源码只读对照**：阅读 `prepare_c06_d_switch.py`、`prepare_c07_dual_anchor.py`、`prepare_c07_mode_branches.py`、`analyze_c07_schedules.py`、`aggregate_c07_interaction_audits.py`、`run_c07_postanalysis_queue.py`、`run_manifest.py`。核对 mode switch 的状态 exact 断言、同 horizon 成本分析、28 批任务的计划执行路径；记录运行 manifest 和聚合独立校验的差距，见 [C07 复现合同审计](C07_SOURCE_CODE_EVIDENCE_AUDIT.md)。
+- **未完成**：C06 Progress L1–488 的逐段全文核验、历史 `runs/` 实际存在性与 checkpoint/hash、任何新 GPU 执行；不把本批源码阅读写成生产代码通过或完整实验复现。
