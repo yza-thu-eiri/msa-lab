@@ -33,7 +33,7 @@
 
 ## 冲突/疑问源文定位
 
-- **R3 batch 重建的 seed 文字不一致**：[C06 Findings L189–205](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L189) 提到从 seed **2027** 复原并匹配 generator state，[Playbook §8](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L269) 与 [C06 Progress matched control](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/progress.md#L457) 写 seed **2026**；三份又给出相同 input/label hash。**不静默统一**。需要原 run config/generator state 实核；当前在 CLAIMS/QA 中标 `UNRESOLVED`。
+- **R3 两种 seed 口径需分清**：[C06 Findings L189–205](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L189)写重建数据生成器的 seed **2027**，而 [Playbook §8](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L269) 和 [C06 Progress](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/progress.md#L457) 写 seed **2026**。[engine.py L188–190](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/training/engine.py#L188) 规定 `data_generator.manual_seed(train_cfg.seed + 1)`，**因此配置 seed=2026 与数据 generator seed=2027 可以同时正确**；文本未必冲突。尚未直接读取历史 R3 `config.json`，所以仅标 `EXPLAINED_BY_CODE_CONTRACT / RUN_CONFIG_UNVERIFIED`，不能声称已核对实际 run 配置。
 - B2 当时的 live snapshot 与事后最终停止结果不是同一个阶段；R4 先启动的预跑与正式 matched control 不是同一可直接比较的实验。整合只以有清楚状态标记的最终报告为最终读数。
 
 ## 权威优先顺序
