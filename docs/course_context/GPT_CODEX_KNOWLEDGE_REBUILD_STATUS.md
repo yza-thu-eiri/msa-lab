@@ -72,3 +72,13 @@
 - **静态检验（本批）**：变更 23 份 Markdown 的 143 个相对/文档内链接经过 GitHub 远端路径检查，0 断链；七个 Wiki 机制页均具备核心命题与来源，共 15 个 pinned source 引用指向本仓库基线存在的文件。尚未在本地执行 Python lint，也未做 Wiki A/B 用户收益测量。
 - **历史保留/安全**：本批审计记录 `learn/phase3@be0f2c8` 未改变；源树原 257 个文件，整理分支在本次最终报告更新前共 279 个文件、0 删除，未修改 `src/` 或 `tests/`。整理期的 Git diff 仍须在最终 T7 重做。
 - **不可宣称完成**：C06/C07 的原始 local runs、checkpoint、完整源码执行并未重验；C06/C07 全文/附录也未逐条核对；T1–T7 仍需按完整验收条件推进。
+
+## 第三批：C06 token 反例与产物来源审查（2026-10-30）
+
+- **新增深入阅读范围**：Router Playbook §16–17（4 类预冻结 token cohort、58 个 NLL/correctness 反向案例）、附录 A–D（模型范围、R0–R8 运行账本、工件链接、实验记录合同）；C06 Findings L462–530、C06 Progress L580–797、C07 Progress L84–275。精确区段见 [SOURCE_LEDGER](KNOWLEDGE_SOURCE_LEDGER.md)。**只读历史文档，本批未重跑 GPU。**
+- **避免重复笔记**：发现原有 [MSA Router 调查阅读版](../learning/MSA_ROUTER_REVIEW_GUIDE.md) 已是完整 261 行的成熟精炼入口；已把 [P2 Review](P2_LEARNING_REVIEW.md) 改为指向它，新增七案索引仅负责细节溯源，不再复制四问版教材。
+- **Wiki 生长**：新增 [Token NLL/Top-1/BF16](../knowledge/pilot/token-decision-boundaries.md) 概念页，更新 Routing/README/Evaluation/INGEST_LOG；当前合计 **8 个机制页**。属于受控来源 ingest，仍未证实自动 ingest 或 A/B 检索收益。
+- **实验可复现性审计**：[P2_EXPERIMENT_ARTIFACT_AVAILABILITY](P2_EXPERIMENT_ARTIFACT_AVAILABILITY.md) 核对 Router Playbook 的 69 个链接：33 个本仓库可查、32 个 `runs/` 不在当前 Git Tree、4 个外部参考。历史 run manifest 记录 dirty worktree 且未保存完整 patch；`2371cda` 历史 closure 当时未 push。**远端缺失不等于本地不存在**，后续需 Codex 在原设备上只读核对。
+- **来源主张增量**：记录 A/B/C/D cohort、58 个 odd flips、历史 runs 保存边界与 C07 队列最终状态等 4 条可定位结论；来源账本当前累计 **29 条**，均不代表 learner 延迟保持成功。
+- **本批静态检查**：检查新改 9 份 Markdown 中 64 个相对链接，0 断链；对比源提交 `be0f2c8`：原有文件 257，当前整理分支 281，新增 24、删除 0，只修改两份原有 docs 文件，`src/` 与 `tests/` 无变动；`learn/phase3` 仍为原 head。此审计不等于 Python lint 实机执行。
+- **下批可自主工作**：继续 C06 早期 Findings/Progress 与 Router 研究附录的源码契约对读，检查 Wiki 新页面是否覆盖关键真实边界；逐项追溯 C07 训练状态 / 评估精度相关源码，但不执行训练、不修改 learner-owned source。用户不必在此节点加入。
