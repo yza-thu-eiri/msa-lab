@@ -6,16 +6,16 @@
 
 | ID | 分支 | 主题 | 唯一写入 |
 |---|---|---|---|
-| W01 | knowledge/w01-phase1 | P1 Attention/GQA/数值 | docs/knowledge/workstreams/W01/ |
-| W02 | knowledge/w02-p2-index | P2 C01–03 Index/Selection | docs/knowledge/workstreams/W02/ |
-| W03 | knowledge/w03-p2-training | P2 C04–05 KL/Resume | docs/knowledge/workstreams/W03/ |
-| W04 | knowledge/w04-p2-c06-fitting | C06 A/B/B2.5 KL 平台 | docs/knowledge/workstreams/W04/ |
-| W05 | knowledge/w05-p2-c06-function | C06 C/D 功能与切换 | docs/knowledge/workstreams/W05/ |
-| W06 | knowledge/w06-p2-c07-gate | C07 两层与 Gate | docs/knowledge/workstreams/W06/ |
-| W07 | knowledge/w07-phase3 | P3-C01 GPU 学习 | docs/knowledge/workstreams/W07/ |
-| W08 | knowledge/w08-gpt-dialogs | GPT 学习对话证据 | docs/knowledge/workstreams/W08/ |
-| W09 | knowledge/w09-engineering-evidence | Codex/运行产物溯源 | docs/knowledge/workstreams/W09/ |
-| W10 | knowledge/w10-wiki-platform | Wiki Schema/Ingest/Lint | docs/knowledge/workstreams/W10/ |
+| [W01](tasks/W01_phase1.md) | knowledge/w01-phase1 | P1 Attention/GQA/数值 | docs/knowledge/workstreams/W01/ |
+| [W02](tasks/W02_p2-index.md) | knowledge/w02-p2-index | P2 C01–03 Index/Selection | docs/knowledge/workstreams/W02/ |
+| [W03](tasks/W03_p2-training.md) | knowledge/w03-p2-training | P2 C04–05 KL/Resume | docs/knowledge/workstreams/W03/ |
+| [W04](tasks/W04_p2-c06-fitting.md) | knowledge/w04-p2-c06-fitting | C06 A/B/B2.5 KL 平台 | docs/knowledge/workstreams/W04/ |
+| [W05](tasks/W05_p2-c06-function.md) | knowledge/w05-p2-c06-function | C06 C/D 功能与切换 | docs/knowledge/workstreams/W05/ |
+| [W06](tasks/W06_p2-c07-gate.md) | knowledge/w06-p2-c07-gate | C07 两层与 Gate | docs/knowledge/workstreams/W06/ |
+| [W07](tasks/W07_phase3.md) | knowledge/w07-phase3 | P3-C01 GPU 学习 | docs/knowledge/workstreams/W07/ |
+| [W08](tasks/W08_gpt-dialogs.md) | knowledge/w08-gpt-dialogs | GPT 学习对话证据 | docs/knowledge/workstreams/W08/ |
+| [W09](tasks/W09_engineering-evidence.md) | knowledge/w09-engineering-evidence | Codex/运行产物溯源 | docs/knowledge/workstreams/W09/ |
+| [W10](tasks/W10_wiki-platform.md) | knowledge/w10-wiki-platform | Wiki Schema/Ingest/Lint | docs/knowledge/workstreams/W10/ |
 
 所有 worker 必须从 W00 最终提交 SHA 分支，而不是从其它 worker 或旧试点创建。十个任务**共享只读来源，但绝不共享写入路径**。W90 负责在用户逐支验收后串行整合，最后再决定是否向 learn/phase3 提 PR。
 
