@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="505" viewBox="0 0 960 505" role="img"><style>text{font-family:'Noto Sans CJK SC','Noto Sans SC',Arial,sans-serif;fill:#193342}.head{font-size:21px;font-weight:700}.sub{font-size:14px;fill:#506675}.card{fill:#F4F8FA;stroke:#B6CCD4;stroke-width:1.5}.strong{font-weight:700;font-size:16px}.small{font-size:13px}.note{font-size:14px;fill:#657887}.line{fill:none;stroke:#537A89;stroke-width:2.3}.teal{fill:#D8F2E9;stroke:#328477;stroke-width:1.6}.warm{fill:#FFF1D5;stroke:#CB9230;stroke-width:1.6}.blue{fill:#DFEBF9;stroke:#5282B6;stroke-width:1.6}</style><defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#537A89"/></marker></defs><rect width="960" height="505" fill="white"/>
+<text x="36" y="40" class="head">四路径时间轴 · 以训练 Global Step 为横坐标</text>
+<text x="36" y="64" class="sub">FF 是不切换 control；其余三行是共享 anchor 的候选路径</text>
+<line x1="184" y1="112" x2="900" y2="112" stroke="#8BA7B3" stroke-width="1.3"/>
+<g font-size="13"><text x="184" y="101" text-anchor="middle">20000</text><text x="220" y="101" text-anchor="middle">20010</text><text x="542" y="101" text-anchor="middle">20100</text><text x="900" y="101" text-anchor="middle">20200</text></g>
+<g stroke="#CBD9DF" stroke-width="1.3" stroke-dasharray="5 5"><line x1="184" y1="114" x2="184" y2="389"/><line x1="220" y1="114" x2="220" y2="389"/><line x1="542" y1="114" x2="542" y2="389"/><line x1="900" y1="114" x2="900" y2="389"/></g>
+<text x="36" y="164" class="strong">FF→FF control</text><rect x="184" y="142" width="716" height="30" rx="5" fill="#DAE4E9"/><text x="560" y="163" text-anchor="middle" class="small">FF　（自然训练对照）</text>
+<text x="36" y="225" class="strong">FF→SS</text><rect x="184" y="203" width="716" height="30" rx="5" fill="#CDEBE0"/><text x="560" y="225" text-anchor="middle" class="small">SS · 从 20000 立即同步切换</text>
+<text x="36" y="287" class="strong">FF→SF→SS</text><rect x="184" y="265" width="36" height="30" rx="3" fill="#F1C76D"/><rect x="220" y="265" width="680" height="30" rx="3" fill="#CDEBE0"/><text x="490" y="286" class="small">SS</text><text x="240" y="256" class="note">20010 切 layer1</text>
+<text x="36" y="350" class="strong">FF→FS→SS</text><rect x="184" y="328" width="358" height="30" rx="5" fill="#BBD5EF"/><rect x="542" y="328" width="358" height="30" rx="5" fill="#CDEBE0"/><text x="350" y="350" text-anchor="middle" class="small">FS · 较长过渡</text><text x="717" y="350" text-anchor="middle" class="small">SS</text>
+<text x="547" y="323" class="note">20100 fallback</text>
+<rect x="184" y="398" width="716" height="72" rx="10" fill="#F4F8FA" stroke="#D8E4E8"/>
+<text x="201" y="420" class="small">✓ SF→SS 与同步 SS：在 step 20100 比</text>
+<text x="201" y="442" class="small">✓ FS→SS 与同步 SS：在 step 20200 比</text>
+<text x="201" y="462" class="note">长度按 global step 比例绘制；仅示意 execution mode，不代表实际收敛时间</text></svg>
