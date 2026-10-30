@@ -9,6 +9,8 @@
 
 证据类型：`math`、`code-contract`、`verified-test`、`device-observation`、`teaching-example`、`hypothesis`。
 
+**验证状态是另一个独立维度**：`source-reported` = 固定历史文档报告过的测试/观察，本次整理只复核文档叙述；`reproduced` = 本次已取得实际命令/输出并复现；`proposed` = 未实测的教学/工程假设。不得因 Wiki 编写完成就把 `source-reported` 自动升级成 `reproduced`。本目录当前的 C06/C07 数字均为 `source-reported`，非新一轮 GPU 实验。
+
 ## ingest → query → lint
 
 - Ingest 新结果前先检查旧页；只有增加可验证的理解才修改。保留旧结论被新证据推翻的条件及原因。
