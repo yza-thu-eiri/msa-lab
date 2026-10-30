@@ -51,3 +51,20 @@
 - `STOP_AFTER_STAGE = YES`（小步走：本阶段完成就停，待下一阶段按原始来源继续）
 
 检查项：允许修改范围仅 `docs/knowledge/workstreams/W05/`，固定 W00 parent `f533c6411a0b5c4b16f5eac7087618a733769321`；后续在 Git diff 中重新核对。
+
+## S2 · Oracle / support-policy 单独验收
+
+本节完成后再进入 S3；以下按冻结 Playbook §18–22 与 Findings L505–614 做**整理文本一致性**检查，检查 13/13 条新增主张。前者提供逻辑重述，后者提供源报告数值。
+
+| 主张 | 原文 vs 整理逐项对照 | 判定 |
+|---|---|---|
+| C16 | Oracle 使用 FULL teacher block total mass、相同 local+1预算；正确地限制为 Coverage Oracle | PASS |
+| C17–18 | 94.449% nonlocal、89.638% token、0.957631→0.962351、0.004720 和当前 mass floor 的 11.1/88.9% | PASS |
+| C19–20 | 42/58 support 不变、16 个回放；odd C 与 D NTP 方向不同、mass Oracle 非 NTP Oracle | PASS |
+| C21–22 | N_eff 定义、均值和尾部；Peak/Total 同块率不偷换为 Index match | PASS |
+| C23 | FULL block Peak/Total local top-2 在 offset0/15 的比例，注明不是实际 Midx | PASS |
+| C24–26 | forced/unforced 同 model/index/budget；改变的 group/token 分母、Coverage/NTP/affected win share 及单 checkpoint 范围 | PASS |
+| C27 | 首轮 CSV 写出 SIGSEGV，正式结果来自收缩导出后的完整 scan，未把 partial CSV 当正式产物 | PASS |
+| C28 | fault gate 降级只改变 C06 的下一步研究决策，不等于原实验或工具无效 | PASS |
+
+**S2 material_quality=PASS（阶段限定）**。S1/S2 技术事实仍受原来的 local-runs provenance 约束。本批没有改变旧 Reader、Findings、Progress 或硬件测试，W05 仍须做 S3 才能整体验收。
