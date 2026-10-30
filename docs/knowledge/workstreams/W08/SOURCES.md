@@ -42,3 +42,11 @@
 - C06/07 真实实验看原 Findings/Router 调查；
 - P3 S08 看 [Learner Notes](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)；
 - 本包只记录**学习轨迹及证据强度**，不再生成一套技术章节全文。
+
+## 2026-10-31 第二轮：历史对话与归档优先深挖
+
+- 增量提取结果：[EVENT_LEDGER](EVENT_LEDGER.md) 的 **52 条**按时间记载的候选学习事件，分为 **44 条 H（带日期历史检索摘要）**、**7 条 D（项目上下文可见用户消息片段）**、**1 条 D+H**。这些是事件而非“52 条独立完整 ChatGPT 消息/线程”。
+- 历史对话检索分领域覆盖 P1 GQA/support/backward/profiler、P2 C01/C02/C03/C05/C06 研究选择、P3 S01/S07/S08；也做了“明确检索 archived flag/标题/ID/导出”的针对性查询，**仍无任意一条可确认的 archived 标记、conversation_id、原始完整 transcript**。不得推断“已归档会话有零条”，准确说法是“**归档属性无法判定，完整枚举不可用**”。
+- W08 旧的 18 条宏观主张保留作去重/回查，但**不能拿它们替代**新的逐事件 evidence ledger；仓库二次复盘与用户记录标签分开。
+- 本地 Codex 专用只读提取与 GPT-only 不可替代缺口：[GAP_AND_CODEX_HANDOFF](GAP_AND_CODEX_HANDOFF.md)。只检查真实 local sessions/patch/git/runs，**不反向编造网页聊天内容**。
+- `source_coverage=PARTIAL` 维持；由于完整会话分母和归档状态均未知，不报告任何百分比。

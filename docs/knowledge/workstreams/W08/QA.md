@@ -53,3 +53,20 @@
 - 相对 W00 \`f533c6411a0b5c4b16f5eac7087618a733769321\`，**仅新增 5 份 W08 文档**；没有改动 \`src/\`、\`tests/\`、\`CURRENT_STATE.md\`、正式 Review/Wiki 或其他工作包。
 - 检查 **28 个**引用到冻结 \`be0f2c8\` 源版本的 GitHub blob 链接（含重复引用），目标文件均存在；W08 文档之间 **1 个**相对链接可解析。HTTP 浏览器渲染与每个锚点行号未逐一验证。
 - \`material_quality=PASS\` 只覆盖本轮可访问片段、检索摘要与 GitHub 二次记录的谨慎归类；\`source_coverage=PARTIAL\` 是独立维度，且**全量聊天覆盖率不可计算**。
+
+## 2026-10-31 第二轮增量取证检查
+
+**补充文件：** [EVENT_LEDGER](EVENT_LEDGER.md)（52 条）及 [GAP_AND_CODEX_HANDOFF](GAP_AND_CODEX_HANDOFF.md)（GPT/本地 Codex 分责）。
+
+| 检查项 | 观察/限制 | 判定 |
+|---|---|---|
+| 取证是否独立于原 18 条概要 | 新增 52 个有日期/阶段/具体用户行为的事件；多数来自带 U@ 时间的历史对话检索，而非课程教材 | PASS within recovered summaries |
+| 是否将摘要误称逐字原文 | H 的 44 条不加用户逐字引号，D 也只称项目可见片段；全部缺 conversation_id | PASS，来源受限 |
+| 已归档对话是否真的被全部读取 | 检索未提供 archived 标识/会话目录/逐轮原文；无法枚举 archive 及其分母 | **NOT VERIFIED** |
+| 是否把本地 Codex 与 GPT 网页聊天混淆 | 补充任务仅核验 local session/git/patch/stdout；明确 GPT-only 缺口 | PASS |
+| 是否无依据推断长期保持 | 无延迟无提示实测，所有状态保持 UNKNOWN | PASS |
+| 是否可宣布 W08 完整结案 | 尚不能；依赖历史 GPT 全文来源与可能的本地补证 | **NO** |
+
+**更新后的交付口径：** `material_quality=PASS_WITH_LIMITATIONS`（现有 52 条的行为摘要及来源分级），`source_coverage=PARTIAL`（未知 GPT 全量/归档覆盖），`archive_full_transcript=UNAVAILABLE`，`local_Codex_supplement=TASK_PREPARED_NOT_EXECUTED`，`learner_retention=UNKNOWN`，`worker_merge=NO`。
+
+旧 QA 中“阶段性交付完成”的语义只能理解为**可见来源范围内的一轮文档整理完成**，不等于 W08 深度历史挖掘目标已经全部完成。
