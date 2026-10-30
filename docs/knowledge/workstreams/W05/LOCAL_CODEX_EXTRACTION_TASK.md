@@ -34,3 +34,35 @@
 |---|---|---|---|---|---|
 
 另附 `historical_code_patch=known/unknown/lost` 和 `material_access_scope`。只提交脱敏元数据到用户认可的共享位置，**不要自行合并任何知识分支**。此任务属于补全历史来源，不是 W05-S1 文档一致性验收的前置条件。
+
+## W05-S2 / S3：追加只读清单
+
+原 S1 清单继续有效，以下是**对 W05 全包的补充**，不要把它们拆成两次重复的完整扫描。只读检查本地可访问性并输出 small aggregate，禁止重跑训练和导出大文件。
+
+### S2：Oracle / policy 原始产物
+
+位置：`runs/c06_c_historical_paired_audit/`
+
+- `layer1_step50000_oracle_selection.json` 与 `layer1_step50000_oracle_selection_by_token.csv`
+- `layer1_step50000_oracle_mismatch_replay.json` 与 `layer1_step50000_oracle_mismatch_replay.csv`
+- `layer1_step50000_attention_block_morphology.json`、`_by_group_row.csv`（文件名以完整原前缀为准）
+- `layer1_step50000_attention_recency_ranking.json`、`_by_group_row.csv`
+- `layer1_step50000_forced_local_counterfactual.json`、`layer1_step50000_forced_local_counterfactual_progression.json`
+- 只保留 formal changed group / affected token / progression 的实际 row CSV；历史 source 报告首轮 full-row CSV 在 SIGSEGV 后不完整并已删除，**不应要求找回或重新使用那份文件**。
+
+应能对照的历史摘要：nonlocal exact match 94.449%；Coverage 0.957631/0.962351；42+16 odd support match/mismatch；offset0 FULL teacher local peak/total top2 66.475%/57.262%；forced/unforced NTP 1.656358/1.653112。每个指标保留适用粒度（token vs group），不只检查近似数值。
+
+### S3：共同状态训练分叉、终点与 5-step 轨迹
+
+- C06-D step-20k FULL source checkpoint 及其历史记录的 SHA-256（若当前机器可访问）、显式 SPARSE intervention checkpoint / manifest（禁止修改普通 resume config）。
+- `runs/c06_d_review_stage100/full_checkpoint_audit.json`
+- `runs/c06_d_review_stage100/sparse_checkpoint_audit.json`
+- `runs/c06_d_review_trajectory5/support_trajectory.json` 及其正式/ `*_preliminary` 版本标识。
+- 如果存在，读取各 branch config、manifest、source/endpoint SHA 与 metrics JSONL 的**字段和少量必要 aggregate**；检查 stage100 训练 100步和 trajectory 从 step20k 重新100步是不同运行，不要混淆两套 endpoint churn。
+- 历史 Progress 明确记录两个累计统计补丁后出现的 transient native exit139、第三次无 writer 隔离重跑成功；按阶段保存状态，不推断全部原始文件可靠或全部不可靠。
+
+### 跨 S1–S3 的最小统一交付
+
+在用户许可的本地目录汇总为 `W05_LOCAL_SOURCE_AUDIT.md`：`stage | expected_path | actually_observed | size/hash | config/step/dtype | source-report discrepancy | can_reproduce | missing_dirty_patch`。
+
+报告遵循 **report-only / no public raw artifact**：GitHub 未跟踪 ≠ 本地不存在。若完整运行期源码 dirty patch 事实上无法恢复，标 `byte_exact_reproduction=not_established`；无法访问某条本地路径只标 `inaccessible`，不能声称本地数据已丢失。不要因此启动新 GPU 实验、修历史脚本或合并知识分支。
