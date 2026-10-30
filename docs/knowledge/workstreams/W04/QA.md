@@ -6,7 +6,7 @@
 - **共同父提交**：`f533c6411a0b5c4b16f5eac7087618a733769321`
 - **原始事实版本**：`be0f2c8df17592b4a000fc71f8e7c85b79a5c282`
 - **范围**：C06-A real-text baseline / C06-B1/B2 joint / C06-B2.5 frozen-Main、fixed-batch LR / optimization-path diagnosis。
-- **整合质量判断**：`material_quality=PASS`（仅此限定范围，带 1 项源文冲突）；**来源覆盖**：`source_coverage=PARTIAL`（未访问 local-only run 及全部历史版本/完整对话）。
+- **整合质量判断**：`material_quality=PASS`（仅此限定范围，带 1 项历史 run 尚待确认的 provenance 解释）；**来源覆盖**：`source_coverage=PARTIAL`（未访问 local-only run 及全部历史版本/完整对话）。
 - **验收权威**：这里是作者自检，不是用户已 ACCEPTED，不可直接并入 W90。
 
 ## 原文→整理稿逐项比对
@@ -16,6 +16,9 @@
 | 01 | C06 Findings L34–66 | 1,115,394 字符 / 65 vocab / 111,488 labels | CLAIM 01 保留数据与评分范围 | PASS |
 | 02 | C06 Findings L54–66；Progress L204–212 | 同源数据状态但 CUDA bf16 不是逐位一致；首次损失差 step100 | CLAIM 02 未把 deterministic sampling 写成 deterministic arithmetic | PASS |
 | 03 | C06 Findings L68–88；HANDOFF L17–43 | Dense 最低记录 1.630521@27200，晚期 overfit；不得挑后验最优对比 | CLAIM 03–05 保留公平比较条件，不推断未来性能 | PASS |
+| 04 | C06 Findings L68–87；Progress L261–277 | Dense/MSA 共享初始 Main 权重，FULL logits 初始匹配 | CLAIM 04 没把 initialization parity 当 Sparse 质量验证 | PASS |
+| 05 | C06 Findings L68–88；Progress L273–278 | B1 的一轮 FULL+KL plumbing 已通过，但不证明 Router 真实学习或 FULL→SPARSE 稳定 | CLAIM 05 保留合同与 Gate 区分 | PASS |
+| 09 | C06 Findings L115–137；Progress L314–334 | Main teacher entropy 下降、Index entropy 上升，分布趋向不同 | CLAIM 09 表述为 observed mismatch，不独断其为 Sparse NTP 失败原因 | PASS |
 | 06 | C06 Findings L89–113；eval.py L106–184 | held-out Routing-KL 按 routing rows 不是 batch 均值简单平均；也不是 sparse NTP | CLAIM 06 符合，两种 loss 加权分开 | PASS |
 | 07/08 | C06 Findings L115–151；Progress L314–349 | R0 138900 step，held-out KL 0.354593；train/heldout 同向上涨，梯度非零 | CLAIM 07/08 明确不是 classic Index-overfit，也不归因容量 | PASS |
 | 10/11 | C06 Findings L153–188；engine.py L145–201 | Index-only Main exact frozen/QK 位移；initialize_from 是 model-only，不是 exact resume | CLAIM 10/11 没把 10-step smoke 当收敛实验 | PASS |
@@ -29,9 +32,9 @@
 | 19 | Playbook §12–13 L396–434 | 8条同目标可到约0.1135；换样本池要同池基准重算 | CLAIM 19 不直接与32条0.205比较 | PASS |
 | 20 | Findings L250–268；Playbook §13 L409–435 | rotating mb8 没累积梯度、完整32池最终约0.2047953 | CLAIM 20 区分 full-pool 读数和被采样 D 子组训练日志 | PASS |
 | 21 | Findings L250–268；Playbook §14 L435–451 | 函数族边界嫌疑增强；didx16/sharedK/teacher目标未单因素拆解 | CLAIM 21 无‘16维已经证明不足’泛化 | PASS |
-| 22 | Findings L189–205 vs Playbook §8 L269–290/Progress L457–474 | R3 batch 恢复 seed=2027 与 seed=2026 的文字差异，hash 看起来相同 | CLAIM 22 和 SOURCES 保留冲突不擅自裁定；须由原 config 核实 | UNRESOLVED SOURCE CONFLICT |
+| 22 | Findings L189–205；Playbook §8 L269–290；Progress L457–474；engine.py L188–190 | 数据生成器 seed2027 与配置 seed2026 是不同层次；当前 engine 使用 train_cfg.seed+1 | CLAIM 22 用当前代码解释口径，不声称历史 R3 配置/运行状态已经重查 | EXPLAINED; RUN UNVERIFIED |
 
-共检查 **17 组 / 22 条主张**（编号合并的组同时检查对应两条），包括数值、否定和结论边界。为了便于复核，以上源定位都在冻结提交 `be0f2c8df17592b4a000fc71f8e7c85b79a5c282`，可从 [SOURCES.md](SOURCES.md) 和 [CLAIMS.md](CLAIMS.md) 的逐条固定链接打开。另进行 13 项数值字符串在原文中的存在性检查，均能找到对应位置；该检查只辅助人工语义审阅，不能替代它。
+共检查 **20 组 / 22 条主张**（编号合并的组同时检查对应两条），包括数值、否定和结论边界。为了便于复核，以上源定位都在冻结提交 `be0f2c8df17592b4a000fc71f8e7c85b79a5c282`，可从 [SOURCES.md](SOURCES.md) 和 [CLAIMS.md](CLAIMS.md) 的逐条固定链接打开。另进行 13 项数值字符串在原文中的存在性检查，均能找到对应位置；该检查只辅助人工语义审阅，不能替代它。
 
 ## 去重与整合价值
 
@@ -40,9 +43,9 @@
 - **潜在重叠仍存在**：卡 A 的一部分已由原阅读版和现有试点解释，W90 复核时应优先选择“只增加链接”，不应把全部候选页面机械合并。
 - 未写“learner 已经永久掌握”之类的推断；没有完整对话原文就不判 delayed retention。原数据和任务合同全部保持只读。
 
-## 一项保留的历史来源冲突（不影响整理稿如实标注）
+## 一项已解释口径、但尚未取得历史 run 原件的来源差异
 
-`C06/findings.md` L189–205 写 R3 的 generator state 由 seed **2027** 重建；`ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` §8 与 `C06/progress.md` L457–474 写由 seed **2026** 重建。两组文档报告的 input/label SHA-256 相同。该差异在 [SOURCES.md](SOURCES.md) 与 [CLAIMS.md](CLAIMS.md) 明确保留，不能替历史作者静默定稿。原始 run config + CPU generator state 可解决，但目前不在本工作包的可访问范围内。
+`C06/findings.md` L189–205 提到 **数据生成器 seed2027**，而 Playbook §8 和 Progress L457–474 提到 **seed2026**。额外检查当前 `engine.py` L188–190 发现 `data_generator.manual_seed(train_cfg.seed + 1)`，因此**配置 seed2026 与 generator seed2027 在机制上兼容，不构成已证实的原文矛盾**。历史 R3 配置文件与 generator 状态没有直接读取，仍不可以将当前代码推断写成实际 run 已验证。已在 [SOURCES.md](SOURCES.md) 和 [CLAIMS.md](CLAIMS.md) 修正措辞。
 
 ## 静态交付检查与未验项目
 
