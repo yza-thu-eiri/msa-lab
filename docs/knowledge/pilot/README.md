@@ -13,6 +13,7 @@
 | KL/Coverage 是否代表 NTP 表现？ | [Routing 证据层级](routing-evidence.md) |
 | NLL 变好而 top-1 变错是什么机制？ | [NLL、Top-1 与 BF16](token-decision-boundaries.md) |
 | Index 明明在更新，为什么 KL 仍平台？ | [优化与函数拟合](optimizer-function-gap.md) |
+| 同一组参数为什么不同层的 Router 拟合难度差这么多？ | [层位置与 GQA Teacher 混合](layer-position-teacher-mixture.md) |
 | 静态差异为什么不等于真实训练病态？ | [稀疏切换与多层传播](sparse-transition-dynamics.md) |
 
 这些知识页互相链接，并用固定 Git commit 引用已存在的来源。原始资料不复制进这里；知识页可以随着新实测修订，但必须保留原有证据边界。
