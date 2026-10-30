@@ -20,10 +20,27 @@
 | LEARN-01 | P1 Retrospective | 历史复盘记录 profiler 参数组合、arange/device metadata 仍不稳固，即使已经见过也不应默认熟练 | learner retrospective | [PHASE1_LEARNING_RETROSPECTIVE.md](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/PHASE1_LEARNING_RETROSPECTIVE.md#L79) | 只是历史学习回顾，不等于 2026-10-30 的延迟抽检结果 |
 | P3-01 | P3 C01 | Hillis–Steele vs Blelloch 时间示例中的 Barrier/launch 等数字为教学假设，不是设备实测 | teaching-example | [02_S01_TO_S09_TEACHING_NOTES.md](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/phase3/C01_CS149_GUIDED/02_S01_TO_S09_TEACHING_NOTES.md) | S09/P3-C01 GPU Gate 未完成 |
 
+## P2-C06/C07 逐案核对增量（2026-10-30）
+
+这些十条是对 [七案决策导航](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md) 的主张级补充；来源标签表示已读取对应章节的原始报告，而非本轮重新运行训练或查看本地 checkpoint。
+
+| ID | 涉及阶段 | 主张 | 证据类别 | 原始报告段落 | 不可外推之处 |
+|---|---|---|---|---|---|
+| P2-11 | P2 C06 | 冻结 Main 仍然 KL 平台、Index 参数有更新；moving teacher 与 optimizer disconnect 都不是唯一解释 | source-reported controlled experiment | [Router Playbook #L109](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L109) | 不证明 Index 容量已充分或当下所有条件相同 |
+| P2-12 | P2 C06 | 在 fixed32 batch 下局部拟合后聚合 KL 约 0.205，而有效矩阵继续变化；row 改善与恶化几近各半 | source-reported function audit | [Router Playbook #L292](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L292) | 不能将 didx=16 唯一锁定为容量瓶颈 |
+| P2-13 | P2 C06 | 固定权重 BF16→FP32 replay 未显露大幅 KL 改善；不同于 FP32 重新训练 | source-reported precision control | [Router Playbook #L378](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L378) | 不能据此断言完整 FP32 训练无作用 |
+| P2-14 | P2 C06 | batch8-only 可以降低自己的 KL，但同 fixed32 pool 的 rotating mb8 full-pool 均值仍约等于 batch32 | source-reported matched-pool control | [Router Playbook #L409](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L409) | 不同样本池上的训练 KL 不能直接比较 |
+| P2-15 | P2 C06 | Mass Loss 与隐藏误差能传播到 centered logits，但逐 token NTP gap 由 logsumexp 与目标 logit 变化之差决定 | source-reported paired token audit | [Router Playbook #L467](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L467) | 限 83,616 positions 的单层同权重冻结观测 |
+| P2-16 | P2 C06 | mass-Oracle 与 Router 94.45% nonlocal 块选择一致，并不等价于 NTP Oracle | source-reported constrained oracle test | [Router Playbook #L721](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L721) | Oracle 只优化 attention mass，不评估 V 方向与 task head |
+| P2-17 | P2 C06 | forced-local 在 block boundary 有结构动机，但离线平均 Coverage/NTP 略差于 unforced | source-reported policy counterfactual | [Router Playbook #L795](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L795) | 单层、topk2、block16、冻结 FULL-trained 权重，不能外推部署策略 |
+| P2-18 | P2 C06 | 真实100步 FULL/SPARSE 共享状态分叉，SPARSE-trained checkpoint 的同权重 execution gap 较小且 ABA 未放大 | source-reported resumed training | [Router Playbook #L860](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L860) | 短程、单 seed，不证明长期稀疏训练更优 |
+| P2-19 | P2 C07 | FF/SF/FS/SS population replay 下 layer1 changed-support rows 仅0.228%–0.488%，但这是横截面不是恢复时序 | source-reported 28-batch population audit | [Router Playbook #L1010](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L1010) | tiny两层、7 checkpoint、BF16、有限 held-out；深层未知 |
+| P2-20 | P2 C07 | 逐层切换的微小 quality delta 未抵偿相较同步 SS 的额外 Main work；FP32/BF16 混口径曾翻转排序 | source-reported schedule comparison | [Router Playbook #L972](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L972) | 只对当前 two-layer 和比较 horizon；非通用调度定律 |
+
 ## 仍需推进
 
-- **C06 Router 调查**：重要文件 `ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` 达数万字，必须按问题簇逐段提取“现象—竞争假设—判别实验—结论边界”，而不是从 Gate Handoff 摘几行就标记研究全归档。
-- **C07 两层统计**：必须核对具体哪些结论来自 7 checkpoints × 4 batches、哪些来自历史单个 seed/run；不可从一次定性总结泛化全部训练策略。
+- **C06 Router 调查**：已对主案 I–VII 的核心判别段落进行**分段阅读与主张提取**，但附录/细分 cohort/全部实验命令与运行产物尚未完成逐项核查；不能标成全量证据验证。
+- **C07 两层统计**：已对当前模型的 7 checkpoint × 4 batch population 横截面、CPU FP32 batch1 probe 与训练 schedule 数据进行层次区分；真实本地 GPU checkpoint/运行日志仍未复验，深层外推仍开放。
 - **P3-C01 个人卡点**：需要 GPT 原始对话的更多可核查片段，确认某些 Work/Span、SM/Warp、Scan 误解是否真的由 learner 纠正。
 - **Wiki ingest**：把上表 ID 与机制页逐条对齐，区分 `math`、`source-reported observation`、`new device evidence`，不能用不完整引用或概念页之间的互相引用代替原始来源。
 - **代码与运行证据**：只有在可读 git 源码/真实实验 stdout 或本地训练产物的情况下，才能完成更强的独立验证；文档核对阶段不能标为测试重新通过。
