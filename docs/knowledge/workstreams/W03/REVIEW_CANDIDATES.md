@@ -65,3 +65,12 @@ resume_from:      model + optimizer + scheduler/scaler + TrainerState
 三张卡分别提供**梯度所有权 / 执行所有权 / 恢复状态所有权**的可迁移模型。详细 `torch.gather` 推导、padding/empty-row 数值处理、任务中经过的中途设计修正已经在 [C04 Findings](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C04/findings.md#L115)、[C05 Progress](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C05/progress.md#L112) 充分保留。
 
 本轮没有可核验的个人延迟回忆或跨周独立作答，因此**不能**写“你现在完全掌握 C04/C05”；只可写“历史 closure 报告了 learner 当时能解释的范围”。正式 Review 的去重范围仍待 W90 全局核对。
+
+## 补充：从历史学习对话中恢复的个人难点（摘要级，待原文核验）
+
+- **C04 / 2026-09-13**：用户曾追问 KL reduction、support 数量对聚合的影响，后来表示理解；这比“整章容易”更精确，适合未来做一次无提示的 row-vs-token reduction 恢复。
+- **C04 / 2026-09-13**：检索记录显示用户强调 GQA 要先在每个 head softmax，再平均 probability，以及 `P_idx - P_teacher` 梯度。完整对话未取得，不升级为已通过无提示推导。
+- **C05 / 2026-09-16**：warmup 控制权解释出现先“没理解，继续”、随后认为比较容易的转折；这属于**当场理解变化**，非延迟保持证明。
+- **历史方案版本**：早期 v1.5 的 C05 课程包提过“checkpoint 保存 mode”；最终冻结 C05 选择 derived mode。请以后以最终 Task/Findings 为准，同时在知识演进记录保留旧设计。
+
+来源边界详见 [HISTORICAL_CONVERSATION_AND_ARCHIVE](HISTORICAL_CONVERSATION_AND_ARCHIVE.md)。这些个人难点都没有对应完整可复核的消息链，因此现阶段只能作为 Review 的**候选条目**。
