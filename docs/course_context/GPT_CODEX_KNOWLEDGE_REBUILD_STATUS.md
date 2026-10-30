@@ -44,3 +44,11 @@
 ## 状态纠错（2026-10-30）
 
 此前对外声称“主要整改已完成”“T1–T5 完成”**不准确**。现统一改为：**阶段性框架与样板已落盘，完整整理尚未通过任何 T1–T7 全范围验收**。文件数和静态无断链只说明改动风险较低，不能衡量知识覆盖率、理解准确性、自动增长机制或复习收益。正式计划中的 T1–T5 勾选已恢复未完成。后续必须按来源清单与逐项覆盖证据核验后才重新标记完成。
+
+## 最新可独立完成的基础工作（2026-10-30）
+
+- **结构级来源账本**：[KNOWLEDGE_SOURCE_LEDGER](KNOWLEDGE_SOURCE_LEDGER.md) 已从整理分支 Git Tree 枚举 **111 份 Markdown**（包括课程资料、工作日志、Wiki、工具说明）；每份给出 Role/Priority，并全部明确从 `Indexed` 起步，不能冒充 `Read/Verified`。
+- **GPT 对话主题索引**：[GPT_CONVERSATION_SOURCE_MAP](GPT_CONVERSATION_SOURCE_MAP.md) 已定位目前可恢复的重点学习对话主题；只有摘要而没有完整历史会话原文的位置显式标记 `summary-only`。
+- **自动 / 外部环境 / learner 权限拆分**：在 [主整改计划 §9](GPT_CODEX_KNOWLEDGE_CONSOLIDATION_PLAN.md) 列出 A01–A07、B01–B04、U 类决策。当前只完成部分基础产物，不代表 T1–T7 任一通过全部验收。
+- **上传的初始课程包**：已核实 P1–P5 packets、P3 v2.0/v2.1、Phase Summary Template 等为历史课程来源；包含 `LOCAL_ONLY` 的完整归档明确禁止把原包上传到日常项目。整理分支不复制这些 ZIP 内容。
+- **当前真正未完成的自动化基础工作**：按账本逐批精读重要原档、形成 claim/source 对照、修正初版 Review 的证据边界、做 Wiki 增量更新与静态质量再核查。由于 GitHub 批量读取受单次操作限制，按批处理并留下覆盖证据，不跳过核查直接标已完成。
