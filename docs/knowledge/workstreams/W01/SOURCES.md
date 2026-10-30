@@ -41,3 +41,11 @@
 - 没有验证跨周无提示恢复，也没有从 P1 的 Reference 性能推断 P3–P5 真正 kernel 的提升。
 
 **W01 的完整性判定分两层**：十份必读 Git 文档已读取并列入索引；跨平台原始对话、GPU 原始运行与长期学习保持证据未覆盖，故**综合来源覆盖为 PARTIAL**，技术文档清点范围为 COMPLETE。
+
+
+## 第二轮：历史学习对话来源审计（2026-10-30）
+
+- 直接核对了冻结的 `PHASE1_LEARNING_RETROSPECTIVE.md` 与 P1 C04/C05 Freeze，明确历史自评：C01–C03 较顺利，C04 的主要摩擦在完整反向传播结构和公式→张量→代码，C05 的主要新负担在 Profiler 的使用及证据视图。
+- 可恢复个人历史对话主题摘要中，出现 2026-08-02/08-26 的 C04 学习、08-28 的 C05/Dense baseline 代码阅读、08-30 的 Phase 1 自评。这些**仅是检索到的主题级线索，并非本轮取得原始聊天全文**，不能当作用户逐字原话。
+- 当前 Project 文件/Library 中可定位旧的 P1-C04/C05 课程手册与 2026-08-29 的 benchmark 代码副本（含 Python 语法、Profiler 备注），但它们仍是**课程/代码资料，不是学员独立回答的原始对话**。
+- 已将具体判断和证据等级写入 [HISTORY_DIALOGUE_AUDIT](HISTORY_DIALOGUE_AUDIT.md)；未来 Codex 回收只读任务在 [CODEX_LOCAL_P1_EXTRACTION_TASK](CODEX_LOCAL_P1_EXTRACTION_TASK.md)。这不改变此前十份固定 Git 来源的完整性判断，也不把对话覆盖从 PARTIAL 提升为 COMPLETE。
