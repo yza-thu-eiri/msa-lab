@@ -1,0 +1,53 @@
+# W05 · QA｜第一小阶段：C06-C token 功能后果
+
+> **自验收对象是本次写入的 SOURCES、CLAIMS 和 REVIEW_CANDIDATES 与冻结 C06 原文是否一致。** 不是对原训练结果的复现，也不是验收完整 W05。原始 source SHA：`be0f2c8df17592b4a000fc71f8e7c85b79a5c282`。
+
+## 一、逐条原文一致性审查
+
+抽检覆盖 CLAIMS 中全部 15 个 ID，合并为 12 组对照；其中含公式、数值、负面结论、cohort 定义、有限精度的反例和历史失败/恢复轨迹。
+
+| 核对 ID | 本次整理的核心断言 | 原始出处 | 核对结果 |
+|---|---|---|---|
+| C01/C02 | 相同 checkpoint / held-out、83,616 active、111,488 全部标签、167,232 Hkv rows | [findings.md L357](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L357) | 相符；保留不同分母，静态回放不属于训练实验。 |
+| C03 | mass-loss 1.29%/4.24%/35.33%；attention rel RMS 2.78%/70.39% | [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L486](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L486) | 相符；没有把 probability mass 与向量误差视为同量。 |
+| C04/C05 | 残差相对缩小≠绝对变化消失；centered logits 仍变 | [findings.md L385](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L385) · [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L501](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L501) | 相符；未误写成 FFN cancellation。 |
+| C06 | NLL 差 = logsumexp 差 - target logit 差；残差 3.81e-6 | [findings.md L417](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L417) · [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L515](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L515) | 相符；恒等式用于归因，不把归一化项当非 target 单个竞争者。 |
+| C07 | token signed gap median 7.09e-6、p01/p99 -0.552/+0.920、最大 rank 0.069 | [findings.md L435](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L435) · [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L515](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L515) | 相符；限定为**有符号 gap 的幅度相关**，不主张所有 loss 无害。 |
+| C08 | 3951 changed；1175 伤害、691 修复，净差484≈0.579百分点 | [findings.md L435](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L435) · [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L537](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L537) | 相符；未将 changed top1 全解释成 correct→wrong。 |
+| C09 | 预冻结阈值与 A/B/C/D 2021/112/1175/691 | [findings.md L462](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L462) · [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L573](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L573) | 相符；允许组重叠，不改为互斥分割。 |
+| C10 | A prob 99.29% / B prob 1.79%；A output KL0.00101、B |gap|0.1773 | [findings.md L462](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L462) · [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L589](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L589) | 相符；组统计是 median，不外推每个 token。 |
+| C11/C12 | odd C 30 NLL变好却变错，odd D28 NLL变差却变对；各组 mean 概率流动 | [findings.md L481](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L481) · [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L644](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L644) | 相符；均值是组均值，不能冒充任意一个个例。 |
+| C13 | strict signed crossing odd C 5/30、odd D 18/28；余样本含 exact ties | [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L682](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L682) | 相符；保留 BF16 与数学 argmax/NLL 的区别。 |
+| C14 | D 空格222/691，C 正确 target 空格612/1175 | [findings.md L481](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/findings.md#L481) · [ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md L693](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L693) | 相符；防止误写为单向纠正空格过估。 |
+| C15 | bool parse 与 strict-margin 首轮错误后修正并完成 | [progress.md L591](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/progress.md#L591) · [progress.md L604](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C06/progress.md#L604) | 相符；历史中间失败不代表最终数据失败。 |
+
+**校验结果**：本批未发现新文档把历史观测的数值、符号、条件或结论强度改成另一含义。保留了对 source-reported 数据和本轮阅读核查的分级。
+
+## 二、整合价值与重复检查
+
+原 [MSA Router 调查阅读版](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L103) 已有完整“问题二：不完美 Router 伤害了什么”的短解释和主要数字。新候选**不再创建新的 C06-C 教材**，只增加一张迁移到 P3 数值 parity 的机制卡，以及可以明确溯源的 15 条主张。
+
+三个被保护的原意：
+
+1. 误差传播存在，但**相对**误差变小不等于**绝对**差异消失。
+2. NLL（目标概率）与 top1（排名）并非一致的结果变量；即使 logits RMS 大，某个 target 的 signed NTP gap 也可能接近零。
+3. 本小阶段只能判断**冻结 layer1 checkpoint 的静态功能后果**；不能冒充 Oracle 的任务上界，也不能提前回答 forced-local 是否有益或 FULL→SPARSE 训练是否震荡。
+
+## 三、遗漏与后续工作（不属于本次 QA 失败）
+
+- **W05-S2**：C06-C 第 18–22 节的 mass-Oracle / block morphology / recency / forced-local / legal fault 降级。必须另做一次主张提取与原文比对。
+- **W05-S3**：C06-D 100-step 真实训练分叉、endpoint paired gap、5-step transition 和 ABA 轨迹；不能用本阶段静态 gap 猜测。
+- **本地 Codex 附件**：来源记载有 CSV/JSON/casebook 位于本地 `runs/c06_c_historical_paired_audit/`。尚未读取或重算，必须在本地环境确认后才可标 `runtime-observed`，不可要求公开上传全部 token 数据。
+- **用户个人学习状态**：当前没有这一段的完整原始用户问答，故不把“learner review established”升级为“现在无提示掌握”。
+
+## 四、本阶段结论与停机
+
+- `stage_id = W05-S1`
+- `material_quality = PASS`（本阶段 15 条整理主张的逐条来源对照、简明候选与去重）
+- `source_coverage = PARTIAL`（W05 的 Oracle/Policy/C06-D 尚未处理；原始本地 runs 未核验）
+- `workstream_acceptance = NOT_READY`（整个 W05 尚未完整；不得送 W90）
+- `learner_retention = UNKNOWN`
+- `integration = NONE`
+- `STOP_AFTER_STAGE = YES`（小步走：本阶段完成就停，待下一阶段按原始来源继续）
+
+检查项：允许修改范围仅 `docs/knowledge/workstreams/W05/`，固定 W00 parent `f533c6411a0b5c4b16f5eac7087618a733769321`；后续在 Git diff 中重新核对。
