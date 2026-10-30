@@ -159,3 +159,26 @@
 - `Published`：已归入 Archive/Review/Wiki，并在统一入口导航中有可用路径；经过链接/重复/范围检查。
 
 **验收规则**：关键源没有逐项 `Read/Extracted/Verified`，不得标记历史知识整改完成。对第三方技能/纯工具协议保持 `Excluded` 即可，不要求抽象为学员知识。
+
+## 第二批：P2-C06/C07 来源分段深读记录（2026-10-30）
+
+> 这属于 **Selected sections read + extracted**，不是整份来源 `Read/Verified`。全局表保持 `Indexed`，直到全部正文、附录、相关产物真正核验，才升级文件级状态。
+
+| 来源 | 本轮实际阅读并核对的区段 | 已提取产物 | 尚未覆盖 |
+|---|---|---|---|
+| `docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md` | L25–93（总案/假设）、L109–345（I–II/函数审计）、L339–450（III）、L460–573（IV）、L721–845（V）、L860–930（VI）、L945–1062（VII） | [七案索引](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)、[主张来源账本](KNOWLEDGE_CLAIM_PROVENANCE.md)、P2 Review、Wiki | L94–108 入口注释、L574–720 cohort/odd flips 细节、L1063–1269 附录与运行账本等尚未逐段核查 |
+| `docs/course_context/courses/phase2/C07/findings.md` | L53–137（用户决策纠正）、L166–315（路径/初始化/实验合同）、L330–402（动态、后期 population） | [七案索引](P2_ROUTER_INVESTIGATION_DECISION_INDEX.md)、Wiki 新页 `sparse-transition-dynamics` | 中间局部实施证据并未全部与运行产物交叉验证 |
+| `docs/course_context/courses/phase2/C06/findings.md` | 本轮以目录审计为主，关键结论对照 Router Playbook | 未标全篇正文已读 | 全文按阶段逐段核对、与 C06 `progress.md` 和实验文件双向链接 |
+| `docs/course_context/courses/phase2/C06/progress.md` | 目录/阶段/证据入口审计 | 尚未完成 run command 级核验 | 各次实际运行命令、stderr、run hash、未推送产物 |
+| `docs/course_context/courses/phase2/C07/progress.md` | 目录/阶段/证据入口审计 | 尚未完成完整实验级核验 | 运行命令与原始 checkpoint 复查 |
+
+已审查的**来源文档声称之实验结果**与本轮独立验证必须区分：本轮没有重跑 GPU、训练或访问 Codex 本地 runs。图表旁的原始数值由文档本身提供，不能声称重新复现。
+
+### 这批最应进入长期复习的机制（不是所有数据）
+
+1. `optimizer gradient/parameter movement` 不能替代函数输出层的 KL 优化证据。
+2. `Mass Loss → hidden/logit delta → target NLL` 是非等价的证据链；NLL 的差还取决于 target logit 和 logsumexp 变化。
+3. `mass-Oracle`、`forced-local` 和 `NTP policy optimum` 各自使用不同目标，不能混为同一最优。
+4. 同权重 `execution gap` 与训练后的 adaptation 需要跨 checkpoint 且对每个 checkpoint 再作同权重比较。
+5. endpoint support churn、相邻 transition、ABA、BF16 tie 分别回答不同稳定性问题。
+6. 训练 schedule 要比较同质量下累计成本，CPU/GPU 不同精度的微小 ranking 不能混用。
