@@ -19,7 +19,7 @@
 - 已有足够文档级证据提出 **Template v3.0 作为候选协议**，不是已经由用户实测的最优模板。
 - 最值得继续保留的结构：W01 数学轴/梯度、W02 算法中间态与 fault fixture、W03 safe point/gradient probe、W04 诊断两模式、W05 条件数学+功能反例、W06 authority/成本/决策、W07 线程状态与同步。
 - 新样本显示“workflow/procedural”需要独立类型 P，**原模板的开放分类原则允许处理，但 v3 的类型表尚未列专门 P 行**；建议未来 v3.1 作为增补而非悄悄重写。
-- W04 的本地 KL 导出修复与模板评估分开：未读到远端非空三份末窗前，仍为 `PENDING_REMOTE_SOURCE`。
+- W04 的 R2 末窗原文缺口已于 2026-10-31 **独立复核关闭**：远端读取 R4/R5/R8 各 1000 条 JSONL，核对 train KL mean/std，另核对 R8 full-pool 200 条；详见 [独立审查 R3](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/local-codex-extraction/docs/knowledge/local_extraction/review_handoff/REVIEWER_FINDINGS_STAGE_G_R3.md)。此项不等于重跑训练，也不改变冻结候选 SHA。
 - W06 旧 `REVIEW_CANDIDATES` 导航指向 `FINAL_REVIEW` 的小冲突应在用户授权 W90 后统一，不重新开启 W06 写作。
 
 ## 用户下一动作
