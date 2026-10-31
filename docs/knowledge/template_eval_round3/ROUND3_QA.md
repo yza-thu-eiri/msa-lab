@@ -55,10 +55,10 @@
 | 10 条小数值/规则自检 | **EXECUTED_PASS** |
 | 新类别 P 的 Pilot 内容和源合同 | **DOCUMENT_PASS_WITH_SCOPE** |
 | 21 题真实隔离 answerer 实验 | **NOT_RUN** |
-| 用户未见题、延迟记忆恢复 | **NOT_TESTED** |
+| 用户 v2 新题闭卷初始表现 | **BASELINE_RECORDED**（W02/W03/W07），[原始观测](USER_VALIDATION_V2_OBSERVATIONS.md)；复习后迁移及延迟保持均 **NOT_TESTED** |
 | W04 R4/R5/R8 已提交末窗原文 1000×3 行独立复算 | **REMOTE_NUMERIC_ACCEPTED**；[R3 独立审查](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/local-codex-extraction/docs/knowledge/local_extraction/review_handoff/REVIEWER_FINDINGS_STAGE_G_R3.md)，不含原本机完整日志逐字节比对或重跑训练 |
 | 完整 W01–W07 源码/GPU 回归 | **NOT_RUN** |
-| Template v3 用户采用决策 | **PENDING** |
+| Template v3.1 用户采用及 W90 决策 | **PENDING_USER_APPROVAL**；[收口报告](ROUND3_FINAL_ACCEPTANCE.md) |
 | W90 集成 | **NOT_STARTED / NO_AUTO_MERGE** |
 
 如用户同意，下一次单独生成一组没有刊登在本公开评估文件中的新题，先获取用户不看材料的作答，再诊断错误、打开对应 Quick/Main/Deep；这样才有机会对“实际复习收益”取得直接观察。
