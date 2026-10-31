@@ -1,42 +1,26 @@
-# 双层 MSA：四道冷启动判断题
+# 四道冷启动题：双层 MSA → 工程决策
 
-**这不是第五份 C07 综述。** 目标是在下次进入多层稀疏训练或 GPU kernel 时，用 **4 个判断题**快速恢复“状态权威 → 因果测量 → 策略成本 → 证据边界”。**先不翻下方核对区**；如果某题答不出来，再沿所给入口返回 [五章主学习稿](INTEGRATED_STUDY_GUIDE.md)。目前没有记录你已通过这些延迟复习题。
+**用法**：先在不看下一节的情况下回答四题；答不完整再读 [五章主稿](INTEGRATED_STUDY_GUIDE.md)。这里是**复习题候选**，尚未做真实延迟记忆测试。
 
-## A. 先作答（建议 5 分钟，不看提示）
+## 先独立回答（约 5 分钟）
 
-**1｜状态 + 干预**
+**1. 状态/执行**：两个 C06 checkpoint 都是 step20000，为什么不能拼接 Main Adam？谁作唯一训练 authority，另一份只能迁移什么？FF→SF 与 FF→FS 各改的是哪一层的什么状态？
 
-两份 checkpoint 都标 `step=20000`，一份训练 layer0 Index，一份训练 layer1 Index。你要建 dual-MSA anchor。**为什么不能合并两份 Main Adam？选谁当唯一 authority？另一份哪些数据允许使用？** 接着解释：FF→SF 与 FF→FS，究竟是在切不同模型还是仅切 execution mode？
+**2. 传播/交互**：同权重四态回放时，layer1 support 完全不变，但输入、logits 变化，是否矛盾？写出 `I=L_SS−L_SF−L_FS+L_FF`；它为何不直接等于误差放大？
 
-**2｜层间传播**
+**3. 策略/成本**：FS→SS 第二次切换 jump 比 SF→SS 小，能说 FS 更划算吗？给出同步和逐层到共同质量 Q 的总成本式，说明 comparator、horizon、dtype 与成本口径。
 
-对同一个双层模型、同一 checkpoint、同一 batch 做 FF/SF/FS/SS 回放，发现 layer1 输入/输出和 logits 都改变，却没有任何 layer1 top-k support flip。**这矛盾吗？** 写出 `I = L_SS - L_SF - L_FS + L_FF`；说明为什么 `I ≠ 0` 既不等于 support 级联，也不自动表示误差放大。
+**4. 证据/Gate**：28/28 frozen population audit 和每5步 paired-train trajectory 能否证明 held-out 长期恢复速度？缺什么？当前同步切换默认的适用范围与重开条件是什么？
 
-**3｜动态策略决策**
+## 答完再核对（每题只检查关键前提）
 
-在一条两层路径里，FS→SS 的第二次 zero-update jump 小于 SF→SS。有人据此宣布“先切 layer1 总成本更低”。**指出他漏掉了哪些项**：比较对象、共同质量目标、transition 之前的训练窗口、同 horizon 与 precision、Main logical pairs / whole-model proxy / wall time 各自含义。写出同步和逐层到共同质量 `Q` 的累计成本。
+| 题 | 必须恢复的判断 | 不可偷换 |
+|---|---|---|
+| 1 | layer1 管 Main/Adam/RNG/data；layer0 仅移植 Index **weights**。四态是同一 dual-MSA 的 per-layer execution modes | 相同 step≠同 optimizer trajectory |
+| 2 | FF→SF 上游，FF→FS 下游局部，SF→SS 扰动输入上的局部；连续传播可不翻 top-k，I 衡量非加性 | support 稳定≠无传播；I≠必然放大 |
+| 3 | `C_sync=N_SS×c_SS`；`C_FS=N_FS×c_FS+N_after×c_SS`。中间态和监控开销全计，按同 checkpoint/目标 Q、同 horizon/dtype 比 | 小 jump≠总成本低；Main pairs≠GPU wall-time |
+| 4 | population 是冻结横截面，train 是短轨迹；缺同 cadence held-out 恢复和最终稳定 Q。同步仅为 tiny 两层默认 | 非 online 最优、非深层结论、非生产 Kernel |
 
-**4｜证据强度与是否重开研究**
+**一眼验证反例**：FS 第二跳 **0.002788** 小于 SF **0.008180**，但 FS 中间态 mean gap **0.008459** 大于 SF **0.001733**。这是为什么只看 spike 会误判。
 
-历史 Gate 有 28/28 次 frozen population audit，又有每 5 step 的短程 paired-train trajectory。**这两类证据为什么仍不足以证明 held-out 的长期恢复速度？** 现在能对两层做出什么工程默认判断？遇到什么新观测才值得研究四层/在线逐层控制？
-
----
-
-## B. 作答之后的最小核对点（不是逐题完整讲义）
-
-| 题 | 答案必须包含的判据 | 明确不能推出 | 查回原文 |
-|---|---|---|---|
-| **1** | 两份 step 相同但 Main/Adam state **不 exact**；layer1 checkpoint 为 Main/optimizer/RNG/data authority；layer0 仅 Index **weights initializer**、不继承另一条 Adam moments。四态是**同权重**双层 `main_modes` | “两个独立 run 可 exact merge”或“SF/FS 是四套架构” | [C07 ownership](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L215) |
-| **2** | 连续 hidden/logits 扰动可以不跨 top-k 边界。FF→SF=上游，FF→FS=下游局部，SF→SS=受扰动输入上的下游；`I` 衡量损失上的**非加性交互** | “support 不变所以无传播”“I 不为零必然放大” | [C07 probe](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L253)、[population](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L389) |
-| **3** | 从**同一 FF anchor**和同一目标质量 Q 比 `C_sync=N_SS c_SS`、`C_FS=N_FS c_FS+N_after c_SS`；计入中间态全部开销、监控开销；`SF@20100` 与 `FS@20200` **各对同 horizon 同步组**，并使用相同 dtype/eval | “第二跳更小所以整体更省”“Main 省 65% 等于 GPU 加速 65%” | [cost question](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L69)、[schedule review](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L330) |
-| **4** | 28/28 是**冻结 checkpoint 横截面**；每5步是 train 轨迹；需要**同 cadence held-out time series**和预先定义的稳定目标 Q 才能比较长期恢复。当前 tiny 两层同步为默认，非全局最优 | “深层永无 support cascade”“offline hindsight 粗估已成 online controller”“Gate PASS=生产 Kernel 通过” | [recovery](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L378)、[Gate](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md#L1) |
-
-## 把证据强度压到最短的三个提醒
-
-- 原 CPU FP32 单例 support=unchanged，但已看到连续传播；最终 CUDA BF16 7×4 audit 的上游 layer1 support changed-row **0.228%–0.488%**，仅说明**当前 tiny 双层抽样下**未见广泛级联。
-- FS 的第二跳 **0.002788** 小于 SF 的 **0.008180**，但 FS 中间态100步 mean gap **0.008459** 高于 SF 的 **0.001733**。局部 jump 与累计策略收益不是同一目标。
-- 同步切换是当前默认。历史 **28/28 已完成**（早期 SIGILL 是中途状态），但**尚无同 cadence held-out 恢复曲线**；`FP32` 训练内 eval 与 `BF16` standalone eval 不可混合排名。
-
-来源：[C07 schedule/precision](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L344)、[C07 population final](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L389)、[Gate handoff](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md#L1)。
-
-**按需深读**：[状态所有权专题](STATE_OWNERSHIP_AND_MIGRATION.md) · [公平动态实验专题](SCHEDULE_EXPERIMENT_DESIGN.md) · [现有五章版](INTEGRATED_STUDY_GUIDE.md)。本卡没有重跑历史训练、检查原始 local-only JSON，亦不评价用户是否已经跨周记住。
+**原始边界**：来源报告 28/28 audit 最终完成（早期 SIGILL 是中途状态）；FP32/BF16 eval 不可混排；没有重跑本地 GPU/原始日志。来源：[C07 Findings](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L215) · [最终 population](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/C07/findings.md#L389) · [Gate](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md#L1)。
