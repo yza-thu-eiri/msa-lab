@@ -1,0 +1,22 @@
+section,check,actual,reported,status
+S1,token row count,83616,83616,MATCH
+S1,top1 changed count,3951,3951,MATCH
+S1,outcome counts,"{""full_correct_sparse_correct"": 44804, ""full_correct_sparse_wrong"": 1175, ""full_wrong_sparse_correct"": 691, ""full_wrong_sparse_wrong"": 36946}","{""full_correct_sparse_correct"": 44804, ""full_correct_sparse_wrong"": 1175, ""full_wrong_sparse_correct"": 691, ""full_wrong_sparse_wrong"": 36946}",MATCH
+S1,NTP identity max error recomputed,3.6129915e-07,3.814697265625e-06,RECOMPUTED
+S1,cohort large_internal_small_task,2021,2021,MATCH
+S1,cohort small_internal_large_task,112,112,MATCH
+S1,cohort full_correct_sparse_wrong,1175,1175,MATCH
+S1,cohort full_wrong_sparse_correct,691,691,MATCH
+S1,odd C/D and controls,"{""control_c_median_gap"": 8, ""control_d_median_gap"": 8, ""odd_c_nll_improved"": 30, ""odd_d_nll_worsened"": 28}",30/28 odd + 8/8 controls,MATCH
+S2,oracle token rows,83616,83616,MATCH
+S2,router coverage mean,0.9576308574,0.9576308131,MATCH
+S2,oracle coverage mean,0.9623512747,0.9623513222,MATCH
+S2,odd support split,identity=42; mismatch=16,42/16 of 58,MATCH
+S2,morphology group rows,167232,167232,MATCH
+S2,forced affected tokens,4681,4681,MATCH
+S2,forced/unforced NLL,1.656358/1.653112,1.656358/1.653112,MATCH
+S3,full stage100 checkpoint hash,a6290b5362f57f0dad8c6e75c73aab32ac3d522c3bdf02102075e29a1d9e977d,a6290b5362f57f0dad8c6e75c73aab32ac3d522c3bdf02102075e29a1d9e977d,MATCH
+S3,sparse stage100 checkpoint hash,8a73f7d78adc62cea81e34d02a2e7c9b5b997176b23873a7e9c0a987162a8546,8a73f7d78adc62cea81e34d02a2e7c9b5b997176b23873a7e9c0a987162a8546,MATCH
+S3,formal trajectory rows,"40; {'full': 20, 'sparse': 20}",40; full=20 sparse=20,MATCH
+S3,formal sample cadence,20005..20100 every 5,20005..20100 every 5,MATCH
+S3,prelim/formal source relation,same step grid and endpoint values; formal adds cumulative transition fields,preliminary is not a separate training run,MATCH

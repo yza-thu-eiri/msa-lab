@@ -1,0 +1,7 @@
+# W01 Review Impact — Stage F revision
+
+1. **C02 attribution is mixed, not binary.** The recovered session contains explicit learner authorization for several Codex edits and also shows learner-written A–E code. Git later proves a broad Codex-labelled patch was restored. Therefore the safe conclusion is “some edits authorized; later broad patch restored as outside the learner-owned boundary,” not “all Codex C02 edits were unauthorized.”
+2. **C03 closure is now traceable.** Learner messages show the initial support/gather/score/output construction and the query write-back correction; ordinal 33 explicitly authorizes Codex closure fixes. `2ce89fc` labelled refinements remain Codex work.
+3. **C04 dialogue is partially recovered.** The learner asks to restart from the BP algorithm and writes grouped state/gradient layouts. The exact later no-LSE→LSE commit boundary is still best established by Git; not every final line can be assigned from dialogue.
+4. **Profiler learning is contemporaneous.** The recovered 2026-08-28 session directly records questions about `ProfilerStep`, CPU/GPU scope, operator search and large-training-script analysis, while three retained traces prove the artifacts. This replaces the earlier retrospective-only classification.
+5. **Evidence boundary remains:** session explanations do not prove long-term recall; trace existence does not prove a new Stage-F GPU run; Git author metadata is not person-level authorship.

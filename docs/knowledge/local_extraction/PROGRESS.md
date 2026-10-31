@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage G — NOT_STARTED（等待本地 Codex 推送审查原文）**；[最新任务](REVIEW_HANDOFF_TASK.md) 已发布。
+- 当前阶段：**Stage G — AWAIT_CHATGPT_REVIEW**；可读原文与数值证据入口已组装并通过 QA，等待 ChatGPT 独立审查。
 - 上一个完成阶段：**Stage F — DONE_WITH_GAPS**（2026-10-31，53 个压缩 Codex session 已恢复并完成归属/运行证据复核）。
-- 下一前置门：用户已授权将 MSA 审查所需的原始技术记录（无需统一脱敏）提交到确认 PRIVATE 的 GitHub 分支 `review_handoff/`；排除凭据/无关材料。完成后才转为 `AWAIT_CHATGPT_REVIEW`。Stage D 的 ChatGPT 原始导出仍未提供。
+- 下一前置门：ChatGPT 从 [review_handoff/README.md](review_handoff/README.md) 独立审查并反馈；不得自动进入 W90。Stage D 的 ChatGPT 原始导出仍未提供。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -25,7 +25,7 @@
 | D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT_NOT_PROVIDED | W08/GPT_EXPORT_BLOCKER.md | 未提供导出或授权路径；未扫描其他私人目录 |
 | E | 全局来源对照与 QA | A、已执行的 B/C/D | DONE_WITH_GAPS | 00_MASTER_SUMMARY.md、00_CROSS_WORKSTREAM_INDEX.csv、00_SOURCE_CONFLICTS_AND_LIMITATIONS.md、00_EXTRACTION_QA.md | 1577 条来源观察均唯一；12/12 跨 run SHA 复核一致；D 输入缺口与历史不可恢复项保留 |
 | F | 压缩 Codex session 恢复与再审计 | 用户要求先恢复压缩 session | DONE_WITH_GAPS | W09 recovery index、更新后的 W01/W03/W08 与 00_* | 53/53 解码；52 个项目 session 最终可读；未落盘明文；外部输入类缺口仍保留 |
-| G | 将原会话和技术原始证据交给 ChatGPT Review | 0–F 本地输出及 PRIVATE repo | NOT_STARTED | [review_handoff/](REVIEW_HANDOFF_TASK.md) 待创建 | 必须 GitHub 可读取真实证据；凭据、无关资料不得提交 |
+| G | 将原会话和技术原始证据交给 ChatGPT Review | 0–F 本地输出及 PRIVATE repo | AWAIT_CHATGPT_REVIEW | [review_handoff/README.md](review_handoff/README.md) | QA PASS；Stage F 的 52 marker matches 中排除 5 个其他项目 cwd 假阳性，实际发布 47 个 MSA sessions |
 
 `DONE_WITH_GAPS` 表示访问与报告工作完成但部分原始资料不存在/不可访问，**不是**“来源全部恢复”。Stage D 的阻塞不妨碍 E 对已取得的本地内容进行限定范围验收。
 
@@ -178,14 +178,18 @@
 - 是否触及源码、测试、runs、GPU、训练、pytest、checkpoint load、原始资料上传：`NO / NO / NO / NO / NO / NO / NO / NO`。
 - Codex 状态：`STOP / AWAIT_USER_REVIEW`。
 
-### [2026-10-31] Stage G — 派工已发布，尚未执行
+### [2026-10-31] Stage G — 完整技术证据已组装，等待 ChatGPT 审查
 
-- 用户最新授权：私人仓库内 **MSA 技术原始会话/日志与支撑文件允许按审查需要原样提交**；取消旧版“一律只交脱敏摘要”的限制。
-- 派工依据：[REVIEW_HANDOFF_TASK.md](REVIEW_HANDOFF_TASK.md)、[PUBLICATION_RULES.md](PUBLICATION_RULES.md)。
-- 当前状态：`NOT_STARTED`。已经提交的是派工协议，不表示任何本地原文、日志或报告已推送。
-- 目标交付：`docs/knowledge/local_extraction/review_handoff/README.md`、source/claim 对照、与结论绑定的原会话连续记录、历史 tool outputs、原实验配置与必要日志原行。
-- 唯一持续要求：提交前扫描并排除凭据、与 MSA 无关的个人/其他项目资料；保持原始工作树/数据只读。
-- 完成后状态：`AWAIT_CHATGPT_REVIEW`，报告文件数、原文覆盖数、源 hash 与 remote commit SHA。不得自动进行 W90。
+- 状态：`AWAIT_CHATGPT_REVIEW`。执行依据：[REVIEW_HANDOFF_TASK.md](REVIEW_HANDOFF_TASK.md)、[PUBLICATION_RULES.md](PUBLICATION_RULES.md)。
+- 远端审查入口：[review_handoff/README.md](review_handoff/README.md)；不是仅有本 PROGRESS 摘要。
+- 全局来源：`1577 / 1577` 个 source ID 唯一；`141 FULL_TEXT + 74 EXCERPT + 1362 INDEX_ONLY`。全部来源在 `00_SOURCE_MANIFEST.csv` 保留 alias、hash、evidence level、publication decision 与缺口原因。
+- 原会话：Stage F 曾按 marker 标出 `52` 个 project-readable sessions；Stage G 依据 `session_meta.cwd` 排除其中 `5` 个其他项目假阳性，实际发布 `47` 个 MSA sessions、`126` 个 chunks。保留按冻结 source line 顺序的真实 `session_meta + user/assistant/tool response_item` 原文摘录；每块保留 source line/ordinal、原/解码/chunk SHA 与 fragment 顺序。`compacted` 跨项目历史快照、system/developer context 和强无关项目 marker records 被排除并在 manifest 计数。Stage F 后继续追加的一条活跃 JSONL 只取与 Stage F SHA 完全一致的前缀，未混入本轮内容。
+- 原 run 交付：`168` 个 W04–W06 可读文件，包括 W04 R4/R5/R8 关键末 20k 原 JSONL 行、W05 aggregate/小表及大表 head/tail 切片、W06 schedule/manifest 与 population `28 / 28` batch JSON。checkpoint/权重/trace 和无必要大表保持 hash/index，不上传 bytes。
+- 学习/工程链：W01/W03 原会话保留 learner→assistant/Codex→tool→result 连续记录，包含 C04/C05 authorization、patch、历史 focused/full pytest、一次中间失败与后续成功；这些是历史 session evidence，本轮没有重跑 pytest。
+- 独立 QA：`PASS`。`1577` source IDs、`47` published session sources、`126` chunk hashes、JSONL/fragment 重组、UTF-8 与 required layout 均通过；高风险凭据模式残留 `0`，TNBC marker 残留 `0`。
+- 安全处理：对 `2` 个 credential-like 匹配写入 `REDACTED_SECRET` 并在 session manifest 登记；原 `9` 个 non-project sessions 与新增识别的 `5` 个其他项目 cwd 假阳性均未上传。正常 MSA 技术路径、用户/Codex 原话和实验数据未做统一匿名化。
+- 未提交的技术原始文件及原因：ChatGPT 网页导出未提供；checkpoint/权重、完整数据集、GPU trace、无必要的 83,616-token 等大表默认 `INDEX_ONLY`；SIGILL direct failure log、Gate 77-test stdout、旧 v1.5 包与历史 dirty worktree 仍不可用。
+- 本轮未修改源码、测试、runs、CURRENT_STATE、W01–W09/W90；未运行训练、GPU、pytest 或 checkpoint load。不得自动进行 W90。
 
 ## 完成验收时应能回答
 
