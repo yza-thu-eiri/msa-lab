@@ -302,9 +302,10 @@ semantic freeze != permanent implementation freeze
 
 本例外只用于此次文档整合，**仅放宽分支名必须等于 CURRENT_STATE.learning_branch** 这一项。普通教学与代码工作继续严格遵守原规则。
 
-- 明确授权分支：`knowledge/dispatch-base`、`knowledge/w01-phase1`、`knowledge/w02-p2-index`、`knowledge/w03-p2-training`、`knowledge/w04-p2-c06-fitting`、`knowledge/w05-p2-c06-function`、`knowledge/w06-p2-c07-gate`、`knowledge/w07-phase3`、`knowledge/w08-gpt-dialogs`、`knowledge/w09-engineering-evidence`、`knowledge/w10-wiki-platform`、`knowledge/integration-staging`。其它名字的 knowledge 分支不自动获授权。
+- 明确授权分支：`knowledge/dispatch-base`、`knowledge/w01-phase1`、`knowledge/w02-p2-index`、`knowledge/w03-p2-training`、`knowledge/w04-p2-c06-fitting`、`knowledge/w05-p2-c06-function`、`knowledge/w06-p2-c07-gate`、`knowledge/w07-phase3`、`knowledge/w08-gpt-dialogs`、`knowledge/w09-engineering-evidence`、`knowledge/w10-wiki-platform`、`knowledge/integration-staging`、`knowledge/local-codex-extraction`。其它名字的 knowledge 分支不自动获授权。
 - `knowledge/dispatch-base` 只管理 `docs/knowledge/dispatch/` 与本段 AGENTS 授权说明；`knowledge/wXX-...` 只可新增/修改 `docs/knowledge/workstreams/WXX/`，不得写其它 WID 目录，必须从调度基线完成提交 SHA 派生。
 - `knowledge/integration-staging` 只能根据 `docs/knowledge/dispatch/W90_INTEGRATION.md` 逐个接纳**经用户验收**的工作包；正式复习/Wiki 文档归位只在该集成阶段执行。
+- `knowledge/local-codex-extraction` 是用户另行授权的**本地历史证据提取任务分支**，仅允许修改根目录 `LOCAL_CODEX_EXTRACTION_START_HERE.md`、`docs/knowledge/local_extraction/` 下的派工/进度/经脱敏审阅的汇总，以及本条 `AGENTS.md` 窄权限说明。原始 MSA 训练代码、测试、其他 WID 和 `CURRENT_STATE.md` 一律只读；原始 sessions、聊天导出、私有 runs/checkpoint/token 行级数据仅保留本机私有输出目录，严禁直接 commit/push。Codex 可依据用户授权逐阶段提交**非敏感任务进度**；任何技术证据正式进入 W01–W09 或 W90 仍需用户独立验收。
 - 所有分支仍须读取 AGENTS、CURRENT_STATE、COACHING_PROTOCOL 和自己的任务卡，核验任务范围、当前分支、工作树及源版本。此例外不允许修改 `src/`、`tests/`、`CURRENT_STATE.md`、当前章节 TASK、旧 Gate、历史 Findings/Progress、冻结 Reference 或其它核心课程文档；不得自动推进 Phase/Chapter。
 - 遇到不匹配的 WID、错误分支、越界文件改动、来源不清、无法公开的用户对话、checkpoint 或 LOCAL_ONLY 课程包时，**停止报告**，不自动 force push 或把工作并回 `learn/phase3`。
 
