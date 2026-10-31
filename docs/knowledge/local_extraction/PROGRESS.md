@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage B2**（W05 C06-C/D S1–S3，尚未开始）。
-- 上一个完成阶段：**Stage B1 — DONE_WITH_GAPS**（2026-10-31）。
-- 下一前置门：B2 只从 W09 catalog 选取 W05 来源，严格分开 token、policy 与两组训练轨迹。
+- 当前阶段：**Stage B3**（W06 C07/Gate，尚未开始）。
+- 上一个完成阶段：**Stage B2 — DONE_WITH_GAPS**（2026-10-31）。
+- 下一前置门：B3 从 W09 catalog 选取 C07 checkpoint、schedule、population 与历史测试日志来源。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -17,7 +17,7 @@
 | 0 | 环境、授权、私有输出根 | 用户授权 | DONE | 00_MASTER_SCAN_MANIFEST.md | 未提供额外 runs 归档根；仅限已登记 MSA worktree 与项目关联 Codex sessions |
 | A | W09 总盘点 + Codex session 最小索引 | 0 | DONE_WITH_GAPS | W09/、00_CROSS_WORKSTREAM_INDEX.csv、00_EXTRACTION_QA.md | 1501 个文件完成 bytes hash；53 个压缩 session 内容不可读 |
 | B1 | W04 R0–R8 | A | DONE_WITH_GAPS | W04/ 四份交付 | R0–R8 日志已读并重算；R3 checkpoint generator state 未加载复验 |
-| B2 | W05 C06-C/D S1–S3 | A | NOT_STARTED | W05/ | — |
+| B2 | W05 C06-C/D S1–S3 | A | DONE_WITH_GAPS | W05_LOCAL_SOURCE_AUDIT.md、W05_AGGREGATE_CHECKS.csv | 21 项聚合检查无 mismatch；历史 dirty state 未保存 |
 | B3 | W06 C07/Gate | A | NOT_STARTED | W06/ | — |
 | C1 | W01 P1 学习/改动证据 | A | NOT_STARTED | W01/ | — |
 | C2 | W03 C04/C05 学习/改动证据 | A | NOT_STARTED | W03/ | — |
@@ -67,6 +67,19 @@
 - R5 边界：JSONL 到 291740，最后定期 checkpoint 290000，无 final checkpoint，退出原因未观察。
 - 私有交付：`W04_LOCAL_ARTIFACT_INVENTORY.md`、`W04_LOCAL_EVIDENCE.csv`、`W04_R3_SEED_AND_FAIRNESS_AUDIT.md`、`W04_CODEX_HANDOFF.md`。
 - QA：10 个 run 行唯一；独立重算 R4/R5/R8 三个末窗聚合 `3 / 3` 一致；私有文件模式已收紧为 `0600`。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
+
+### [2026-10-31] Stage B2
+
+- S1 raw 重算：token CSV `83,616` 行、top-1 changed `3,951`；四 cohort 为 `2021 / 112 / 1175 / 691`；odd C/D 为 `30 / 28`，另有 `8 + 8` controls，因此 replay 总行数 74 不是 odd-flip 分母。
+- S2 raw 重算：Oracle 表 `83,616` tokens×2 groups，Router/Oracle mean Coverage `0.957630813 / 0.962351322`；58 odd flips 中 42 support identity、16 mismatch。
+- policy 实存值：morphology `167,232` group rows；forced-local 影响 `4,681 / 83,616` tokens；forced/unforced NLL `1.656358 / 1.653112`，当前平均净值偏向 unforced，不外推为普遍定理。
+- S3 身份：stage100 FULL/SPARSE 是两个独立 endpoint run；trajectory5 是从同一逻辑 step-20k source 重新运行的 dedicated pair，每 5 step 采样，20005–20100 各 20 点。preliminary/formal 是同一 trajectory 数据的两种分析格式，不是另一条训练。
+- checkpoint bytes：stage100 FULL/SPARSE endpoint 的 actual SHA 与 audit JSON `2 / 2` 一致；未加载 checkpoint。
+- 私有交付：`W05_LOCAL_SOURCE_AUDIT.md`、`W05_AGGREGATE_CHECKS.csv`。
+- QA：S1/S2/S3 共 21 项聚合/身份检查无 mismatch；解析阶段两次口径修正已记入私有 QA，原始文件未修改。
+- 缺口：四条 C06-D manifest 只报告 commit `a72ef44…`，没有 dirty-state 字段；未恢复已记录删除的 SIGSEGV 不完整 CSV。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
 
