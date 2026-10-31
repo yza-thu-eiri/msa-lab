@@ -1,20 +1,20 @@
-# W09 · Engineering Evidence：独立分支验收入口
+# W09 · 工程证据可追溯：唯一阅读入口
 
-> W09 的专业职责是**证据来源与可恢复性**，不重新解释 W04/W05/W06 的科学结论。历史原始 run 仍属 local-only；当前 Git/source 和文档整理已自审，用户最终验收未完成。
+> W09 两阶段已完成：**原始证据索引/可访问性审查 → 四维证据合同深化 → 五章整合与机制图**。这仍是候选学习材料；未获用户最终验收、未补提 local-only runs、未在 W90 集成。
 
-## 阅读顺序
+## 推荐阅读（旧材料不删，但不必重复看）
 
-1. [EVIDENCE_RECOVERY_GUIDE.md](EVIDENCE_RECOVERY_GUIDE.md)：首先看这篇简明主稿，理解 `tracked source → run identity → raw artifact → metric reaggregation → claim` 的证据链及四个复现等级。
-2. [ARTIFACT_INVENTORY.md](ARTIFACT_INVENTORY.md)：按 P1/P2、C06-A/B/C/D、C07/Gate 分类的资产/风险清单。
-3. [CLAIMS.md](CLAIMS.md)：20 条源文一致性主张；[SOURCES.md](SOURCES.md)：精确实际阅读范围与 ZIP/Git Tree 检查。
-4. [QA.md](QA.md)：17 组抽样覆盖 20 条主张；质量结论与本地来源覆盖单独判定。
-5. [LOCAL_CODEX_EXTRACTION.md](LOCAL_CODEX_EXTRACTION.md)：最终统一交本地 Codex 的只读任务。**一次 inventory**，W04/W05/W06 各复用它，不重复扫描 `runs/`。
-6. [REVIEW_CANDIDATES.md](REVIEW_CANDIDATES.md)：迁移到 P3/P4/P5 的工程可追溯性知识卡；[provenance.svg](figures/provenance.svg)：可编辑机制图。
+1. **[快速复习卡](QUICK_RECALL.md)**：90 秒恢复 Source/Run/Artifact/Measurement/Claim，以及四个独立证据维度。
+2. **[五章整合主阅读稿](INTEGRATED_STUDY_GUIDE.md)**：唯一默认深入阅读入口。配有[证据关系图](figures/provenance.svg)、[四维证据图](figures/evidence_axes.svg)、[Claim/Run Join 图](figures/join_keys.svg)。
+3. 按需学习机制：[多维 Provenance 合同](PROVENANCE_DECISION_MODEL.md)。第一阶段简明稿 [EVIDENCE_RECOVERY_GUIDE.md](EVIDENCE_RECOVERY_GUIDE.md) 保留作历史候选，不与新版并列推荐。
+4. **查账，不再复制实验说明**：[SOURCES](SOURCES.md) · [ARTIFACT_INVENTORY](ARTIFACT_INVENTORY.md) · [20条 CLAIMS](CLAIMS.md) · [原 QA](QA.md) · [第二阶段整合 QA](INTEGRATION_QA.md)。
+5. **最后一次性给 Codex**：[LOCAL_CODEX_EXTRACTION.md](LOCAL_CODEX_EXTRACTION.md)。只读、只授权 MSA 根目录，W09 一次 catalog scan，再派生 W04/W06 既定四份专项交付；W05 暂保留索引入口。
 
-## 当前可证与不可证
+## 真实的完成边界
 
-- 可证：冻结 Git commit 中 257 文件，src49/tests13/scripts34/configs29/runs0；关键历史 closure/source commit 现在 GitHub 可读取；Gate/Playbook 已记载本地实验与忽略策略。
-- 不可证：原机器的 raw logs/checkpoints、真正 runtime dirty diff、长跑来源逐位可重演、Codex 完整会话；因此 `source_coverage=PARTIAL`。
-- 本任务不重复执行训练、测试或 GPU profiler，也不将个人历史对话全文上传公开仓库。
+- **已核**：冻结 Git Tree 的源资产、指定历史提交在远端可读；原始 C06/C07/Gate 文档记录可查；整理稿针对这些来源进行了自 QA。
+- **未核**：本地原始 runs、checkpoint bytes、dirty patch、完整技术 Codex 会话，以及由真实日志重算的历史训练指标。
+- `material_quality=PASS_WITH_SCOPE`；`source_coverage=PARTIAL`；`user_acceptance=PENDING`。
+- 所有更改只限 `docs/knowledge/workstreams/W09/`，不自动合并，不修改其它 worker 的来源或正式学习状态。
 
-**验收流程**：先检查主阅读稿是否忠实而且方便今后追溯，再检查统一 Codex 任务是否够可执行/不越权；最后才能由用户决定 W09 是否进入 W90 staging。
+**W09 的知识所有权是：工程证据链/可恢复性，而不是 W04/W05/W06 已有的科学结论。**
