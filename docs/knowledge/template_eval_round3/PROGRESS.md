@@ -1,0 +1,29 @@
+# Round 3 工作进度真源
+
+**工作分支**：`knowledge/template-eval-round3`。本轮属于用户授权的独立文档审查与模板设计，**不修改冻结七个 WXX**；分支尚未授权 W90 正式集成。
+
+| 阶段 | 工作 | 当前状态 | 实际产物 / 证据 |
+|---|---|---|---|
+| 3A-1 | 创建独立分支、写窄权限例外、冻结七个 SHA | **DONE** | [FROZEN_CANDIDATES](FROZEN_CANDIDATES.md)、本分支 AGENTS |
+| 3A-2 | 定义可比性与评分 | **DONE** | [EVALUATION_PROTOCOL](EVALUATION_PROTOCOL.md) |
+| 3A-3 | 设计七类×三题及标准判据 | **DONE** | [EVALUATION_TASKS](EVALUATION_TASKS.md)、[ANSWER_KEYS](ANSWER_KEYS.md) |
+| 3B | 对冻结候选做同题静态来源支持度比较 | **DONE_WITH_SCOPE** | [COMPARATIVE_AUDIT](COMPARATIVE_AUDIT.md)：21/21 个任务逐项评价，未运行隔离 answerer |
+| 3C | 提炼类型适应写作协议 | **CANDIDATE_WRITTEN** | [TEMPLATE_V3](TEMPLATE_V3.md)；独立评估未证明用户实际收益 |
+| Pilot | 用非七类归纳材料检验结构可迁移性 | **DOCUMENT_PASS_WITH_SCOPE** | [PILOT_WORKFLOW_DEBUG](PILOT_WORKFLOW_DEBUG.md)、[PILOT_EVALUATION](PILOT_EVALUATION.md)；新增 P 类建议 |
+| QA | 素材引用、边界、独立算术规则检查 | **DONE_WITH_SCOPE** | [ROUND3_QA](ROUND3_QA.md)，10 项解释器断言 |
+| User validation | 用户无提示作答 + 看稿修复 + 延迟复查 | **NOT_STARTED** | 必须另出**未公开新题**，不能拿本次公开的21题冒充盲题 |
+| W90 | 正式整理归位与合并 | **BLOCKED_PENDING_USER_ACCEPTANCE** | 不自动集成 |
+
+## 当前可交付结论
+
+- 已有足够文档级证据提出 **Template v3.0 作为候选协议**，不是已经由用户实测的最优模板。
+- 最值得继续保留的结构：W01 数学轴/梯度、W02 算法中间态与 fault fixture、W03 safe point/gradient probe、W04 诊断两模式、W05 条件数学+功能反例、W06 authority/成本/决策、W07 线程状态与同步。
+- 新样本显示“workflow/procedural”需要独立类型 P，**原模板的开放分类原则允许处理，但 v3 的类型表尚未列专门 P 行**；建议未来 v3.1 作为增补而非悄悄重写。
+- W04 的本地 KL 导出修复与模板评估分开：未读到远端非空三份末窗前，仍为 `PENDING_REMOTE_SOURCE`。
+- W06 旧 `REVIEW_CANDIDATES` 导航指向 `FINAL_REVIEW` 的小冲突应在用户授权 W90 后统一，不重新开启 W06 写作。
+
+## 用户下一动作
+
+**现在不需要再次派 Codex 重写 W01–W07。** 请先审阅 Template v3 的结构与 Pilot；若希望测真实学习收益，挑 W02、W03、W07 各 1 个场景进行新的无提示作答。评估者必须在用户答题前保持新题与标准答案未公开，不应引用本目录公开的21题。
+
+**状态**：`READY_FOR_USER_VALIDATION`（文档级与方法候选完成；不等于真实记忆效果已验证）。 
