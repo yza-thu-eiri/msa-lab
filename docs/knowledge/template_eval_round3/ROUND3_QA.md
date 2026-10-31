@@ -48,7 +48,7 @@
 | 新类别 P 的 Pilot 内容和源合同 | **DOCUMENT_PASS_WITH_SCOPE** |
 | 21 题真实隔离 answerer 实验 | **NOT_RUN** |
 | 用户未见题、延迟记忆恢复 | **NOT_TESTED** |
-| W04 R4/R5/R8 原始 20k 行数据独立复算 | **PENDING_REMOTE_SOURCE** |
+| W04 R4/R5/R8 已提交末窗原文 1000×3 行独立复算 | **REMOTE_NUMERIC_ACCEPTED**；[R3 独立审查](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/local-codex-extraction/docs/knowledge/local_extraction/review_handoff/REVIEWER_FINDINGS_STAGE_G_R3.md)，不含原本机完整日志逐字节比对或重跑训练 |
 | 完整 W01–W07 源码/GPU 回归 | **NOT_RUN** |
 | Template v3 用户采用决策 | **PENDING** |
 | W90 集成 | **NOT_STARTED / NO_AUTO_MERGE** |
