@@ -69,3 +69,6 @@ S1 token/cohorts/odd-flip，S2 Oracle/forced-local/support policy，S3 step20k �
 ## 阶段状态枚举
 
 `NOT_STARTED` → `IN_PROGRESS` → `DONE` / `DONE_WITH_GAPS` / `BLOCKED_INPUT`。进度必须附上“实际执行了什么”的非敏感可查摘要；**有报告但未读取 raw，不应标 `HASH_VERIFIED` 或 `RECOMPUTED_FROM_LOG`**。
+## Stage G（2026-10-31 用户追加授权）：向私有 GitHub 提交可审查原文
+
+Stage 0–F 已记录完成。现在从它们的私有结果提取、复制必要的 **MSA 原始技术会话/相关 tool outputs/结构化实验原始日志** 到 `review_handoff/`，并提交完整来源索引、计算对照与结论审查表。**技术资料不再强制脱敏**；只排除密钥、凭据、无关私人/其他项目内容。详见 [REVIEW_HANDOFF_TASK.md](REVIEW_HANDOFF_TASK.md) 和 [PUBLICATION_RULES.md](PUBLICATION_RULES.md)。无需重扫或重跑 GPU/pytest。GitHub 可读为完成前置，交付后标 `AWAIT_CHATGPT_REVIEW` 并停止，不自动进入 W90。
