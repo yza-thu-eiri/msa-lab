@@ -11,7 +11,7 @@
 | 3C | 提炼类型适应写作协议 | **CANDIDATE_WRITTEN** | [TEMPLATE_V3](TEMPLATE_V3.md)；独立评估未证明用户实际收益 |
 | Pilot | 用非七类归纳材料检验结构可迁移性 | **DOCUMENT_PASS_WITH_SCOPE** | [PILOT_WORKFLOW_DEBUG](PILOT_WORKFLOW_DEBUG.md)、[PILOT_EVALUATION](PILOT_EVALUATION.md)；新增 P 类建议 |
 | QA | 素材引用、边界、独立算术规则检查 | **DONE_WITH_SCOPE** | [ROUND3_QA](ROUND3_QA.md)，10 项解释器断言 |
-| User validation | 用户无提示作答 + 看稿修复 + 延迟复查 | **QUESTIONS_READY / AWAIT_LEARNER_ANSWERS** | [USER_VALIDATION_GUIDE.md](USER_VALIDATION_GUIDE.md) 已单列新题且未发布答案；尚无任何作答数据 |
+| User validation | 用户无提示作答 + 看稿修复 + 延迟复查 | **V2_BASELINE_RECEIVED / FEEDBACK_RECORDED** | 用户已提交 W02/W03-A/W03-B/W07 的 v2 闭卷作答；逐题观测见 [USER_VALIDATION_V2_OBSERVATIONS.md](USER_VALIDATION_V2_OBSERVATIONS.md)，尚未执行复习后变式及延迟复测 |
 | W90 | 正式整理归位与合并 | **BLOCKED_PENDING_USER_ACCEPTANCE** | 不自动集成 |
 
 ## 当前可交付结论
