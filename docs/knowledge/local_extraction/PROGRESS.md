@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage B1**（下一阶段，尚未开始；等待本轮 Stage A 回报后逐阶段推进）。
-- 上一个完成阶段：**Stage A — DONE_WITH_GAPS**（2026-10-31）。
-- 下一前置门：Stage A catalog 已完成；B1 只能从 catalog 选取 W04 来源，不得重扫全部 roots。
+- 当前阶段：**Stage B2**（W05 C06-C/D S1–S3，尚未开始）。
+- 上一个完成阶段：**Stage B1 — DONE_WITH_GAPS**（2026-10-31）。
+- 下一前置门：B2 只从 W09 catalog 选取 W05 来源，严格分开 token、policy 与两组训练轨迹。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -16,7 +16,7 @@
 |---|---|---|---|---|---|
 | 0 | 环境、授权、私有输出根 | 用户授权 | DONE | 00_MASTER_SCAN_MANIFEST.md | 未提供额外 runs 归档根；仅限已登记 MSA worktree 与项目关联 Codex sessions |
 | A | W09 总盘点 + Codex session 最小索引 | 0 | DONE_WITH_GAPS | W09/、00_CROSS_WORKSTREAM_INDEX.csv、00_EXTRACTION_QA.md | 1501 个文件完成 bytes hash；53 个压缩 session 内容不可读 |
-| B1 | W04 R0–R8 | A | NOT_STARTED | W04/ | — |
+| B1 | W04 R0–R8 | A | DONE_WITH_GAPS | W04/ 四份交付 | R0–R8 日志已读并重算；R3 checkpoint generator state 未加载复验 |
 | B2 | W05 C06-C/D S1–S3 | A | NOT_STARTED | W05/ | — |
 | B3 | W06 C07/Gate | A | NOT_STARTED | W06/ | — |
 | C1 | W01 P1 学习/改动证据 | A | NOT_STARTED | W01/ | — |
@@ -55,6 +55,20 @@
 - 下一阶段与依赖：Stage B1/W04 已具备 catalog 前置条件；R3 seed、公平比较和 KL 重算仍必须读取专项 config/log 后才能下结论。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`STOP_AFTER_STAGE / READY_NEXT_STAGE`。
+
+### [2026-10-31] Stage B1
+
+- 实际读取：R0–R8 与 R4-pre 的 10 组 `config.json`、`run_manifest.json`、`metrics.jsonl`，以及 R4 function/precision audit、R5 intervention、R6/R7 preflight 与已有 console stop 记录。
+- manifest：10/10 报告源 commit `b8164e5…`；这仍不证明历史 worktree clean。
+- 末 20k 日志重算：R4 train KL `0.2047992634`（1000 点），R5 `0.2047722404`（1000 点），R8 full-pool KL `0.2047953264`（200 点）；均为 `RECOMPUTED_FROM_LOG`。
+- 公平性边界：R8 普通 train KL 只采 D 组，未冒充 full-pool；R6 的约 `0.1134` 仅属于 8 条子集；R4-pre 未当 formal R4。
+- R3 seed：实存 config 为 2026，`b8164e5` 源码实际使用 `seed+1` 生成 data seed 2027；R3 checkpoint generator-state byte equality 本轮未加载复验，保留 `DOCUMENT_REPORTED`。
+- 新冲突：R8 附录 hash `4dd44c…` 对应 tracked source config，run snapshot `config.json` 实际为 `6e2c77…`；差异为显式 `resume_from: null` 与换行，已分栏登记。
+- R5 边界：JSONL 到 291740，最后定期 checkpoint 290000，无 final checkpoint，退出原因未观察。
+- 私有交付：`W04_LOCAL_ARTIFACT_INVENTORY.md`、`W04_LOCAL_EVIDENCE.csv`、`W04_R3_SEED_AND_FAIRNESS_AUDIT.md`、`W04_CODEX_HANDOFF.md`。
+- QA：10 个 run 行唯一；独立重算 R4/R5/R8 三个末窗聚合 `3 / 3` 一致；私有文件模式已收紧为 `0600`。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
 
 ## 完成验收时应能回答
 
