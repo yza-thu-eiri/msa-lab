@@ -69,4 +69,6 @@
 - 未对七份文档进行独立读者随机化分组或跨周保持率验证；仅有 W02/W03/W07 v2 的同日闭卷原始数据，见 Round3 记录。
 - 用户最终**阅读抽样确认**与是否向 `learn/phase3` 申请 PR 仍待确认，`learn/phase3` 和 `main` 保持原状。
 
-**W90 slice 状态**：`W01_W07_STAGED / SOURCE_LINK_QA_PASS / CONTENT_PATCH_QA_PASS / USER_FINAL_SAMPLE_PENDING / W08_W10_NOT_ADMITTED`。
+**2026-10-31 后续用户确认**：已查看整理后的中文统一阅读入口，反馈“还不错，OK”；因此 **W01–W07 的阅读体验抽样 = ACCEPTED_BY_USER_WITH_SCOPE**。这不是延迟学习试验，也不授权自动合并。W08–W10 尚未验收，`learn/phase3` 未动。
+
+**W90 slice 状态**：`W01_W07_STAGED / SOURCE_LINK_QA_PASS / CONTENT_PATCH_QA_PASS / USER_READING_SAMPLE_ACCEPTED / W08_W10_NOT_ADMITTED`。
