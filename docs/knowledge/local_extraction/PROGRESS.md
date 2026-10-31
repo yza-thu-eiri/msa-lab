@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**FINAL STOP / AWAIT_USER_REVIEW**。
+- 当前阶段：**Stage G — NOT_STARTED（等待本地 Codex 推送审查原文）**；[最新任务](REVIEW_HANDOFF_TASK.md) 已发布。
 - 上一个完成阶段：**Stage F — DONE_WITH_GAPS**（2026-10-31，53 个压缩 Codex session 已恢复并完成归属/运行证据复核）。
-- 下一前置门：压缩 session 缺口已关闭；本任务不自动进入 W90、合并或 knowledge acceptance。Stage D 仍须用户另行提供并授权 ChatGPT 导出。
+- 下一前置门：用户已授权将 MSA 审查所需的原始技术记录（无需统一脱敏）提交到确认 PRIVATE 的 GitHub 分支 `review_handoff/`；排除凭据/无关材料。完成后才转为 `AWAIT_CHATGPT_REVIEW`。Stage D 的 ChatGPT 原始导出仍未提供。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -25,6 +25,7 @@
 | D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT_NOT_PROVIDED | W08/GPT_EXPORT_BLOCKER.md | 未提供导出或授权路径；未扫描其他私人目录 |
 | E | 全局来源对照与 QA | A、已执行的 B/C/D | DONE_WITH_GAPS | 00_MASTER_SUMMARY.md、00_CROSS_WORKSTREAM_INDEX.csv、00_SOURCE_CONFLICTS_AND_LIMITATIONS.md、00_EXTRACTION_QA.md | 1577 条来源观察均唯一；12/12 跨 run SHA 复核一致；D 输入缺口与历史不可恢复项保留 |
 | F | 压缩 Codex session 恢复与再审计 | 用户要求先恢复压缩 session | DONE_WITH_GAPS | W09 recovery index、更新后的 W01/W03/W08 与 00_* | 53/53 解码；52 个项目 session 最终可读；未落盘明文；外部输入类缺口仍保留 |
+| G | 将原会话和技术原始证据交给 ChatGPT Review | 0–F 本地输出及 PRIVATE repo | NOT_STARTED | [review_handoff/](REVIEW_HANDOFF_TASK.md) 待创建 | 必须 GitHub 可读取真实证据；凭据、无关资料不得提交 |
 
 `DONE_WITH_GAPS` 表示访问与报告工作完成但部分原始资料不存在/不可访问，**不是**“来源全部恢复”。Stage D 的阻塞不妨碍 E 对已取得的本地内容进行限定范围验收。
 
@@ -176,6 +177,15 @@
 - 仍未解决的外部/历史缺口：ChatGPT 导出、额外 run archive、旧 v1.5 包、SIGILL direct log、Gate 77-test stdout/CI log，以及无法由 commit/manifest 完整还原的历史 dirty worktree。
 - 是否触及源码、测试、runs、GPU、训练、pytest、checkpoint load、原始资料上传：`NO / NO / NO / NO / NO / NO / NO / NO`。
 - Codex 状态：`STOP / AWAIT_USER_REVIEW`。
+
+### [2026-10-31] Stage G — 派工已发布，尚未执行
+
+- 用户最新授权：私人仓库内 **MSA 技术原始会话/日志与支撑文件允许按审查需要原样提交**；取消旧版“一律只交脱敏摘要”的限制。
+- 派工依据：[REVIEW_HANDOFF_TASK.md](REVIEW_HANDOFF_TASK.md)、[PUBLICATION_RULES.md](PUBLICATION_RULES.md)。
+- 当前状态：`NOT_STARTED`。已经提交的是派工协议，不表示任何本地原文、日志或报告已推送。
+- 目标交付：`docs/knowledge/local_extraction/review_handoff/README.md`、source/claim 对照、与结论绑定的原会话连续记录、历史 tool outputs、原实验配置与必要日志原行。
+- 唯一持续要求：提交前扫描并排除凭据、与 MSA 无关的个人/其他项目资料；保持原始工作树/数据只读。
+- 完成后状态：`AWAIT_CHATGPT_REVIEW`，报告文件数、原文覆盖数、源 hash 与 remote commit SHA。不得自动进行 W90。
 
 ## 完成验收时应能回答
 
