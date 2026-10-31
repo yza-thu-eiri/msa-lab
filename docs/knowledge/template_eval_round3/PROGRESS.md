@@ -14,6 +14,14 @@
 | User validation | 用户无提示作答 + 看稿修复 + 延迟复查 | **V2_BASELINE_RECEIVED / FEEDBACK_RECORDED** | 用户已提交 W02/W03-A/W03-B/W07 的 v2 闭卷作答；逐题观测见 [USER_VALIDATION_V2_OBSERVATIONS.md](USER_VALIDATION_V2_OBSERVATIONS.md)，尚未执行复习后变式及延迟复测 |
 | W90 | 正式整理归位与合并 | **BLOCKED_PENDING_USER_ACCEPTANCE** | 不自动集成 |
 
+## 2026-10-31 · Round 3 收口检查点
+
+- `TEMPLATE_V3_1.md` 已提交：保留 v3.0 类型自适应结构，新增用普通中文恢复场景/术语与具体单位、题目区分度、笔误/题面缺陷归因；加入可选 P 类型，不重写七份旧稿。
+- `W01_W07_FINAL_AUDIT.md` 已逐份核对冻结 Main 与 W03/W04/W06 Quick/入口，形成具体差异和最小修补表；`READER_ENTRY_BRIDGES.md` 提供 W90 可选短入口。
+- `ROUND3_FINAL_ACCEPTANCE.md` 提出 W01、W05 完整接纳建议，其余 W02/W03/W04/W06/W07 为**保留主体、最小修补后接纳建议**。这是 reviewer 建议，不是用户已验收。
+- 已核对原 `knowledge/dispatch-base/docs/knowledge/dispatch/W90_INTEGRATION.md`：W90 必须逐支重新按 source/QA/专属路径验收；W08/W09/W10 不在本轮 W01–W07 类型终审范围内；`learn/phase3` 不自动接入。
+- **当前状态：`REVIEW_COMPLETE_WITH_CONDITIONS / WAITING_USER_W90_DECISION`**。用户不必继续答题；需要用户明确指定是否可以开始 W01–W07 的串行 W90 验收与修入口。
+
 ## 当前可交付结论
 
 - 已有足够文档级证据提出 **Template v3.0 作为候选协议**，不是已经由用户实测的最优模板。
