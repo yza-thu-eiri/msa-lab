@@ -58,3 +58,39 @@ s[right_index] += t;             // 父前缀 + 旧左区间和
 - **S09 之后**：再将本章已经学到的机制、仍脆弱的部分与 GPU 测量证据收束为 C01 小结；Phase 3 最终综合进 Phase Summary / Learner Retrospective。
 
 > 记录规则：以后只在 **S 单元结束**或暴露出会改变后续学习方法的实质性难点时补写这一份笔记；不按每轮提问追加段落，也不把尚未通过的实验写成已完成。
+
+
+## S09 — 端到端 GPU 性能分析（2026-10-31，网页理论学习完成；设备新实验未做）
+
+### 当场建立的可复用模型
+
+1. **三本账不能混用**：数学 FLOPs、实际内存数据移动、CPU/GPU 执行与启动/同步开销。Sparse Main 的 FLOPs 下降不保证完整 Forward 更快；Index→Selection→Gather→Main 和 Host 调度都属于完整工作。
+2. **Fusion 的净收益**：节省独立 Kernel 的 launch、Global Memory 中间读写，代价可能是更复杂的指令依赖、更长的临时变量 Live Range、更高 Registers/Thread、较低 Occupancy/Spilling。不能把 Python 函数合并视为真正的 GPU Kernel Fusion。例：消除 2µs Gather、Main 增加 1µs，则假设串行关键路径净节约 1µs；不是“少一个环节一定快”。
+3. **寄存器分配与资源限制**：由编译器分析变量存活与指令生成来决定寄存器需求；SM 在运行时按寄存器文件、线程/Block、Shared Memory 等限制安排可驻留 Block。代码结构、每线程处理元素数、unroll、`__launch_bounds__`/`__maxnreg__` 可影响需求，但限额可能导致 Spilling，不能简单用 Occupancy 的百分比预测加速比。
+4. **ILP/TLP 有共同目标但不可完全替代**：ILP 是同一 Thread/同一 Warp 指令流中的独立依赖链（如四累加器，减少依赖链深度）；TLP 让更多 Thread/Warp 拥有独立状态和被调度机会。一个 Thread 内的多累加器不是 TLP。同 Thread 多累加器可直接合并；同 Warp 不同 Thread 通常可 Shuffle，跨 Warp 通常需 Shared Memory/同步；但独立输出不一定需要合并。高 ILP 会消耗寄存器并可能挤占 TLP，实际需依据资源和性能证据权衡。
+5. **三类测量边界**：无同步的 `time.perf_counter` 主要测 CPU 提交路径，不能假装 GPU 已完成；先后正确同步的 CPU Wall Time 测调用到设备完成的实际经过时间；CUDA Event 在同一 Stream 的两个 Event **实际在 GPU 执行**时记录设备时间戳，`end.synchronize()` 仅确保结果可读取，其 CPU 等待不计入 Event 差。Event 记录的是两时间戳间隔，可能包括 Kernel 之间因 CPU 迟交任务形成的空隙；跨 Stream/外部负载要额外核对。
+6. **Profiler 先定位层级**：Nsight Systems 用 CPU/GPU Timeline 找 Host launch、DtoH 和 GPU 空隙；Nsight Compute 才深入个别 Kernel 的寄存器、Occupancy、Warp Stall、Load/Store 等。Profiler 的采集本身可能扰动绝对时间，不能把不同计时边界的聚合数直接相减。
+7. **Coalescing 与 Cache 区分**：一个 Warp 的 32 Lane 各读 4B，连续地址、对齐时通常覆盖 4 个 32B sectors；stride=32 个 float 时各落不同 sector，需 32 个 sectors，当前指令的请求数据放大 8 倍。但取回的邻近数据可能保留在 Cache，被后续读取命中，因此 L1 sectors/request、L2/DRAM bytes、最终 kernel latency 是三类不同指标。
+
+### 本次真正卡过的点与修正模型
+
+| 实际疑问 | 需要保留的恢复线索 |
+|---|---|
+| “ILP 和 TLP 只是朝三暮四、寄存器使用方式不同？” | 同样可填满指令流水线；差别在独立性来源、Warp 调度层级、通信与资源成本。ILP 不等于同 Thread 内并行执行多个 Thread。 |
+| “四累加器最后归并为什么是 8 cycles？” | 3 次加法组成 2 层依赖树：`a+b`、`c+d` 可并行发射，再将两者相加；假定依赖延迟 4 cycles → 最长 2×4 cycles，仅是关键路径模型。 |
+| “融合后 Register 如何分配？是硬件自动给多少？” | 编译器决定每线程使用量，SM 根据编译结果及物理限额分配驻留资源；变更算法/活跃中间状态并用编译/Profiler 观察，而不是直接在 Python 指定寄存器数量。 |
+| “Event 不是 CPU 调用吗，为什么能测 GPU 时间？” | `record()` 由 CPU **入队**，GPU 执行到 Start/End Event 时才产生设备时间戳；同 Stream 有顺序依赖。 |
+| “Kernel 快 2.5× 但完整快很少，是否测量不对？” | 若两种基准各自有同一、正确的边界，结果都可成立：10→4µs 与 100→94µs 均省 6µs，但 denominator 不同（Amdahl）。若 Python 计时没有正确同步却声称是完整设备完成时间，则确实测量错误。 |
+| “跨步读取其余字节浪费了，是否能留在 Cache？” | 在本次指令中未使用不等于必须从 HBM 重新读；可由后续 Warp/步骤复用 Cache 命中。请求 sectors 与 DRAM traffic 不能画等号。 |
+
+### 已有真实证据与边界
+
+历史 P1-C05 的 [A4000 tiny GPU facts](../../../../../evidence/p1_c05_gpu_facts.md) 已记录：`Ksel=2` 下透明 gathered-sparse 的 QK/PV 理论 FLOPs 约为 masked-dense 的 1/2.65，但完整 callable Event 中位数为 gathered **229.488ms**、Dense SDPA **0.060ms**（两条执行路径不等价，均仅 2 次采样）。Profiler 里 gathered 有 **7189 GPU kernels、1283 次 DtoH、1283 次 cudaStreamSynchronize**；Kernel 累计约 18.6ms，相关 annotation 跨度约 332.4ms。用户据此主动优先选择减少 Host-driven 微 Kernel / DtoH / 同步而非先优化 tiny MM；这是**瓶颈优先级判断**，不是新运行的复测或生产 Sparse 性能结论。CPU/GPU Profiler、CUDA Event 样本测量边界不同，不可作减法。
+
+### 交给本地 Codex 的未完成事项
+
+- **P3-C01 GPU 访存实验未运行**：同样输入和逻辑数据，比较一个 Warp 的连续与 stride32 读取；保持输出连续写，验证正确性，预热后用 CUDA Event 多次采样。Nsight Compute 如可用，验证 L1 sectors/request；另观察 Cache/L2/DRAM 指标，不能把 8× sector 放大当作 8× HBM 流量或延迟。
+- **已有 P1-C05 trace 可复用**：仓库保存 Profiler 原始表和事实汇总；大 Chrome trace JSON 在本地、Git 忽略。若本地不存在，按原有 Benchmark 路径重新生成，不假定可在 Git 读到 JSON。
+- **C01 Gate 未通过、C02 未启动**：待本地真实实验、学习回顾与 learner 确认。独立 Kernel 编写及跨周保持未验证；不要把网页端“理解了”当作实验/延迟回忆的通过证据。
+
+交接入口：[P3-C01 HANDOFF](../../../course_context/courses/phase3/C01/HANDOFF.md)。保持课程计划与 Gate 不变，不再把这些细节逐轮写进 TASK。
