@@ -14,7 +14,7 @@
 | Work | 冻结输入 SHA | 接纳时 staging SHA | 复制文件数 | 本轮结论 |
 |---|---|---|---:|---|
 | W01 | `f7fedbaccc91ffac686ed8bcd54efbecb460b19c` | `b831269a8c7392f00df0d766b43e6fa2d935aa16` | 10 | 主体 KEEP，审查建议 `ACCEPTED` |
-| W02 | `6e9c1cb7290b9f316a8f3e708fd2b318792d802d` | `a0b314e58f00c41364fa78d453db9dccb59710ed` | 8 | `ACCEPTED_PARTIAL`，最终例子附三项结果自核 |
+| W02 | `6e9c1cb7290b9f316a8f3e708fd2b318792d802d` | `a0b314e58f00c41364fa78d453db9dccb59710ed` | 8 | `ACCEPTED_PARTIAL`，最终例子附三项结果自核；来源表增加直接的算法合同锚点 |
 | W03 | `47da436e313d08f55cb429b56ad7f2c03f92c3d0` | `a5acef5fcf85b5f7a0ad0a513c00d1d5fe250a50` | 12 | `ACCEPTED_PARTIAL`，训练职责和时间轴简要解释 |
 | W04 | `006f158ed0ec4c9eeef8c029c842dd4e01e025a5` | `b4925c9a34e965f43e044e12db5a95f8f6e0c569` | 12 | `ACCEPTED_PARTIAL`，诊断题去提示、末窗证据增补 |
 | W05 | `a69958e519a6f79f8d92a1a295299b14e8441981` | `91db5af5bfe5c1ad37cbcbfa2a87f5a4c3f727ce` | 13 | 主体 KEEP，审查建议 `ACCEPTED` |
@@ -28,7 +28,7 @@
 | Work | 被改的文件 | 精确理由 |
 |---|---|---|
 | W01 | 无 | 数学推导、中间轴与证据完备，不因模板改版增加冗余 |
-| W02 | `V2_MAIN_REVIEW.md` | 原有正确算例之后补“有效块数→实际可读 token→当前位置是否在内”的三项检查 |
+| W02 | `V2_MAIN_REVIEW.md`、`CLAIMS.md` | 原有正确算例后补三项自核；将 W02-03 的输出形状来源定位到 C01 数学合同（保留原 Gate 锚点） |
 | W03 | `REVIEW_CANDIDATES.md`、`V2_STATE_AND_GRADIENT_PROBES.md` | 首屏说清两条训练任务；`s` 已完成更新→第 `s+1` 次计算的短时间线；解释“backbone”具体指前面的网络 |
 | W04 | `FINAL_REVIEW.md`、`V2_QUICK_RECALL.md`、`REVIEW_ENTRYPOINT.md` | 先介绍诊断的实际问题、Quick 第1题移除提前给出的假设列表、附最新 R3 远端 KL 复算而保留旧日期事实 |
 | W05 | 无 | 原数学/实证 Main 已定义核心概念，避免无必要重写 |
