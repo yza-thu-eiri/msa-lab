@@ -1,5 +1,7 @@
 # W04 · 最终 Review：Router 学习性与 KL 平台的判别
 
+> **先说清楚实验在研究什么**：Index 负责给注意力可能读取的位置打分；Main 真正计算注意力。我们曾给 Index 一项额外训练误差，要求它模仿 Main 的注意力概率（Routing-KL）。但实验中 Index 参数仍在改变，这项误差却长时间停在约 0.205。本稿的目标是追问**为什么不继续改善、什么实验才能排除一种解释**，而不是直接断言“模型没学会”。
+>
 > **遵守 W04 dispatch 的窄范围**：C06-A/B/B2.5；先问现象与竞争解释，再看能改变判断的实验。既有 [Router 阅读版](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L66) 仍是全局主教材；这里仅沉淀两项独有的研究判断。原始运行证据未重新计算，个人延迟掌握未知。
 
 ## 1. 观察到什么？不要过早给平台命名
