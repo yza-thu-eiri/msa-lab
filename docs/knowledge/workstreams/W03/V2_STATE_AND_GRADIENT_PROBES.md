@@ -6,6 +6,8 @@
 
 ### A1. 最小对象与数据流
 
+**先明确两条路径**：Main 计算注意力，为 Index 提供要模仿的概率；Index 根据同一次计算允许读取的位置，给出自己的概率。这里的 `x_attn` 是送进这两部分的共同输入；文中所谓“共享 backbone”，就是**在它前面、负责产生 `x_attn` 的网络**。本节要检查的是这项额外训练误差最终可以修改哪一部分，而不是整个语言模型的所有参数。
+
 `effective token support S` 是当前 query/KV-group 能参与这一次 KL 的合法 selected-token 集合。Teacher 和 student 在**相同 S** 上比较概率。固定 `fixed_block_ids` 只替换 support 的来源，**不**取消 KL 所需的 Index Q/K scorer。
 
 ```text
