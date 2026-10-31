@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage C1**（W01 P1 学习/改动证据，尚未开始）。
-- 上一个完成阶段：**Stage B3 — DONE_WITH_GAPS**（2026-10-31）。
-- 下一前置门：C1 复用 W09 session/Git/profiler 索引，不由 commit author 推断 learner 亲写。
+- 当前阶段：**Stage C2**（W03 P2-C04/C05 学习/改动证据，尚未开始）。
+- 上一个完成阶段：**Stage C1 — DONE_WITH_GAPS**（2026-10-31）。
+- 下一前置门：C2 复用 W09 session/Git 索引，必须区分历史测试源码、文档报告与真实 stdout。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -19,7 +19,7 @@
 | B1 | W04 R0–R8 | A | DONE_WITH_GAPS | W04/ 四份交付 | R0–R8 日志已读并重算；R3 checkpoint generator state 未加载复验 |
 | B2 | W05 C06-C/D S1–S3 | A | DONE_WITH_GAPS | W05_LOCAL_SOURCE_AUDIT.md、W05_AGGREGATE_CHECKS.csv | 21 项聚合检查无 mismatch；历史 dirty state 未保存 |
 | B3 | W06 C07/Gate | A | DONE_WITH_GAPS | W06/ 四份交付 | 28/28 population 实存；原 SIGILL 与 77-test stdout 缺失 |
-| C1 | W01 P1 学习/改动证据 | A | NOT_STARTED | W01/ | — |
+| C1 | W01 P1 学习/改动证据 | A | DONE_WITH_GAPS | W01/ 五份交付 | 8 个同期 session 仅有压缩 bytes；大部分 person-level 代码归属未知 |
 | C2 | W03 C04/C05 学习/改动证据 | A | NOT_STARTED | W03/ | — |
 | C3 | W08 本地 Codex 学习事件（含 W02/W07 补查） | A；可复用 C1/C2 | NOT_STARTED | W08/ | — |
 | D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT | W08/GPT_EXPORT_BLOCKER.md（尚未创建） | 等待输入 |
@@ -94,6 +94,19 @@
 - 时间性冲突：旧 `stage100_summary.json` 仍把 FS 标为 not-started，但后续 FS/sequential/schedule artifacts 已完成；保留 snapshot 时态，不覆盖。
 - 私有交付：`W06_ARTIFACT_INVENTORY.md`、`W06_SCHEDULE_AND_POPULATION_AUDIT.csv`、`W06_HISTORY_CONVERSATION_RECOVERY.md`、`W06_CODEX_HANDOFF.md`。
 - QA：35 个 schedule/population 对照行无 mismatch；28 个单 batch 文件数与 summary 分母一致；私有文件模式 `0600`。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
+
+### [2026-10-31] Stage C1
+
+- Git 真实链：C01–C04 可定位 first-attempt、closure 与 freeze 提交；C04 的 `6c7e55a` 是无 LSE 且仍抛 `NotImplementedError` 的中间态，`acdf726` 补上可选 LSE 梯度、Q 布局恢复和完整返回。
+- 权限边界：`3c73b0f` 的 C02 广泛 Codex edit 随即由 `608464a` 恢复；恢复后的 source blob 与改动前完全一致。这是 Codex 越权改动被撤销的直接 Git 证据。
+- 归属边界：Git author metadata 未用作 learner 亲写证明。明确 `Codex edit/refinement` 的 hunks 归 Codex；其余 first-attempt/person-level 作者在缺少同期会话时标 `UNKNOWN`。
+- 会话覆盖：P1 时间窗内找到 `8` 个 Codex session 候选，全部为已 hash 但内容不可读的 `.jsonl.zst`；可读 JSONL 从 2026-10-22 才开始，不冒充 7–8 月 `SESSION_VERBATIM`。
+- Profiler 实存：3 份 trace JSON 均完成 SHA256 并可解析，event 数为 `255 / 46,455 / 102,849`；这只证明 retained trace，不是本轮 GPU 重跑。
+- 学习判断：C04/LSE/axis ownership 与 Profiler 熟练度的描述来自 retrospective，未升级为 learner 自发回答；当前无法可靠填入“自发回答”，提示后修正链也因同期会话不可读保留未知。
+- 私有交付：`SOURCE_MANIFEST.md`、`LEARNING_EVENTS.md`、`REVIEW_IMPACT.md`、`GAPS.md`、`PUBLIC_SAFE_SUMMARY.md`；public-safe 仍为 private draft，未上传。
+- QA：5/5 交付存在且模式 `0600`；三份 trace 解析通过；C02 restore blob、C04 两个 blob 与 8-session 分母均独立对照。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
 
