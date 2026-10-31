@@ -1,12 +1,12 @@
 # 本地证据提取：阶段进度真源
 
-> 创建状态（2026-10-31）：**尚未在原机器运行 Codex 提取**；以下全为待办。填写只允许使用可公开的进度、来源别名与统计，不写私人绝对路径、raw 会话、checkpoint 内容或 token-level 数据。
+> 创建于 2026-10-31；本文件现记录原机器上的真实阶段执行。只允许填写可公开的进度、来源别名与统计，不写私人绝对路径、raw 会话、checkpoint 内容或 token-level 数据。
 
 ## 当前执行指针
 
-- 当前阶段：**Stage A**（W09 一次性 inventory 与 Codex session 最小索引）。
-- 上一个完成阶段：**Stage 0 — DONE**（2026-10-31）。
-- 下一前置门：Stage A 完成后停止回报；后续 B/C 阶段均复用 W09 catalog。
+- 当前阶段：**Stage B1**（下一阶段，尚未开始；等待本轮 Stage A 回报后逐阶段推进）。
+- 上一个完成阶段：**Stage A — DONE_WITH_GAPS**（2026-10-31）。
+- 下一前置门：Stage A catalog 已完成；B1 只能从 catalog 选取 W04 来源，不得重扫全部 roots。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -15,7 +15,7 @@
 | Stage | Work | 前置依赖 | 当前状态 | 本地私有报告（仅文件别名） | QA / 缺口 |
 |---|---|---|---|---|---|
 | 0 | 环境、授权、私有输出根 | 用户授权 | DONE | 00_MASTER_SCAN_MANIFEST.md | 未提供额外 runs 归档根；仅限已登记 MSA worktree 与项目关联 Codex sessions |
-| A | W09 总盘点 + Codex session 最小索引 | 0 | IN_PROGRESS | W09/ | 只扫描白名单一次；不加载 checkpoint |
+| A | W09 总盘点 + Codex session 最小索引 | 0 | DONE_WITH_GAPS | W09/、00_CROSS_WORKSTREAM_INDEX.csv、00_EXTRACTION_QA.md | 1501 个文件完成 bytes hash；53 个压缩 session 内容不可读 |
 | B1 | W04 R0–R8 | A | NOT_STARTED | W04/ | — |
 | B2 | W05 C06-C/D S1–S3 | A | NOT_STARTED | W05/ | — |
 | B3 | W06 C07/Gate | A | NOT_STARTED | W06/ | — |
@@ -41,6 +41,20 @@
 - 下一阶段与依赖：Stage A 已满足前置条件；必须复用单一 W09 catalog，后续不得重复全库扫描。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`READY_NEXT_STAGE`。
+
+### [2026-10-31] Stage A
+
+- 实际扫描 roots：`TASK_REPO_RUNS`、`TASK_REPO_EVIDENCE`、`CODEX_SESSIONS`、`CODEX_ARCHIVED_SESSIONS`；同一 roots 后续不再全量重扫。
+- W09 artifact catalog：`1501` 个唯一 source observation、合计 `3,785,570,472` bytes，全部完成 bytes SHA256；checkpoint 仅 hash/stat，未加载。
+- workstream 初分：W04 `452`、W05 `116`、W06 `230`、P1 profiler/W09 `5`、其余 W09 `698`。
+- 历史重点 hash：dual-FF checkpoint、population summary、schedule analysis、C06 token-effect summary 共 `4 / 4` 与实际文件一致，证据等级为 `HASH_VERIFIED`，不等于重算技术指标。
+- Codex session 候选：`61`；其中 `8` 个可读 JSONL 命中 MSA 项目标识，`53` 个 `.zst` 因本机无获准解压器而只核验压缩 bytes hash，内容标 `UNREADABLE_NO_APPROVED_DECOMPRESSOR`。
+- 已交付的本地私有文件名：`00_MASTER_SCAN_MANIFEST.md`、`00_MASTER_SUMMARY.md`、`00_CROSS_WORKSTREAM_INDEX.csv`、`00_SOURCE_CONFLICTS_AND_LIMITATIONS.md`、`00_EXTRACTION_QA.md`，以及 W09 六类报告/索引。
+- QA：catalog 的 source ID 与 alias 均 `1501 / 1501` 唯一；独立抽查 `11 / 11` 个高价值 SHA 与 catalog 一致；四个授权 roots 均记录访问状态。
+- 实际缺口：未提供额外 run archive；较早历史 Codex 会话主要位于本轮不可读的压缩文件；manifest commit 不能证明历史 worktree clean 或恢复 dirty patch；ChatGPT 导出未提供。
+- 下一阶段与依赖：Stage B1/W04 已具备 catalog 前置条件；R3 seed、公平比较和 KL 重算仍必须读取专项 config/log 后才能下结论。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`STOP_AFTER_STAGE / READY_NEXT_STAGE`。
 
 ## 完成验收时应能回答
 
