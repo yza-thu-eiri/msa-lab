@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage C2**（W03 P2-C04/C05 学习/改动证据，尚未开始）。
-- 上一个完成阶段：**Stage C1 — DONE_WITH_GAPS**（2026-10-31）。
-- 下一前置门：C2 复用 W09 session/Git 索引，必须区分历史测试源码、文档报告与真实 stdout。
+- 当前阶段：**Stage C3**（W08 本地 Codex 学习事件与 W02/W07 补查，尚未开始）。
+- 上一个完成阶段：**Stage C2 — DONE_WITH_GAPS**（2026-10-31）。
+- 下一前置门：C3 复用 C1/C2 与 W09 单次 session 索引；重合事件只交叉引用，不复制成长篇重述。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -20,7 +20,7 @@
 | B2 | W05 C06-C/D S1–S3 | A | DONE_WITH_GAPS | W05_LOCAL_SOURCE_AUDIT.md、W05_AGGREGATE_CHECKS.csv | 21 项聚合检查无 mismatch；历史 dirty state 未保存 |
 | B3 | W06 C07/Gate | A | DONE_WITH_GAPS | W06/ 四份交付 | 28/28 population 实存；原 SIGILL 与 77-test stdout 缺失 |
 | C1 | W01 P1 学习/改动证据 | A | DONE_WITH_GAPS | W01/ 五份交付 | 8 个同期 session 仅有压缩 bytes；大部分 person-level 代码归属未知 |
-| C2 | W03 C04/C05 学习/改动证据 | A | NOT_STARTED | W03/ | — |
+| C2 | W03 C04/C05 学习/改动证据 | A | DONE_WITH_GAPS | W03/ 四份交付 | 6 个同期 session 内容不可读；历史 pass counts 无 stdout |
 | C3 | W08 本地 Codex 学习事件（含 W02/W07 补查） | A；可复用 C1/C2 | NOT_STARTED | W08/ | — |
 | D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT | W08/GPT_EXPORT_BLOCKER.md（尚未创建） | 等待输入 |
 | E | 全局来源对照与 QA | A、已执行的 B/C/D | NOT_STARTED | 00_*/ | — |
@@ -107,6 +107,20 @@
 - 学习判断：C04/LSE/axis ownership 与 Profiler 熟练度的描述来自 retrospective，未升级为 learner 自发回答；当前无法可靠填入“自发回答”，提示后修正链也因同期会话不可读保留未知。
 - 私有交付：`SOURCE_MANIFEST.md`、`LEARNING_EVENTS.md`、`REVIEW_IMPACT.md`、`GAPS.md`、`PUBLIC_SAFE_SUMMARY.md`；public-safe 仍为 private draft，未上传。
 - QA：5/5 交付存在且模式 `0600`；三份 trace 解析通过；C02 restore blob、C04 两个 blob 与 8-session 分母均独立对照。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
+
+### [2026-10-31] Stage C2
+
+- C04 最终 Tensor 合同由 Git 实证：teacher 是 Main 各 Q head 在同 support 上 softmax 后沿 GQA group 取 mean，再 `detach`；KL 沿 token 轴求和，再只对非空 row 取 mean。
+- 两个 detach 属于不同 ownership 边界：`P_teacher.detach()` 阻断 Main Q/K；attention 中 `x_attn.detach()` 阻断 shared producer/backbone，但 Index Q/K projection 仍可训练。
+- 归属记录：tracked C04 progress 报告 learner 完成 A–E、Codex 经明确授权完成稳定 KL/reduction 的 F；这是 `DOCUMENT_REPORTED`，不是可读同期会话逐字证据。
+- C05 归属：tracked progress 报告 learner 实现 `global_step < warmup_steps` 的纯 mode authority；partial FULL path 后，Codex 经明确授权完成 FULL/SPARSE control-flow 重构。C/D test harness 的逐行作者仍为 `UNKNOWN`。
+- 状态合同：`e26f62e` checkpoint payload 保存 model/optimizer/scheduler/scaler/config/trainer/RNG/data cursor，不保存 derived mode；恢复后由 restored `global_step + warmup_steps` 重建下一 mode。
+- exact-resume test 源码覆盖 FULL 内、切换点、SPARSE 内 split `1/2/3`，并递归比较完整状态；这证明测试合同存在，不等于本轮或可恢复历史 stdout。
+- 会话/日志缺口：C04/C05 窗口 `6` 个 session 候选均为不可读压缩文件；未找到 C04/C05 pytest stdout/CI log，因此 `4/9/18/23/36/40 passed` 等只保留 `DOCUMENT_REPORTED`，本轮未运行测试。
+- v1.5：当前 worktree 与 reachable Git path/object listing 未找到所述 `02_PHASE_PACKETS_P2.zip` 或 nested v1.5；旧“checkpoint 保存 mode”只作为任务给定背景，未冒充 9 月原始对话。
+- 私有交付：`W03_LOCAL_SOURCE_INVENTORY.md`、`W03_LOCAL_LEARNER_PATCH_AUDIT.md`、`W03_LOCAL_EVIDENCE_GAPS.md`、`W03_LOCAL_EXTRACTION_QA.md`，均模式 `0600`。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
 
