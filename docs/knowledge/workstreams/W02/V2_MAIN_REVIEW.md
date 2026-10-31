@@ -100,6 +100,65 @@ effective support        {0,1}，仅 2 个 key tokens
 
 来源：[Index implementation](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/index_blockmax.py#L76)、[Selection implementation](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/selection.py#L74)、[Support consumer](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/contracts/support.py#L110)。例中数字均为这次新构造，**不是**历史 test stdout。
 
+### 从表格回到代码：每行算法能怎样写出来？
+
+上面的表说明“这一行发生了什么”。隔几周复习时，更重要的是能够把表格还原为**控制流和中间变量**，而不是记住 `torch.sort` 的参数。下面是**单个 `[b,q,hkv]` row 的解释性 Python 骨架**，不是直接替换冻结 Tensor Reference 的实现：
+
+```python
+def select_one_row(midx_row, q, block_size, k):
+    nb = len(midx_row)            # 上游保证 nb == ceil(N / block_size)
+    local = q // block_size
+    ranking = list(midx_row)      # 不能原地覆盖真实 Midx
+    ranking[local] = float("inf")
+
+    ranked_ids = sorted(range(nb), key=lambda j: (-ranking[j], j))
+    top_ids = ranked_ids[:k]
+    top_values = [ranking[j] for j in top_ids]
+    invalid = [value == float("-inf") for value in top_values]
+    valid_count = sum(not bad for bad in invalid)
+
+    with_sentinel = [nb if bad else j for j, bad in zip(top_ids, invalid)]
+    canonical = [-1 if j == nb else j for j in sorted(with_sentinel)]
+    return canonical, valid_count
+```
+
+这里的 `(-ranking[j], j)` 显式实现“relevance 降序、同分 ID 升序”，在本章假定**无 NaN、原始 block 轴按 0..Nb-1 排列**时，与冻结 Reference 的 stable descending sort 等价。`valid_count` 必须在整数 sentinel 替换前从**选中的 score**计算；`+inf` local 合法，只有 `-inf` 无效。将 `nb` 临时 sentinel 换成 `-1` 必须是排序后的最后一步。
+
+对同一行接上支持集转换：
+
+```python
+def effective_keys(canonical_ids, q, N, block_size):
+    keys = set()
+    for bid in canonical_ids:
+        if bid == -1:
+            continue
+        for t in range(bid * block_size, (bid + 1) * block_size):
+            if 0 <= t < N and t <= q:
+                keys.add(t)
+    return sorted(keys)
+```
+
+这是**集合语义**。冻结 `block_ids_to_group_mask` 用 `scatter_add_` 生成 `[B,N,Hkv,N]` 布尔 support，`gathered_sparse_gqa` 再用 `where(support_row)` 形成 `[M]` 的 selected indices；不能把以上 Python 的 `set` 当成实际 GPU Kernel 的内存组织或访存次数。
+
+这两段对应完整形状合同的分解：
+
+| 边界 | 输入 | 输出 | 最小不变量 |
+|---|---|---|---|
+| C01 `causal_index_blockmax` | `Qidx [B,N,Hkv,didx]`，`Kidx [B,N,1,didx]` | `Midx [B,N,Hkv,Nb]` | future-only block 为 `-inf`，partial block 正确 padding |
+| C02 `select_topk_blocks` | `Midx`、`block_size`、`k` | `block_ids [B,N,Hkv,k]`、`valid_count [B,N,Hkv]` | local 在预算内且只一次；ID 升序；`-1` 只在尾部 |
+| Support contract | `block_ids`、`N`、`block_size` | bool `[B,N,Hkv,N]` 或同语义 token IDs | block 展开再与 `t<N`、`t<=q` 相交 |
+| Main consumer | Q/K/V 和同一个 support 的选择语义 | `O [B,N,Hq,D]`、`LSE [B,N,Hq]` | 对每组 `G=Hq/Hkv` heads 只在有效 key 上归一化 |
+
+**三组可直接用来构造测试的 expected values：**
+
+| 场景 | `midx_row`、`q` | 期望 `block_ids/valid_count` | 期望 effective keys |
+|---|---|---|---|
+| tie + local | `[0.7,0.7,0.2,-inf]`，`q=9,N=14,Bk=4,k=2` | `[0,2]/2` | `[0,1,2,3,8,9]` |
+| early + invalid | `[0.4,-inf,-inf,-inf]`，`q=1,N=14,Bk=4,k=2` | `[0,-1]/1` | `[0,1]` |
+| local-only budget | `[-inf,-inf,0.8,-inf]`，`q=8,N=14,Bk=4,k=1` | `[2]/1` | `[8]` |
+
+第三行是**额外的边界测试**：`k=1` 时仍不能误认为“总要选一个 nonlocal + local”。这些输入是手工构造，需作为 fixture 注入 Reference 才属于实际代码测试；表中期望值本身不是本轮的 PyTorch 运行结果。
+
 ## 3. 错误实现会在哪里首先被抓到？
 
 | 容易写错的简化 | 最小反例 / 预期失败 | 最短判别测试 |
@@ -152,7 +211,15 @@ x_attn [B,N,d_model] ─┤
 - **fixed selection** 是**对照注入点**，不是第二个 Attention 算法。使用相同 `block_ids`，real/fixed 必须共享 Main 的 support 与计算语义。
 - **detach 的边界**：C03 文档提出让 Index 输入来自 `x_attn.detach()`，其梯度语义需要 C04 gradient probe，不能只凭 forward 图宣称已验收。
 
-**故障定位的逻辑**：如果 fixed 也错，先核查 fixed fixture、Main/support/integration；如果 fixed 对而 real 错，重点核查 Index 分数、Selection 或 real producer 的交接。real-to-fixed replay 应把 real 输出的 `block_ids` 原样注入 fixed，再比 `O/LSE`；只有输出一致还不能证明原本选块策略合理。
+**故障定位的逻辑**：不能只比较 `real 输出` 与 `fixed 输出` 而不控制 support。至少区分三种对照：
+
+| 对照 | 固定条件 | 能排除/缩小什么 | 仍不能证明什么 |
+|---|---|---|---|
+| **real-to-fixed replay** | 同权重、同输入，将 real 实际产生的 `block_ids` 原样注入 fixed，比较 `O/LSE` | 是否在公共 Main/support 接口之后出现两条路径的语义不一致 | 两者一致也不能证明路由选块正确 |
+| **known-good fixed fixture** | 由独立 Oracle 给定合法 support，固定 Main 的 Q/K/V | fixed 错时优先查 support/Main/shape；fixed 对而 real 错时缩小到 Index/Selection/交接 | “real 错”不能仅凭 fixed 不同直接断言 Index 某一行有 bug |
+| **same-support Main differential** | 冻结同一 support，比较 gathered 与 masked-dense Oracle 的 `O/LSE` | Main 的 gather、GQA group、softmax/LSE 或写回错误 | 不测哪一组 block 最应该被 Router 选择 |
+
+这三个对照分别验证**路径一致性、给定元数据下的正确性、和 Main 的语义等价性**。最后还需独立测试 C02 producer 的 canonical 不变量：Main consumer 接受合法无序输入，不意味着 producer 可以输出乱序。
 
 **可优化但不能乱改的边界**：将 C01/C02 替换为 fused GPU kernel，仍要保留它们的数学 relevance/selection 语义及 `block_ids` 合同；未来 Q-outer → reverse K-outer/CSR 是为 K/V reuse 做的**执行布局规划**，不构成另一套数学选择算法。
 
@@ -171,7 +238,7 @@ x_attn [B,N,d_model] ─┤
 3. 写出 **不依赖 PyTorch 语法** 的三个函数边界（score/blockmax、selection、support/Main），给每个边界一个针对性错误反例。
 4. 若上线后的 GPU top-k 路径错，如何用 fixed selection 和同 support 的 differential test 缩小故障范围？
 
-**自检锚点（做完后再看）**：`Nb=4`、local=2；stable ranking 按 `[2,0,1,3]`，top IDs `[2,0]`、top values `[+inf,0.5]`；`valid_count=2`、canonical `[0,2]`；effective keys `{0,1,2,6}`，共 **4** 个。若移除 local override，top-2 会是 `[0,1]`，这是一个简单的 local 强制性反事实。
+**自检答案放在文末**。先自行在纸上列出每一步的中间态，再向下翻到“答案核对区”，避免刚读完题目就被答案提示。
 
 通过这些任务只能说明**这份材料具备恢复推理的路径**；**只有未来你本人真正无提示做出来**才能把 retention 标为 `verified`。
 
@@ -182,3 +249,9 @@ x_attn [B,N,d_model] ─┤
 - 原课程合同：[C01](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C01_INDEX_BLOCKMAX_TASK.md) / [C02](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C02_SELECTION_DESIGN_TASK.md)；API 细节仍回查 [P2 PyTorch Notes](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/PYTORCH_PHASE2_NOTES.md)。
 - 现有工程大文档仍看 [C03 Closure](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/P2_C03_CLOSURE_AND_C04_BRIDGE.md)；原 W02 速读条目保留：[REVIEW_CANDIDATES](REVIEW_CANDIDATES.md)。
 - 本次增量只在 **完整手工数值链 + 错误实现与最短测试 + 真正新的迁移题**。不替代冻结 Reference、训练诊断或历史 Gate。
+
+## 自检答案核对区（完成 §6 后再阅读）
+
+**§6 的自检锚点**：`Nb=4`、local=2；stable ranking 按 `[2,0,1,3]`，top IDs `[2,0]`、top values `[+inf,0.5]`；`valid_count=2`、canonical `[0,2]`；effective keys `{0,1,2,6}`，共 **4** 个。若移除 local override，top-2 会是 `[0,1]`，这是一个简单的 local 强制性反事实。
+
+这只是文档给出的 expected values；没有你的真实无提示作答，就没有长期保持的验收证据。
