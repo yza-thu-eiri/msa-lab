@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage C3**（W08 本地 Codex 学习事件与 W02/W07 补查，尚未开始）。
-- 上一个完成阶段：**Stage C2 — DONE_WITH_GAPS**（2026-10-31）。
-- 下一前置门：C3 复用 C1/C2 与 W09 单次 session 索引；重合事件只交叉引用，不复制成长篇重述。
+- 当前阶段：**Stage D**（W08 ChatGPT 导出输入检查）。
+- 上一个完成阶段：**Stage C3 — DONE_WITH_GAPS**（2026-10-31）。
+- 下一前置门：先确认是否存在用户明确提供并授权的 ChatGPT 导出；没有则只创建私有 blocker，不以 Codex sessions 代替。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -21,7 +21,7 @@
 | B3 | W06 C07/Gate | A | DONE_WITH_GAPS | W06/ 四份交付 | 28/28 population 实存；原 SIGILL 与 77-test stdout 缺失 |
 | C1 | W01 P1 学习/改动证据 | A | DONE_WITH_GAPS | W01/ 五份交付 | 8 个同期 session 仅有压缩 bytes；大部分 person-level 代码归属未知 |
 | C2 | W03 C04/C05 学习/改动证据 | A | DONE_WITH_GAPS | W03/ 四份交付 | 6 个同期 session 内容不可读；历史 pass counts 无 stdout |
-| C3 | W08 本地 Codex 学习事件（含 W02/W07 补查） | A；可复用 C1/C2 | NOT_STARTED | W08/ | — |
+| C3 | W08 本地 Codex 学习事件（含 W02/W07 补查） | A；可复用 C1/C2 | DONE_WITH_GAPS | W08/ 两份交付 | 真正可读事件集中于 10 月 C06/C07；W02/S08 同期会话缺失 |
 | D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT | W08/GPT_EXPORT_BLOCKER.md（尚未创建） | 等待输入 |
 | E | 全局来源对照与 QA | A、已执行的 B/C/D | NOT_STARTED | 00_*/ | — |
 
@@ -121,6 +121,20 @@
 - 会话/日志缺口：C04/C05 窗口 `6` 个 session 候选均为不可读压缩文件；未找到 C04/C05 pytest stdout/CI log，因此 `4/9/18/23/36/40 passed` 等只保留 `DOCUMENT_REPORTED`，本轮未运行测试。
 - v1.5：当前 worktree 与 reachable Git path/object listing 未找到所述 `02_PHASE_PACKETS_P2.zip` 或 nested v1.5；旧“checkpoint 保存 mode”只作为任务给定背景，未冒充 9 月原始对话。
 - 私有交付：`W03_LOCAL_SOURCE_INVENTORY.md`、`W03_LOCAL_LEARNER_PATCH_AUDIT.md`、`W03_LOCAL_EVIDENCE_GAPS.md`、`W03_LOCAL_EXTRACTION_QA.md`，均模式 `0600`。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
+
+### [2026-10-31] Stage C3
+
+- session 分母：Stage A 的 `61` 个候选中 `8` 个 JSONL 可读、`53` 个压缩内容不可读；可读样本明显偏向 2026-10-22 之后的 C06/C07、Phase 3 转换和本次提取。
+- 恢复了 4 条可定位的 October event chain：C06 forced-local/fault 边界复核、learner 约束塑造 C07 四路径设计、population audit/Gate closure、调查材料拆为阅读版与查账版。每条均保留 user/tool ordinal locator，报告只做脱敏转述。
+- W02/C01：Git/planning 记录 learner 完成 token score→causal mask→右侧 `-inf` padding→BlockMax；首轮 11/14 的 3 个失败归于 Codex scaffold validation，而非 learner 数学。同期会话不可读。
+- W02/C02：tracked progress 报告 learner 完成 A/B/C，Codex 经授权补 minimal validation/naming；stable tie 选择较小 block ID 是透明 Reference 合同。逐行归属仍不完整。
+- W02/C03：tracked planning 把 Index projections/Parameters 放在 attention module ownership，fixed/dynamic 两路径在 `block_ids` consumer boundary 汇合；core runtime 记为 learner-owned、重复 regression scaffolding 可由 Codex 维护。
+- W07/Phase 3：可读 10 月 30 日会话只证明 learner 要求从 P2 切到 P3 并先清理环境；S08 reduction/scan 有 Git 文档链和 learner notes，但没有匹配可读 Codex 会话，故只标 `GIT_DIFF + DOCUMENT_REPORTED`。
+- S01–S07 未找到新的本地 Codex 技术练习或 learner code modification 事件；S09/GPU-C01 未在本轮 roots 找到实测产物，课程讲义不能当完成证据。
+- 私有交付：`W08_LOCAL_CODEX_EVENT_SUPPLEMENT.md`、`W08_LOCAL_SESSION_COVERAGE.md`；与 W01/W03 重合内容只交叉引用。
+- QA：8-session 分类分母闭合；4 条事件具 locator；无 raw 私人对话复制；两份交付模式 `0600`。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
 
