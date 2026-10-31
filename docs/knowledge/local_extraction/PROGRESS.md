@@ -5,8 +5,8 @@
 ## 当前执行指针
 
 - 当前阶段：**FINAL STOP / AWAIT_USER_REVIEW**。
-- 上一个完成阶段：**Stage E — DONE_WITH_GAPS**（2026-10-31，全局来源对照、安全检查与 QA 已完成）。
-- 下一前置门：本任务不自动进入 W90、合并或 knowledge acceptance；若未来补做 Stage D，须由用户另行提供并授权 ChatGPT 导出。
+- 上一个完成阶段：**Stage F — DONE_WITH_GAPS**（2026-10-31，53 个压缩 Codex session 已恢复并完成归属/运行证据复核）。
+- 下一前置门：压缩 session 缺口已关闭；本任务不自动进入 W90、合并或 knowledge acceptance。Stage D 仍须用户另行提供并授权 ChatGPT 导出。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -24,6 +24,7 @@
 | C3 | W08 本地 Codex 学习事件（含 W02/W07 补查） | A；可复用 C1/C2 | DONE_WITH_GAPS | W08/ 两份交付 | 真正可读事件集中于 10 月 C06/C07；W02/S08 同期会话缺失 |
 | D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT_NOT_PROVIDED | W08/GPT_EXPORT_BLOCKER.md | 未提供导出或授权路径；未扫描其他私人目录 |
 | E | 全局来源对照与 QA | A、已执行的 B/C/D | DONE_WITH_GAPS | 00_MASTER_SUMMARY.md、00_CROSS_WORKSTREAM_INDEX.csv、00_SOURCE_CONFLICTS_AND_LIMITATIONS.md、00_EXTRACTION_QA.md | 1577 条来源观察均唯一；12/12 跨 run SHA 复核一致；D 输入缺口与历史不可恢复项保留 |
+| F | 压缩 Codex session 恢复与再审计 | 用户要求先恢复压缩 session | DONE_WITH_GAPS | W09 recovery index、更新后的 W01/W03/W08 与 00_* | 53/53 解码；52 个项目 session 最终可读；未落盘明文；外部输入类缺口仍保留 |
 
 `DONE_WITH_GAPS` 表示访问与报告工作完成但部分原始资料不存在/不可访问，**不是**“来源全部恢复”。Stage D 的阻塞不妨碍 E 对已取得的本地内容进行限定范围验收。
 
@@ -159,6 +160,21 @@
 - 实际剩余缺口：`53` 个压缩 session 内容不可读；历史 dirty patches、部分 stdout、SIGILL direct log、Gate pytest log、旧 v1.5 包与额外 archive 未在授权 roots 中取得；ChatGPT 导出仍为 `BLOCKED_INPUT_NOT_PROVIDED`。
 - QA 语义：`DONE_WITH_GAPS` 表示授权范围内提取与核对已完成，不表示缺失来源永久不存在，也不构成 W01–W09 技术证据验收或 knowledge acceptance。
 - 是否触及代码、GPU、测试、checkpoint load、原始资料上传：`NO / NO / NO / NO / NO`。
+- Codex 状态：`STOP / AWAIT_USER_REVIEW`。
+
+### [2026-10-31] Stage F
+
+- 恢复方法：确认 `.zst` 为标准 Zstandard frame、无需 dictionary；直接使用系统 `libzstd.so.1` 逐文件内存解码，没有安装依赖，没有生成完整明文 session 文件。
+- 完整性：原 `53` 个 compressed source 全部解码；`51` 个为 clean JSONL，另 `2` 个各含一行 NUL-only padding。排除两行纯 padding 后，`35,808 / 35,810` 条物理行是有效 JSON records，原压缩文件未修改。
+- 项目分类：解码来源中 `44` 个匹配 MSA、`9` 个不相关；加原有 `8` 个可读项目 JSONL，最终 project-readable session 数为 `52 / 61`，其余 `9` 个是已读但非项目，而非不可读。
+- 统一索引保持 `1577` 条且 ID/alias 唯一；最终证据分母为 `1501 HASH_VERIFIED + 52 SESSION_VERBATIM + 9 SESSION_DECODED_NOT_PROJECT_MATCHED + 15 GIT_DIFF`。
+- W01 新证据：8 个同期 session 全部恢复，直接支持 learner 对 C01、C02 A–E、C03 selected-token path 与 C05 profiler 的参与，也记录了明确授权的 Codex 局部修改。C02 broad restore 的表述从“所有修改均未授权”修正为 mixed/hunk-level permission boundary。
+- W03 新证据：6 个 C04/C05 session 全部恢复；C04 learner A–E / Codex F 与 C05 learner design / Codex control-flow/test scaffold 的边界有实际 user/tool locator。
+- 历史运行输出：恢复 C04 多组 focused/full pytest tool outputs；C05 恢复 exact-resume 3-case、一次中间 full-suite failure、随后 focused 9-dot 与 full-suite 40-dot exit-0。它们是历史 session evidence，本轮没有重新运行 pytest。
+- W08 新证据：P1、W02 C01–C03、W03 C04/C05 的同期事件覆盖已加入脱敏 locator；S08 技术练习和 S09/GPU-C01 仍没有新增 session/artifact 证据。
+- 私有数据边界：报告只保留 hash、计数、时间/ordinal locator 与技术性转述；没有把 raw 会话、个人绝对路径或完整 tool output 提交到 Git。
+- 仍未解决的外部/历史缺口：ChatGPT 导出、额外 run archive、旧 v1.5 包、SIGILL direct log、Gate 77-test stdout/CI log，以及无法由 commit/manifest 完整还原的历史 dirty worktree。
+- 是否触及源码、测试、runs、GPU、训练、pytest、checkpoint load、原始资料上传：`NO / NO / NO / NO / NO / NO / NO / NO`。
 - Codex 状态：`STOP / AWAIT_USER_REVIEW`。
 
 ## 完成验收时应能回答
