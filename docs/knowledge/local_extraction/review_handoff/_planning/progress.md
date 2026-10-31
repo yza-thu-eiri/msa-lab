@@ -4,10 +4,13 @@
 
 ### Phase 6：P0 远端工件缺口修复
 
-- **状态：in_progress**
+- **状态：complete**
 - 已快进到 reviewer finding commit `104dd45`；工作树此前 clean。
 - 已复现：本地 run 文件 `168`，Git tracked run 文件 `0`；代表路径由根 `.gitignore` 第 9 行 `runs/` 命中。
 - 本轮不运行 Stage A–F、训练、pytest、GPU 或 Stage G builder；只处理既有 bytes 的 Git 暂存、QA 与远端可达性。
+- 仅以 `git add -f -- docs/knowledge/local_extraction/review_handoff/runs/` 暂存既有 run bytes；Git index 与本地 run 文件集合均为 `168`，`git diff --cached --check` 通过。
+- QA 已增加 Git index blob 与远端 commit-tree 双门禁；提交前 `PASS_INDEX`，推送 payload 后 `PASS_REMOTE`，高风险凭据模式残留 `0`。
+- payload commit `04a1670c3df29b6a6e1f0e0e652bda85755649d3` 已普通 push；`git ls-remote` 返回同一 SHA，远端 tree 中 run 文件 `168`，W06 population batch JSON `28 / 28`，W04 metrics 与 W05 Oracle 代表 blob 可读。
 
 ### Phase 1：合同与输入核验
 
@@ -54,3 +57,4 @@
 | `git ls-remote --heads origin ...` | 远端 SHA `589b3eea78cd3025e69559206884dbf9d205d0c4` |
 | 私有输出目录定位 | 成功，含 Stage 0–F 预期交付 |
 | Stage G independent QA | PASS：1577 sources、47 published sessions、126 chunks、168 run files、0 secret/TNBC-pattern residual |
+| Stage G P0 remote QA | PASS_REMOTE：远端 SHA `04a1670c3df29b6a6e1f0e0e652bda85755649d3`、168 tracked runs、28/28 W06 population JSON、0 secret hits |

@@ -192,6 +192,14 @@
 - 未提交的技术原始文件及原因：ChatGPT 网页导出未提供；checkpoint/权重、完整数据集、GPU trace、无必要的 83,616-token 等大表默认 `INDEX_ONLY`；SIGILL direct failure log、Gate 77-test stdout、旧 v1.5 包与历史 dirty worktree 仍不可用。
 - 本轮未修改源码、测试、runs、CURRENT_STATE、W01–W09/W90；未运行训练、GPU、pytest 或 checkpoint load。不得自动进行 W90。
 
+### [2026-10-31] Stage G P0 — 远端 runs 缺口已修复，等待 ChatGPT 继续审查
+
+- reviewer 在远端 tree 发现此前声称发布的 `168` 个 run 文件实际 tracked 数为 `0`；根因是根 `.gitignore` 的 `runs/` 规则命中嵌套交付目录。
+- 未重跑或重建 Stage A–F/训练结果，也未修改既有实验数据；只对 `review_handoff/runs/` 精确 force-add。payload commit：`04a1670c3df29b6a6e1f0e0e652bda85755649d3`。
+- QA 已从工作树存在性检查升级为 Git index blob 与远端 commit-tree 双门禁；推送后取得 `PASS_REMOTE`：远端分支 SHA 与 payload 一致，tracked runs `168`，全部 FULL_TEXT/EXCERPT review paths 与 claim evidence paths 可从 commit 读取，凭据模式命中 `0`。
+- 代表性远端 tree 核验：W04 `metrics_last20k.jsonl` 可读，W05 `layer1_step50000_oracle_selection.json` 可读，W06 population `batch_*.json` 为 `28 / 28`。
+- 状态：`AWAIT_CHATGPT_REVIEW`；不自动进入 W90。
+
 ## 完成验收时应能回答
 
 1. W09 catalog 是否来自真实本地读取，而不只是抄现有 Findings？

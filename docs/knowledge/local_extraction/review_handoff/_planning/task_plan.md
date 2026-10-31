@@ -48,10 +48,10 @@ Phase 6：P0 远端工件缺口修复。
 ### Phase 6：P0 远端工件缺口修复
 
 - [x] 快进到 reviewer finding commit，并复现本地 168 / tracked 0 / `runs/` ignore 命中
-- [ ] 只对现有 `review_handoff/runs/` 执行精确 force-add，不重建或改写实验数据
-- [ ] 将 QA 提升为 Git index 与远端 commit-tree 可达性门禁
-- [ ] 普通 commit/push，并从远端分支 SHA 核验 168 个文件及 W04/W05/W06 代表对象
-- **状态：in_progress**
+- [x] 只对现有 `review_handoff/runs/` 执行精确 force-add，不重建或改写实验数据
+- [x] 将 QA 提升为 Git index 与远端 commit-tree 可达性门禁
+- [x] 普通 commit/push，并从远端分支 SHA 核验 168 个文件及 W04/W05/W06 代表对象
+- **状态：complete**
 
 ## 关键决策
 
