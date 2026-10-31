@@ -15,6 +15,17 @@
 6. [PILOT_WORKFLOW_DEBUG.md](PILOT_WORKFLOW_DEBUG.md) + [PILOT_EVALUATION.md](PILOT_EVALUATION.md)：用没有参与七类归纳的 Debug Workflow 文档验证模板选择。
 7. [PROGRESS.md](PROGRESS.md)：已做/未做动作及后续用户真实记忆测试。
 
+## Round 3 收口结果（2026-10-31 更新）
+
+**从这里读，而不是从 21 道评估题开始：**
+
+- [**Template v3.1 最终候选**](TEMPLATE_V3_1.md)：基于 v2 真人作答和语言质量事件，明确“先说人话”、题目背景、结果核对和 P 操作排错类；[v3.0](TEMPLATE_V3.md) 保留为前一版本。
+- [**W01–W07 逐份审查**](W01_W07_FINAL_AUDIT.md)：各自已有的好内容、需要修的精确位置、为什么只做最小修补。
+- [**七段普通中文入口**](READER_ENTRY_BRIDGES.md)：仅供 W90 按需采用，不添加并列教材。
+- [**Round 3 收口报告／W90 决策**](ROUND3_FINAL_ACCEPTANCE.md)：七份接纳建议、真人测试证据、未完成的 W08–W10 与正式合并边界。
+
+**阶段为 `REVIEW_COMPLETE_WITH_CONDITIONS`，尚无用户 W90 授权。** 历史 frozen candidate SHA 没有改变；本分支文档为审查与建议，非 `knowledge/integration-staging` 正式材料。
+
 ## 核心界限
 
 - “独立”指**出题与审查不由 WXX 原写作 worker 操作，不在原分支上调优题目**；并不等于研究上的双盲 RCT 或不同模型被严格隔离后的记忆测量。
