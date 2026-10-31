@@ -39,6 +39,14 @@
 - 三个新流程情境有基于原材料的判断路径；没有真正的 user answerer，不能叫做 3/3 真实迁移成功。
 - 原 `PYTEST_DEBUG_WORKFLOW` 更适合照着操作的完整源手册；Pilot 可能更适合重新构建调试思路，尚无阅读成本实测优势。
 
+## 4A. 真人作答与七稿终审（本轮新增）
+
+- 用户已真实提交 v2 的 W02、W03-A、W03-B、W07 闭卷作答，逐项原样观测见 [USER_VALIDATION_V2_OBSERVATIONS.md](USER_VALIDATION_V2_OBSERVATIONS.md)；KL 概率调整方向的原稿文字错误由用户本人说明为“写反了”，故归档为 `SELF_REPORTED_SLIP`，不是已证明的训练机制错误。
+- **首卷题面不自包含**，不应以 `valid_count` 未定义的单位判学习者机制失败。v2 W02 自身条件定义完整；其 q=9 count / token 边界错误可以作为实际观察。
+- 新增 [Template v3.1](TEMPLATE_V3_1.md)、[W01–W07 逐份静态审查](W01_W07_FINAL_AUDIT.md)、[短中文进入稿](READER_ENTRY_BRIDGES.md) 和 [收口接纳建议](ROUND3_FINAL_ACCEPTANCE.md)。W02 的冻结 Main **实际已经有** valid_count 单位和 token 数示例，审查未虚构内容空白。
+- 复核 W06 Main 第3行链接旧 `QUICK_RECALL.md`，W06 独立入口选择新 `V2_QUICK_RECALL.md`；**两个文件均存在，问题是版本导航不一致，不是死链接**。
+- 未在此审查修改 W01–W07 冻结正文；W90 仍需用户审批、逐支源 QA、之后正式归位。
+
 ## 5. 尚有的局限与下一门
 
 | 项目 | 状态 |
