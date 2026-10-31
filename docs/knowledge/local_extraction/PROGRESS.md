@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage B3**（W06 C07/Gate，尚未开始）。
-- 上一个完成阶段：**Stage B2 — DONE_WITH_GAPS**（2026-10-31）。
-- 下一前置门：B3 从 W09 catalog 选取 C07 checkpoint、schedule、population 与历史测试日志来源。
+- 当前阶段：**Stage C1**（W01 P1 学习/改动证据，尚未开始）。
+- 上一个完成阶段：**Stage B3 — DONE_WITH_GAPS**（2026-10-31）。
+- 下一前置门：C1 复用 W09 session/Git/profiler 索引，不由 commit author 推断 learner 亲写。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -18,7 +18,7 @@
 | A | W09 总盘点 + Codex session 最小索引 | 0 | DONE_WITH_GAPS | W09/、00_CROSS_WORKSTREAM_INDEX.csv、00_EXTRACTION_QA.md | 1501 个文件完成 bytes hash；53 个压缩 session 内容不可读 |
 | B1 | W04 R0–R8 | A | DONE_WITH_GAPS | W04/ 四份交付 | R0–R8 日志已读并重算；R3 checkpoint generator state 未加载复验 |
 | B2 | W05 C06-C/D S1–S3 | A | DONE_WITH_GAPS | W05_LOCAL_SOURCE_AUDIT.md、W05_AGGREGATE_CHECKS.csv | 21 项聚合检查无 mismatch；历史 dirty state 未保存 |
-| B3 | W06 C07/Gate | A | NOT_STARTED | W06/ | — |
+| B3 | W06 C07/Gate | A | DONE_WITH_GAPS | W06/ 四份交付 | 28/28 population 实存；原 SIGILL 与 77-test stdout 缺失 |
 | C1 | W01 P1 学习/改动证据 | A | NOT_STARTED | W01/ | — |
 | C2 | W03 C04/C05 学习/改动证据 | A | NOT_STARTED | W03/ | — |
 | C3 | W08 本地 Codex 学习事件（含 W02/W07 补查） | A；可复用 C1/C2 | NOT_STARTED | W08/ | — |
@@ -80,6 +80,20 @@
 - 私有交付：`W05_LOCAL_SOURCE_AUDIT.md`、`W05_AGGREGATE_CHECKS.csv`。
 - QA：S1/S2/S3 共 21 项聚合/身份检查无 mismatch；解析阶段两次口径修正已记入私有 QA，原始文件未修改。
 - 缺口：四条 C06-D manifest 只报告 commit `a72ef44…`，没有 dirty-state 字段；未恢复已记录删除的 SIGSEGV 不完整 CSV。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
+
+### [2026-10-31] Stage B3
+
+- checkpoint 身份：dual-FF anchor、3 个 mode branch 与 2 个 sequential intervention 共 `6 / 6` actual SHA 匹配 manifest；未加载 checkpoint。
+- schedule：SF→SS 在 20010 切换并于 20100 对同步 SS；FS→SS 在 20100 endpoint fallback，必须到 20200 与同步 tail 比较。两条路径的 horizon 未混算。
+- precision：`a72ef44…` 训练内 token-stream eval 位于 autocast 外；后续 standalone BF16 是不同 code path。文件 hash 或内部 Tensor exact 报告不等于 eval dtype 相同。
+- population：7 checkpoints×4 batches=`28 / 28` JSON 实存并聚合一致；checkpoint-mean support changed-row `0.228%–0.488%`，centered-logit interaction/FF RMS `1.068%–1.454%`。
+- SIGILL：原失败 direct stdout/return-code log 未找到；`c07_sigill_repro.../batch_0.json` 是成功重放，不能冒充失败日志。后续 28 JSON 均实存。
+- Gate：未在 W09 catalog 找到 pytest stdout/CI log；`77 passed in 9.96s` 仅为 tracked Gate progress 的 `DOCUMENT_REPORTED`，本轮未运行测试。
+- 时间性冲突：旧 `stage100_summary.json` 仍把 FS 标为 not-started，但后续 FS/sequential/schedule artifacts 已完成；保留 snapshot 时态，不覆盖。
+- 私有交付：`W06_ARTIFACT_INVENTORY.md`、`W06_SCHEDULE_AND_POPULATION_AUDIT.csv`、`W06_HISTORY_CONVERSATION_RECOVERY.md`、`W06_CODEX_HANDOFF.md`。
+- QA：35 个 schedule/population 对照行无 mismatch；28 个单 batch 文件数与 summary 分母一致；私有文件模式 `0600`。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
 
