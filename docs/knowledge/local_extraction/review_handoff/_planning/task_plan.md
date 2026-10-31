@@ -40,10 +40,10 @@ Phase 5：提交与远端交接。
 
 ### Phase 5：提交与远端交接
 
-- [ ] 只暂存 `review_handoff/` 与 `PROGRESS.md`
-- [ ] 更新 Stage G 状态为 `AWAIT_CHATGPT_REVIEW`
-- [ ] commit、普通 push，并核对远端 SHA/入口链接
-- **状态：pending**
+- [x] 只暂存 `review_handoff/` 与 `PROGRESS.md`
+- [x] 更新 Stage G 状态为 `AWAIT_CHATGPT_REVIEW`
+- [x] commit、普通 push，并核对远端 payload SHA/入口链接
+- **状态：complete**
 
 ## 关键决策
 

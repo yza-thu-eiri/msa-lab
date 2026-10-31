@@ -34,8 +34,9 @@
 
 ### Phase 5：提交与远端交接
 
-- **状态：in_progress**
-- 待精确暂存允许路径、提交、普通 push 并核对远端 SHA。
+- **状态：complete**
+- 精确暂存路径检查：180 files，越界路径 0；`git diff --cached --check` 通过。
+- evidence payload 已提交并推送：`8020114dd50c2093d80d4e5e182e075825a24724`；`git ls-remote` 返回同一 SHA。
 
 ## 验证记录
 

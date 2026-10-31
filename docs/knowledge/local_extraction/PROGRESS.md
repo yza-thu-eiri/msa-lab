@@ -181,6 +181,7 @@
 ### [2026-10-31] Stage G — 完整技术证据已组装，等待 ChatGPT 审查
 
 - 状态：`AWAIT_CHATGPT_REVIEW`。执行依据：[REVIEW_HANDOFF_TASK.md](REVIEW_HANDOFF_TASK.md)、[PUBLICATION_RULES.md](PUBLICATION_RULES.md)。
+- 远端 evidence payload commit：`8020114dd50c2093d80d4e5e182e075825a24724`（已由 `git ls-remote` 核对）。
 - 远端审查入口：[review_handoff/README.md](review_handoff/README.md)；不是仅有本 PROGRESS 摘要。
 - 全局来源：`1577 / 1577` 个 source ID 唯一；`141 FULL_TEXT + 74 EXCERPT + 1362 INDEX_ONLY`。全部来源在 `00_SOURCE_MANIFEST.csv` 保留 alias、hash、evidence level、publication decision 与缺口原因。
 - 原会话：Stage F 曾按 marker 标出 `52` 个 project-readable sessions；Stage G 依据 `session_meta.cwd` 排除其中 `5` 个其他项目假阳性，实际发布 `47` 个 MSA sessions、`126` 个 chunks。保留按冻结 source line 顺序的真实 `session_meta + user/assistant/tool response_item` 原文摘录；每块保留 source line/ordinal、原/解码/chunk SHA 与 fragment 顺序。`compacted` 跨项目历史快照、system/developer context 和强无关项目 marker records 被排除并在 manifest 计数。Stage F 后继续追加的一条活跃 JSONL 只取与 Stage F SHA 完全一致的前缀，未混入本轮内容。
