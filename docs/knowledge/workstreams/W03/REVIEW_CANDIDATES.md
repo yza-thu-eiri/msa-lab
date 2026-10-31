@@ -12,29 +12,29 @@
 
 Main attention 负责计算真正参与语言建模的注意力结果；Index 是稀疏选块的辅助路径。Routing-KL 的目的不是让 Index 直接预测下一个 token，而是**让 Index 在当前可见的 token 上拟合 Main attention 的概率分布**。
 
-设当前 query 在因果约束和块选择之后实际可用的 token 位置集合为 \\(S\\)，即 effective token support。比较必须在**同一个 \\(S\\)** 上进行。
+设当前 query 在因果约束和块选择之后实际可用的 token 位置集合为 \(S\)，即 effective token support。比较必须在**同一个 \(S\)** 上进行。
 
-对于分组查询注意力（GQA），一个 KV head 对应 \\(G\\) 个 Query head。Main teacher 先对每个 Query head 的 selected-token logits 独立 softmax，再在这 \\(G\\) 个概率分布之间求均值：
+对于分组查询注意力（GQA），一个 KV head 对应 \(G\) 个 Query head。Main teacher 先对每个 Query head 的 selected-token logits 独立 softmax，再在这 \(G\) 个概率分布之间求均值：
 
-\\[
-P_{\\mathrm T}=\\frac{1}{G}\\sum_{g=1}^{G}\\operatorname{softmax}(z_g^{\\mathrm{Main}}|_S),
-\\qquad
-P_{\\mathrm I}=\\operatorname{softmax}(z^{\\mathrm{Index}}|_S).
-\\]
+\[
+P_{\mathrm T}=\frac{1}{G}\sum_{g=1}^{G}\operatorname{softmax}(z_g^{\mathrm{Main}}|_S),
+\qquad
+P_{\mathrm I}=\operatorname{softmax}(z^{\mathrm{Index}}|_S).
+\]
 
-不能把 teacher 改成 \\(\\operatorname{softmax}(\\frac1G\\sum_g z_g)\\)：**平均概率**与**平均 logits 后再 softmax**在一般情况下不相等。Index 的 student 是 token-level 的 Index Q/K 分数，不是选块过程使用的 Midx/BlockMax 排序分数。
+不能把 teacher 改成 \(\operatorname{softmax}(\frac1G\sum_g z_g)\)：**平均概率**与**平均 logits 后再 softmax**在一般情况下不相等。Index 的 student 是 token-level 的 Index Q/K 分数，不是选块过程使用的 Midx/BlockMax 排序分数。
 
 ### 1.2 KL 的梯度为什么只应该更新 Index？
 
 单行损失使用 forward KL：
 
-\\[
-D_{\\mathrm{KL}}(P_{\\mathrm T}\\Vert P_{\\mathrm I})
-=\\sum_{j\\in S}P_{\\mathrm T,j}\\log\\frac{P_{\\mathrm T,j}}{P_{\\mathrm I,j}},
-\\qquad
-\\frac{\\partial D_{\\mathrm{KL}}}{\\partial z_j^{\\mathrm{Index}}}
-=P_{\\mathrm I,j}-P_{\\mathrm T,j}.
-\\]
+\[
+D_{\mathrm{KL}}(P_{\mathrm T}\Vert P_{\mathrm I})
+=\sum_{j\in S}P_{\mathrm T,j}\log\frac{P_{\mathrm T,j}}{P_{\mathrm I,j}},
+\qquad
+\frac{\partial D_{\mathrm{KL}}}{\partial z_j^{\mathrm{Index}}}
+=P_{\mathrm I,j}-P_{\mathrm T,j}.
+\]
 
 这个梯度有明确方向：在某个位置上，Index 分配的概率高于 teacher，就降低相应 logit；低于 teacher，就提高它。这里的前提是 **teacher 固定**。
 
@@ -72,13 +72,13 @@ D_{\\mathrm{KL}}(P_{\\mathrm T}\\Vert P_{\\mathrm I})
 
 `TrainerState.global_step` 表示**已经完成的 optimizer 更新次数**。下一次 forward 的执行模式由训练步数和配置共同决定：
 
-\\[
-\\operatorname{mode}(s)=
-\\begin{cases}
-\\mathrm{FULL}, & s<\\mathrm{warmup\\_steps},\\\\
-\\mathrm{SPARSE}, & s\\ge\\mathrm{warmup\\_steps}.
-\\end{cases}
-\\]
+\[
+\operatorname{mode}(s)=
+\begin{cases}
+\mathrm{FULL}, & s<\mathrm{warmup\_steps},\\
+\mathrm{SPARSE}, & s\ge\mathrm{warmup\_steps}.
+\end{cases}
+\]
 
 例如 `warmup_steps=2`，四次 forward 使用的顺序是 `FULL → FULL → SPARSE → SPARSE`。因为 `global_step` 在 optimizer.step 完成后才递增，**等于阈值时就是第一次 SPARSE**；`warmup_steps=0` 时从第一步直接 SPARSE。
 
@@ -116,8 +116,8 @@ D_{\\mathrm{KL}}(P_{\\mathrm T}\\Vert P_{\\mathrm I})
 
 | 状态 | 在 checkpoint 中代表什么 |
 |---|---|
-| 模型权重、optimizer、scheduler、scaler | 已完成第 \\(s\\) 次更新后的状态 |
-| `TrainerState.global_step=s` | 已完成 \\(s\\) 个 optimizer step |
+| 模型权重、optimizer、scheduler、scaler | 已完成第 \(s\) 次更新后的状态 |
+| `TrainerState.global_step=s` | 已完成 \(s\) 个 optimizer step |
 | 全局随机数状态、数据生成器游标 | 下一次随机操作和下一批数据的起点 |
 | 与训练轨迹有关的配置 | 包括 `warmup_steps`，保证恢复后模式决策不变 |
 
