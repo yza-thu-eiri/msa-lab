@@ -56,3 +56,18 @@
 - 如果 W90 判定候选机制卡并无超出现有阅读版的信息增益，可直接拒绝卡片正文、仅接纳事实来源索引；这**不影响已经保留的历史原档**。
 
 **阶段停机**：完成 W04 源文一致性自检后停止；等待用户逐分支验收，再决定是否接受进入 W90 staging。
+
+## Final Review 迭代验收（按 W04 dispatch）
+
+本轮新文件 [FINAL_REVIEW.md](FINAL_REVIEW.md) 是最终候选，原 [REVIEW_CANDIDATES](REVIEW_CANDIDATES.md) 保留历史，正式 Router Review Guide 仍为全局主学习入口。
+
+| 检查 | 冻结原文依据 | 复习材料的准确限定 | 自审 |
+|---|---|---|---|
+| 竞争解释完整 | C06 findings L139–268；Playbook 主案 I–III | 梯度、teacher、目标约束、优化/参数化按证据逐渐收窄；不编造唯一原因 | PASS |
+| 固定 teacher & 参数有动 | C06 findings L232–249 | effective operator 大幅变化，但 logit 与 KL 未显著改善，参数移动≠目标改善 | PASS |
+| 同目标公平比较 | C06 findings L220–267 | R3 改 pool/LR，R4 是 matched control；R6 fixed8 不直接与 full32 排名 | PASS |
+| R8 口径 | C06 findings L250–268 | 0.2047953264 对 0.2047993 是同 full pool 微小差异，非突破 | PASS |
+| 停机与精度 | Playbook 附录 B；C06 progress | R5 非安全停止；固定权重 FP32 replay 不能声称全 FP32 训练 | PASS |
+| 归属与去重 | W04 dispatch §只处理 | 不复制 C06-C token/policy 或 C07；现有 Router 主阅读版只链接 | PASS |
+
+`material_quality=PASS_WITH_SCOPE`、`source_coverage=PARTIAL`（本地 run 未重算）、`user_acceptance=PENDING`。没有新增本地 Codex 任务，仍由 W09 汇总旧缺口。
