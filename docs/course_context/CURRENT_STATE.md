@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C01
 active_task: docs/course_context/courses/phase3/C01/TASK.md
 active_planning: none
-current_checkpoint: P3-C01 S08 concepts and cost example covered in conversation; learner notes filed; next S09 performance ledger; GPU experiment and C01 gate pending
-status: p3_c01_web_study_in_progress
+current_checkpoint: P3-C01 S01-S09 theory covered in web dialogue; S09 learner notes and local Codex handoff filed; next local GPU coalescing experiment and C01 gate (not yet complete)
+status: p3_c01_local_gpu_practice_pending
 prepared_next_chapter: P3-C02 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -46,7 +46,7 @@ P2 C01–C05 已完成
 → C06 单层诊断与真实切换已完成；深入入口按条件重开
 → C07 最小两层交互已完成
 → Gate P2 已通过（冻结交接点）
-→ P3-C01 CS149 引导式并行计算与 GPU 执行（网页学习进行中）
+→ P3-C01 CS149 引导式并行计算与 GPU 执行（网页理论已覆盖，设备实验待完成）
 → P3-C02–C06 GPU/kernel/IR/hybrid autograd（尚未启动）
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
@@ -54,7 +54,7 @@ P2 C01–C05 已完成
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3-C01 已获 learner 授权激活并处于网页学习中；P3-C02/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登录与设备已验证；
+P3-C01 网页端主要理论已讲授，待本地 Codex 带领完成 GPU 实践和 Gate；P3-C02/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登录与设备已验证；
 每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
@@ -103,8 +103,8 @@ Gate P2 review 已通过：完整回归 `77 passed`，C01–C07 的 semantic、g
 两层 interaction evidence 均有 owner。稳定交接入口为
 [Gate P2 handoff](courses/phase2/GATE_P2/HANDOFF.md)。
 
-P3-C01 已按 learner 授权进入 CS149/PMPP 引导式网页学习。S01–S07 已涉及 Work/Span、调度、访存、tile、SM/Block/Warp、occupancy、spilling 等机制；S08 Reduction/Scan 和假设时间模型已完成当场讨论，学习难点汇总见 [C01 Learner Notes](../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)。这不等于独立 Kernel 实现、跨周保持或 C01 Gate 已完成。章节合同见 [P3-C01 TASK](courses/phase3/C01/TASK.md)。
-下一步是 S09 端到端性能账本，并在 GPU 上复用现有 Reference trace 与连续/跨步访存实验。此章不重开 Router 拟合、不先写完整 sparse kernel，也不把 Python wall time 当算法性能结论。
+P3-C01 的 S01–S09 已在网页端覆盖主要理论：Work/Span、调度、Coalescing、Warp/SM、Reduction/Scan、Fusion 与资源取舍、CUDA Event/CPU Wall Time、Profiler 与端到端账本。学习难点和 S09 整理见 [C01 Learner Notes](../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)。网页端当场理解**不等于**独立 Kernel 实现、跨周保持或 C01 Gate 通过；章节合同见 [P3-C01 TASK](courses/phase3/C01/TASK.md)。
+下一步由本地 Codex 根据 [C01 HANDOFF](courses/phase3/C01/HANDOFF.md) 带领 learner 完成最小连续/stride32 访存实验，真实 CUDA Event/Profiler 证据、对照已有 P1-C05 trace，并按原 Gate 验收。尚无本次 GPU 新实测，不可写成完成；不重开 Router 拟合、不提前实现完整 sparse kernel，也不把未同步的 Python wall time 当 GPU 性能结论。
 
 Phase 2 source/config/tests/scripts/docs 已由 `2371cda` 提交，P2 closure 快照由 `2f4f205` 记录；二者均已推送到 `origin/learn/phase2`（2026-10-30 远端已核实）。
 `runs/`、checkpoints 的远程备份仍未验证；PDF exports 未含最新 Gate review，未纳入该次提交。
