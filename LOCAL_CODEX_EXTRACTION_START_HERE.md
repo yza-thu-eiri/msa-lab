@@ -2,6 +2,9 @@
 
 **工作分支**：`knowledge/local-codex-extraction`  
 **仓库**：`yza-thu-eiri/msa-lab`  
+
+> **当前任务：Stage G — 向私人 GitHub 分支提交可复查的 MSA 原始技术证据。** Stage 0–F 已完成，无须重跑。请直接执行 [REVIEW_HANDOFF_TASK.md](docs/knowledge/local_extraction/REVIEW_HANDOFF_TASK.md)；这里原先的 Stage 0/A 启动词是历史初始化说明，不再用于当前执行。用户已授权必要的项目原会话和日志不脱敏提交，但必须排除密钥、凭据与无关项目材料。
+
 **入口**：[任务导航](docs/knowledge/local_extraction/README.md)  
 **执行顺序**：[分阶段 Runbook](docs/knowledge/local_extraction/STAGES.md)  
 **完整要求**：[MASTER_TASK.md](docs/knowledge/local_extraction/MASTER_TASK.md)  
