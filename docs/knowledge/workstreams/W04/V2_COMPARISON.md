@@ -36,3 +36,13 @@
 - **保留**：成熟 Router Review + W04 旧两卡及其 SOURCES/CLAIMS/QA。
 - **新增候选**：V2 诊断树作为遇到 KL 平台时的 **5 分钟主动提取**，不要与旧两卡机械合并。
 - 如果用户试做题①–③时发现树过度提示或缺一个判别控制变量，可以据真实反馈再细修；在此之前 `user_acceptance=PENDING`。
+
+## 并行 FINAL_REVIEW 版本核对（终检补记）
+
+本次 V2 编写过程中，该独立分支还出现了 [FINAL_REVIEW.md](FINAL_REVIEW.md) 与旧 `REVIEW_CANDIDATES.md` 的导航更新，属于**并行的完整 Review 版本**，不是本 V2 生成、删除或覆盖的内容。此更新发生于本轮首次快照之后，因此不能把旧卡当成分支上唯一已有成品。
+
+- **W04 FINAL_REVIEW**：现象→竞争解释→历史证据→参数/函数层级与同评价域判断，末尾三道自主题；比旧两卡更能直接承担完整诊断复盘。
+- **V2_QUICK_RECALL**：四道问题在最前，随后才出现判别树；主要检验能否在新 KL 平台上选择下一项 probe。
+- **修正后的相对判断**：`FINAL_REVIEW` 更适合**带着解释学习/查答案**；V2 更适合**先不看答案做恢复**。两者仍须用户在真实使用时决定是否共存；V2 的 `MICRO_REVISE` 不意味着淘汰并行 FINAL_REVIEW。
+
+**权限处理**：本 V2 只新增 `V2_COMPARISON/V2_QA/V2_QUICK_RECALL` 并更新自己的 V2 文件，不修改 `FINAL_REVIEW` 或既有 Review/QA；把并行版本列入对照而非擅自回滚。
