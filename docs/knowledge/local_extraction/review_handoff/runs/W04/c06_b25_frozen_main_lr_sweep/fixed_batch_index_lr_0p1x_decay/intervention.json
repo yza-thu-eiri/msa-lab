@@ -1,0 +1,15 @@
+{
+  "source": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_1x_formal/checkpoint_final.pt",
+  "source_sha256": "a86500b9b33dc174de0c6a9b535b89eedbeaed38c86660c50314c8db520bc6a8",
+  "step": 218111,
+  "new_lr": 0.0001,
+  "preserved": [
+    "model",
+    "Adam moments",
+    "optimizer step",
+    "trainer step",
+    "RNG"
+  ],
+  "fixed_batch": "由原 seed+1 重建第一批，训练时不重新抽样",
+  "distance_origin": "本次续训起点"
+}

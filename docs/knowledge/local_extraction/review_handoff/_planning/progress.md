@@ -2,6 +2,13 @@
 
 ## 2026-10-31
 
+### Phase 6：P0 远端工件缺口修复
+
+- **状态：in_progress**
+- 已快进到 reviewer finding commit `104dd45`；工作树此前 clean。
+- 已复现：本地 run 文件 `168`，Git tracked run 文件 `0`；代表路径由根 `.gitignore` 第 9 行 `runs/` 命中。
+- 本轮不运行 Stage A–F、训练、pytest、GPU 或 Stage G builder；只处理既有 bytes 的 Git 暂存、QA 与远端可达性。
+
 ### Phase 1：合同与输入核验
 
 - **状态：complete**

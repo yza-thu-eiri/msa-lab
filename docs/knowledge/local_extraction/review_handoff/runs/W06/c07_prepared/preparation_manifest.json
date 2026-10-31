@@ -1,0 +1,25 @@
+{
+  "status": "prepared_not_started",
+  "layer1_authority_checkpoint": "runs/c06_b2_msa_layer1_full_until_stopped/checkpoint_step_20000.pt",
+  "layer1_authority_sha256": "46c0cdc81a7456fb4bf5cd2d3a543f7aac9e4834b0f1dab5924df0f20c2140ce",
+  "layer0_index_checkpoint": "runs/c06_b2_msa_layer0_full_until_stopped/checkpoint_step_20000.pt",
+  "layer0_index_sha256": "78eb3f89fab1bcfccc018872175d9fefcd7fe5c9733a53e083e69e3bb67c1b15",
+  "dual_checkpoint": "runs/c07_prepared/checkpoint_step_20000_dual_ff.pt",
+  "dual_checkpoint_sha256": "28d7bf4ed93eb2e5bf464f25a65d8a2a2bbd39d7efe03c2e96485c29376a7ac8",
+  "source_global_step": 20000,
+  "ff_max_abs_logit_diff": 0.0,
+  "optimizer_state": {
+    "preserved_parameter_count": 30,
+    "layer0_index_state_is_empty": true,
+    "group_names": [
+      "main",
+      "index"
+    ]
+  },
+  "verified": {
+    "ff_logit_parity": true,
+    "layer1_model_authority_preserved": true,
+    "layer1_optimizer_state_preserved_by_parameter_name": true,
+    "scheduler_scaler_trainer_rng_data_preserved_exact": true
+  }
+}

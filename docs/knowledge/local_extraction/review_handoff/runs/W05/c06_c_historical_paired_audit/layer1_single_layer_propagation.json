@@ -1,0 +1,180 @@
+{
+  "scope": "fixed layer1 parameters; paired FULL vs ROUTER-SPARSE propagation",
+  "device": "cuda",
+  "records": [
+    {
+      "layer": 1,
+      "global_step": 20000,
+      "checkpoint": "runs/c06_b2_msa_layer1_full_until_stopped/checkpoint_step_20000.pt",
+      "scope": "sparse-active held-out positions only",
+      "active_tokens": 83616,
+      "nodes": {
+        "block_input": {
+          "full_rms": 4.794004994908072,
+          "sparse_rms": 4.794004994908072,
+          "delta_rms": 0.0,
+          "relative_rms": 0.0,
+          "full_sparse_cosine": 1.0
+        },
+        "ln1_output": {
+          "full_rms": 0.962384542238081,
+          "sparse_rms": 0.962384542238081,
+          "delta_rms": 0.0,
+          "relative_rms": 0.0,
+          "full_sparse_cosine": 1.0
+        },
+        "attention_output": {
+          "full_rms": 2.368171948546633,
+          "sparse_rms": 2.401715610446279,
+          "delta_rms": 0.34751979544668793,
+          "relative_rms": 0.14674601464642958,
+          "full_sparse_cosine": 0.9894821214165727
+        },
+        "post_attention_residual": {
+          "full_rms": 5.1920013546294,
+          "sparse_rms": 5.212819939266407,
+          "delta_rms": 0.34751979544668793,
+          "relative_rms": 0.06693368736062158,
+          "full_sparse_cosine": 0.9977768956411063
+        },
+        "ln2_output": {
+          "full_rms": 1.338069099458343,
+          "sparse_rms": 1.337779182116188,
+          "delta_rms": 0.09007538922242016,
+          "relative_rms": 0.06731744217012643,
+          "full_sparse_cosine": 0.9977337148760206
+        },
+        "ffn_output": {
+          "full_rms": 25.11316695369434,
+          "sparse_rms": 25.09424628924663,
+          "delta_rms": 0.43702609749831534,
+          "relative_rms": 0.01740226942719486,
+          "full_sparse_cosine": 0.9998487575129186
+        },
+        "block_output": {
+          "full_rms": 27.627281864448513,
+          "sparse_rms": 27.61670791197609,
+          "delta_rms": 0.5843969693878294,
+          "relative_rms": 0.02115289416653928,
+          "full_sparse_cosine": 0.9997762687403356
+        },
+        "final_norm_output": {
+          "full_rms": 0.8692895831899224,
+          "sparse_rms": 0.8692771852925119,
+          "delta_rms": 0.020054196953768432,
+          "relative_rms": 0.023069639095614228,
+          "full_sparse_cosine": 0.9997338828886664
+        },
+        "centered_logits": {
+          "full_rms": 6.259279956687279,
+          "sparse_rms": 6.263941110647343,
+          "delta_rms": 0.2732961115650213,
+          "relative_rms": 0.043662548001713465,
+          "full_sparse_cosine": 0.999047763934338
+        }
+      },
+      "ffn_response": {
+        "residual_delta_rms": 0.34751979544668793,
+        "ffn_delta_rms": 0.43702609749831534,
+        "delta_cosine": 0.0979685782455009,
+        "ffn_delta_over_residual_delta": 1.257557420395519,
+        "block_delta_over_residual_delta": 1.6816221033874317
+      },
+      "model_output": {
+        "full_to_sparse_kl": 0.020450984341314458,
+        "top1_agreement": 0.9562523918867203,
+        "mean_true_token_log_probability_delta": -0.016154916919240356,
+        "full_ntp_loss": 1.6367189178875567,
+        "sparse_ntp_loss": 1.652873833791716,
+        "ntp_loss_gap": 0.01615491590415934
+      }
+    },
+    {
+      "layer": 1,
+      "global_step": 50000,
+      "checkpoint": "runs/c06_b2_msa_layer1_full_until_stopped/checkpoint_step_50000.pt",
+      "scope": "sparse-active held-out positions only",
+      "active_tokens": 83616,
+      "nodes": {
+        "block_input": {
+          "full_rms": 6.830776913615155,
+          "sparse_rms": 6.830776913615155,
+          "delta_rms": 0.0,
+          "relative_rms": 0.0,
+          "full_sparse_cosine": 1.0
+        },
+        "ln1_output": {
+          "full_rms": 0.7463261073130987,
+          "sparse_rms": 0.7463261073130987,
+          "delta_rms": 0.0,
+          "relative_rms": 0.0,
+          "full_sparse_cosine": 1.0
+        },
+        "attention_output": {
+          "full_rms": 3.8945416657590797,
+          "sparse_rms": 3.9487481186886506,
+          "delta_rms": 0.5876310531391458,
+          "relative_rms": 0.15088580469060445,
+          "full_sparse_cosine": 0.9888685458864205
+        },
+        "post_attention_residual": {
+          "full_rms": 7.4436815763618185,
+          "sparse_rms": 7.481940147629475,
+          "delta_rms": 0.5876310543813298,
+          "relative_rms": 0.07894360449907115,
+          "full_sparse_cosine": 0.9969130117089211
+        },
+        "ln2_output": {
+          "full_rms": 1.2703509867875615,
+          "sparse_rms": 1.2702690258231377,
+          "delta_rms": 0.102850736880003,
+          "relative_rms": 0.08096245679321264,
+          "full_sparse_cosine": 0.9967223323589294
+        },
+        "ffn_output": {
+          "full_rms": 36.35034185230412,
+          "sparse_rms": 36.29634913505584,
+          "delta_rms": 0.7868237703769566,
+          "relative_rms": 0.0216455672844541,
+          "full_sparse_cosine": 0.9997664931058348
+        },
+        "block_output": {
+          "full_rms": 39.81415242336594,
+          "sparse_rms": 39.774278237123404,
+          "delta_rms": 0.9956108807510777,
+          "relative_rms": 0.025006456753472874,
+          "full_sparse_cosine": 0.999687537923411
+        },
+        "final_norm_output": {
+          "full_rms": 0.7493763118888395,
+          "sparse_rms": 0.7493496566863913,
+          "delta_rms": 0.02284398533556127,
+          "relative_rms": 0.030483997122863267,
+          "full_sparse_cosine": 0.9995353498593128
+        },
+        "centered_logits": {
+          "full_rms": 6.988515936888689,
+          "sparse_rms": 6.989989761969793,
+          "delta_rms": 0.3395460591805373,
+          "relative_rms": 0.048586289599520376,
+          "full_sparse_cosine": 0.9988199480227303
+        }
+      },
+      "ffn_response": {
+        "residual_delta_rms": 0.5876310543813298,
+        "ffn_delta_rms": 0.7868237703769566,
+        "delta_cosine": 0.02902391565197202,
+        "ffn_delta_over_residual_delta": 1.3389758157103202,
+        "block_delta_over_residual_delta": 1.6942788733302694
+      },
+      "model_output": {
+        "full_to_sparse_kl": 0.024356177197166935,
+        "top1_agreement": 0.9527482778415615,
+        "mean_true_token_log_probability_delta": -0.01506253520373955,
+        "full_ntp_loss": 1.641291265418326,
+        "sparse_ntp_loss": 1.6563538362639552,
+        "ntp_loss_gap": 0.015062570845629127
+      }
+    }
+  ]
+}

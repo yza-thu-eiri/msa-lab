@@ -1,5 +1,11 @@
 # Stage G 发现与决策
 
+## 2026-10-31 P0 reviewer 修复
+
+- `review_handoff/runs/` 的 168 个既有文件仍完整保留在本机，但根 `.gitignore` 的 `runs/` 规则使其全部未进入 Git index；此前“发布 168 个”只证明工作树存在，不证明远端可达。
+- reviewer commit `104dd45` 已从远端 tree 独立确认该缺口。修复必须保持原始文件 bytes 不变，只对精确目录 force-add，并让 QA 分别检查 index 对象和远端分支指向的 commit tree。
+- 远端门禁不能用本地 `Path.exists()` 替代：应先由 `git ls-remote` 取得远端分支 SHA，再对该 SHA 的 tree 和 blob 做读取检查。
+
 ## 已确认要求
 
 - 唯一写入分支：`knowledge/local-codex-extraction`。

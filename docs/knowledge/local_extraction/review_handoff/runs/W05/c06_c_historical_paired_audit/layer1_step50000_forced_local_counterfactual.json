@@ -1,0 +1,1817 @@
+{
+  "checkpoint": "runs/c06_b2_msa_layer1_full_until_stopped/checkpoint_step_50000.pt",
+  "checkpoint_sha256": "a48177b7a825f7b5fbff837764768c336a8ad1adf42fbfe28352d4a39a2f87f3",
+  "global_step": 50000,
+  "sparse_execution_backend": "masked-dense",
+  "population": {
+    "validation_batches": 28,
+    "validation_windows": 871,
+    "sparse_active_group_rows": 167232,
+    "sparse_active_tokens": 83616,
+    "full_held_out_scan": true
+  },
+  "arms": {
+    "full": "all causal keys",
+    "forced": "current Index BlockMax with mandatory local plus best nonlocal",
+    "unforced": "same Index BlockMax top-2 without local score override"
+  },
+  "sign_convention": {
+    "coverage_advantage": "forced coverage - unforced coverage",
+    "attention_error_advantage": "unforced relative error - forced relative error",
+    "block_error_advantage": "unforced relative error - forced relative error",
+    "nll_advantage": "unforced NLL - forced NLL",
+    "positive": "forced-local 更好"
+  },
+  "system_all_sparse_active": {
+    "forced_coverage": 0.9576308131217957,
+    "unforced_coverage": 0.9612792134284973,
+    "coverage_advantage": -0.0036483111325651407,
+    "forced_attention_output_relative_rms": 0.15088579058647156,
+    "unforced_attention_output_relative_rms": 0.13491486012935638,
+    "forced_block_output_relative_rms": 0.02500644512474537,
+    "unforced_block_output_relative_rms": 0.022677848115563393,
+    "full_nll": 1.6412913799285889,
+    "forced_nll": 1.656358003616333,
+    "unforced_nll": 1.6531118154525757,
+    "nll_advantage": -0.003246308770030737,
+    "attention_error_advantage": -0.015970930457115173,
+    "block_error_advantage": -0.0023285970091819763
+  },
+  "group_rows": {
+    "group_row_count": 167232,
+    "changed_group_rows": 5215,
+    "changed_group_rate": 0.031184223115193265,
+    "forced_coverage_mean": 0.9576308131217957,
+    "unforced_coverage_mean": 0.9612792134284973,
+    "coverage_advantage_all_rows": {
+      "mean": -0.0036483111325651407,
+      "p10": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "p90": 0.0
+    },
+    "coverage_advantage_changed_rows": {
+      "mean": -0.11699221283197403,
+      "p10": -0.42442325353622434,
+      "p25": -0.23733451962471008,
+      "p50": -0.08297806978225708,
+      "p75": -0.006737411022186279,
+      "p90": 0.12821311950683595,
+      "forced_win_rate": 0.2149568552253116,
+      "unforced_win_rate": 0.7850431447746884,
+      "tie_rate": 0.0
+    }
+  },
+  "tokens": {
+    "token_count": 83616,
+    "affected_tokens": 4681,
+    "affected_token_rate": 0.05598210868733257,
+    "attention_error_advantage_all_tokens": {
+      "mean": -0.007212367840111256,
+      "p10": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "forced_win_rate": 0.014148009950248756,
+      "unforced_win_rate": 0.04183409873708381,
+      "tie_rate": 0.9440178913126674
+    },
+    "attention_error_advantage_affected_tokens": {
+      "mean": -0.12883344292640686,
+      "p10": -0.5403057336807251,
+      "p25": -0.28980982303619385,
+      "p50": -0.0719553530216217,
+      "p75": 0.0001691877841949463,
+      "p90": 0.18853358924388885,
+      "forced_win_rate": 0.2527237769707327,
+      "unforced_win_rate": 0.7472762230292672,
+      "tie_rate": 0.0
+    },
+    "block_error_advantage_all_tokens": {
+      "mean": -0.0013026267988607287,
+      "p10": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "forced_win_rate": 0.015559223115193265,
+      "unforced_win_rate": 0.04042288557213931,
+      "tie_rate": 0.9440178913126674
+    },
+    "block_error_advantage_affected_tokens": {
+      "mean": -0.023268627002835274,
+      "p10": -0.10568354278802872,
+      "p25": -0.05104409158229828,
+      "p50": -0.012091100215911865,
+      "p75": 0.0011362247169017792,
+      "p90": 0.03826410323381424,
+      "forced_win_rate": 0.2779320657979064,
+      "unforced_win_rate": 0.7220679342020936,
+      "tie_rate": 0.0
+    },
+    "nll_advantage_all_tokens": {
+      "mean": -0.003246308770030737,
+      "p10": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "forced_win_rate": 0.02579649827784156,
+      "unforced_win_rate": 0.03013777267508611,
+      "tie_rate": 0.9440657290470723
+    },
+    "nll_advantage_affected_tokens": {
+      "mean": -0.057988326996564865,
+      "p10": -0.4638465642929077,
+      "p25": -0.10508608818054199,
+      "p50": -0.0011397311463952065,
+      "p75": 0.0558161735534668,
+      "p90": 0.2942543029785156,
+      "forced_win_rate": 0.4607989745780816,
+      "unforced_win_rate": 0.5383465071565905,
+      "tie_rate": 0.0008545182653279214
+    }
+  },
+  "affected_tokens": {
+    "token_count": 4681,
+    "affected_tokens": 4681,
+    "affected_token_rate": 1.0,
+    "attention_error_advantage_all_tokens": {
+      "mean": -0.12883344292640686,
+      "p10": -0.5403057336807251,
+      "p25": -0.28980982303619385,
+      "p50": -0.0719553530216217,
+      "p75": 0.0001691877841949463,
+      "p90": 0.18853358924388885,
+      "forced_win_rate": 0.2527237769707327,
+      "unforced_win_rate": 0.7472762230292672,
+      "tie_rate": 0.0
+    },
+    "attention_error_advantage_affected_tokens": {
+      "mean": -0.12883344292640686,
+      "p10": -0.5403057336807251,
+      "p25": -0.28980982303619385,
+      "p50": -0.0719553530216217,
+      "p75": 0.0001691877841949463,
+      "p90": 0.18853358924388885,
+      "forced_win_rate": 0.2527237769707327,
+      "unforced_win_rate": 0.7472762230292672,
+      "tie_rate": 0.0
+    },
+    "block_error_advantage_all_tokens": {
+      "mean": -0.023268627002835274,
+      "p10": -0.10568354278802872,
+      "p25": -0.05104409158229828,
+      "p50": -0.012091100215911865,
+      "p75": 0.0011362247169017792,
+      "p90": 0.03826410323381424,
+      "forced_win_rate": 0.2779320657979064,
+      "unforced_win_rate": 0.7220679342020936,
+      "tie_rate": 0.0
+    },
+    "block_error_advantage_affected_tokens": {
+      "mean": -0.023268627002835274,
+      "p10": -0.10568354278802872,
+      "p25": -0.05104409158229828,
+      "p50": -0.012091100215911865,
+      "p75": 0.0011362247169017792,
+      "p90": 0.03826410323381424,
+      "forced_win_rate": 0.2779320657979064,
+      "unforced_win_rate": 0.7220679342020936,
+      "tie_rate": 0.0
+    },
+    "nll_advantage_all_tokens": {
+      "mean": -0.057988326996564865,
+      "p10": -0.4638465642929077,
+      "p25": -0.10508608818054199,
+      "p50": -0.0011397311463952065,
+      "p75": 0.0558161735534668,
+      "p90": 0.2942543029785156,
+      "forced_win_rate": 0.4607989745780816,
+      "unforced_win_rate": 0.5383465071565905,
+      "tie_rate": 0.0008545182653279214
+    },
+    "nll_advantage_affected_tokens": {
+      "mean": -0.057988326996564865,
+      "p10": -0.4638465642929077,
+      "p25": -0.10508608818054199,
+      "p50": -0.0011397311463952065,
+      "p75": 0.0558161735534668,
+      "p90": 0.2942543029785156,
+      "forced_win_rate": 0.4607989745780816,
+      "unforced_win_rate": 0.5383465071565905,
+      "tie_rate": 0.0008545182653279214
+    }
+  },
+  "by_block_offset": {
+    "0": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 2214,
+        "changed_group_rate": 0.21182548794489092,
+        "forced_coverage_mean": 0.9130173325538635,
+        "unforced_coverage_mean": 0.9470211863517761,
+        "coverage_advantage_all_rows": {
+          "mean": -0.03400394320487976,
+          "p10": -0.10567908287048339,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.16052810847759247,
+          "p10": -0.440717214345932,
+          "p25": -0.25823603570461273,
+          "p50": -0.09510847926139832,
+          "p75": -0.028024211525917053,
+          "p90": -0.003483438491821277,
+          "forced_win_rate": 0.06820234869015357,
+          "unforced_win_rate": 0.9317976513098465,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 1990,
+        "affected_token_rate": 0.38078836586299275,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.07592806220054626,
+          "p10": -0.3452478051185608,
+          "p25": -0.039123961701989174,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.04305396096440873,
+          "unforced_win_rate": 0.33773440489858403,
+          "tie_rate": 0.6192116341370073
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.199397012591362,
+          "p10": -0.5889693260192871,
+          "p25": -0.3603469505906105,
+          "p50": -0.10457439720630646,
+          "p75": -0.01725728064775467,
+          "p90": 0.0007545489817857743,
+          "forced_win_rate": 0.11306532663316583,
+          "unforced_win_rate": 0.8869346733668342,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -0.014992025680840015,
+          "p10": -0.06086660176515579,
+          "p25": -0.006319365696981549,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.05510907003444317,
+          "unforced_win_rate": 0.32567929582854954,
+          "tie_rate": 0.6192116341370073
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.03937101736664772,
+          "p10": -0.11995010897517204,
+          "p25": -0.06332681141793728,
+          "p50": -0.01830348465591669,
+          "p75": -0.002292455348651856,
+          "p90": 0.0015086733503267176,
+          "forced_win_rate": 0.14472361809045226,
+          "unforced_win_rate": 0.8552763819095477,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.024538228288292885,
+          "p10": -0.06641615182161331,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.030730754137039185,
+          "forced_win_rate": 0.17336394948335246,
+          "unforced_win_rate": 0.20685036356678146,
+          "tie_rate": 0.619785686949866
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.06444059312343597,
+          "p10": -0.3931655615568161,
+          "p25": -0.077837273478508,
+          "p50": -0.0008172087254934013,
+          "p75": 0.03462851047515869,
+          "p90": 0.1942908346652986,
+          "forced_win_rate": 0.4552763819095477,
+          "unforced_win_rate": 0.5432160804020101,
+          "tie_rate": 0.001507537688442211
+        }
+      }
+    },
+    "1": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 756,
+        "changed_group_rate": 0.07233065442020666,
+        "forced_coverage_mean": 0.924231767654419,
+        "unforced_coverage_mean": 0.9347413778305054,
+        "coverage_advantage_all_rows": {
+          "mean": -0.010509573854506016,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.145299032330513,
+          "p10": -0.46098536252975464,
+          "p25": -0.2824981212615967,
+          "p50": -0.11457875370979309,
+          "p75": -0.013430953025817871,
+          "p90": 0.09671667218208313,
+          "forced_win_rate": 0.20502645502645503,
+          "unforced_win_rate": 0.794973544973545,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 693,
+        "affected_token_rate": 0.13260619977037888,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.022034483030438423,
+          "p10": -1.228228211402893e-05,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.032529659395331034,
+          "unforced_win_rate": 0.10007654037504783,
+          "tie_rate": 0.8673938002296211
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.1661648005247116,
+          "p10": -0.5843947291374206,
+          "p25": -0.3570922315120697,
+          "p50": -0.10843965411186218,
+          "p75": -0.0021552741527557373,
+          "p90": 0.12447589337825776,
+          "forced_win_rate": 0.2453102453102453,
+          "unforced_win_rate": 0.7546897546897547,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -0.004036059137433767,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.03501722158438576,
+          "unforced_win_rate": 0.09758897818599312,
+          "tie_rate": 0.8673938002296211
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.030436428263783455,
+          "p10": -0.1206210732460022,
+          "p25": -0.06386257708072662,
+          "p50": -0.017489615827798843,
+          "p75": 0.0005834205076098442,
+          "p90": 0.03399793952703487,
+          "forced_win_rate": 0.26406926406926406,
+          "unforced_win_rate": 0.7359307359307359,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.012765680439770222,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.05893608878683505,
+          "unforced_win_rate": 0.07367011098354381,
+          "tie_rate": 0.8673938002296211
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.09626761078834534,
+          "p10": -0.6312010288238525,
+          "p25": -0.12557578086853027,
+          "p50": -0.0015265615656971931,
+          "p75": 0.055094681680202484,
+          "p90": 0.3373850464820872,
+          "forced_win_rate": 0.4444444444444444,
+          "unforced_win_rate": 0.5555555555555556,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "2": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 437,
+        "changed_group_rate": 0.041810179869881364,
+        "forced_coverage_mean": 0.9345085620880127,
+        "unforced_coverage_mean": 0.9386770725250244,
+        "coverage_advantage_all_rows": {
+          "mean": -0.004168435465544462,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.09969905018806458,
+          "p10": -0.4244755387306213,
+          "p25": -0.24718952178955078,
+          "p50": -0.07955455780029297,
+          "p75": 0.026637732982635498,
+          "p90": 0.1989385247230534,
+          "forced_win_rate": 0.30434782608695654,
+          "unforced_win_rate": 0.6956521739130435,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 403,
+        "affected_token_rate": 0.07711442786069651,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.0075651127845048904,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.02640642939150402,
+          "unforced_win_rate": 0.0507079984691925,
+          "tie_rate": 0.9228855721393034
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.09810243546962738,
+          "p10": -0.52343829870224,
+          "p25": -0.27787168323993683,
+          "p50": -0.05921433866024017,
+          "p75": 0.053141748532652855,
+          "p90": 0.28255317211151126,
+          "forced_win_rate": 0.3424317617866005,
+          "unforced_win_rate": 0.6575682382133995,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -0.0011272280244156718,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.0269804822043628,
+          "unforced_win_rate": 0.050133945656333716,
+          "tie_rate": 0.9228855721393034
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.01461760327219963,
+          "p10": -0.11009145081043244,
+          "p25": -0.05334598757326603,
+          "p50": -0.011863958090543747,
+          "p75": 0.010058105923235416,
+          "p90": 0.062330839037895214,
+          "forced_win_rate": 0.34987593052109184,
+          "unforced_win_rate": 0.6501240694789082,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.0016611122991889715,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.03807883658629927,
+          "unforced_win_rate": 0.03903559127439724,
+          "tie_rate": 0.9228855721393034
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.021540876477956772,
+          "p10": -0.5971950411796569,
+          "p25": -0.10699260234832764,
+          "p50": -0.00023044890258461237,
+          "p75": 0.09335513412952423,
+          "p90": 0.47764618396759106,
+          "forced_win_rate": 0.49379652605459057,
+          "unforced_win_rate": 0.5062034739454094,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "3": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 335,
+        "changed_group_rate": 0.03205128205128205,
+        "forced_coverage_mean": 0.9398120045661926,
+        "unforced_coverage_mean": 0.9419575333595276,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0021456030663102865,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.06694281101226807,
+          "p10": -0.3801999092102051,
+          "p25": -0.21707576513290405,
+          "p50": -0.06148052215576172,
+          "p75": 0.06382706761360168,
+          "p90": 0.28828673362731955,
+          "forced_win_rate": 0.35522388059701493,
+          "unforced_win_rate": 0.6447761194029851,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 315,
+        "affected_token_rate": 0.06027554535017222,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.0037494758144021034,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.022388059701492536,
+          "unforced_win_rate": 0.03788748564867968,
+          "tie_rate": 0.9397244546498278
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.062205590307712555,
+          "p10": -0.43588191270828247,
+          "p25": -0.26056911051273346,
+          "p50": -0.0599544495344162,
+          "p75": 0.07845499366521835,
+          "p90": 0.3783998966217042,
+          "forced_win_rate": 0.37142857142857144,
+          "unforced_win_rate": 0.6285714285714286,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -0.000555217731744051,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.022388059701492536,
+          "unforced_win_rate": 0.03788748564867968,
+          "tie_rate": 0.9397244546498278
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.009211326949298382,
+          "p10": -0.09082037806510926,
+          "p25": -0.04459921643137932,
+          "p50": -0.009582508355379105,
+          "p75": 0.016267508268356323,
+          "p90": 0.08360402584075931,
+          "forced_win_rate": 0.37142857142857144,
+          "unforced_win_rate": 0.6285714285714286,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.002325700828805566,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.030998851894374284,
+          "unforced_win_rate": 0.02908534251817834,
+          "tie_rate": 0.9399158055874474
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.038584474474191666,
+          "p10": -0.5107877373695373,
+          "p25": -0.14463165402412415,
+          "p50": 0.0003094463609158993,
+          "p75": 0.08804654330015182,
+          "p90": 0.41543629169464125,
+          "forced_win_rate": 0.5142857142857142,
+          "unforced_win_rate": 0.48253968253968255,
+          "tie_rate": 0.0031746031746031746
+        }
+      }
+    },
+    "4": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 258,
+        "changed_group_rate": 0.02468427095292767,
+        "forced_coverage_mean": 0.9461331367492676,
+        "unforced_coverage_mean": 0.9472012519836426,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0010680683190003037,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.043269187211990356,
+          "p10": -0.3521405220031738,
+          "p25": -0.19144783914089203,
+          "p50": -0.05757629871368408,
+          "p75": 0.11355742812156677,
+          "p90": 0.2920744359493256,
+          "forced_win_rate": 0.40310077519379844,
+          "unforced_win_rate": 0.5968992248062015,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 242,
+        "affected_token_rate": 0.04630692690394183,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.0009522187174297869,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.01932644469957903,
+          "unforced_win_rate": 0.0269804822043628,
+          "tie_rate": 0.9536930730960582
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.02056320197880268,
+          "p10": -0.4024790346622467,
+          "p25": -0.15287865698337555,
+          "p50": -0.03611955791711807,
+          "p75": 0.13865618035197258,
+          "p90": 0.3788521707057953,
+          "forced_win_rate": 0.41735537190082644,
+          "unforced_win_rate": 0.5826446280991735,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": 0.0001371207763440907,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.020091848450057407,
+          "unforced_win_rate": 0.026215078453884422,
+          "tie_rate": 0.9536930730960582
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": 0.002961128717288375,
+          "p10": -0.06895922869443893,
+          "p25": -0.027118312194943428,
+          "p50": -0.0037387381307780743,
+          "p75": 0.02589445561170578,
+          "p90": 0.09584135189652444,
+          "forced_win_rate": 0.43388429752066116,
+          "unforced_win_rate": 0.5661157024793388,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.002902886364609003,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.02104860313815538,
+          "unforced_win_rate": 0.02525832376578645,
+          "tie_rate": 0.9536930730960582
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.0626879632472992,
+          "p10": -0.4296791315078735,
+          "p25": -0.0999765396118164,
+          "p50": -0.0008491780608892441,
+          "p75": 0.10353109799325466,
+          "p90": 0.3267139911651612,
+          "forced_win_rate": 0.45454545454545453,
+          "unforced_win_rate": 0.5454545454545454,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "5": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 224,
+        "changed_group_rate": 0.021431305013394564,
+        "forced_coverage_mean": 0.9509508013725281,
+        "unforced_coverage_mean": 0.9522014856338501,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0012506716884672642,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.05835723131895065,
+          "p10": -0.3738181352615356,
+          "p25": -0.2295786291360855,
+          "p50": -0.07351160049438477,
+          "p75": 0.10891476273536682,
+          "p90": 0.30870057344436674,
+          "forced_win_rate": 0.3705357142857143,
+          "unforced_win_rate": 0.6294642857142857,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 200,
+        "affected_token_rate": 0.038270187523918864,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.000856154365465045,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.01588212782242633,
+          "unforced_win_rate": 0.022388059701492536,
+          "tie_rate": 0.9617298124760811
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.022371316328644753,
+          "p10": -0.39162584245204923,
+          "p25": -0.21853596344590187,
+          "p50": -0.04745137691497803,
+          "p75": 0.173196941614151,
+          "p90": 0.40024670064449297,
+          "forced_win_rate": 0.415,
+          "unforced_win_rate": 0.585,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": 0.0002574301906861365,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.016264829697665517,
+          "unforced_win_rate": 0.02200535782625335,
+          "tie_rate": 0.9617298124760811
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": 0.006726650986820459,
+          "p10": -0.059267522767186165,
+          "p25": -0.02581877913326025,
+          "p50": -0.004582473076879978,
+          "p75": 0.021303811110556126,
+          "p90": 0.10329187884926797,
+          "forced_win_rate": 0.425,
+          "unforced_win_rate": 0.575,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.0007581656100228429,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.01990049751243781,
+          "unforced_win_rate": 0.018369690011481057,
+          "tie_rate": 0.9617298124760811
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.0198108721524477,
+          "p10": -0.2755491137504577,
+          "p25": -0.1133517250418663,
+          "p50": 0.0004460290656425059,
+          "p75": 0.10098624974489212,
+          "p90": 0.3955548763275144,
+          "forced_win_rate": 0.52,
+          "unforced_win_rate": 0.48,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "6": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 175,
+        "changed_group_rate": 0.016743207041714503,
+        "forced_coverage_mean": 0.9552832841873169,
+        "unforced_coverage_mean": 0.955790638923645,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0005075084627605975,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.030311306938529015,
+          "p10": -0.3140194535255432,
+          "p25": -0.16526778042316437,
+          "p50": -0.02658712863922119,
+          "p75": 0.10113057494163513,
+          "p90": 0.3124237298965453,
+          "forced_win_rate": 0.4,
+          "unforced_win_rate": 0.6,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 157,
+        "affected_token_rate": 0.030042097206276312,
+        "attention_error_advantage_all_tokens": {
+          "mean": -8.31710931379348e-05,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.012629161882893225,
+          "unforced_win_rate": 0.017412935323383085,
+          "tie_rate": 0.9699579027937237
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.002768484642729163,
+          "p10": -0.35785514712333677,
+          "p25": -0.1445261836051941,
+          "p50": -0.020357497036457062,
+          "p75": 0.17565101385116577,
+          "p90": 0.4192110478878021,
+          "forced_win_rate": 0.42038216560509556,
+          "unforced_win_rate": 0.5796178343949044,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": 0.00019195750064682215,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.014351320321469576,
+          "unforced_win_rate": 0.015690776884806735,
+          "tie_rate": 0.9699579027937237
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": 0.006389617919921875,
+          "p10": -0.05975439250469207,
+          "p25": -0.024079740047454834,
+          "p50": -0.0007850266993045807,
+          "p75": 0.024210959672927856,
+          "p90": 0.07688467651605607,
+          "forced_win_rate": 0.47770700636942676,
+          "unforced_win_rate": 0.5222929936305732,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.002988072345033288,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.014159969383849981,
+          "unforced_win_rate": 0.01588212782242633,
+          "tie_rate": 0.9699579027937237
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.0994628369808197,
+          "p10": -0.700334072113037,
+          "p25": -0.17829179763793945,
+          "p50": -0.0056753940880298615,
+          "p75": 0.10750317573547363,
+          "p90": 0.28263034820556643,
+          "forced_win_rate": 0.4713375796178344,
+          "unforced_win_rate": 0.5286624203821656,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "7": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 145,
+        "changed_group_rate": 0.01387294297742059,
+        "forced_coverage_mean": 0.9607833623886108,
+        "unforced_coverage_mean": 0.9613440036773682,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0005606706836260855,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.040414683520793915,
+          "p10": -0.345221483707428,
+          "p25": -0.2246685028076172,
+          "p50": -0.05705505609512329,
+          "p75": 0.09056097269058228,
+          "p90": 0.3546747207641602,
+          "forced_win_rate": 0.3931034482758621,
+          "unforced_win_rate": 0.6068965517241379,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 126,
+        "affected_token_rate": 0.024110218140068886,
+        "attention_error_advantage_all_tokens": {
+          "mean": 0.00010365345951868221,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.010907003444316877,
+          "unforced_win_rate": 0.01320321469575201,
+          "tie_rate": 0.9758897818599311
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": 0.004299149848520756,
+          "p10": -0.3633189797401428,
+          "p25": -0.17207053676247597,
+          "p50": -0.02917436510324478,
+          "p75": 0.1785169653594494,
+          "p90": 0.4011704921722412,
+          "forced_win_rate": 0.4523809523809524,
+          "unforced_win_rate": 0.5476190476190477,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": 4.9430367653258145e-05,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.01052430156907769,
+          "unforced_win_rate": 0.013585916570991197,
+          "tie_rate": 0.9758897818599311
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": 0.0020501832477748394,
+          "p10": -0.07599147781729698,
+          "p25": -0.025289291515946388,
+          "p50": -0.003455418162047863,
+          "p75": 0.024260388687253,
+          "p90": 0.07688302546739578,
+          "forced_win_rate": 0.4365079365079365,
+          "unforced_win_rate": 0.5634920634920635,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.0007662408170290291,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.01052430156907769,
+          "unforced_win_rate": 0.013585916570991197,
+          "tie_rate": 0.9758897818599311
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.03178075700998306,
+          "p10": -0.6321128308773041,
+          "p25": -0.17404094338417053,
+          "p50": -0.014223188161849976,
+          "p75": 0.051564741879701614,
+          "p90": 0.5184879302978516,
+          "forced_win_rate": 0.4365079365079365,
+          "unforced_win_rate": 0.5634920634920635,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "8": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 133,
+        "changed_group_rate": 0.012724837351703024,
+        "forced_coverage_mean": 0.9641233682632446,
+        "unforced_coverage_mean": 0.9642522931098938,
+        "coverage_advantage_all_rows": {
+          "mean": -0.00012903126480523497,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.010140112601220608,
+          "p10": -0.34574218988418576,
+          "p25": -0.1374591588973999,
+          "p50": -0.014280915260314941,
+          "p75": 0.15444442629814148,
+          "p90": 0.31664724349975587,
+          "forced_win_rate": 0.46616541353383456,
+          "unforced_win_rate": 0.5338345864661654,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 117,
+        "affected_token_rate": 0.022388059701492536,
+        "attention_error_advantage_all_tokens": {
+          "mean": 0.00035576889058575034,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.011672407194795254,
+          "unforced_win_rate": 0.010715652506697282,
+          "tie_rate": 0.9776119402985075
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": 0.01589101180434227,
+          "p10": -0.3831414580345154,
+          "p25": -0.12542995810508728,
+          "p50": 0.004253208637237549,
+          "p75": 0.19660750031471252,
+          "p90": 0.4004236698150635,
+          "forced_win_rate": 0.5213675213675214,
+          "unforced_win_rate": 0.47863247863247865,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": 7.800880848662928e-05,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.011481056257175661,
+          "unforced_win_rate": 0.010907003444316877,
+          "tie_rate": 0.9776119402985075
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": 0.0034843934699892998,
+          "p10": -0.04198621883988379,
+          "p25": -0.01638713851571083,
+          "p50": 0.000859331339597702,
+          "p75": 0.024687327444553375,
+          "p90": 0.06719788610935212,
+          "forced_win_rate": 0.5128205128205128,
+          "unforced_win_rate": 0.48717948717948717,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.0002997195697389543,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.01052430156907769,
+          "unforced_win_rate": 0.011863758132414848,
+          "tie_rate": 0.9776119402985075
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.013387476094067097,
+          "p10": -0.4216875076293945,
+          "p25": -0.1300215721130371,
+          "p50": -0.0016800161683931947,
+          "p75": 0.15215516090393066,
+          "p90": 0.4032301902770996,
+          "forced_win_rate": 0.4700854700854701,
+          "unforced_win_rate": 0.5299145299145299,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "9": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 105,
+        "changed_group_rate": 0.010045924225028703,
+        "forced_coverage_mean": 0.9694373607635498,
+        "unforced_coverage_mean": 0.969713568687439,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0002761786163318902,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.027491606771945953,
+          "p10": -0.3045977592468262,
+          "p25": -0.19329553842544556,
+          "p50": -0.029416024684906006,
+          "p75": 0.12361931800842285,
+          "p90": 0.3143648743629457,
+          "forced_win_rate": 0.4095238095238095,
+          "unforced_win_rate": 0.5904761904761905,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 91,
+        "affected_token_rate": 0.017412935323383085,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.000249909091508016,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.007271335629544585,
+          "unforced_win_rate": 0.0101415996938385,
+          "tie_rate": 0.9825870646766169
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.014351916499435902,
+          "p10": -0.35155877470970154,
+          "p25": -0.1674363911151886,
+          "p50": -0.025219202041625977,
+          "p75": 0.08087964355945587,
+          "p90": 0.35840174555778503,
+          "forced_win_rate": 0.4175824175824176,
+          "unforced_win_rate": 0.5824175824175825,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -5.112609414936742e-06,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.0070799846919249905,
+          "unforced_win_rate": 0.010332950631458095,
+          "tie_rate": 0.9825870646766169
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.0002936090750154108,
+          "p10": -0.06553687155246735,
+          "p25": -0.025325123220682144,
+          "p50": -0.002512361854314804,
+          "p75": 0.011240396648645401,
+          "p90": 0.07402200996875763,
+          "forced_win_rate": 0.4065934065934066,
+          "unforced_win_rate": 0.5934065934065934,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": 5.625647463602945e-05,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.007462686567164179,
+          "unforced_win_rate": 0.009950248756218905,
+          "tie_rate": 0.9825870646766169
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": 0.003230724250897765,
+          "p10": -0.3324465751647949,
+          "p25": -0.13964315503835678,
+          "p50": -0.024011045694351196,
+          "p75": 0.07913017272949219,
+          "p90": 0.4880213737487793,
+          "forced_win_rate": 0.42857142857142855,
+          "unforced_win_rate": 0.5714285714285714,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "10": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 106,
+        "changed_group_rate": 0.0101415996938385,
+        "forced_coverage_mean": 0.9711019992828369,
+        "unforced_coverage_mean": 0.9719005823135376,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0007985983975231647,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.0787448137998581,
+          "p10": -0.4497046172618866,
+          "p25": -0.18155395984649658,
+          "p50": -0.06378161907196045,
+          "p75": 0.05119624733924866,
+          "p90": 0.23276111483573914,
+          "forced_win_rate": 0.3867924528301887,
+          "unforced_win_rate": 0.6132075471698113,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 89,
+        "affected_token_rate": 0.017030233448143896,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.0006933268159627914,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.006314580941446613,
+          "unforced_win_rate": 0.010715652506697282,
+          "tie_rate": 0.9829697665518561
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.04071152210235596,
+          "p10": -0.364253306388855,
+          "p25": -0.16102910041809082,
+          "p50": -0.0194108784198761,
+          "p75": 0.07939371466636658,
+          "p90": 0.32677318453788756,
+          "forced_win_rate": 0.3707865168539326,
+          "unforced_win_rate": 0.6292134831460674,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -0.00019717392569873482,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.006888633754305396,
+          "unforced_win_rate": 0.0101415996938385,
+          "tie_rate": 0.9829697665518561
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.011577874422073364,
+          "p10": -0.11217822432518006,
+          "p25": -0.029138021171092987,
+          "p50": -0.003887421451508999,
+          "p75": 0.016940036788582802,
+          "p90": 0.060157740116119414,
+          "forced_win_rate": 0.4044943820224719,
+          "unforced_win_rate": 0.5955056179775281,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.0004779159789904952,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.007654037504783774,
+          "unforced_win_rate": 0.009376195943360123,
+          "tie_rate": 0.9829697665518561
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.028062794357538223,
+          "p10": -0.3486137390136719,
+          "p25": -0.1044464111328125,
+          "p50": -0.0024473071098327637,
+          "p75": 0.07729834318161011,
+          "p90": 0.26508035659790063,
+          "forced_win_rate": 0.449438202247191,
+          "unforced_win_rate": 0.550561797752809,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "11": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 69,
+        "changed_group_rate": 0.006601607347876005,
+        "forced_coverage_mean": 0.97467041015625,
+        "unforced_coverage_mean": 0.9750515222549438,
+        "coverage_advantage_all_rows": {
+          "mean": -0.00038119126111268997,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.05774218589067459,
+          "p10": -0.3579648494720459,
+          "p25": -0.15220659971237183,
+          "p50": -0.05889475345611572,
+          "p75": 0.035327911376953125,
+          "p90": 0.30308837890625023,
+          "forced_win_rate": 0.3188405797101449,
+          "unforced_win_rate": 0.6811594202898551,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 56,
+        "affected_token_rate": 0.010715652506697282,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.00014338754408527166,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.004018369690011481,
+          "unforced_win_rate": 0.006697282816685802,
+          "tie_rate": 0.9892843474933027
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.013381131924688816,
+          "p10": -0.4514158368110657,
+          "p25": -0.0811387225985527,
+          "p50": -0.02155834436416626,
+          "p75": 0.04407754726707935,
+          "p90": 0.4559316188097,
+          "forced_win_rate": 0.375,
+          "unforced_win_rate": 0.625,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -3.794139047386125e-05,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.0057405281285878304,
+          "unforced_win_rate": 0.004975124378109453,
+          "tie_rate": 0.9892843474933027
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.0035407457035034895,
+          "p10": -0.07480885088443756,
+          "p25": -0.016881671734154224,
+          "p50": 0.0010637559462338686,
+          "p75": 0.01742880791425705,
+          "p90": 0.07441112026572227,
+          "forced_win_rate": 0.5357142857142857,
+          "unforced_win_rate": 0.4642857142857143,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.000680880737490952,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.004018369690011481,
+          "unforced_win_rate": 0.006697282816685802,
+          "tie_rate": 0.9892843474933027
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.0635407567024231,
+          "p10": -0.4042319655418396,
+          "p25": -0.11176373437047005,
+          "p50": -0.012089001014828682,
+          "p75": 0.0886458158493042,
+          "p90": 0.19670724868774414,
+          "forced_win_rate": 0.375,
+          "unforced_win_rate": 0.625,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "12": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 76,
+        "changed_group_rate": 0.007271335629544585,
+        "forced_coverage_mean": 0.9770253896713257,
+        "unforced_coverage_mean": 0.9780421257019043,
+        "coverage_advantage_all_rows": {
+          "mean": -0.001016771886497736,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.13983291387557983,
+          "p10": -0.4665681719779968,
+          "p25": -0.3232661336660385,
+          "p50": -0.0886220932006836,
+          "p75": 0.012603893876075745,
+          "p90": 0.16169904172420502,
+          "forced_win_rate": 0.2631578947368421,
+          "unforced_win_rate": 0.7368421052631579,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 55,
+        "affected_token_rate": 0.01052430156907769,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.0015252537559717894,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.003444316877152698,
+          "unforced_win_rate": 0.0070799846919249905,
+          "tie_rate": 0.9894756984309223
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.14492684602737427,
+          "p10": -0.5710612297058105,
+          "p25": -0.42376451194286346,
+          "p50": -0.06333443522453308,
+          "p75": 0.037513963878154755,
+          "p90": 0.15801057517528536,
+          "forced_win_rate": 0.32727272727272727,
+          "unforced_win_rate": 0.6727272727272727,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -0.00024006857711356133,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.004018369690011481,
+          "unforced_win_rate": 0.006505931879066207,
+          "tie_rate": 0.9894756984309223
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.022810880094766617,
+          "p10": -0.12871037423610687,
+          "p25": -0.038972118869423866,
+          "p50": -0.006944127380847931,
+          "p75": 0.011391437612473965,
+          "p90": 0.0439291387796402,
+          "forced_win_rate": 0.38181818181818183,
+          "unforced_win_rate": 0.6181818181818182,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.0014383322559297085,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.004209720627631076,
+          "unforced_win_rate": 0.006314580941446613,
+          "tie_rate": 0.9894756984309223
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.13666774332523346,
+          "p10": -1.04284770488739,
+          "p25": -0.2618175595998764,
+          "p50": -0.01473197154700756,
+          "p75": 0.14209818840026855,
+          "p90": 0.3526634693145752,
+          "forced_win_rate": 0.4,
+          "unforced_win_rate": 0.6,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "13": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 59,
+        "changed_group_rate": 0.005644852659778033,
+        "forced_coverage_mean": 0.9792291522026062,
+        "unforced_coverage_mean": 0.9795925617218018,
+        "coverage_advantage_all_rows": {
+          "mean": -0.00036338536301627755,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.064374640583992,
+          "p10": -0.34522726535797116,
+          "p25": -0.17477859556674957,
+          "p50": -0.05828535556793213,
+          "p75": 0.06525680422782898,
+          "p90": 0.17368962764739995,
+          "forced_win_rate": 0.3898305084745763,
+          "unforced_win_rate": 0.6101694915254238,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 49,
+        "affected_token_rate": 0.009376195943360123,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.0006069510127417743,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.003827018752391887,
+          "unforced_win_rate": 0.005549177190968236,
+          "tie_rate": 0.9906238040566399
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.06473319232463837,
+          "p10": -0.2975752234458923,
+          "p25": -0.15826159715652466,
+          "p50": -0.021995455026626587,
+          "p75": 0.0684538185596466,
+          "p90": 0.12940437495708465,
+          "forced_win_rate": 0.40816326530612246,
+          "unforced_win_rate": 0.5918367346938775,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -5.741549102822319e-05,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.005166475315729047,
+          "unforced_win_rate": 0.004209720627631076,
+          "tie_rate": 0.9906238040566399
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.0061235385946929455,
+          "p10": -0.044964262843132013,
+          "p25": -0.022128451615571976,
+          "p50": 0.001522459089756012,
+          "p75": 0.014364862814545631,
+          "p90": 0.02570033371448518,
+          "forced_win_rate": 0.5510204081632653,
+          "unforced_win_rate": 0.4489795918367347,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": 0.00017394845781382173,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.004592422502870264,
+          "unforced_win_rate": 0.004783773440489858,
+          "tie_rate": 0.9906238040566399
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": 0.018552133813500404,
+          "p10": -0.4240472853183746,
+          "p25": -0.09779167175292969,
+          "p50": -0.00018772482872009277,
+          "p75": 0.11330008506774902,
+          "p90": 0.4717124938964844,
+          "forced_win_rate": 0.4897959183673469,
+          "unforced_win_rate": 0.5102040816326531,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "14": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 64,
+        "changed_group_rate": 0.006123230003827019,
+        "forced_coverage_mean": 0.9803667068481445,
+        "unforced_coverage_mean": 0.9810327887535095,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0006661600200459361,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.1087922602891922,
+          "p10": -0.4722655177116394,
+          "p25": -0.2490527629852295,
+          "p50": -0.0678691565990448,
+          "p75": 0.002634212374687195,
+          "p90": 0.1664238184690476,
+          "forced_win_rate": 0.28125,
+          "unforced_win_rate": 0.71875,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 50,
+        "affected_token_rate": 0.009567546880979716,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.000926718523260206,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.0032529659395331037,
+          "unforced_win_rate": 0.006314580941446613,
+          "tie_rate": 0.9904324531190203
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.0968606248497963,
+          "p10": -0.4781937301158905,
+          "p25": -0.23989524319767952,
+          "p50": -0.049097999930381775,
+          "p75": 0.01598314195871353,
+          "p90": 0.2554392635822296,
+          "forced_win_rate": 0.34,
+          "unforced_win_rate": 0.66,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -0.00017077305528800935,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.004209720627631076,
+          "unforced_win_rate": 0.005357826253348641,
+          "tie_rate": 0.9904324531190203
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.01784919947385788,
+          "p10": -0.1089361049234867,
+          "p25": -0.033394173718988895,
+          "p50": -0.003502923995256424,
+          "p75": 0.012196749215945601,
+          "p90": 0.04055640660226345,
+          "forced_win_rate": 0.44,
+          "unforced_win_rate": 0.56,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": -0.0006688461289741099,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.003444316877152698,
+          "unforced_win_rate": 0.006123230003827019,
+          "tie_rate": 0.9904324531190203
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": -0.0699077919125557,
+          "p10": -0.35304486751556396,
+          "p25": -0.1561722345650196,
+          "p50": -0.038150979205965996,
+          "p75": 0.050001561641693115,
+          "p90": 0.1724738836288454,
+          "forced_win_rate": 0.36,
+          "unforced_win_rate": 0.64,
+          "tie_rate": 0.0
+        }
+      }
+    },
+    "15": {
+      "group_rows": {
+        "group_row_count": 10452,
+        "changed_group_rows": 59,
+        "changed_group_rate": 0.005644852659778033,
+        "forced_coverage_mean": 0.9814193248748779,
+        "unforced_coverage_mean": 0.9819464087486267,
+        "coverage_advantage_all_rows": {
+          "mean": -0.0005271898116916418,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0
+        },
+        "coverage_advantage_changed_rows": {
+          "mean": -0.09339302033185959,
+          "p10": -0.40944637060165395,
+          "p25": -0.21776017546653748,
+          "p50": -0.09256482124328613,
+          "p75": 0.05369758605957031,
+          "p90": 0.2704551219940186,
+          "forced_win_rate": 0.3389830508474576,
+          "unforced_win_rate": 0.6610169491525424,
+          "tie_rate": 0.0
+        }
+      },
+      "tokens": {
+        "token_count": 5226,
+        "affected_tokens": 48,
+        "affected_token_rate": 0.009184845005740528,
+        "attention_error_advantage_all_tokens": {
+          "mean": -0.0005430822493508458,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.003444316877152698,
+          "unforced_win_rate": 0.0057405281285878304,
+          "tie_rate": 0.9908151549942594
+        },
+        "attention_error_advantage_affected_tokens": {
+          "mean": -0.059128087013959885,
+          "p10": -0.33681635856628417,
+          "p25": -0.17452112957835197,
+          "p50": -0.04519588500261307,
+          "p75": 0.09699137508869171,
+          "p90": 0.24586601853370682,
+          "forced_win_rate": 0.375,
+          "unforced_win_rate": 0.625,
+          "tie_rate": 0.0
+        },
+        "block_error_advantage_all_tokens": {
+          "mean": -0.00013695926463697106,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.0036356678147722926,
+          "unforced_win_rate": 0.005549177190968236,
+          "tie_rate": 0.9908151549942594
+        },
+        "block_error_advantage_affected_tokens": {
+          "mean": -0.014911440201103687,
+          "p10": -0.09394563958048821,
+          "p25": -0.027853138744831085,
+          "p50": -0.008706371299922466,
+          "p75": 0.01355198584496975,
+          "p90": 0.03421021550893788,
+          "forced_win_rate": 0.3958333333333333,
+          "unforced_win_rate": 0.6041666666666666,
+          "tie_rate": 0.0
+        },
+        "nll_advantage_all_tokens": {
+          "mean": 0.00010063643276225775,
+          "p10": 0.0,
+          "p25": 0.0,
+          "p50": 0.0,
+          "p75": 0.0,
+          "p90": 0.0,
+          "forced_win_rate": 0.003827018752391887,
+          "unforced_win_rate": 0.005357826253348641,
+          "tie_rate": 0.9908151549942594
+        },
+        "nll_advantage_affected_tokens": {
+          "mean": 0.01095679309219122,
+          "p10": -0.4279203176498413,
+          "p25": -0.18028993904590607,
+          "p50": -0.03287613391876221,
+          "p75": 0.1515480913221836,
+          "p90": 0.3076484918594369,
+          "forced_win_rate": 0.4166666666666667,
+          "unforced_win_rate": 0.5833333333333334,
+          "tie_rate": 0.0
+        }
+      }
+    }
+  },
+  "checks": {
+    "row_count_matches_formula": true,
+    "forced_always_contains_local": true,
+    "support_change_iff_unforced_omits_local": true,
+    "unchanged_attention_exact": true,
+    "unchanged_block_exact": true,
+    "unchanged_logits_exact": true,
+    "token_audit_identity": {
+      "performed": true,
+      "source_token_rows": 83616,
+      "matched": true
+    }
+  },
+  "evidence_boundary": [
+    "固定 checkpoint no-grad replay，不是训练结果",
+    "主干预使用实际 Index Midx；不等于 FULL-teacher Peak Oracle",
+    "layer1 是最后一个 Transformer block，因此 NTP 不含后续 attention 跨 token 传播"
+  ],
+  "row_exports": {
+    "group_csv": "只导出 support_changed=True 的 group rows",
+    "token_csv": "只导出 support_affected=True 的 tokens",
+    "summary": "完整 population 聚合与分 offset 统计保存在本 JSON"
+  }
+}

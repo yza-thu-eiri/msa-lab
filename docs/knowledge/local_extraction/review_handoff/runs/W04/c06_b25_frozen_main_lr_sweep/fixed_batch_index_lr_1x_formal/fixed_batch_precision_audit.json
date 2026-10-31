@@ -1,0 +1,97 @@
+{
+  "scope": "固定 Router 输入与 bf16 teacher，仅改变 Index projection 精度；TF32 关闭",
+  "batch": {
+    "input_ids_sha256": "9ff67fd5ea917c125f43dfb94015b785fb83818680059230ac5221e5d059043a",
+    "labels_sha256": "482aa4af2983c81694b082d528b17fe77bac68fdbd0c9762d3d472e3239dffb6"
+  },
+  "records": [
+    {
+      "checkpoint": "source",
+      "sha256": "46c0cdc81a7456fb4bf5cd2d3a543f7aac9e4834b0f1dab5924df0f20c2140ce",
+      "bf16": {
+        "kl": 0.24528944492340088,
+        "centered_logit_rms": 5.44929313659668
+      },
+      "fp32": {
+        "kl": 0.24528446793556213,
+        "centered_logit_rms": 5.448821067810059
+      },
+      "bf16_fp32_logit_delta_rms": 0.011356928385794163
+    },
+    {
+      "checkpoint": "5k",
+      "sha256": "0475827d1bfd43b7041dc2a6cee7ef385327e614f2ef0b9db9fb949eb788ef34",
+      "bf16": {
+        "kl": 0.20480258762836456,
+        "centered_logit_rms": 5.54146671295166,
+        "delta_over_previous_rms": 0.11095828831231652
+      },
+      "fp32": {
+        "kl": 0.2047739177942276,
+        "centered_logit_rms": 5.5416436195373535,
+        "delta_over_previous_rms": 0.1109204370768686
+      },
+      "bf16_fp32_logit_delta_rms": 0.014653406105935574
+    },
+    {
+      "checkpoint": "20k",
+      "sha256": "3144fbbb77a32be47e25ccc27679233bb262b9970fe513e6b388c4b1699c113a",
+      "bf16": {
+        "kl": 0.20469582080841064,
+        "centered_logit_rms": 5.542686939239502,
+        "delta_over_previous_rms": 0.005927265907603436
+      },
+      "fp32": {
+        "kl": 0.20467309653759003,
+        "centered_logit_rms": 5.538630485534668,
+        "delta_over_previous_rms": 0.004170261132996474
+      },
+      "bf16_fp32_logit_delta_rms": 0.01773577369749546
+    },
+    {
+      "checkpoint": "50k",
+      "sha256": "8b28f0118fe27d344f0b55b70a37856f4c77d2f69138fdeb3c50dde7d7a177c1",
+      "bf16": {
+        "kl": 0.20461899042129517,
+        "centered_logit_rms": 5.537844181060791,
+        "delta_over_previous_rms": 0.005779700667558109
+      },
+      "fp32": {
+        "kl": 0.204613596200943,
+        "centered_logit_rms": 5.53676176071167,
+        "delta_over_previous_rms": 0.003905839040579922
+      },
+      "bf16_fp32_logit_delta_rms": 0.02019568160176277
+    },
+    {
+      "checkpoint": "100k",
+      "sha256": "acaab956d2f7bb98de085d5292f3cd52b1736d30bb2c896b0f2892b329669e52",
+      "bf16": {
+        "kl": 0.20467783510684967,
+        "centered_logit_rms": 5.554467678070068,
+        "delta_over_previous_rms": 0.007206514502784254
+      },
+      "fp32": {
+        "kl": 0.20460504293441772,
+        "centered_logit_rms": 5.545879364013672,
+        "delta_over_previous_rms": 0.00316692534763803
+      },
+      "bf16_fp32_logit_delta_rms": 0.03143908455967903
+    },
+    {
+      "checkpoint": "final",
+      "sha256": "a86500b9b33dc174de0c6a9b535b89eedbeaed38c86660c50314c8db520bc6a8",
+      "bf16": {
+        "kl": 0.2046181559562683,
+        "centered_logit_rms": 5.549832820892334,
+        "delta_over_previous_rms": 0.005917521757833992
+      },
+      "fp32": {
+        "kl": 0.20459753274917603,
+        "centered_logit_rms": 5.541426181793213,
+        "delta_over_previous_rms": 0.002486293918218585
+      },
+      "bf16_fp32_logit_delta_rms": 0.025853771716356277
+    }
+  ]
+}

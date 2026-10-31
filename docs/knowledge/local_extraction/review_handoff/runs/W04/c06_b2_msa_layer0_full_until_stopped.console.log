@@ -1,0 +1,3 @@
+
+已请求停止；将在当前完整训练 step 后保存 final checkpoint。
+{'final_step': 1294300, 'final_loss': 1.1459612846374512, 'tokens_seen': 5301452800, 'checkpoint': 'runs/c06_b2_msa_layer0_full_until_stopped/checkpoint_final.pt'}

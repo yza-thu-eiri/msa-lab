@@ -1,0 +1,463 @@
+{
+  "model": {
+    "vocab_size": 65,
+    "max_seq_len": 128,
+    "d_model": 128,
+    "n_layers": 2,
+    "n_q_heads": 4,
+    "n_kv_heads": 2,
+    "d_ff": 256,
+    "dropout": 0.0,
+    "attention_backend": "dense_sdpa",
+    "msa_layer_id": null,
+    "msa_layer_ids": [
+      0,
+      1
+    ],
+    "msa_index_dim": 16,
+    "msa_block_size": 16,
+    "msa_top_k": 2
+  },
+  "flop_convention": "multiply-add = 2 FLOPs",
+  "scope": {
+    "included": [
+      "Q/K/V/O projections",
+      "FFN linear layers",
+      "LM head",
+      "Main QK and AV dots",
+      "Index projections and Index score dots",
+      "Routing-KL teacher/student dot products in experiment proxy"
+    ],
+    "excluded": [
+      "LayerNorm, GELU, softmax, BlockMax, top-k, sort/gather",
+      "memory traffic, launch/scheduling overhead, backward"
+    ]
+  },
+  "deployment_contract": "FF skips Router; each SPARSE layer pays a logical causal Router and no routing KL.",
+  "experiment_contract": "Every layer pays the current materialized Router; routing KL dot work uses that layer's Main support.",
+  "first_sampled_ss_deployment_crossover": 128,
+  "first_integer_ss_deployment_crossover": 104,
+  "length_sweep_boundary": "Lengths above model.max_seq_len are hypothetical geometry extrapolations, not runnable evidence.",
+  "records": [
+    {
+      "sequence_length": 32,
+      "main": {
+        "full_pairs_per_layer": 2112,
+        "sparse_pairs_per_layer": 2112,
+        "sparse_density": 1.0,
+        "full_flops_per_layer": 270336,
+        "sparse_flops_per_layer": 270336
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 3145728,
+        "ffn_per_layer": 4194304,
+        "lm_head": 532480
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 393216,
+        "logical_causal_score": 33792,
+        "current_reference_score": 65536,
+        "logical_total": 427008,
+        "current_reference_total": 458752
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 168960,
+        "sparse_support": 168960
+      },
+      "deployment_forward_proxy": {
+        "ff": 15753216,
+        "sf_or_fs": 16180224,
+        "ss": 16607232,
+        "ss_with_current_reference_router": 16670720,
+        "sf_or_fs_ratio_vs_ff": 1.0271060842433697,
+        "ss_ratio_vs_ff": 1.0542121684867394,
+        "ss_reference_router_ratio_vs_ff": 1.0582423296931878
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 17008640,
+        "sf_or_fs": 17008640,
+        "ss": 17008640,
+        "sf_or_fs_ratio_vs_ff": 1.0,
+        "ss_ratio_vs_ff": 1.0
+      }
+    },
+    {
+      "sequence_length": 48,
+      "main": {
+        "full_pairs_per_layer": 4704,
+        "sparse_pairs_per_layer": 3680,
+        "sparse_density": 0.782312925170068,
+        "full_flops_per_layer": 602112,
+        "sparse_flops_per_layer": 471040
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 4718592,
+        "ffn_per_layer": 6291456,
+        "lm_head": 798720
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 589824,
+        "logical_causal_score": 75264,
+        "current_reference_score": 147456,
+        "logical_total": 665088,
+        "current_reference_total": 737280
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 376320,
+        "sparse_support": 294400
+      },
+      "deployment_forward_proxy": {
+        "ff": 24023040,
+        "sf_or_fs": 24557056,
+        "ss": 25091072,
+        "ss_with_current_reference_router": 25235456,
+        "sf_or_fs_ratio_vs_ff": 1.022229326513214,
+        "ss_ratio_vs_ff": 1.044458653026428,
+        "ss_reference_router_ratio_vs_ff": 1.050468883205456
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 26250240,
+        "sf_or_fs": 26037248,
+        "ss": 25824256,
+        "sf_or_fs_ratio_vs_ff": 0.9918860932319095,
+        "ss_ratio_vs_ff": 0.983772186463819
+      }
+    },
+    {
+      "sequence_length": 64,
+      "main": {
+        "full_pairs_per_layer": 8320,
+        "sparse_pairs_per_layer": 5248,
+        "sparse_density": 0.6307692307692307,
+        "full_flops_per_layer": 1064960,
+        "sparse_flops_per_layer": 671744
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 6291456,
+        "ffn_per_layer": 8388608,
+        "lm_head": 1064960
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 786432,
+        "logical_causal_score": 133120,
+        "current_reference_score": 262144,
+        "logical_total": 919552,
+        "current_reference_total": 1048576
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 665600,
+        "sparse_support": 419840
+      },
+      "deployment_forward_proxy": {
+        "ff": 32555008,
+        "sf_or_fs": 33081344,
+        "ss": 33607680,
+        "ss_with_current_reference_router": 33865728,
+        "sf_or_fs_ratio_vs_ff": 1.0161675893306492,
+        "ss_ratio_vs_ff": 1.0323351786612984,
+        "ss_reference_router_ratio_vs_ff": 1.0402617010568695
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 35983360,
+        "sf_or_fs": 35344384,
+        "ss": 34705408,
+        "sf_or_fs_ratio_vs_ff": 0.9822424587364826,
+        "ss_ratio_vs_ff": 0.9644849174729653
+      }
+    },
+    {
+      "sequence_length": 96,
+      "main": {
+        "full_pairs_per_layer": 18624,
+        "sparse_pairs_per_layer": 8384,
+        "sparse_density": 0.45017182130584193,
+        "full_flops_per_layer": 2383872,
+        "sparse_flops_per_layer": 1073152
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 9437184,
+        "ffn_per_layer": 12582912,
+        "lm_head": 1597440
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 1179648,
+        "logical_causal_score": 297984,
+        "current_reference_score": 589824,
+        "logical_total": 1477632,
+        "current_reference_total": 1769472
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 1489920,
+        "sparse_support": 670720
+      },
+      "deployment_forward_proxy": {
+        "ff": 50405376,
+        "sf_or_fs": 50572288,
+        "ss": 50739200,
+        "ss_with_current_reference_router": 51322880,
+        "sf_or_fs_ratio_vs_ff": 1.0033113928165123,
+        "ss_ratio_vs_ff": 1.0066227856330245,
+        "ss_reference_router_ratio_vs_ff": 1.018202502844141
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 56924160,
+        "sf_or_fs": 54794240,
+        "ss": 52664320,
+        "sf_or_fs_ratio_vs_ff": 0.9625831984169815,
+        "ss_ratio_vs_ff": 0.925166396833963
+      }
+    },
+    {
+      "sequence_length": 128,
+      "main": {
+        "full_pairs_per_layer": 33024,
+        "sparse_pairs_per_layer": 11520,
+        "sparse_density": 0.3488372093023256,
+        "full_flops_per_layer": 4227072,
+        "sparse_flops_per_layer": 1474560
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 12582912,
+        "ffn_per_layer": 16777216,
+        "lm_head": 2129920
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 1572864,
+        "logical_causal_score": 528384,
+        "current_reference_score": 1048576,
+        "logical_total": 2101248,
+        "current_reference_total": 2621440
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 2641920,
+        "sparse_support": 921600
+      },
+      "deployment_forward_proxy": {
+        "ff": 69304320,
+        "sf_or_fs": 68653056,
+        "ss": 68001792,
+        "ss_with_current_reference_router": 69042176,
+        "sf_or_fs_ratio_vs_ff": 0.9906028368794326,
+        "ss_ratio_vs_ff": 0.9812056737588652,
+        "ss_reference_router_ratio_vs_ff": 0.9962174940898345
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 79831040,
+        "sf_or_fs": 75358208,
+        "ss": 70885376,
+        "sf_or_fs_ratio_vs_ff": 0.9439712673165725,
+        "ss_ratio_vs_ff": 0.8879425346331452
+      }
+    },
+    {
+      "sequence_length": 256,
+      "main": {
+        "full_pairs_per_layer": 131584,
+        "sparse_pairs_per_layer": 24064,
+        "sparse_density": 0.1828793774319066,
+        "full_flops_per_layer": 16842752,
+        "sparse_flops_per_layer": 3080192
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 25165824,
+        "ffn_per_layer": 33554432,
+        "lm_head": 4259840
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 3145728,
+        "logical_causal_score": 2105344,
+        "current_reference_score": 4194304,
+        "logical_total": 5251072,
+        "current_reference_total": 7340032
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 10526720,
+        "sparse_support": 1925120
+      },
+      "deployment_forward_proxy": {
+        "ff": 155385856,
+        "sf_or_fs": 146874368,
+        "ss": 138362880,
+        "ss_with_current_reference_router": 142540800,
+        "sf_or_fs_ratio_vs_ff": 0.945223534373682,
+        "ss_ratio_vs_ff": 0.890447068747364,
+        "ss_reference_router_ratio_vs_ff": 0.9173344580345846
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 191119360,
+        "sf_or_fs": 168755200,
+        "ss": 146391040,
+        "sf_or_fs_ratio_vs_ff": 0.8829832833261895,
+        "ss_ratio_vs_ff": 0.7659665666523789
+      }
+    },
+    {
+      "sequence_length": 512,
+      "main": {
+        "full_pairs_per_layer": 525312,
+        "sparse_pairs_per_layer": 49152,
+        "sparse_density": 0.0935672514619883,
+        "full_flops_per_layer": 67239936,
+        "sparse_flops_per_layer": 6291456
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 50331648,
+        "ffn_per_layer": 67108864,
+        "lm_head": 8519680
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 6291456,
+        "logical_causal_score": 8404992,
+        "current_reference_score": 16777216,
+        "logical_total": 14696448,
+        "current_reference_total": 23068672
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 42024960,
+        "sparse_support": 3932160
+      },
+      "deployment_forward_proxy": {
+        "ff": 377880576,
+        "sf_or_fs": 331628544,
+        "ss": 285376512,
+        "ss_with_current_reference_router": 302120960,
+        "sf_or_fs_ratio_vs_ff": 0.8776014568158168,
+        "ss_ratio_vs_ff": 0.7552029136316337,
+        "ss_reference_router_ratio_vs_ff": 0.7995143947277142
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 508067840,
+        "sf_or_fs": 409026560,
+        "ss": 309985280,
+        "sf_or_fs_ratio_vs_ff": 0.8050628829409868,
+        "ss_ratio_vs_ff": 0.6101257658819735
+      }
+    },
+    {
+      "sequence_length": 1024,
+      "main": {
+        "full_pairs_per_layer": 2099200,
+        "sparse_pairs_per_layer": 99328,
+        "sparse_density": 0.04731707317073171,
+        "full_flops_per_layer": 268697600,
+        "sparse_flops_per_layer": 12713984
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 100663296,
+        "ffn_per_layer": 134217728,
+        "lm_head": 17039360
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 12582912,
+        "logical_causal_score": 33587200,
+        "current_reference_score": 67108864,
+        "logical_total": 46170112,
+        "current_reference_total": 79691776
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 167936000,
+        "sparse_support": 7946240
+      },
+      "deployment_forward_proxy": {
+        "ff": 1024196608,
+        "sf_or_fs": 814383104,
+        "ss": 604569600,
+        "ss_with_current_reference_router": 671612928,
+        "sf_or_fs_ratio_vs_ff": 0.7951433324801638,
+        "ss_ratio_vs_ff": 0.5902866649603277,
+        "ss_reference_router_ratio_vs_ff": 0.6557460967494241
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 1519452160,
+        "sf_or_fs": 1103478784,
+        "ss": 687505408,
+        "sf_or_fs_ratio_vs_ff": 0.7262346344619366,
+        "ss_ratio_vs_ff": 0.4524692689238732
+      }
+    },
+    {
+      "sequence_length": 2048,
+      "main": {
+        "full_pairs_per_layer": 8392704,
+        "sparse_pairs_per_layer": 199680,
+        "sparse_density": 0.023792093704245974,
+        "full_flops_per_layer": 1074266112,
+        "sparse_flops_per_layer": 25559040
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 201326592,
+        "ffn_per_layer": 268435456,
+        "lm_head": 34078720
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 25165824,
+        "logical_causal_score": 134283264,
+        "current_reference_score": 268435456,
+        "logical_total": 159449088,
+        "current_reference_total": 293601280
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 671416320,
+        "sparse_support": 15974400
+      },
+      "deployment_forward_proxy": {
+        "ff": 3122135040,
+        "sf_or_fs": 2232877056,
+        "ss": 1343619072,
+        "ss_with_current_reference_router": 1611923456,
+        "sf_or_fs_ratio_vs_ff": 0.715176322418136,
+        "ss_ratio_vs_ff": 0.43035264483627206,
+        "ss_reference_router_ratio_vs_ff": 0.516288832913518
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 5052170240,
+        "sf_or_fs": 3348021248,
+        "ss": 1643872256,
+        "sf_or_fs_ratio_vs_ff": 0.662689713322091,
+        "ss_ratio_vs_ff": 0.3253794266441821
+      }
+    },
+    {
+      "sequence_length": 4096,
+      "main": {
+        "full_pairs_per_layer": 33562624,
+        "sparse_pairs_per_layer": 400384,
+        "sparse_density": 0.011929460580912862,
+        "full_flops_per_layer": 4296015872,
+        "sparse_flops_per_layer": 51249152
+      },
+      "mode_invariant": {
+        "attention_projections_per_layer": 402653184,
+        "ffn_per_layer": 536870912,
+        "lm_head": 68157440
+      },
+      "router_per_sparse_layer": {
+        "index_projections": 50331648,
+        "logical_causal_score": 537001984,
+        "current_reference_score": 1073741824,
+        "logical_total": 587333632,
+        "current_reference_total": 1124073472
+      },
+      "routing_kl_dot_per_layer": {
+        "full_support": 2685009920,
+        "sparse_support": 32030720
+      },
+      "deployment_forward_proxy": {
+        "ff": 10539237376,
+        "sf_or_fs": 6881804288,
+        "ss": 3224371200,
+        "ss_with_current_reference_router": 4297850880,
+        "sf_or_fs_ratio_vs_ff": 0.6529698537458959,
+        "ss_ratio_vs_ff": 0.30593970749179183,
+        "ss_reference_router_ratio_vs_ff": 0.4077952442543031
+      },
+      "current_experiment_forward_proxy": {
+        "ff": 18157404160,
+        "sf_or_fs": 11259658240,
+        "ss": 4361912320,
+        "sf_or_fs_ratio_vs_ff": 0.6201138742510648,
+        "ss_ratio_vs_ff": 0.2402277485021295
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "status": "stage100_running",
+  "source_checkpoint": "runs/c07_prepared/checkpoint_step_20000_dual_ff.pt",
+  "source_sha256": "28d7bf4ed93eb2e5bf464f25a65d8a2a2bbd39d7efe03c2e96485c29376a7ac8",
+  "source_global_step": 20000,
+  "branches": {
+    "fs": {
+      "modes": [
+        "full",
+        "sparse"
+      ],
+      "checkpoint": "runs/c07_prepared/checkpoint_step_20000_dual_fs.pt",
+      "sha256": "37429850f64e412d39e1f128a7a1f39066e3bda7753fc9e3b15219a97d5a3d28",
+      "preserved_state_exact": true
+    },
+    "sf": {
+      "modes": [
+        "sparse",
+        "full"
+      ],
+      "checkpoint": "runs/c07_prepared/checkpoint_step_20000_dual_sf.pt",
+      "sha256": "618ff12f37b6d0d793633d127f75e675750e21edcae2b676980a309f5719ccdb",
+      "preserved_state_exact": true
+    },
+    "ss": {
+      "modes": [
+        "sparse",
+        "sparse"
+      ],
+      "checkpoint": "runs/c07_prepared/checkpoint_step_20000_dual_ss.pt",
+      "sha256": "1b4595a466710bf960ee369ba7456b33a6de19aa247435e41b09edcc5b8d78e0",
+      "preserved_state_exact": true
+    }
+  },
+  "configs_verified": true,
+  "formal_runs_started": true,
+  "execution_order": [
+    "ff",
+    "ss",
+    "sf",
+    "fs"
+  ],
+  "tensorboard_port": 6009
+}

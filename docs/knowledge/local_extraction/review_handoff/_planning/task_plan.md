@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-Phase 5：提交与远端交接。
+Phase 6：P0 远端工件缺口修复。
 
 ## 阶段
 
@@ -45,6 +45,14 @@ Phase 5：提交与远端交接。
 - [x] commit、普通 push，并核对远端 payload SHA/入口链接
 - **状态：complete**
 
+### Phase 6：P0 远端工件缺口修复
+
+- [x] 快进到 reviewer finding commit，并复现本地 168 / tracked 0 / `runs/` ignore 命中
+- [ ] 只对现有 `review_handoff/runs/` 执行精确 force-add，不重建或改写实验数据
+- [ ] 将 QA 提升为 Git index 与远端 commit-tree 可达性门禁
+- [ ] 普通 commit/push，并从远端分支 SHA 核验 168 个文件及 W04/W05/W06 代表对象
+- **状态：in_progress**
+
 ## 关键决策
 
 | 决策 | 理由 |
@@ -63,3 +71,4 @@ Phase 5：提交与远端交接。
 | 首轮秘密 QA 残留 6 个 GitHub-token 形态匹配 | 1 | 仅列出命中文件名/数量；发现 redactor 未覆盖 token body 中的下划线，扩展字符集后全量重生成 |
 | staged diff check 报 CSV CRLF 为 trailing whitespace | 1 | 生成器与复制路径统一规范为 LF，随后全量重生成、QA 和重新暂存 |
 | staged 原会话中发现无关 TNBC 项目的 compacted 快照 | 1 | 改为 exact response-item extracts：保留 session_meta、user/assistant/tool，排除 compacted/system/developer 并在 manifest 计数 |
+| 本地 QA 把 ignored runs 工作树文件误报为已交付 | 1 | reviewer 从远端 tree 发现 tracked=0；本轮增加 index/remote tree gate，并仅 force-add 精确 runs 目录 |

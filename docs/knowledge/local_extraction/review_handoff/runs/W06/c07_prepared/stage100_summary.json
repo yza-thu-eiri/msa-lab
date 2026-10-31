@@ -1,0 +1,267 @@
+{
+  "runs": {
+    "ff": {
+      "status": "complete",
+      "points": 20,
+      "first_step": 20005,
+      "final_step": 20100,
+      "first_loss": 1.3168373107910156,
+      "final_loss": 1.3411803245544434,
+      "mean_loss": 1.3202127397060395,
+      "last5_mean_loss": 1.2997913360595703,
+      "median_reference_step_time_ms": 17.22116451128386,
+      "final_eval_loss": 1.6447660547994445,
+      "final_layer0_routing_kl": 0.10103364288806915,
+      "final_layer1_routing_kl": 0.2407137155532837
+    },
+    "sf": {
+      "status": "complete",
+      "points": 20,
+      "first_step": 20005,
+      "final_step": 20100,
+      "first_loss": 1.3236886262893677,
+      "final_loss": 1.3413727283477783,
+      "mean_loss": 1.3219459533691407,
+      "last5_mean_loss": 1.301176404953003,
+      "median_reference_step_time_ms": 13915.566286479589,
+      "final_eval_loss": 1.642997853654671,
+      "final_layer0_routing_kl": 0.0911758616566658,
+      "final_layer1_routing_kl": 0.24134859442710876
+    },
+    "fs": {
+      "status": "not_started",
+      "points": 0
+    },
+    "ss": {
+      "status": "complete",
+      "points": 20,
+      "first_step": 20005,
+      "final_step": 20100,
+      "first_loss": 1.3365416526794434,
+      "final_loss": 1.344505786895752,
+      "mean_loss": 1.3298296332359314,
+      "last5_mean_loss": 1.3072773933410644,
+      "median_reference_step_time_ms": 28239.799026487162,
+      "final_eval_loss": 1.644955922760728,
+      "final_layer0_routing_kl": 0.09103603661060333,
+      "final_layer1_routing_kl": 0.22468800842761993
+    }
+  },
+  "paired_loss_vs_ff": {
+    "sf": {
+      "paired_points": 20,
+      "first_gap": 0.006851315498352051,
+      "final_gap": 0.00019240379333496094,
+      "mean_gap": 0.0017332136631011963,
+      "median_gap": 0.0011557936668395996,
+      "min_gap": -0.00063323974609375,
+      "max_gap": 0.006851315498352051,
+      "last5_mean_gap": 0.001385068893432617,
+      "positive_gap_points": 19,
+      "trajectory": [
+        {
+          "global_step": 20005,
+          "loss_gap_vs_ff": 0.006851315498352051
+        },
+        {
+          "global_step": 20010,
+          "loss_gap_vs_ff": 0.003244161605834961
+        },
+        {
+          "global_step": 20015,
+          "loss_gap_vs_ff": 0.0011196136474609375
+        },
+        {
+          "global_step": 20020,
+          "loss_gap_vs_ff": 0.0016263723373413086
+        },
+        {
+          "global_step": 20025,
+          "loss_gap_vs_ff": 0.002881288528442383
+        },
+        {
+          "global_step": 20030,
+          "loss_gap_vs_ff": 0.0008547306060791016
+        },
+        {
+          "global_step": 20035,
+          "loss_gap_vs_ff": 0.003077268600463867
+        },
+        {
+          "global_step": 20040,
+          "loss_gap_vs_ff": 0.0009827613830566406
+        },
+        {
+          "global_step": 20045,
+          "loss_gap_vs_ff": 0.0006262063980102539
+        },
+        {
+          "global_step": 20050,
+          "loss_gap_vs_ff": 0.0011919736862182617
+        },
+        {
+          "global_step": 20055,
+          "loss_gap_vs_ff": 0.0034224987030029297
+        },
+        {
+          "global_step": 20060,
+          "loss_gap_vs_ff": -0.00063323974609375
+        },
+        {
+          "global_step": 20065,
+          "loss_gap_vs_ff": 0.0009751319885253906
+        },
+        {
+          "global_step": 20070,
+          "loss_gap_vs_ff": 0.000929713249206543
+        },
+        {
+          "global_step": 20075,
+          "loss_gap_vs_ff": 0.0005891323089599609
+        },
+        {
+          "global_step": 20080,
+          "loss_gap_vs_ff": 0.0030652284622192383
+        },
+        {
+          "global_step": 20085,
+          "loss_gap_vs_ff": 0.0018057823181152344
+        },
+        {
+          "global_step": 20090,
+          "loss_gap_vs_ff": 0.0013277530670166016
+        },
+        {
+          "global_step": 20095,
+          "loss_gap_vs_ff": 0.0005341768264770508
+        },
+        {
+          "global_step": 20100,
+          "loss_gap_vs_ff": 0.00019240379333496094
+        }
+      ]
+    },
+    "fs": null,
+    "ss": {
+      "paired_points": 20,
+      "first_gap": 0.019704341888427734,
+      "final_gap": 0.0033254623413085938,
+      "mean_gap": 0.009616893529891968,
+      "median_gap": 0.008787691593170166,
+      "min_gap": 0.0033254623413085938,
+      "max_gap": 0.019704341888427734,
+      "last5_mean_gap": 0.0074860572814941405,
+      "positive_gap_points": 20,
+      "trajectory": [
+        {
+          "global_step": 20005,
+          "loss_gap_vs_ff": 0.019704341888427734
+        },
+        {
+          "global_step": 20010,
+          "loss_gap_vs_ff": 0.013024330139160156
+        },
+        {
+          "global_step": 20015,
+          "loss_gap_vs_ff": 0.008208274841308594
+        },
+        {
+          "global_step": 20020,
+          "loss_gap_vs_ff": 0.007615923881530762
+        },
+        {
+          "global_step": 20025,
+          "loss_gap_vs_ff": 0.014827370643615723
+        },
+        {
+          "global_step": 20030,
+          "loss_gap_vs_ff": 0.014115691184997559
+        },
+        {
+          "global_step": 20035,
+          "loss_gap_vs_ff": 0.014138221740722656
+        },
+        {
+          "global_step": 20040,
+          "loss_gap_vs_ff": 0.005800962448120117
+        },
+        {
+          "global_step": 20045,
+          "loss_gap_vs_ff": 0.00738215446472168
+        },
+        {
+          "global_step": 20050,
+          "loss_gap_vs_ff": 0.00707089900970459
+        },
+        {
+          "global_step": 20055,
+          "loss_gap_vs_ff": 0.007203459739685059
+        },
+        {
+          "global_step": 20060,
+          "loss_gap_vs_ff": 0.012189388275146484
+        },
+        {
+          "global_step": 20065,
+          "loss_gap_vs_ff": 0.004678487777709961
+        },
+        {
+          "global_step": 20070,
+          "loss_gap_vs_ff": 0.008909106254577637
+        },
+        {
+          "global_step": 20075,
+          "loss_gap_vs_ff": 0.010038971900939941
+        },
+        {
+          "global_step": 20080,
+          "loss_gap_vs_ff": 0.0066912174224853516
+        },
+        {
+          "global_step": 20085,
+          "loss_gap_vs_ff": 0.00915074348449707
+        },
+        {
+          "global_step": 20090,
+          "loss_gap_vs_ff": 0.009596586227416992
+        },
+        {
+          "global_step": 20095,
+          "loss_gap_vs_ff": 0.008666276931762695
+        },
+        {
+          "global_step": 20100,
+          "loss_gap_vs_ff": 0.0033254623413085938
+        }
+      ]
+    }
+  },
+  "normalized_forward_cost_at_n128": {
+    "ff": {
+      "main_pair_ratio": 1.0,
+      "experiment_forward_ratio": 1.0,
+      "deployment_forward_ratio": 1.0
+    },
+    "sf": {
+      "main_pair_ratio": 0.6744186046511628,
+      "experiment_forward_ratio": 0.9439712673165725,
+      "deployment_forward_ratio": 0.9906028368794326
+    },
+    "fs": {
+      "main_pair_ratio": 0.6744186046511628,
+      "experiment_forward_ratio": 0.9439712673165725,
+      "deployment_forward_ratio": 0.9906028368794326
+    },
+    "ss": {
+      "main_pair_ratio": 0.3488372093023256,
+      "experiment_forward_ratio": 0.8879425346331452,
+      "deployment_forward_ratio": 0.9812056737588652
+    }
+  },
+  "boundaries": {
+    "routing_kl": "FULL and SPARSE KL use different support domains; do not rank Router quality across modes.",
+    "reference_wall_time": "Transparent Python sparse timing is implementation evidence, not a future-kernel proxy.",
+    "compute_proxy": "Forward-only FLOP proxy excludes backward and several non-dot operators.",
+    "convergence": "Endpoint proximity is reported but no numeric final-SS convergence threshold is frozen yet."
+  }
+}

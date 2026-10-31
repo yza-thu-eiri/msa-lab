@@ -1,0 +1,21 @@
+{
+  "source": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/c06_b2_msa_layer1_full_until_stopped/checkpoint_step_20000.pt",
+  "source_sha256": "46c0cdc81a7456fb4bf5cd2d3a543f7aac9e4834b0f1dab5924df0f20c2140ce",
+  "index_init_seed": null,
+  "data_seed": 2027,
+  "batch_shape": [
+    8,
+    128
+  ],
+  "input_sha256": "fc9e01849ef17546d331070c335439b9fddc475491c8d3c0281749e3403f2522",
+  "labels_sha256": "8e4afb99b5a4e5310992d9b850025cb94f4135204cfa6006e42fb2a2b3c4936d",
+  "initial_kl": 0.24387958645820618,
+  "subset_reference": {
+    "source_8": 0.24387958645820618,
+    "old_formal_final_8": 0.201804056763649
+  },
+  "main_equal_to_source": true,
+  "optimizer": "fresh AdamW",
+  "status": "prepared",
+  "initialization": "B2 trained Index"
+}
