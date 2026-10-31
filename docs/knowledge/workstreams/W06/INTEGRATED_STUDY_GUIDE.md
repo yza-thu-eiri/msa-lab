@@ -1,6 +1,6 @@
 # W06 整合学习版：双层 MSA 的结构、因果传播与切换决策
 
-> **定位**：本篇是一份五章机制深读稿，统一 W06 第一阶段的三张卡与第二阶段的两个专题；不取代原始 Findings/Progress/查账版。快速复习请先读 [QUICK_RECALL.md](QUICK_RECALL.md)。历史数字均为**源文记录**，本轮没有重新跑 CUDA，也不宣称已实现完整 final convergence。
+> **定位**：本篇是一份五章机制深读稿，统一 W06 第一阶段的三张卡与第二阶段的两个专题；不取代原始 Findings/Progress/查账版。快速复习请先读 [V2_QUICK_RECALL.md](V2_QUICK_RECALL.md)（新版先答后核对的四道题；旧 `QUICK_RECALL.md` 留作历史查阅）。历史数字均为**源文记录**，本轮没有重新跑 CUDA，也不宣称已实现完整 final convergence。
 >
 > 图示导航：[Checkpoint 迁移图](figures/ownership.svg) · [逐层切换时间轴](figures/schedule.svg) · [四状态因果图](figures/propagation.svg)。三幅图只在所属正文位置展示一次。
 
