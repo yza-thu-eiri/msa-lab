@@ -10,7 +10,7 @@
 
 | # | 高风险事实/约束（待检） | 粒度、条件与证据性质 | 审查判定 | 来源 |
 |---|---|---|---|---|
-| 01 | 公式前提与含义 | 同一 query、同一 Main/Index 选择前 scores 与 support，保留位置原始 logits 不变，0<m<1；μ_S、μ_¬S 是各集合按本集合 mass 归一化的 Value 均值。于是 ΔO=m(μ_S−μ_¬S)。 | 文档的**机制性代数推导**；源文指出 Value 方向和 renormalization，未原文逐字出现该封装式。 | 通过（由注意力加权平均可直接重组，未当实验观测） |
+| 01 | 公式前提与含义 | 同一 query 与 FULL Main Q/K attention scores；只改变保留的 support，保留位置原始 logits 不变，0<m<1；μ_S、μ_¬S 是各集合按本集合 mass 归一化的 Value 均值。于是 ΔO=m(μ_S−μ_¬S)。 | 文档的**机制性代数推导**；源文指出 Value 方向和 renormalization，未原文逐字出现该封装式。 | 通过（由注意力加权平均可直接重组，未当实验观测） |
 | 02 | Residual 幅度与相对比例 | token-level p50 attention relative RMS 2.78%，block p50 0.68%；平均绝对 delta RMS 则分别 0.313 与 0.528。残差后 relative RMS 降低≠绝对误差消失。 | 固定 layer1 step-50k、83,616 active tokens 的 token-level 汇总；不要与 paired node audit 的均值相对 RMS 15.089% / block 2.501% 混用。 | 通过（分别保留不同统计量与 population） |
 | 03 | 目标 token 的 NLL 关系 | ΔNLL=Δlogsumexp(z)−Δtarget_logit；历史 token CSV 恒等式最大残差 3.81e-6。signed gap 中位数7.09e-6，p01/p99 −0.552/+0.920。 | 同权重、同输入、逐 token 的目标分数；公式是代数恒等式，不说明任意 NLL 都下降。 | 通过（区分 NLL 与 logits RMS） |
 | 04 | Population 分母 | 全部 held-out 为111,488 targets；83,616 sparse-active token positions；167,232 sparse-active [batch,query,Hkv] rows。 | 不能用所有 held-out targets 当 top1 flip 分母，也不能将 group-row 与 token 粒度互换。 | 通过（源文精确列示） |
