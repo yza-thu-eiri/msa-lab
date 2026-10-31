@@ -71,3 +71,19 @@
 **来源未取得/待 Codex**：仍是此前 [LOCAL_CODEX_FOLLOWUP.md](LOCAL_CODEX_FOLLOWUP.md) 指向的 prepared dual-FF、optimizer migration 运行记录、schedule JSON、hindsight criteria、精度重放等；此次没有新增独立的实验缺口，**不另开重复 Codex 任务**。W08 仍负责缺失 GPT 原始 learner 对话。记录文件不在 Git 中不等于运行未完成。
 
 **小阶段结果**：`material_quality=PASS_FOR_TWO_ADDED_MECHANISMS`；`source_coverage=PARTIAL`（仅技术历史原文核对，非 runs 重算/会话全量）；`user_acceptance=PENDING`。本包继续停在 W06 分支，不自动合并。
+
+## Final Review 迭代验收（按 W06 dispatch）
+
+本轮 [FINAL_REVIEW.md](FINAL_REVIEW.md) 是最后一次供用户检查的**复习层**；原五章深读、QUICK_RECALL 和证据账本仍保留。没有重新执行 C07。
+
+| 检查 | 冻结原文依据 | 复习材料的准确限定 | 自审 |
+|---|---|---|---|
+| 四态≠四模型 | C07 findings L53–68 | 同一双 MSA、四种 Main execution，训练策略另计 | PASS |
+| 三类实验分离 | C07 findings L166–205、L389–402 | 同权重 replay、真实 mode intervention、冻结 population 不能互替 | PASS |
+| 非加性与 support | C07 findings L253–275、L389–402 | I 非零非自动放大；support 稳定≠连续输出不变；BF16 population 范围保留 | PASS |
+| 策略公平性 | C07 findings L69–165、L344–366 | 不同 horizon、精度不可混排；tiny Reference 成本 proxy 非 GPU speed | PASS |
+| 恢复证据不足 | C07 findings L378–388 | 每 5-step train + endpoint held-out ≠ held-out 同 cadence recovery | PASS |
+| Gate 限域 | Gate P2 HANDOFF L1–92 | 77 tests、7×4 的历史通过不证明深层/生产 kernel | PASS |
+| 去重 | W06 dispatch §只处理 | 既有五章机制稿保持主教材，最终 Review 为短提取工具 | PASS |
+
+`material_quality=PASS_WITH_SCOPE`、`source_coverage=PARTIAL`（runs/Codex 会话未实读）、`user_acceptance=PENDING`。沿用 W09 的统一补提，不生成重复任务。
