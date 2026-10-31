@@ -40,7 +40,7 @@
 ## 4. 证据来源等级
 
 - 每个 Work 的 `SOURCES.md`、`CLAIMS.md`、`QA.md` 均存在，且 claims 至少 8 条。
-- 本轮从每包前 8 条主张引用提取冻结课程链接，**56 条主张对应合计 92 个 GitHub 文件引用**，其提交 SHA 与文件路径均在固定课程源码 tree 内存在（见 [INTEGRATION_QA](INTEGRATION_QA.md)）。这是**引用结构校验**；它本身不能代替对每个自然语言断言的逐字事实复核。对应 worker 历史原文检查、Round3 的 21 题机制支持审查与 W04 R3 原始日志复算构成实际内容证据，范围分别记录。
+- 本轮从每包前 8 条主张引用提取冻结课程链接，**56 条主张最初对应 92 处 GitHub 文件引用，集成后因 W02 补充精确数学合同锚点增至 93 处**；所有引用的提交 SHA 与文件路径均在冻结课程 Git tree 内存在（见 [INTEGRATION_QA](INTEGRATION_QA.md)）。这是**引用结构校验**；它本身不能代替对每个自然语言断言的逐字事实复核。对应 worker 历史原文检查、Round3 的 21 题机制支持审查与 W04 R3 原始日志复算构成实际内容证据，范围分别记录。
 - W04 修复：R2 new P0 [后续独立审查](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/local-codex-extraction/docs/knowledge/local_extraction/review_handoff/REVIEWER_FINDINGS_STAGE_G_R3.md) 已关闭，**不等于全训练复现**。
 - W02/W03/W07 的用户 v2 测试是**独立闭卷初始作答**，没有进行经过复习后的无提示迁移或跨周延迟测量；W01/W04/W05/W06 没有本轮真人复测。
 
