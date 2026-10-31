@@ -1,0 +1,9 @@
+workstream,category,primary_scope,priority,source_document,uses_shared_catalog,dependency
+W09,global_inventory,"all MSA runs,source/config,checkpoint metadata,dirty diffs,session index",P0,LOCAL_CODEX_EXTRACTION.md,yes,authorized roots
+W04,experiment_fitting,"C06-B R0-R8 fixed32 seeds and KL metrics",P1,LOCAL_EVIDENCE_FOLLOWUP.md,yes,W09 inventory
+W05,functional_evidence,"C06-C token oracle forced-local and C06-D trajectories",P1,LOCAL_CODEX_EXTRACTION_TASK.md,yes,W09 inventory
+W06,multilayer_system,"C07 checkpoint schedules population evaluation precision and Gate",P1,LOCAL_CODEX_FOLLOWUP.md,yes,W09 inventory
+W01,learner_history,"P1 backward Profiler math-to-code session and edits",P1,CODEX_LOCAL_P1_EXTRACTION_TASK.md,yes,authorized Codex sessions
+W03,training_engineering_history,"P2-C04/C05 KL detach warmup exact resume",P1,LOCAL_CODEX_EXTRACTION_TASK.md,yes,authorized Codex sessions
+W08,learner_event_crosswalk,"Codex event ledger across P1 P2 P3 plus W02/W07 behavior",P1,GAP_AND_CODEX_HANDOFF.md,yes,authorized Codex sessions
+W08_GPT,conditional_external_input,"ChatGPT full and archived conversations",BLOCKED_UNTIL_PROVIDED,GPT_HISTORY_ACQUISITION.md,no,user supplied filtered export
