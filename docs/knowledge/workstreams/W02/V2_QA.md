@@ -47,3 +47,31 @@
 | `test_execution` | **NOT_RUN** | 未启动 pytest/GPU，历史 Gate 只引用原报告 |
 
 **建议决策：`RESTRUCTURE`——保留旧稿速读，增加 V2 主文稿供需要重新实现的读者使用；最终选择由用户/W90 决定。**
+
+## 5. 基于 Dispatch 的再修订 QA（2026-10-31）
+
+本次是**保留原 V2 结构的定点增强**，不是推翻前面的来源核验与 RESTRUCTURE 结论。比较依据：[V2_DISPATCH](V2_DISPATCH.md)、[新版正文](V2_MAIN_REVIEW.md) 和冻结版 [Selection](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/selection.py)、[Index](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/index_blockmax.py)、[Support](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/contracts/support.py)、[Gathered Main](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/src/msa_lab/reference/gathered_sparse.py)。
+
+| 检查项 | 新增或纠正 | 结论与限制 |
+|---|---|---|
+| 恢复是否停留在步骤表 | §2 增加 **单行无框架 API 的排序/无效位/规范化伪代码**和 support 转换骨架 | 现在可以从中间态推导控制流；不是仓库 PyTorch 实现替换 |
+| Tie 的等价条件 | 用 `(-ranking[j],j)` 显式给出 score 降序 / ID 升序；说明无 NaN、原始块 ID 升序输入等前提 | 与冻结 stable descending 在这些前提下等价；没有宣称任意浮点特殊值都适用 |
+| `valid_count` 和 sentinel 顺序 | 先从 top selected score 计算无效性与 count，再对 ID 使用 `Nb` sentinel 和 `-1` 尾部填充 | 符合 `selection.py` 的 C02-A/B/C |
+| Support 的数据物化 | 区分教学 `set` 与真实 `block_ids_to_group_mask → scatter_add_ → where → gather`；不把逻辑 token 数当 GPU 读写量 | 与冻结 `support.py`、`gathered_sparse.py` 一致 |
+| 故障隔离 | 将 real-to-fixed、known-good fixture、same-support Main/Oracle 三种对照拆开 | 能检测不同故障，但不从 fixed 正确自动推断 Router 最优 |
+| 冷启动题答案遮挡 | 将原 §6 的答案从题目后移到文末 | 改善自主作答体验；用户还未实际答题 |
+
+### 真实执行了哪些检查？
+
+在独立的 Python 标准运行环境中，手工抄录正文的**解释性 Python 骨架**，对四组固定输入运行了断言：
+
+| 用例 | 期望 `block_ids/valid_count` | 期望 effective keys | 结果 |
+|---|---|---|---|
+| `q=9,N=14,Bk=4,k=2`，tie+local | `[0,2]/2` | `[0,1,2,3,8,9]` | PASS |
+| `q=1,N=14,Bk=4,k=2`，early invalid | `[0,-1]/1` | `[0,1]` | PASS |
+| `q=8,N=14,Bk=4,k=1`，local-only | `[2]/1` | `[8]` | PASS |
+| `q=6,N=11,Bk=3,k=2`，独立迁移题 | `[0,2]/2` | `[0,1,2,6]` | PASS |
+
+**执行范围**：这些断言验证的是正文单行逻辑和示例内部一致性；**没有导入或运行 PyTorch Reference、pytest、CUDA、GPU，也没有让 learner 无提示作答**。未来若要提升到代码级 Gate，仍需在可用仓库环境执行原函数对照。
+
+本次 `source_fidelity=PASS (checked source contracts)`；`type_fit=PASS (I)`；`recoverability_self_check=PASS (pseudocode / examples, not learner-tested)`；`user_acceptance=PENDING`；`source_coverage=COMPLETE_WITHIN_W02_FIXED_SOURCES / PARTIAL_OVERALL`。只修改 W02 新版正文及新版比较/QA，不动原 `REVIEW_CANDIDATES`、课程、源码或其他 worker。
