@@ -64,6 +64,12 @@
 
 这既不是说原 C06 数字为假，也不是否认本地可能已修好；只是**W04 文档入口裁决**不依赖待核验的原始窗口数据。后续实际出现非空文件后，再由 local-extraction reviewer 读取 `global_step`、对应指标字段、样本数、窗口范围、mean/std 与历史报告逐项比对。本任务**不**修改该交接分支，不复制 W09 的数值 catalog。
 
+### 2026-10-31 后续独立数值审查（追加状态，不回写历史判断）
+
+上面的 `2aba84c2` 状态描述的是**当时**尚未修复的远端文件。之后 Codex 已推送非空 R4/R5/R8 日志，独立 reviewer 从远端完整 Git blob **重新解析了三组各 1,000 条 JSONL**，确认 20,000-step 末窗内每 20 step 一条，并核对 R4/R5/R8 的 KL 均值与总体标准差；R8 另复核 full-pool 200 条。结果已登记为 `W04_LAST20K_REMOTE_NUMERIC_ACCEPTED / R2_NEW_P0_CLOSED`，见 [Stage G Reviewer R3](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/local-codex-extraction/docs/knowledge/local_extraction/review_handoff/REVIEWER_FINDINGS_STAGE_G_R3.md)。**这证明远端日志提取与统计可复算，不等于重跑训练、因果解释已证实或全量本地源日志逐字节比对完成。**
+
+正式集成的**当前证据状态**为 `REMOTE_WINDOW_RECOMPUTED`；前述 `REMOTE_RAW_PENDING_REVIEW` 是**历史 W04 冻结审查时态**，不得再作为当前未解决的 P0。原文历史条目保留供追溯。
+
 ## 4. DO_NOT_DUPLICATE：关闭重复写作冲动
 
 - **不新建第二篇 Router 研究综述**，不重写 R0–R8 历史叙事、不扩写两个机制卡成为新教材。
