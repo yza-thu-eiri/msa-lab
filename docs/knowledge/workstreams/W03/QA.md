@@ -70,3 +70,16 @@
 ## 用户确认状态（2026-10-30）
 
 用户明确反馈：**目前记不起 W03 的机制内容，需要进一步确定**。这不否定历史 C04/C05 的工程事实，也不允许将已有历史对话中的“当时理解”升级为“当前长期保持”。因此将 `learner_retention = UNCONFIRMED`、`user_acceptance = ON_HOLD`，保留已审文档候选与历史 Codex 补查清单，不进入 W90 staging。待自然复习或后续用户验收时再确认；**无需阻塞 W05 等独立工作包**。
+
+## v2 技术复习手稿实际交付与独立验收
+
+上一轮仅给出审查意见，并未形成新的 W03 手稿。现已在 `REVIEW_CANDIDATES.md` **实际重写** C04/C05 的技术复习稿，围绕三个核心问题组织：Routing-KL 如何定向更新 Index、FULL→SPARSE 如何由单一训练状态控制、exact resume 为什么需要完整状态与正确恢复顺序。
+
+- [x] 与 C04 设计合同交叉核对：Main 每 Q head 先 softmax 再 GQA probability mean；student 为 selected-token Index logits 而非 Midx；同一个 effective support；forward KL 先 token 求和后 valid-row mean；梯度 `P_idx-P_teacher`；两个 detach 各司不同梯度阻断职责；selected-support blind spot 保留。
+- [x] 与 C05 Findings/Progress 交叉核对：`global_step` 为 completed optimizer updates；阈值 step==warmup 首次 sparse；同 module 和 Main 参数；FULL 正常 KL 无 Top-k、FULL+fixed-block非法；C05 测试属于 one-layer harness，非已验证生产引擎。
+- [x] 与 C05-D 合同交叉核对：Model-only initialize 与 exact resume 分开，恢复 model/optimizer/scheduler/scaler/TrainerState、RNG、data-generator 和兼容配置；恢复顺序、三种 safe-point split 和不覆盖 crash/distributed 的边界明确。
+- [x] 正文保留机制必要公式与一幅逻辑性 gradient-flow 文本示意，其他概念用技术表达说明；避免未经定义的缩写速记，也不扩写成基础入门教材。
+- [x] 旧 `CLAIMS.md` 和已核对来源账本未被改写；只改变候选 Review 的呈现。
+- [ ] 用户尚未阅读此新版 W03 手稿，不能改变 `user_acceptance=ON_HOLD` 和 `learner_retention=UNCONFIRMED`。
+
+**结论**：`material_quality=PASS (bounded source fidelity)` 保持，`review_readability=SELF_CHECKED`，`user_acceptance=ON_HOLD`，`source_coverage=PARTIAL (historical conversations/local runs)`，`integration=NO`。
