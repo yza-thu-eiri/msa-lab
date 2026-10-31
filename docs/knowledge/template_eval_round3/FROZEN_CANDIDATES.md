@@ -6,9 +6,9 @@
 |---|---|---|---|---|
 | W01 | M 数学/梯度 | `f7fedbaccc91ffac686ed8bcd54efbecb460b19c` | `REVIEW_CANDIDATES.md` / `V2_MAIN_REVIEW.md` | 数学→shape→scatter-add→实现 |
 | W02 | I 算法/接口 | `6e9c1cb7290b9f316a8f3e708fd2b318792d802d` | `REVIEW_CANDIDATES.md` / `V2_MAIN_REVIEW.md` | causal selection、canonical IDs、support |
-| W03 | S 梯度与训练状态 | `47da436e313d08f55cb429b56ad7f2c03f92c3d0` | 历史三卡 `168a5d1e...` / 现 `REVIEW_CANDIDATES.md` / `V2_STATE_AND_GRADIENT_PROBES.md` | ownership、safe point、exact resume |
+| W03 | S 梯度与训练状态 | `47da436e313d08f55cb429b56ad7f2c03f92c3d0` | 历史三卡 `168a5d1e5444d085f7a03bb5644a2535adf7f437` / 现 `REVIEW_CANDIDATES.md` / `V2_STATE_AND_GRADIENT_PROBES.md` | ownership、safe point、exact resume |
 | W04 | D 训练诊断 | `006f158ed0ec4c9eeef8c029c842dd4e01e025a5` | `REVIEW_CANDIDATES.md` / `FINAL_REVIEW.md` / `V2_QUICK_RECALL.md` | 竞争假设、判别实验、审查口径 |
-| W05 | M+D 数学功能实证 | `a69958e519a6f79f8d92a1a295299b14e8441981` | 历史三卡 `b557fc74...` / `REVIEW_CANDIDATES.md` v4.1 / 全章 Router Review | Value 传播、Oracle、轨迹与 NLL |
+| W05 | M+D 数学功能实证 | `a69958e519a6f79f8d92a1a295299b14e8441981` | 历史三卡 `b557fc74cffca1e7a2cbcb757c782411a0e08a4e` / `REVIEW_CANDIDATES.md` v4.1 / 全章 Router Review | Value 传播、Oracle、轨迹与 NLL |
 | W06 | A+S 系统状态/决策 | `c632e0d39fe4519e3f6ae9e487b5a1838cb5d7cd` | `FINAL_REVIEW.md` / `INTEGRATED_STUDY_GUIDE.md` / `V2_QUICK_RECALL.md` / 两份 Deep | 四态因果、schedule 成本、Gate |
 | W07 | H GPU 执行 | `65a4d388e8dad78402de8755159fee204fff8121` | `REVIEW_CANDIDATES.md` / `V2_MAIN_REVIEW.md` | lane/warp、reduction/scan、barrier |
 
