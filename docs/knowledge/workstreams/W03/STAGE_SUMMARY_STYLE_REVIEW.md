@@ -24,3 +24,14 @@
 ## 下一步与权限
 
 先保留现有 `CLAIMS.md` 和旧 QA；以后在 W03 分支内单独重写 `REVIEW_CANDIDATES.md` 并做 readability QA，仍须用户确认。现在只是审查，不重新训练、不修改课程源文件、**不自动合并**。
+## v2 纠偏：以用户原始派工词为验收真源（2026-10-31）
+
+**本页 v1 把 Phase Summary 与技术手稿的区别过度置于中心。当前真正的 W03 派工是** `knowledge/dispatch-base/docs/knowledge/dispatch/tasks/W03_p2-training.md`：`SOURCES → CLAIMS → REVIEW_CANDIDATES → QA`；只检查独占目录内的新知识整理是否忠于固定 GitHub 原文。阶段总结的模板是 2026-07 的跨 Phase 交接材料，**不是 W03 的必交文件，也不能要求 W03 伪造 Gate**。
+
+- W03 固定 12 份 GitHub 来源已阅读，15 条主张有版本和位置，原文一致性可保留 bounded PASS；历史 GPT/Codex 原始载体和本地运行产物仍为 PARTIAL。
+- 三张复习卡的具体问题不是“不够长”，而是**未经解释的 ownership/缩略语使机制无法独立恢复**。按任务卡“精炼恢复卡、成熟正文只引用”做小幅机制性重组，不能扩写为另一套完整 C04/C05 教材。建议分别恢复 KL 的梯度来源、warmup mode 的状态权威、model-only init 与 exact resume 的差异。
+- 用户本人当前记不起 W03，故 `learner_retention=UNCONFIRMED`, `user_acceptance=ON_HOLD`；技术上历史闭环不等于个人记忆仍在。
+- 2026-07 旧 C05 packet 曾要求存储 mode，最终 2026-09 冻结 GitHub 实作采用从 global_step/warmup 推导 mode；**并列保留版本差异，不以旧派工覆盖新源码**。
+- 结论：`source_fidelity=PASS (bounded)`、`review_usability=REVISE`、`source_coverage=PARTIAL`、`merge=NO`。
+
+完整的 W03/W05 共同比对请见用户可下载的 `W03_W05_Dispatch_Prompt_Aligned_Review_v2.md`（不在本分支写入跨 worker 正式文件）。
