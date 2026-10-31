@@ -27,7 +27,7 @@
 
 ## 原始证据边界
 
-- W04 R4/R5/R8 三份末窗日志在 `knowledge/local-codex-extraction@2aba84c2` 的已审版本仍为空；用户报告本地修复，不自动宣布远端数值复算完成。
+- W04 R4/R5/R8 三份末窗日志在历史 `knowledge/local-codex-extraction@2aba84c2` 确为空；该缺陷后来已由 Codex 在 `f4b84858` 修复、由 ChatGPT Reviewer 在 [R3](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/local-codex-extraction/docs/knowledge/local_extraction/review_handoff/REVIEWER_FINDINGS_STAGE_G_R3.md) 对远端完整 JSONL 独立复算并关闭。**这里只更新证据状态，不修改任何 W01–W07 冻结版本或将实验解释升级为重跑验证。**
 - W05 Stage G 已核对原始聚合 JSON 的分母与主要值，**不是**全 token 行独立重算。
 - W06 Stage G 已对 7×4 batch 中 21 个均值进行重新聚合，**不是**重训或 GPU parity。
 - W08 ChatGPT 历史导出缺失不妨碍本次文档版型评估；但用户真实延迟记忆没有被任何 worker 证明。
