@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage E**（全局来源对照与 QA，尚未开始）。
-- 上一个完成阶段：**Stage D — BLOCKED_INPUT_NOT_PROVIDED**（2026-10-31，输入检查已完成）。
-- 下一前置门：E 只验收已取得的本地 Codex/Git/run/artifact 来源，并将 D 作为显式缺口，不等待外部输入。
+- 当前阶段：**FINAL STOP / AWAIT_USER_REVIEW**。
+- 上一个完成阶段：**Stage E — DONE_WITH_GAPS**（2026-10-31，全局来源对照、安全检查与 QA 已完成）。
+- 下一前置门：本任务不自动进入 W90、合并或 knowledge acceptance；若未来补做 Stage D，须由用户另行提供并授权 ChatGPT 导出。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -23,7 +23,7 @@
 | C2 | W03 C04/C05 学习/改动证据 | A | DONE_WITH_GAPS | W03/ 四份交付 | 6 个同期 session 内容不可读；历史 pass counts 无 stdout |
 | C3 | W08 本地 Codex 学习事件（含 W02/W07 补查） | A；可复用 C1/C2 | DONE_WITH_GAPS | W08/ 两份交付 | 真正可读事件集中于 10 月 C06/C07；W02/S08 同期会话缺失 |
 | D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT_NOT_PROVIDED | W08/GPT_EXPORT_BLOCKER.md | 未提供导出或授权路径；未扫描其他私人目录 |
-| E | 全局来源对照与 QA | A、已执行的 B/C/D | NOT_STARTED | 00_*/ | — |
+| E | 全局来源对照与 QA | A、已执行的 B/C/D | DONE_WITH_GAPS | 00_MASTER_SUMMARY.md、00_CROSS_WORKSTREAM_INDEX.csv、00_SOURCE_CONFLICTS_AND_LIMITATIONS.md、00_EXTRACTION_QA.md | 1577 条来源观察均唯一；12/12 跨 run SHA 复核一致；D 输入缺口与历史不可恢复项保留 |
 
 `DONE_WITH_GAPS` 表示访问与报告工作完成但部分原始资料不存在/不可访问，**不是**“来源全部恢复”。Stage D 的阻塞不妨碍 E 对已取得的本地内容进行限定范围验收。
 
@@ -147,6 +147,19 @@
 - Stage D 不阻塞 Stage E 对已取得本地证据的限定范围验收；未来只有用户另行提供/授权数据才可重开。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`INPUT_CHECK_COMPLETE / READY_NEXT_STAGE_WITH_EXPLICIT_GAP`。
+
+### [2026-10-31] Stage E
+
+- 统一索引最终为 `1577` 条 source observation：`1501 HASH_VERIFIED + 53 HASH_VERIFIED_CONTENT_UNREADABLE + 15 GIT_DIFF + 8 SESSION_VERBATIM`；`source_id` 与脱敏 alias 均 `1577 / 1577` 唯一。
+- 跨工作流去重：`81` 条来源服务多个 consumer，另有 `5` 条 profiler 来源由 W01/W09 共同 owner；均通过单行多 consumer/owner 表达，没有重复 source ID 或 alias。
+- 专项 QA：W04 `10` 个 run 行，W05 `21` 项聚合/身份检查，W06 `35` 个 schedule/population 行，W01/W03/W08 各 `6` 项高价值核对，达到每个 workstream 至少 5 项（不足 5 全查）的规则。
+- 额外跨 run 复核：重新计算 `12` 个 SHA，覆盖 W04 metrics、W05 token/oracle/checkpoint、W06 checkpoint/population/schedule 与 W01 三份 profiler trace，结果 `12 / 12` 一致。
+- 最终冲突账本已补入 B2/C1/C2/C3/D 与全局限制；没有静默覆盖 R8 config 双版本、时态 snapshot、不同 denominator/dtype/horizon 或缺失 stdout。
+- 输出与权限：私有根目录模式 `0700`，全部私有文件模式 `0600`；公开进度只保留非敏感 alias、计数和结论，不含 raw session、个人绝对目录、checkpoint 内容或 token 行。
+- 实际剩余缺口：`53` 个压缩 session 内容不可读；历史 dirty patches、部分 stdout、SIGILL direct log、Gate pytest log、旧 v1.5 包与额外 archive 未在授权 roots 中取得；ChatGPT 导出仍为 `BLOCKED_INPUT_NOT_PROVIDED`。
+- QA 语义：`DONE_WITH_GAPS` 表示授权范围内提取与核对已完成，不表示缺失来源永久不存在，也不构成 W01–W09 技术证据验收或 knowledge acceptance。
+- 是否触及代码、GPU、测试、checkpoint load、原始资料上传：`NO / NO / NO / NO / NO`。
+- Codex 状态：`STOP / AWAIT_USER_REVIEW`。
 
 ## 完成验收时应能回答
 
