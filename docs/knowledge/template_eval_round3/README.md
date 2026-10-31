@@ -1,5 +1,8 @@
 # MSA · Round 3 跨 Work 独立模板评估
 
+> **真人测试新入口（v2）**：[USER_VALIDATION_GUIDE_V2.md](USER_VALIDATION_GUIDE_V2.md)。旧 [USER_VALIDATION_GUIDE.md](USER_VALIDATION_GUIDE.md) 已被判题面不清且 W03 区分度不足，保留用于审计，不再作为当前考试入口。
+
+
 **工作分支**：`knowledge/template-eval-round3`。**执行目标**：不再修改 W01–W07 的写作内容，而是判断哪种材料结构更能支持机制重建和新问题迁移，提炼 Template v3 并用一个未参与模板归纳的新材料检查泛化。
 
 ## 依序阅读
