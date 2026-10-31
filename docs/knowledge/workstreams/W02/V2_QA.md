@@ -75,3 +75,41 @@
 **执行范围**：这些断言验证的是正文单行逻辑和示例内部一致性；**没有导入或运行 PyTorch Reference、pytest、CUDA、GPU，也没有让 learner 无提示作答**。未来若要提升到代码级 Gate，仍需在可用仓库环境执行原函数对照。
 
 本次 `source_fidelity=PASS (checked source contracts)`；`type_fit=PASS (I)`；`recoverability_self_check=PASS (pseudocode / examples, not learner-tested)`；`user_acceptance=PENDING`；`source_coverage=COMPLETE_WITHIN_W02_FIXED_SOURCES / PARTIAL_OVERALL`。只修改 W02 新版正文及新版比较/QA，不动原 `REVIEW_CANDIDATES`、课程、源码或其他 worker。
+
+## 6. 最终 Dispatch 独立复审与推送确认（2026-10-31）
+
+> 复审对象：当前 `V2_DISPATCH.md`、`V2_MAIN_REVIEW.md`、`V2_COMPARISON.md`、`V2_QA.md`；事实锚点固定 `learn/phase3@be0f2c8df17592b4a000fc71f8e7c85b79a5c282`。本次**重新核读冻结版源代码**而不是仅检查上一轮自评结论。
+
+| Dispatch 强制要求 | Review 的对应位置 | 本次复审 |
+|---|---|---|
+| 单一主类型 I（算法实现/接口），辅 C 数学 | §1 shape/owner → §2 全链路 → §3 错误测试 → §5 模块边界 | **PASS** |
+| 完整示例：causal BlockMax → local top-k → stable tie → invalid → canonical IDs → support | §2 `q=9,N=14,Bk=4,k=2`、早期 `q=1` | **PASS**，样例从原 token score 开始，明确选中值、索引、计数和实际 token 数 |
+| 区分 `-inf/+inf/Nb/-1` 以及 producer stronger/consumer broader | §2 标记用途，§4 契约非对称 | **PASS**，与 `selection.py` 和 `support.py` 一致 |
+| Parameter/临时 Tensor/metadata/aux 及 fixed-selection bug isolation | §1、§5；real-to-fixed/known-good fixture/same-support Oracle 对照 | **PASS**，保留 C03 detach intended 与 C04 gradient evidence 的时间边界 |
+| 从推导到可实现中间变量，不只是流程索引 | §2 单行解释性 Python skeleton 和边界 shape 表 | **PASS**，限定不是冻结 Reference/GPU 内核 |
+| 至少三类真实学习目标的恢复/故障题 | §3 7 种失败反例，§6 新 `N=11` 迁移题，§5 同 support 对照 | **PASS**，尚无 learner 独立答题证据 |
+| 不复制 C03 Closure，不删旧稿 | 原 `REVIEW_CANDIDATES` 保留，正文重点为手算重建和短错误测试 | **PASS**，新主文稿与旧四卡职责不同 |
+| `V2_COMPARISON` 逐任务旧/新相对评估，含 F/T/R/X/N | Comparison §2–§5 | **PASS**，不声称是真实 GRPO 或记忆实测 |
+| `V2_QA` 来源锚点和证据级别 | QA §1–§5 | **PASS**，保留原始 source-reported、no pytest/GPU/learner test 边界 |
+| W00 共同祖先和唯一写入范围 | W00 → W02 Git diff | **PASS**，仅 `docs/knowledge/workstreams/W02/` 下 8 份新增文件，其他文件 0 修改/删除 |
+
+### 本轮重新运行的最小算法一致性检查
+
+取**与正文相同的** Python `select_one_row`、`effective_keys` 骨架，在独立 Python 解释器分别断言：
+
+- `q=9, N=14, Bk=4,k=2`：`[0,2]/2`、support `[0,1,2,3,8,9]`；
+- `q=1, N=14, Bk=4,k=2`：`[0,-1]/1`、support `[0,1]`；
+- `q=8, N=14, Bk=4,k=1`：`[2]/1`、support `[8]`；
+- `q=6, N=11, Bk=3,k=2`：`[0,2]/2`、support `[0,1,2,6]`。
+
+**4/4 PASS**。这是解释性 Python 代码的单行验证，不是仓库 `pytest`、PyTorch Reference、GPU 或用户真实无提示测验。
+
+### 本轮来源/链接静态检查
+
+四份 V2 文件累计检查 **41 个 Markdown 链接**：其中 **33 个冻结 GitHub blob 引用**、**8 个本地相对链接**。目标源文件 9 个均存在于指定 commit；所有 pinned line anchors 均在对应原文件行数范围内；相对路径均在当前 W02 分支中存在。**未发现断链（0）**。未以浏览器逐一打开 HTTP 链接，不把文件路径存在等同于外部网页可用。
+
+### 复审结论
+
+`source_fidelity=PASS`（当前冻结代码与文档合同）；`type_fit=PASS`（I 类）；`recoverability_self_check=PASS`（文档与四组 Python fixture）；`source_coverage=COMPLETE_WITHIN_W02_FIXED_SOURCES / PARTIAL_OVERALL`；`user_acceptance=PENDING_FOR_V2`；`test_execution=PYTHON_EXPLANATORY_FIXTURES_ONLY`。
+
+**决策：保留 RESTRUCTURE；无需再次整体改写。** 当前分支交付满足 Dispatch 的**文档与静态检查**完成条件，可以停留在 `knowledge/w02-p2-index` 供用户及 W90 审阅；不自动合并或更改正式课程。
