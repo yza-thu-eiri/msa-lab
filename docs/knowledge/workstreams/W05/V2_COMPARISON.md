@@ -44,7 +44,7 @@
 - **v4.1**：[3.1 公式和 2×2 表](https://github.com/yza-thu-eiri/msa-lab/blob/a84010ce9fea859b80ae1880816c995c59a15192/docs/knowledge/workstreams/W05/REVIEW_CANDIDATES.md#L87) 的双分支图、同权重 `g(θ)` 以及 `0.013903→0.004663` 的条件更清楚；[3.2](https://github.com/yza-thu-eiri/msa-lab/blob/a84010ce9fea859b80ae1880816c995c59a15192/docs/knowledge/workstreams/W05/REVIEW_CANDIDATES.md#L110) 单独列出 5-step 轨迹 `3.337%/3.988%`、转移 `0.3298/0.2847` 与 ABA `359/6144 vs 288/6144`，并明确与先前 stage100 `3.2715%/4.1667%` 不可合并。
 - **成熟 Review**：[问题四](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L177) 把 C06 与下一步 C07 关联最完整，也给 2×2 损失表和 ABA 结论；但单层执行差距与 support 时间指标的数学/操作定义较简略。
 
-**文档适配判定：v4.1 略优（区分控制变量）**；如果任务是“下一阶段应如何安排多层策略”，成熟 Review 更合适。源 [§23 的共同状态、同权重评估](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L861)、[§23.3 轨迹](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L895)。**缺口**：在新模型上，如果 checkpoint 不是同源完整状态、两条路径数据 cursor 不同、或评估使用不同样本，`g` 的比较无法识别同一干预；当前材料无法代替一次真正的未知配置审查。
+**文档适配判定：v4.1 略优（区分控制变量）**；如果任务是“下一阶段应如何安排多层策略”，成熟 Review 更合适。源 [§23 的共同状态、同权重评估](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L861)、[§23.3 轨迹](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L895)。**缺口**：在新模型上，若两个训练分支的初始完整状态或数据 cursor 不同，跨分支的 `g(θ_S)−g(θ_F)` 不能仅归因于执行模式干预；而单个 checkpoint 内的 `g(θ)` 仍有定义，但其 FULL/SPARSE 评估必须使用相同样本；当前材料无法代替一次真正的未知配置审查。
 
 ## 3. F/T/R/X/N：粗等级不是掌握率，也不是训练 reward
 
