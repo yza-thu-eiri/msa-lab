@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage 0**（先确认原仓库身份、允许扫描范围及仓库外私有输出位置）。
-- 上一个完成阶段：无。
-- 下一前置门：Stage 0 完成后进入 Stage A/W09。
+- 当前阶段：**Stage A**（W09 一次性 inventory 与 Codex session 最小索引）。
+- 上一个完成阶段：**Stage 0 — DONE**（2026-10-31）。
+- 下一前置门：Stage A 完成后停止回报；后续 B/C 阶段均复用 W09 catalog。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -14,8 +14,8 @@
 
 | Stage | Work | 前置依赖 | 当前状态 | 本地私有报告（仅文件别名） | QA / 缺口 |
 |---|---|---|---|---|---|
-| 0 | 环境、授权、私有输出根 | 用户授权 | NOT_STARTED | — | — |
-| A | W09 总盘点 + Codex session 最小索引 | 0 | NOT_STARTED | W09/ | — |
+| 0 | 环境、授权、私有输出根 | 用户授权 | DONE | 00_MASTER_SCAN_MANIFEST.md | 未提供额外 runs 归档根；仅限已登记 MSA worktree 与项目关联 Codex sessions |
+| A | W09 总盘点 + Codex session 最小索引 | 0 | IN_PROGRESS | W09/ | 只扫描白名单一次；不加载 checkpoint |
 | B1 | W04 R0–R8 | A | NOT_STARTED | W04/ | — |
 | B2 | W05 C06-C/D S1–S3 | A | NOT_STARTED | W05/ | — |
 | B3 | W06 C07/Gate | A | NOT_STARTED | W06/ | — |
@@ -29,18 +29,18 @@
 
 ## 阶段更新模板（每完成一次填一条）
 
-### [未开始] Stage 0
+### [2026-10-31] Stage 0
 
-- 本次使用的 MSA 原工程 root alias：`<alias>`；私有输出 root alias：`<alias>`。不写明私人绝对路径。
-- 授权 roots 数 / 实际已检查 roots 数：`— / —`。
-- 可读取的真实来源数 / 不可读取数：`— / —`。
-- 本轮数据处理方法：`—`。
-- 已交付的本地私有文件**名**：`—`。
-- 发现的矛盾或未解限制：`—`。
-- QA 对照证据：`—`。
-- 下一阶段与依赖：`—`。
-- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`（实际核验后填写）。
-- Codex 状态：`STOP / WAIT_USER / READY_NEXT_STAGE`。
+- 本次使用的 MSA 原工程 root alias：`TASK_REPO`、`DETACHED_MSA_WORKTREE`；私有输出 root alias：`PRIVATE_EXPORT_20261031`。绝对路径未写入本文件。
+- 授权 roots 数 / 实际已检查 roots 数：`6 / 6`（runs、evidence、Git、同项目 worktree、active sessions、archived sessions）。
+- 可读取的真实来源数 / 不可读取数：`6 / 0`（Stage 0 只验证 root 可达性，不等于逐文件盘点）。
+- 本轮数据处理方法：只读 `git status/branch/HEAD/worktree`、受限深度目录检查、输出目录写权限与模式检查。
+- 已交付的本地私有文件**名**：`00_MASTER_SCAN_MANIFEST.md`。
+- 发现的矛盾或未解限制：任务分支 HEAD 与冻结学习来源 SHA 不同，属预期的派工分支差异；未提供额外 runs 归档根；ChatGPT 导出未提供。
+- QA 对照证据：任务工作树与同项目 detached worktree 均 clean；私有输出目录模式 `0700` 且可写；当前仓库可见 C06/C07 runs 与 profiler traces。
+- 下一阶段与依赖：Stage A 已满足前置条件；必须复用单一 W09 catalog，后续不得重复全库扫描。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`READY_NEXT_STAGE`。
 
 ## 完成验收时应能回答
 
