@@ -4,9 +4,9 @@
 
 ## 当前执行指针
 
-- 当前阶段：**Stage D**（W08 ChatGPT 导出输入检查）。
-- 上一个完成阶段：**Stage C3 — DONE_WITH_GAPS**（2026-10-31）。
-- 下一前置门：先确认是否存在用户明确提供并授权的 ChatGPT 导出；没有则只创建私有 blocker，不以 Codex sessions 代替。
+- 当前阶段：**Stage E**（全局来源对照与 QA，尚未开始）。
+- 上一个完成阶段：**Stage D — BLOCKED_INPUT_NOT_PROVIDED**（2026-10-31，输入检查已完成）。
+- 下一前置门：E 只验收已取得的本地 Codex/Git/run/artifact 来源，并将 D 作为显式缺口，不等待外部输入。
 - ChatGPT 全量导出：**NOT_PROVIDED / CONDITIONAL**（无用户提供资料前不执行）。
 - 工作分支：`knowledge/local-codex-extraction`，仅供本地取证任务与非敏感进度。
 
@@ -22,7 +22,7 @@
 | C1 | W01 P1 学习/改动证据 | A | DONE_WITH_GAPS | W01/ 五份交付 | 8 个同期 session 仅有压缩 bytes；大部分 person-level 代码归属未知 |
 | C2 | W03 C04/C05 学习/改动证据 | A | DONE_WITH_GAPS | W03/ 四份交付 | 6 个同期 session 内容不可读；历史 pass counts 无 stdout |
 | C3 | W08 本地 Codex 学习事件（含 W02/W07 补查） | A；可复用 C1/C2 | DONE_WITH_GAPS | W08/ 两份交付 | 真正可读事件集中于 10 月 C06/C07；W02/S08 同期会话缺失 |
-| D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT | W08/GPT_EXPORT_BLOCKER.md（尚未创建） | 等待输入 |
+| D | W08 ChatGPT 真实导出（可选） | 用户提供且授权 | BLOCKED_INPUT_NOT_PROVIDED | W08/GPT_EXPORT_BLOCKER.md | 未提供导出或授权路径；未扫描其他私人目录 |
 | E | 全局来源对照与 QA | A、已执行的 B/C/D | NOT_STARTED | 00_*/ | — |
 
 `DONE_WITH_GAPS` 表示访问与报告工作完成但部分原始资料不存在/不可访问，**不是**“来源全部恢复”。Stage D 的阻塞不妨碍 E 对已取得的本地内容进行限定范围验收。
@@ -137,6 +137,16 @@
 - QA：8-session 分类分母闭合；4 条事件具 locator；无 raw 私人对话复制；两份交付模式 `0600`。
 - 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
 - Codex 状态：`STAGE_COMPLETE / READY_NEXT_STAGE`。
+
+### [2026-10-31] Stage D
+
+- 输入检查：用户未提供 MSA 相关 ChatGPT JSON/ZIP，也未授权具体导出路径。
+- 边界执行：未做 filesystem-wide 私人目录搜索；本地 Codex JSONL 没有重标为 ChatGPT conversation。
+- 私有交付：`GPT_EXPORT_BLOCKER.md`，状态 `BLOCKED_INPUT_NOT_PROVIDED`，模式 `0600`。
+- 未创建虚假的 conversation ID、标题、archived flag、message count 或 52 条事件映射。
+- Stage D 不阻塞 Stage E 对已取得本地证据的限定范围验收；未来只有用户另行提供/授权数据才可重开。
+- 是否触及代码、GPU、测试、原始资料上传：`NO / NO / NO / NO`。
+- Codex 状态：`INPUT_CHECK_COMPLETE / READY_NEXT_STAGE_WITH_EXPLICIT_GAP`。
 
 ## 完成验收时应能回答
 
