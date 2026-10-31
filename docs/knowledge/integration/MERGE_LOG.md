@@ -48,4 +48,6 @@
 
 W08（GPT 对话学习证据）、W09（本地工程原始证据）、W10（Wiki schema/lint）**没有在本次授权范围**，必须分别按原任务单处理。完整 W90 中的全十包 Wiki 对照、W10 lint、全部正式 Review/Wiki 归位尚未完成。此处是 **`W01_W07_STAGED_AND_POLISHED / FINAL_USER_SAMPLE_PENDING`**，不是 `W90_ALL_COMPLETE`。
 
-用户最后抽样通过后，才可考虑向 `learn/phase3` 发 PR；不得自动合入。
+**2026-10-31 用户反馈更新**：用户查看统一阅读入口与 W03/W06/W07 的新解释后回复“我感觉还不错，OK”，表示本轮**阅读体验抽样可以接受**。这仅解除 W01–W07 staging 的阅读入口抽样待审状态；不表示批准全量合并、W08–W10、长期记忆效果或向 `learn/phase3` 自动发 PR。
+
+用户抽样已确认；仍需完成剩余 W08–W10 范围决策以及是否向 `learn/phase3` 发 PR 的单独决定。不得自动合入。
