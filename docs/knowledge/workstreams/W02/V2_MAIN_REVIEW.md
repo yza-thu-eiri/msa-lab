@@ -77,6 +77,8 @@ block 3: [12.0,13.0, --, --]   # key=12,13 在未来；14,15 为 padding
 
 **最终选中 `block_ids=[0,2]`，但有效 token support 是 `{0,1,2,3,8,9}`，只有 6 个 token，不是 `k×Bk=8`。** block 2 的 10、11 仍不可见；block 3 没被选中。注意理论有效 support 数不等于某个尚未实现的 GPU Kernel 实际内存访问次数。
 
+**算完再查三件事（检查算法结果，不是背名词）**：① 排序后的 `block_ids` 里有几个不是 `-1`？这个数才叫 `valid_count`（有效块数）。② 把每个有效块展开成位置，去掉未来位置和越界位置，实际能读哪些 token？③ 当前 query 自己所在的位置 `q` 是否包含在最终结果里？本例依次得到 **2 个有效块、6 个可读 token、包含 `q=9`**。不要把 `valid_count`、可读 token 个数与总预算 `k` 混成同一数。
+
 **早期 query 再补一个 invalid slot：** `q=1`，local=0，设可见 score 最大值为 0.4，则 `Midx=[0.4,-inf,-inf,-inf]`：
 
 ```text
