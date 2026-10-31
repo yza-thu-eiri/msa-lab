@@ -34,3 +34,11 @@
 | `user_acceptance` | PENDING | 是否采用旧 Quick、新 Quick 或混合版待用户决定 |
 
 **下一检查**：新文件提交后，核对两分支各自相对 W00 的 diff 只在专属目录、相对链接全部存在。不得因文档自检 PASS 就自动合并、执行 W90 或启动本地 Codex。STOP。
+
+## 并行 FINAL_REVIEW 版本核对（终检补记）
+
+终检发现本分支的 [FINAL_REVIEW.md](FINAL_REVIEW.md)、原 `REVIEW_CANDIDATES.md` 导航与旧 QA 在 V2 制作期间也有其他提交。它们不是 V2 自己修改的。现在的最终对照对象应同时包括原稿和并行完整 Review，而不是只比较首次读取的旧卡。
+
+- W06 并行最终 Review 已包含四态传播/累计成本/Gate 限定与四道题；V2 的新增点只在于**把冷启动题放在首屏**并减掉重复图示，不另造系统正文。
+- 在 `V2_COMPARISON.md` 已把它列为并行参照。**阅读稿的主稿采用哪一份并未自动裁决**，需用户选择。
+- 不修改并行版、原始课程/源码、其他 workstream；此 QA 只证明新增 V2 自身的来源一致性，不能认证并行 FINAL_REVIEW 经过了本 QA 的全面逐条核验。
