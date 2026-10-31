@@ -85,7 +85,7 @@ s[right_index] += t;             // 父前缀 + 旧左区间和
 
 ### 已有真实证据与边界
 
-历史 P1-C05 的 [A4000 tiny GPU facts](../../../../../evidence/p1_c05_gpu_facts.md) 已记录：`Ksel=2` 下透明 gathered-sparse 的 QK/PV 理论 FLOPs 约为 masked-dense 的 1/2.65，但完整 callable Event 中位数为 gathered **229.488ms**、Dense SDPA **0.060ms**（两条执行路径不等价，均仅 2 次采样）。Profiler 里 gathered 有 **7189 GPU kernels、1283 次 DtoH、1283 次 cudaStreamSynchronize**；Kernel 累计约 18.6ms，相关 annotation 跨度约 332.4ms。用户据此主动优先选择减少 Host-driven 微 Kernel / DtoH / 同步而非先优化 tiny MM；这是**瓶颈优先级判断**，不是新运行的复测或生产 Sparse 性能结论。CPU/GPU Profiler、CUDA Event 样本测量边界不同，不可作减法。
+历史 P1-C05 的 [A4000 tiny GPU facts](../../../../evidence/p1_c05_gpu_facts.md) 已记录：`Ksel=2` 下透明 gathered-sparse 的 QK/PV 理论 FLOPs 约为 masked-dense 的 1/2.65，但完整 callable Event 中位数为 gathered **229.488ms**、Dense SDPA **0.060ms**（两条执行路径不等价，均仅 2 次采样）。Profiler 里 gathered 有 **7189 GPU kernels、1283 次 DtoH、1283 次 cudaStreamSynchronize**；Kernel 累计约 18.6ms，相关 annotation 跨度约 332.4ms。用户据此主动优先选择减少 Host-driven 微 Kernel / DtoH / 同步而非先优化 tiny MM；这是**瓶颈优先级判断**，不是新运行的复测或生产 Sparse 性能结论。CPU/GPU Profiler、CUDA Event 样本测量边界不同，不可作减法。
 
 ### 交给本地 Codex 的未完成事项
 
