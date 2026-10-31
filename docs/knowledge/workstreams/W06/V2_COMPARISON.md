@@ -44,3 +44,8 @@ V2 的“先作答”是否真的帮助你在新问题中无提示调用状态/�
 - **修正后的相对判断**：`FINAL_REVIEW` 更适合**带着解释学习/查答案**；V2 更适合**先不看答案做恢复**。两者仍须用户在真实使用时决定是否共存；V2 的 `MICRO_REVISE` 不意味着淘汰并行 FINAL_REVIEW。
 
 **权限处理**：本 V2 只新增 `V2_COMPARISON/V2_QA/V2_QUICK_RECALL` 并更新自己的 V2 文件，不修改 `FINAL_REVIEW` 或既有 Review/QA；把并行版本列入对照而非擅自回滚。
+
+
+## Round 3 入口裁决勘误（不改写 V2 观察）
+
+此前“FINAL_REVIEW 与五章主稿是否共存”尚未裁决。现依 [REVIEW_ENTRYPOINT.md](REVIEW_ENTRYPOINT.md) 的四项同题对照：**唯一 Main 选 `INTEGRATED_STUDY_GUIDE.md`、默认先测 Quick 选 `V2_QUICK_RECALL.md`、Deep 维持两篇**。`FINAL_REVIEW.md` 的三类实验同屏表是有用的压缩呈现，但没有独有到必须另立主稿的技术事实；保留 Alternative/Archive，旧 `QUICK_RECALL.md` 答案先行，作为非默认查阅卡。此裁决是材料比较，不是学习者长期记忆测量；原 V2 记录、数据与 QA 解释保持原样。
