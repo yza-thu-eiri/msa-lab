@@ -10,6 +10,8 @@
 - 已分别核对三份原日志 schema/cadence，并为 exporter 增加 `--w04-windows-only` 专项入口；只替换三份 excerpt，未重建 sessions 或其他 runs。
 - 新文件各 `1000` 条，并逐字节等于原日志中相应 `(last_step-20000, last_step]` 原行；excerpt SHA：R4 `ecc135a6...`、R5 `9b638c1e...`、R8 `46d398cd...`。
 - `PASS_INDEX`：R4 train `n=1000, mean=0.20479926340281962, pop_std=0.00004173431463153981`；R5 train `n=1000, mean=0.20477224043011666, pop_std=0.00003751937105804064`；R8 full-pool `n=200, mean=0.2047953263670206, pop_std=0.00003399636613967931`。均与既有 10 位小数报告一致。
+- payload commit `f4b8485867f54f692560abb66595d0596dedabfe` 已普通 push；远端分支指向同一 SHA。
+- `PASS_REMOTE`：从远端 commit blob 重新读取三份 JSONL，记录数均为 `1000`；count/mean/population std 与 index 结果完全一致，凭据模式命中 `0`。
 
 ### Phase 6：P0 远端工件缺口修复
 

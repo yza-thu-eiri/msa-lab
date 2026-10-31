@@ -59,8 +59,8 @@ Phase 7：R2 W04 空末窗修复。
 - [x] 分别读取 R4/R5/R8 原始日志，确认 `global_step`、指标字段、cadence 与窗口边界
 - [x] 修正专项导出逻辑，只重新生成三份末窗 JSONL
 - [x] 复算 count/mean/population std，并增加非空、窗口、字段与数值语义 QA
-- [ ] 精确提交、普通 push，并取得最终 `PASS_REMOTE`
-- **状态：in_progress**
+- [x] 精确提交、普通 push，并取得最终 `PASS_REMOTE`
+- **状态：complete**
 
 ## 关键决策
 

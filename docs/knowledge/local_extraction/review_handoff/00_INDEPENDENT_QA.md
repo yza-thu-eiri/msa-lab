@@ -1,6 +1,6 @@
 # Stage G 独立 QA
 
-状态：**PASS_INDEX**。
+状态：**PASS_REMOTE**。
 
 ## 结构与来源
 
@@ -8,16 +8,16 @@
 - publication status：`{'INDEX_ONLY': 1362, 'FULL_TEXT': 141, 'EXCERPT': 74}`；需从 Git 读取的 review paths：`294`。
 - sessions：Stage F marker match `52`，Stage G 排除其他项目 cwd 假阳性 `5`，实际发布 `47` 个 source、`126` 个 chunks；chunk hash mismatch `0`，无效 JSONL 行 `0`。
 - claim matrix：`12` 条；需从 Git 读取的 evidence paths：`15`。
-- runs：本地 `168`，Git index `168`，远端 commit tree `未请求`。
+- runs：本地 `168`，Git index `168`，远端 commit tree `168`。
 
 ## Git 可达性门禁
 
-- 本次 QA scope：`INDEX`。
+- 本次 QA scope：`REMOTE`。
 - Git index 中每个 FULL_TEXT/EXCERPT `review_path` 与 claim `evidence_path` 均要求存在且 blob 可读。
-- 远端分支：`未请求`；远端 SHA：`未请求`。
+- 远端分支：`origin/knowledge/local-codex-extraction`；远端 SHA：`f4b8485867f54f692560abb66595d0596dedabfe`。
 - `PASS_INDEX` 只允许提交前使用；交付完成必须另行取得 `PASS_REMOTE`。
 
-## W04 末窗数值语义门禁（INDEX blob）
+## W04 末窗数值语义门禁（REMOTE blob）
 
 - 选择政策：保留完整原 JSONL 行，`global_step` 位于 `(last_step-20000, last_step]`，训练日志 cadence 为 20 step。
 - 每个 blob 必须有非空 records、合法 `global_step`、`extras.routing_kl`；R8 另要求 200 个 `extras.fixed_train_pool_routing_kl`。

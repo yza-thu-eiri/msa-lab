@@ -206,7 +206,8 @@
 - 只运行 `--w04-windows-only` 派生导出，未运行完整 Stage G builder、训练、GPU、pytest，也未修改原始日志或其他 Stage G 证据。
 - 按既有 Stage B1 口径保留 `(last_step-20000, last_step]` 完整原 JSONL 行：R4/R5/R8 各 `1000` 条，均逐字节等于原日志选中行；R8 有 `200` 条 `fixed_train_pool_routing_kl`。
 - 本地 Git index 语义 QA：R4 train mean/std `0.20479926340281962 / 0.00004173431463153981`；R5 `0.20477224043011666 / 0.00003751937105804064`；R8 full-pool `0.2047953263670206 / 0.00003399636613967931`。count/mean/population std 与既有报告 10 位小数一致。
-- QA 已新增非空 JSON record、连续 cadence、窗口边界、指标字段、count/mean/population std 及 Git index/remote blob 双重门禁；当前为 `PASS_INDEX`，待 payload push 后取得 `PASS_REMOTE`。
+- QA 已新增非空 JSON record、连续 cadence、窗口边界、指标字段、count/mean/population std 及 Git index/remote blob 双重门禁。payload commit `f4b8485867f54f692560abb66595d0596dedabfe` 已 push，并从远端 commit blob 取得 `PASS_REMOTE`；凭据模式命中 `0`。
+- 状态：`AWAIT_CHATGPT_REVIEW`；仅修复 R2 新 P0，不自动处理其他审查项或进入 W90。
 
 ## 完成验收时应能回答
 
