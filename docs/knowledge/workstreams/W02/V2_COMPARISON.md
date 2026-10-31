@@ -39,3 +39,18 @@
 - 未加载全部 GPT 历史/归档对话；任何 learner“当时掌握/现在掌握”的结论只保留源记录的证据等级。
 - `src/msa_lab/model/msa_attention.py` 属于后续成熟版本；C03 学习关闭时未验证 Routing-KL、完整训练、正式 GPU kernel。
 - 原稿不动；改稿只在本 W02 目录，W90/用户仍可选择旧、新或混合版。
+
+## 5. Dispatch 对照后的第二轮修订（2026-10-31）
+
+**修订原因**：新版 §2 虽已覆盖完整数值演算，仍偏向“看懂一张已经算好的表”；类型 I 的最终目标应是**从中间 shape 与语义重建算法控制流、复用函数边界并设计独立故障测试**。因此维持原判 `RESTRUCTURE`，只对 `V2_MAIN_REVIEW` 做定点增强：
+
+| 对应 dispatch 的验收要求 | 旧 V2 的表现 | 本次实质增量 |
+|---|---|---|
+| 根据 shape/不变量重写核心算法，而非记流程名 | 有全链路表和一套 quiz，但没有对应可执行控制流 | 新增单行算法骨架：`ranking clone → +inf → stable IDs → top-k values → invalid → count → Nb sentinel → canonical → -1`；说明 tie 的成立条件 |
+| 解释 metadata 与 token support | 有完整 token 集合示例 | 补 `effective_keys` 骨架、`[B,N,Hkv,N]` support 的真实物化/消费者关系、第三组 local-only 边界 |
+| 遇到 real/fixed 不一致应如何定位 | 单段文字，容易把路径一致性误当 Router 正确性 | 用三种同条件对照矩阵区分 real-to-fixed、known-good fixture 和 same-support Oracle |
+| 能自主完成一套新条件 | 题目后马上是答案 | 将自检答案移到文末单独区；仍未进行真实 learner 测试 |
+
+**相对判断**：新版主文稿比旧 W02 四卡更适合算法/接口的“重新动手”；原四卡仍更适合日常高频速读；原 C03 Closure 对完整工程历史更权威。没有必要额外产生 QUICK_RECALL 或把 Review 改写成新的 11 节 Closure。
+
+**测试证据**：新算法骨架在独立标准 Python 环境下通过四组手工 fixture；这验证的是解释性伪代码与文档一致，**不等于**仓库 Reference/pytest/GPU 或用户延迟保持验证。详见 [V2_QA §5](V2_QA.md)。
