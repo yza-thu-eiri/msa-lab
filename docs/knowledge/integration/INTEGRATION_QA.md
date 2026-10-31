@@ -15,21 +15,21 @@
 | Work | 从 worker 固定 SHA 复制的文件 | Staging 可见 | 对源存在内容差异的文件 |
 |---|---:|---:|---|
 | W01 | 10 | 10 | 0 |
-| W02 | 8 | 8 | 1：`V2_MAIN_REVIEW.md` |
+| W02 | 8 | 8 | 2：`V2_MAIN_REVIEW.md`, `CLAIMS.md` |
 | W03 | 12 | 12 | 2：`REVIEW_CANDIDATES.md`, `V2_STATE_AND_GRADIENT_PROBES.md` |
 | W04 | 12 | 12 | 3：`FINAL_REVIEW.md`, `V2_QUICK_RECALL.md`, `REVIEW_ENTRYPOINT.md` |
 | W05 | 13 | 13 | 0 |
 | W06 | 21 | 21 | 3：`INTEGRATED_STUDY_GUIDE.md`, `REVIEW_CANDIDATES.md`, `V2_QUICK_RECALL.md` |
 | W07 | 9 | 9 | 1：`V2_MAIN_REVIEW.md` |
-| **总计** | **85** | **85** | **10** |
+| **总计** | **85** | **85** | **11** |
 
-对照冻结原 Git tree 的每个文件路径+blob SHA，验证了全部原文件存在，且唯一改变的恰好是上述 10 个。**并非**将同一来源目录的历史 Source/QA 内容重算或覆盖。W06 三张 SVG 在 21 个源文件中被原样保留。
+对照冻结原 Git tree 的每个文件路径+blob SHA，验证了全部原文件存在，且唯一改变的恰好是上述 11 个。**并非**将同一来源目录的历史 Source/QA 内容重算或覆盖。W06 三张 SVG 在 21 个源文件中被原样保留。
 
 ## C. 主张与来源：PASS_STRUCTURAL_WITH_SCOPE
 
 - 七包各自有非空 `SOURCES.md`、`CLAIMS.md`、`QA.md`，Claims 均至少 8 条；已核对原 worker QA 和 [Round3 逐题文档适配审查](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/template-eval-round3/docs/knowledge/template_eval_round3/COMPARATIVE_AUDIT.md) 的不同证据职责。
-- 在每包 `CLAIMS.md` 选前 8 条**共 56 条**，提取其指向 `learn/phase3@be0f2c8df17592b4a000fc71f8e7c85b79a5c282` 的引用，共 **92 处**；逐一核对 URL 中 SHA 正确且路径存在于该冻结源 Git tree，**92/92** 通过。
-- 本次 56 条引用是**结构/存在性检查**，不能据此冒充 reviewer 重新独立逐行验证了 56 个自然语言结论；其内容层依据各 WXX 的历史逐条 CLAIMS/QA、Round3 机制比较，和 W04 后续真实日志复核。未重新 GPU/模型试验。
+- 在每包 `CLAIMS.md` 选前 8 条**共 56 条**，提取其指向 `learn/phase3@be0f2c8df17592b4a000fc71f8e7c85b79a5c282` 的引用；冻结初稿合计 **92 处**，逐一核对 SHA 与源文件路径 **92/92** 存在；另按各条的**第一处源锚点**读取对应固定源码/文档正文段落，确认核心叙述与原文方向相符。W02-03 的首选链接原本只指章节 Gate，已追加更直接的 C01 数学合同链接，故**集成后该 56 条合计 93 处引用**。
+- 这次还实际读取并检查了 **56 个主张的第一处原文附近**，但并非对每个主张的**所有第二/第三个来源、全部限定与全段原始上下文**做穷尽复核。原 worker 更完整的 CLAIMS/QA、Round3 的 21 题审查及 W04 的原始日志复算另有证据等级；没有运行 GPU/模型试验。
 - 对实验数字的口径不改：W04 R4/R5/R8 末窗 1000×3 及 R8 全池 200 条的后来重新统计**有独立远端来源**，仅在 W04 导航中追加 2026-10-31 状态，并**保留冻结 W04 当时远端为空的历史记录**。
 
 ## D. 阅读导航与链接：PASS_SCOPE
@@ -53,7 +53,7 @@
 ## F. 教学质量门：PASS_SCOPED，仍需读者抽样
 
 按照 [Template v3.1](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/template-eval-round3/docs/knowledge/template_eval_round3/TEMPLATE_V3_1.md)：
-- W02 主文复原已给真实区分 `valid_count`/tokens，额外补检查问题而不是重写 Selection；
+- W02 主文原已有 `valid_count`/tokens 区分，这次补结果检查；`CLAIMS` 的 W02-03 再补直接的数学合同来源锚点，不改变主张；
 - W03 用普通中文先介绍 Index/Main/KL 的职责与恢复训练的完整状态，新增 `s`→第 `s+1` 次计算时间线，Probe 首次解释前面网络；
 - W04 主文先讲异常、Quick 避免先提供候选假设；
 - W06 首屏解释四态、Quick 先给词义，统一唯一 Main；
