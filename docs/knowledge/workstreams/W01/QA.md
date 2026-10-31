@@ -103,22 +103,3 @@
 **改进范围**：`REVIEW_CANDIDATES.md`、`SOURCES.md`、本 QA，新增 `HISTORY_DIALOGUE_AUDIT.md` 与 `CODEX_LOCAL_P1_EXTRACTION_TASK.md`。仍不编辑既有 Phase Summary/Retrospective、CURRENT_STATE、src/tests、Gate 或原始证据。**material_quality=PASS（待用户最终体验验收）**；**source_coverage=PARTIAL**（历史对话和 Codex 原始记录未全面核验）。
 
 本次自验收完成后继续停止在 W01，不扩展到 W02 或进行 W90 合并。
-
-## 2026-10-31 · 深度机制复习修订验收（优先于上文旧“五卡”说明）
-
-**变更目标与触发原因**：用户明确反馈“基础概念卡过浅，难以把忘记的代码实现/算法推导拉回已有水平”。此次不是修改 W00 派工词，而是将本工作包的 `REVIEW_CANDIDATES.md` 改为技术机制恢复正文；旧 QA 中“五张卡/通俗卡”的描述仅是历史快照，**不再描述当前交付**。
-
-**技术核查**：
-- C01–C03：明确 raw block_ids、causal effective support、canonical token indices 的不同；masked-dense 与 gathered 等价限于相同合法有效 support。
-- C04：补齐 `Q[G,D], K/V[M,D], S/P[G,M]` 的完整反向 shape ledger；按 `dP=dO Vᵀ → dS=P⊙(dP−sum(P⊙dP))+optional grad_lse·P → dQ/dK` 验收顺序和收缩轴。
-- C04 手算：使用独立新增的 `G=2,D=1,M=2` 例子；本轮以 NumPy 进行算式核对，`dS=[[-2.5,2.5],[-5,5]]`、`dV_sel=[1.5,1.5]`、`dK_sel=[-12.5,12.5]`、`dQ=[0,0]`；这验证**教学算例算术**，**不是历史 Gate 或 learner 的独立回忆实测**。
-- C04 写回：`selected[M]` 是原 token 索引，一行内唯一；`dQ` 对其唯一 query-head 槽直接赋值，`dK/dV` 对跨 query 共享的原 K/V 位置累加。用两个 query 共同命中 token 1 的情形检查覆盖写入会丢梯度。
-- C04 LSE：区分 saved backward state 与真正获得 `grad_lse` 的可微输出；单 token support 的 output-only score gradient 为零、显式可微 LSE 路径可能非零。
-- C05：保留 Event/Profiler/trace 的测量范围差别，明确 Event 结果取决于设备标记点的位置，不简单声称“排除所有 CPU 导致的空洞”；保留 RTX A4000 / tiny FP32 / Ksel=2 / transparent Reference 限定。
-- 资料组织：核心内容集中于完整反向、写回所有权、LSE 和 Profiler；基础索引与 API 回查降为可跳过第二部分。
-
-**验证边界与状态**：
-- `material_quality = PASS`（仅表示静态来源约束、公式/小算例及证据边界复核，非用户学习体验）。
-- `source_coverage = PARTIAL`（仍未取得完整 GPT/Codex 原始会话及长期记忆测验）。
-- `review_recoverability = UNTESTED`（本轮已提供可追踪算法与代码状态，但尚未收到用户以此稿实际复习的验收；不得声称已把学习水平恢复）。
-- 没有重跑 GPU、Autograd Oracle、课程 Gate 或 production kernel。未修改原始 P1 来源、正式 Summary、CURRENT_STATE 或其它 WID 文件。
