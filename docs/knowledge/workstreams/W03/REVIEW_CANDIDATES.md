@@ -84,6 +84,15 @@ D_{\mathrm{KL}}(P_{\mathrm T}\Vert P_{\mathrm I})
 
 例如 `warmup_steps=2`，四次 forward 使用的顺序是 `FULL → FULL → SPARSE → SPARSE`。因为 `global_step` 在 optimizer.step 完成后才递增，**等于阈值时就是第一次 SPARSE**；`warmup_steps=0` 时从第一步直接 SPARSE。
 
+**用普通时间线检查一次（构造例子）**：`s` 是**已经完成**的参数更新次数，所以接下来是**第 `s+1` 次 forward**，不是第 `s` 次。当阈值改为 `warmup_steps=5`，在 `s=4` 的安全位置保存并恢复：
+
+| 恢复后即将执行的计算 | 已完成次数 `s` | 执行模式 | 该次更新完成后 |
+|---|---:|---|---:|
+| 第 5 次 forward | 4 | FULL（`4<5`） | `s=5` |
+| 第 6 次 forward | 5 | SPARSE（`5≥5`） | `s=6` |
+
+把“**目前已经完成几次更新**”和“**下一次是第几次计算**”分开，就不会把第一次 SPARSE 错提前一步。
+
 这个设计的重点是**单一状态权威**。模式本身是从 `global_step + warmup_steps` 推导的结果，不应再保存一个可与步数相矛盾的独立 `mode`。但 `warmup_steps` 会改变训练轨迹，所以必须参与 resume 配置兼容性检查。
 
 ### 2.2 FULL 和 SPARSE 实际改变了什么？
