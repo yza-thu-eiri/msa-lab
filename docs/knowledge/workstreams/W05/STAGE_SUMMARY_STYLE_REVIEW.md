@@ -26,3 +26,14 @@
 - **当前手稿唯一候选**：`REVIEW_CANDIDATES.md` **v4.1**。HANDOFF 内的 v2/v3 为历史反馈过程，不应再作为最新写作要求。
 - 仍应向用户进行最后的使用体验验收，保留本地 Codex runs 的后置只读补查。不得从 `source_fidelity=PASS` 推断 `user_accepted`。
 - W90 只根据已接受的内容做正式知识归位；本分支现在不自动合并。
+## v2 纠偏：以用户原始派工词为验收真源（2026-10-31）
+
+**本页 v1 把 Phase Summary 与个人技术手稿作为主要目标，容易偏离 W05 的当前工作包合同。** 正式派工为 `knowledge/dispatch-base/docs/knowledge/dispatch/tasks/W05_p2-c06-function.md`：`SOURCES → CLAIMS → REVIEW_CANDIDATES → QA`，只负责 C06-C/D 功能后果/选择政策/训练适应，不覆盖 W04 或 W06，也不更改正式学员笔记或 Phase Summary。
+
+- 44 条历史文档主张对应三个小阶段，来源与统计口径按原文检查，可以保持 `source_fidelity=PASS (bounded)`；本地 runs、checkpoint/完整 GPT 对话仍为 PARTIAL，非本次实际重跑。
+- 用户初步认可 v4.1 技术手稿，保留其必要公式、术语定义和两张机制示意图；不再为降术语而过度科普。但 `reader_usability=PRELIMINARY_OK` 不能替代最终用户 acceptance。
+- **派工层面的保留意见**：W00 明确要求“Review 候选小而可复习，已有成熟正文只引用”。由于 `MSA_ROUTER_REVIEW_GUIDE.md` 已是正式的完整 Router 回顾，v4.1 应作为**独立候选/技术解释增量**，W90 必须检查三段核心内容与现有读者版的重叠，选择增量而非整篇复制成为第二份 Router Review。
+- 2026-07 的 `PHASE_SUMMARY_TEMPLATE.md` 只给 Phase Gate 后的跨阶段总结规定字段，**不新增 W05 Phase Summary 交付义务**；历史 C06 实验与 7 月 packet 设计有差别时，以冻结 GitHub 原文叙述实际结果。
+- 结论：`source_fidelity=PASS (bounded)`、`personal_manuscript=PRELIMINARY_OK`、`final_review_dedup=PENDING_W90`、`source_coverage=PARTIAL`、`learner_retention=UNCONFIRMED`、`user_acceptance=PENDING`、`merge=NO`。
+
+完整的 W03/W05 共同比对请见用户可下载的 `W03_W05_Dispatch_Prompt_Aligned_Review_v2.md`（不在本分支写入跨 worker 正式文件）。
