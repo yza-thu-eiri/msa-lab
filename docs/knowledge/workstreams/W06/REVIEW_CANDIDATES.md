@@ -1,5 +1,8 @@
 # W06 · REVIEW_CANDIDATES：三张候选机制卡，非第二份 Router 教材
 
+> **最终验收入口已更新**：请优先阅读 [W06 最终 Review](FINAL_REVIEW.md)。本页保留原派工版本的候选卡作为历史对照；新 Review 按 dispatch 将关键实验的现象、判别和边界串起来，仍不替代原始证据。
+
+
 > 完整证据仍在 C07 Findings / Progress / Task Plan 和 [Router 探案查账版](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L945)；快速阅读仍优先用 [既有 Router 阅读版](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md)。本文件只提供面向 P3/P4 的**迁移练习和拒绝过度概括的边界**。
 
 ## 候选 A · 同一个模型的四状态：观察因果，而不是比较四套权重
