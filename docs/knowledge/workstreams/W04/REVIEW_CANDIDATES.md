@@ -1,5 +1,8 @@
 # W04 · REVIEW_CANDIDATES：只增加必要的恢复路径
 
+> **最终验收入口已更新**：请优先阅读 [W04 最终 Review](FINAL_REVIEW.md)。本页保留原派工版本的候选卡作为历史对照；新 Review 按 dispatch 将关键实验的现象、判别和边界串起来，仍不替代原始证据。
+
+
 > **推荐保留唯一首选正文**：[MSA Router 调查阅读版](https://github.com/yza-thu-eiri/msa-lab/blob/be0f2c8df17592b4a000fc71f8e7c85b79a5c282/docs/learning/MSA_ROUTER_REVIEW_GUIDE.md#L66)（问题一：Router 到底有没有学会？）。它已完整解释训练接线、teacher 冻结、数据约束和 KL 平台。本文件只提出两个有增量的**诊断卡候选**和一个查账路径；不应作为第二篇 Router 综述直接发布。
 
 ## 候选卡 A · 换一个任务，先问“模型更新”和“函数改善”是不是同一件事
