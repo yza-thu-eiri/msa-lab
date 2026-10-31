@@ -200,6 +200,14 @@
 - 代表性远端 tree 核验：W04 `metrics_last20k.jsonl` 可读，W05 `layer1_step50000_oracle_selection.json` 可读，W06 population `batch_*.json` 为 `28 / 28`。
 - 状态：`AWAIT_CHATGPT_REVIEW`；不自动进入 W90。
 
+### [2026-10-31] Stage G R2 P0 — W04 三份末窗 excerpt 已修复
+
+- R2 reviewer 发现 R4/R5/R8 的 `metrics_last20k.jsonl` 各只有换行符。根因是专项 exporter 读取不存在的顶层 `step`；三份原日志实际使用顶层 `global_step`，指标位于 `extras`。
+- 只运行 `--w04-windows-only` 派生导出，未运行完整 Stage G builder、训练、GPU、pytest，也未修改原始日志或其他 Stage G 证据。
+- 按既有 Stage B1 口径保留 `(last_step-20000, last_step]` 完整原 JSONL 行：R4/R5/R8 各 `1000` 条，均逐字节等于原日志选中行；R8 有 `200` 条 `fixed_train_pool_routing_kl`。
+- 本地 Git index 语义 QA：R4 train mean/std `0.20479926340281962 / 0.00004173431463153981`；R5 `0.20477224043011666 / 0.00003751937105804064`；R8 full-pool `0.2047953263670206 / 0.00003399636613967931`。count/mean/population std 与既有报告 10 位小数一致。
+- QA 已新增非空 JSON record、连续 cadence、窗口边界、指标字段、count/mean/population std 及 Git index/remote blob 双重门禁；当前为 `PASS_INDEX`，待 payload push 后取得 `PASS_REMOTE`。
+
 ## 完成验收时应能回答
 
 1. W09 catalog 是否来自真实本地读取，而不只是抄现有 Findings？

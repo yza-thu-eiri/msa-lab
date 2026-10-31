@@ -25,6 +25,26 @@ ALIAS_ROOTS = {
     "TASK_REPO_EVIDENCE": REPO / "evidence",
 }
 CHUNK_LIMIT = 400_000
+W04_WINDOWS = {
+    "R4": {
+        "alias": "TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_1x_formal/metrics.jsonl",
+        "source_sha256": "013ab44863467475abb725284ee659e502dd7cfd14fd1115b85116cae68e289c",
+        "lower_exclusive": 198100,
+        "endpoint_inclusive": 218100,
+    },
+    "R5": {
+        "alias": "TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_0p1x_decay/metrics.jsonl",
+        "source_sha256": "ec067aa95f15fafd6f4a8d4dd7f25424bf31a9a36dcee54541042d1e9f52a028",
+        "lower_exclusive": 271740,
+        "endpoint_inclusive": 291740,
+    },
+    "R8": {
+        "alias": "TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_pool32_microbatch8_index_lr_1x/metrics.jsonl",
+        "source_sha256": "62ab9748462fa8c014e31a34de4f44b45b036077f89187706406538399645ce1",
+        "lower_exclusive": 358000,
+        "endpoint_inclusive": 378000,
+    },
+}
 
 
 def sha(data: bytes) -> str:
@@ -307,24 +327,7 @@ def copy_runs(catalog: list[dict[str, str]]) -> dict[str, str]:
             data = data.replace(b"\r\n", b"\n")
             target.write_bytes(data)
             publication[alias] = str(target.relative_to(OUT))
-    # W04 三条关键 run 的末 20k 原始 JSONL 行；不冒充新实验。
-    windows = {
-        "TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_1x_formal/metrics.jsonl": 198100,
-        "TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_0p1x_decay/metrics.jsonl": 271740,
-        "TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_pool32_microbatch8_index_lr_1x/metrics.jsonl": 358000,
-    }
-    for alias, threshold in windows.items():
-        source = resolve_artifact(alias)
-        assert source is not None
-        kept = []
-        for line in source.read_text(encoding="utf-8").splitlines():
-            record = json.loads(line)
-            if int(record.get("step", -1)) >= threshold:
-                kept.append(line)
-        target = OUT / "runs/W04" / Path(*Path(alias).parts[1:]).with_name("metrics_last20k.jsonl")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text("\n".join(kept) + "\n", encoding="utf-8")
-        publication[alias] = str(target.relative_to(OUT)) + f" (EXCERPT step>={threshold})"
+    publication.update(export_w04_windows())
     # W05 大表提供首末各 100 行的可读审查切片；完整表保留 INDEX_ONLY + hash。
     for row in catalog:
         if row["workstream"] != "W05" or not row["actual_alias"].endswith(".csv") or int(row["size"]) <= 500_000:
@@ -337,6 +340,37 @@ def copy_runs(catalog: list[dict[str, str]]) -> dict[str, str]:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("\n".join(excerpt) + "\n", encoding="utf-8")
         publication[row["actual_alias"]] = str(target.relative_to(OUT)) + " (EXCERPT head100+tail100)"
+    return publication
+
+
+def export_w04_windows() -> dict[str, str]:
+    """只从已冻结原日志导出三条 W04 末 20k 窗口，不改写原 JSONL 行。"""
+    publication: dict[str, str] = {}
+    for spec in W04_WINDOWS.values():
+        alias = str(spec["alias"])
+        source = resolve_artifact(alias)
+        if source is None or not source.is_file():
+            raise RuntimeError(f"W04 原始 metrics 不可读: {alias}")
+        source_bytes = source.read_bytes()
+        if sha(source_bytes) != spec["source_sha256"]:
+            raise RuntimeError(f"W04 原始 metrics SHA 变化: {alias}")
+        kept: list[bytes] = []
+        for line in source_bytes.splitlines(keepends=True):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            step = int(record["global_step"])
+            if int(spec["lower_exclusive"]) < step <= int(spec["endpoint_inclusive"]):
+                kept.append(line)
+        if not kept:
+            raise RuntimeError(f"W04 末窗导出为空: {alias}")
+        target = OUT / "runs/W04" / Path(*Path(alias).parts[1:]).with_name("metrics_last20k.jsonl")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"".join(kept))
+        publication[alias] = (
+            str(target.relative_to(OUT))
+            + f" (EXCERPT global_step>{spec['lower_exclusive']} and <= {spec['endpoint_inclusive']})"
+        )
     return publication
 
 
@@ -388,9 +422,9 @@ def build_claims(catalog: list[dict[str, str]], cross: list[dict[str, str]], ses
     add("CLM-W01-01","W01","C02 A–E 是 learner-led；局部 Codex edits 有明确授权","CODEX_SESSIONS/2026/08/01/rollout-2026-08-01T20-18-46-019fbd43-3552-75c2-8516-c7801fccdd42.jsonl.zst","source lines/user ordinals 4–30; authorization 8/14/21","SESSION_VERBATIM","direct user/tool sequence + Git diff","direct","later broad restore boundary仍需 hunk-level 判断","learner + Codex")
     add("CLM-W01-02","W01","C03 selected-token 路径由 learner 构造，closure refinement 明确授权","CODEX_SESSIONS/2026/08/02/rollout-2026-08-02T10-51-41-019fc062-628b-7070-9718-88fb822f3caf.jsonl.zst","source lines/user ordinals 3–33","SESSION_VERBATIM","direct user/tool sequence","direct","未把未连接到 tool event 的 hunks 归为 learner","learner + Codex")
     add("CLM-W03-01","W03","C04 A–E learner-led；F stable KL/reduction 在 ordinal 1403 明确委托 Codex","CODEX_SESSIONS/2026/09/14/rollout-2026-09-14T22-49-02-01a09e99-7bf7-7dc3-a1e8-698f71314ef6_01a0a064-976f-79c2-b86b-311642432840.jsonl.zst","source line/ordinal 1403 and surrounding user→assistant→tool sequence","SESSION_VERBATIM","direct authorization + patch/tool output","direct","final source mixed authorship","learner + Codex")
-    add("CLM-W04-01","W04","R4 formal 末 20k train KL mean=0.2047992634（1000 点）","TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_1x_formal/metrics.jsonl","step 198100–218100；见 W04_LOCAL_EVIDENCE.csv","RECOMPUTED_FROM_LOG","筛 step>=198100 的 train routing_kl，population mean/std","direct","bf16、fixed32；不代表硬件性能")
-    add("CLM-W04-02","W04","R5 末 20k train KL mean=0.2047722404，且无 final checkpoint","TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_0p1x_decay/metrics.jsonl","step 271740–291740；1000 train points","RECOMPUTED_FROM_LOG","原 JSONL window 聚合","direct","退出原因未观察；last regular checkpoint=290000")
-    add("CLM-W04-03","W04","R8 full-pool 末窗 KL mean=0.2047953264（200 点）","TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_pool32_microbatch8_index_lr_1x/metrics.jsonl","step 358000–378000；fixed_train_pool_routing_kl","RECOMPUTED_FROM_LOG","只聚合 full-pool 字段","direct","普通 train KL 仅 D 组，不可冒充 full-pool")
+    add("CLM-W04-01","W04","R4 formal 末 20k train KL mean=0.2047992634（1000 点）","TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_1x_formal/metrics.jsonl","global_step (198100, 218100]；见 W04_LOCAL_EVIDENCE.csv","RECOMPUTED_FROM_LOG","筛 global_step>198100 的 train routing_kl，population mean/std","direct","bf16、fixed32；不代表硬件性能")
+    add("CLM-W04-02","W04","R5 末 20k train KL mean=0.2047722404，且无 final checkpoint","TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_0p1x_decay/metrics.jsonl","global_step (271740, 291740]；1000 train points","RECOMPUTED_FROM_LOG","原 JSONL window 聚合","direct","退出原因未观察；last regular checkpoint=290000")
+    add("CLM-W04-03","W04","R8 full-pool 末窗 KL mean=0.2047953264（200 点）","TASK_REPO_RUNS/c06_b25_frozen_main_lr_sweep/fixed_pool32_microbatch8_index_lr_1x/metrics.jsonl","global_step (358000, 378000]；fixed_train_pool_routing_kl","RECOMPUTED_FROM_LOG","只聚合 full-pool 字段","direct","普通 train KL 仅 D 组，不可冒充 full-pool")
     add("CLM-W05-01","W05","S1 token effects 为 83,616 行、top-1 changed=3,951","TASK_REPO_RUNS/c06_c_historical_paired_audit/layer1_step50000_token_effects_summary.json","whole JSON","RECOMPUTED_FROM_LOG","summary 与 raw row count 对照","direct","大表仅交 head/tail 切片；完整 hash/index 保留")
     add("CLM-W05-02","W05","Router/Oracle mean Coverage=0.957630813/0.962351322","TASK_REPO_RUNS/c06_c_historical_paired_audit/layer1_step50000_oracle_selection.json","whole JSON；83,616 tokens×2 groups","RECOMPUTED_FROM_LOG","原 aggregate + raw table audit","direct","不是 NTP-loss 上界")
     add("CLM-W05-03","W05","trajectory5 与 stage100 是不同 run；20005–20100 各 20 点","TASK_REPO_RUNS/c06_d_review_trajectory5/support_trajectory.json","whole JSON","HASH_VERIFIED","manifest/trajectory identity audit","direct","preliminary/formal 是同 trajectory 的不同分析格式")
@@ -480,4 +514,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if sys.argv[1:] == ["--w04-windows-only"]:
+        print(json.dumps(export_w04_windows(), ensure_ascii=False, indent=2))
+    elif sys.argv[1:]:
+        raise SystemExit("仅支持 --w04-windows-only；无参数运行完整 Stage G builder")
+    else:
+        main()

@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-Phase 6：P0 远端工件缺口修复。
+Phase 7：R2 W04 空末窗修复。
 
 ## 阶段
 
@@ -53,6 +53,15 @@ Phase 6：P0 远端工件缺口修复。
 - [x] 普通 commit/push，并从远端分支 SHA 核验 168 个文件及 W04/W05/W06 代表对象
 - **状态：complete**
 
+### Phase 7：R2 W04 空末窗修复
+
+- [x] 快进到 R2 reviewer finding，并复现三份 JSONL 各只有 1 byte/0 records
+- [x] 分别读取 R4/R5/R8 原始日志，确认 `global_step`、指标字段、cadence 与窗口边界
+- [x] 修正专项导出逻辑，只重新生成三份末窗 JSONL
+- [x] 复算 count/mean/population std，并增加非空、窗口、字段与数值语义 QA
+- [ ] 精确提交、普通 push，并取得最终 `PASS_REMOTE`
+- **状态：in_progress**
+
 ## 关键决策
 
 | 决策 | 理由 |
@@ -72,3 +81,4 @@ Phase 6：P0 远端工件缺口修复。
 | staged diff check 报 CSV CRLF 为 trailing whitespace | 1 | 生成器与复制路径统一规范为 LF，随后全量重生成、QA 和重新暂存 |
 | staged 原会话中发现无关 TNBC 项目的 compacted 快照 | 1 | 改为 exact response-item extracts：保留 session_meta、user/assistant/tool，排除 compacted/system/developer 并在 manifest 计数 |
 | 本地 QA 把 ignored runs 工作树文件误报为已交付 | 1 | reviewer 从远端 tree 发现 tracked=0；本轮增加 index/remote tree gate，并仅 force-add 精确 runs 目录 |
+| W04 extractor 使用不存在的顶层 `step` | 1 | R2 发现三份末窗导出均为 1-byte 空行；本轮先核对三份原日志 schema，再改用实际字段并增加语义 QA |

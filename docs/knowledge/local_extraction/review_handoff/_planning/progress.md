@@ -2,6 +2,15 @@
 
 ## 2026-10-31
 
+### Phase 7：R2 W04 空末窗修复
+
+- **状态：in_progress**
+- 已快进到 R2 finding commit `2aba84c`，并复现 R4/R5/R8 三份 `metrics_last20k.jsonl` 都是 `1 byte / 1 physical line / 0 JSON records`。
+- 本轮只读原始日志并重建这三份派生 excerpt；不运行训练、GPU、pytest 或整套 Stage G builder，不改原始实验数据。
+- 已分别核对三份原日志 schema/cadence，并为 exporter 增加 `--w04-windows-only` 专项入口；只替换三份 excerpt，未重建 sessions 或其他 runs。
+- 新文件各 `1000` 条，并逐字节等于原日志中相应 `(last_step-20000, last_step]` 原行；excerpt SHA：R4 `ecc135a6...`、R5 `9b638c1e...`、R8 `46d398cd...`。
+- `PASS_INDEX`：R4 train `n=1000, mean=0.20479926340281962, pop_std=0.00004173431463153981`；R5 train `n=1000, mean=0.20477224043011666, pop_std=0.00003751937105804064`；R8 full-pool `n=200, mean=0.2047953263670206, pop_std=0.00003399636613967931`。均与既有 10 位小数报告一致。
+
 ### Phase 6：P0 远端工件缺口修复
 
 - **状态：complete**

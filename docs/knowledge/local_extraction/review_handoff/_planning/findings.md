@@ -1,5 +1,14 @@
 # Stage G 发现与决策
 
+## 2026-10-31 R2 W04 P0
+
+- 远端 reviewer 确认 R4/R5/R8 三份 `metrics_last20k.jsonl` 均只有换行符；Git 可达性 PASS 未覆盖 JSONL 的非空与数值语义。
+- 已定位的候选根因是 exporter 按不存在的顶层 `step` 过滤；仍须分别读取三份原始日志，不能用其他 smoke run 的 schema 替代实际核对。
+- 修复范围仅限三份派生末窗文件、对应 exporter/QA 和必要进度/QA 报告；原始日志只读，其他 Stage G 证据不重建。
+- 三份原日志实际 schema 均为顶层 `global_step` 与 `extras.routing_kl`；R8 的跨 run 可比量 `extras.fixed_train_pool_routing_kl` 每 100 step 出现一次。
+- Stage B1 既有统计口径是严格开区间 `global_step > last_step - 20_000`，终点闭合。故三份 excerpt 都是 cadence=20 的 1000 条原行；R8 其中 200 条含 full-pool KL。
+- 新 excerpt 与按该窗口从原日志选出的 bytes 完全一致；原日志 SHA 仍分别为 `013ab448...`、`ec067aa9...`、`62ab9748...`。
+
 ## 2026-10-31 P0 reviewer 修复
 
 - `review_handoff/runs/` 的 168 个既有文件仍完整保留在本机，但根 `.gitignore` 的 `runs/` 规则使其全部未进入 Git index；此前“发布 168 个”只证明工作树存在，不证明远端可达。

@@ -8,6 +8,7 @@ import csv
 import hashlib
 import json
 import re
+import statistics
 import subprocess
 from collections import Counter
 from pathlib import Path, PurePosixPath
@@ -19,6 +20,32 @@ OUT = SCRIPT.parents[1]
 OUT_REPO = OUT.relative_to(REPO).as_posix()
 RUNS_REPO = f"{OUT_REPO}/runs"
 EXPECTED_RUN_FILES = 168
+W04_WINDOWS = (
+    {
+        "run": "R4",
+        "path": "runs/W04/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_1x_formal/metrics_last20k.jsonl",
+        "lower": 198100,
+        "endpoint": 218100,
+        "records": 1000,
+        "full_pool_records": 0,
+    },
+    {
+        "run": "R5",
+        "path": "runs/W04/c06_b25_frozen_main_lr_sweep/fixed_batch_index_lr_0p1x_decay/metrics_last20k.jsonl",
+        "lower": 271740,
+        "endpoint": 291740,
+        "records": 1000,
+        "full_pool_records": 0,
+    },
+    {
+        "run": "R8",
+        "path": "runs/W04/c06_b25_frozen_main_lr_sweep/fixed_pool32_microbatch8_index_lr_1x/metrics_last20k.jsonl",
+        "lower": 358000,
+        "endpoint": 378000,
+        "records": 1000,
+        "full_pool_records": 200,
+    },
+)
 
 
 def git(*args: str, binary: bool = False) -> str | bytes:
@@ -90,6 +117,106 @@ def check_reachable(
         )
         if result.returncode:
             errors.append(f"{label} blob 不可读: {path}")
+
+
+def metric_stats(values: list[float]) -> tuple[int, float | None, float | None]:
+    if not values:
+        return 0, None, None
+    return len(values), statistics.fmean(values), statistics.pstdev(values)
+
+
+def check_w04_blob(
+    data: bytes, spec: dict[str, object], reported: dict[str, str],
+    label: str, errors: list[str],
+) -> dict[str, object]:
+    """检查 W04 excerpt 的记录、开区间窗口、字段及既有聚合语义。"""
+    records: list[dict[str, object]] = []
+    for line_number, line in enumerate(data.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            errors.append(f"{label} {spec['run']} 第 {line_number} 行不是有效 JSON")
+            continue
+        if not isinstance(record, dict):
+            errors.append(f"{label} {spec['run']} 第 {line_number} 行不是 JSON object")
+            continue
+        records.append(record)
+    if not records:
+        errors.append(f"{label} {spec['run']} 没有非空 JSONL records")
+        return {"records": 0, "train_count": 0, "pool_count": 0}
+
+    steps: list[int] = []
+    train_values: list[float] = []
+    pool_values: list[float] = []
+    for record in records:
+        step = record.get("global_step")
+        extras = record.get("extras")
+        if not isinstance(step, int):
+            errors.append(f"{label} {spec['run']} 存在非整数 global_step")
+            continue
+        steps.append(step)
+        if not isinstance(extras, dict):
+            errors.append(f"{label} {spec['run']} step={step} 缺少 extras object")
+            continue
+        if "routing_kl" not in extras:
+            errors.append(f"{label} {spec['run']} step={step} 缺少 extras.routing_kl")
+        else:
+            train_values.append(float(extras["routing_kl"]))
+        if "fixed_train_pool_routing_kl" in extras:
+            pool_values.append(float(extras["fixed_train_pool_routing_kl"]))
+
+    expected_steps = list(range(int(spec["lower"]) + 20, int(spec["endpoint"]) + 1, 20))
+    if steps != expected_steps:
+        errors.append(
+            f"{label} {spec['run']} global_step 序列不等于 "
+            f"({spec['lower']}, {spec['endpoint']}] / cadence=20"
+        )
+    if len(records) != int(spec["records"]):
+        errors.append(f"{label} {spec['run']} records={len(records)}，预期 {spec['records']}")
+    if len(train_values) != int(spec["records"]):
+        errors.append(f"{label} {spec['run']} train KL={len(train_values)}，预期 {spec['records']}")
+    if len(pool_values) != int(spec["full_pool_records"]):
+        errors.append(
+            f"{label} {spec['run']} full-pool KL={len(pool_values)}，"
+            f"预期 {spec['full_pool_records']}"
+        )
+
+    train_count, train_mean, train_std = metric_stats(train_values)
+    pool_count, pool_mean, pool_std = metric_stats(pool_values)
+    comparisons = (
+        (train_count, int(reported["last20k_train_count"]), "train count", 0.0),
+        (train_mean, float(reported["last20k_train_kl_mean"]), "train mean", 5e-11),
+        (train_std, float(reported["last20k_train_kl_std_population"]), "train population std", 5e-11),
+    )
+    for actual, expected, name, tolerance in comparisons:
+        if actual is None or abs(actual - expected) > tolerance:
+            errors.append(
+                f"{label} {spec['run']} {name}={actual} 与 W04_LOCAL_EVIDENCE={expected} 不符"
+            )
+    if int(spec["full_pool_records"]):
+        pool_comparisons = (
+            (pool_count, int(reported["last20k_full_pool_count"]), "full-pool count", 0.0),
+            (pool_mean, float(reported["last20k_full_pool_kl_mean"]), "full-pool mean", 5e-11),
+            (pool_std, float(reported["last20k_full_pool_kl_std_population"]), "full-pool population std", 5e-11),
+        )
+        for actual, expected, name, tolerance in pool_comparisons:
+            if actual is None or abs(actual - expected) > tolerance:
+                errors.append(
+                    f"{label} {spec['run']} {name}={actual} 与 W04_LOCAL_EVIDENCE={expected} 不符"
+                )
+    return {
+        "records": len(records),
+        "first_step": steps[0] if steps else None,
+        "last_step": steps[-1] if steps else None,
+        "train_count": train_count,
+        "train_mean": train_mean,
+        "train_std_population": train_std,
+        "pool_count": pool_count,
+        "pool_mean": pool_mean,
+        "pool_std_population": pool_std,
+    }
 
 
 def parse_args() -> argparse.Namespace:
@@ -216,6 +343,22 @@ def main() -> None:
         )
     check_reachable(tracked, published, claim_evidence, "Git index", errors, "")
 
+    w04_evidence = {
+        row["run"]: row
+        for row in read_csv(OUT / "workstreams/supporting_reports/W04/W04_LOCAL_EVIDENCE.csv")
+    }
+    w04_results: dict[str, dict[str, dict[str, object]]] = {"LOCAL": {}, "INDEX": {}}
+    for spec in W04_WINDOWS:
+        path = OUT / str(spec["path"])
+        w04_results["LOCAL"][str(spec["run"])] = check_w04_blob(
+            path.read_bytes(), spec, w04_evidence[str(spec["run"])], "本地文件", errors,
+        )
+        blob = git("show", f":{repo_path(str(spec['path']))}", binary=True)
+        assert isinstance(blob, bytes)
+        w04_results["INDEX"][str(spec["run"])] = check_w04_blob(
+            blob, spec, w04_evidence[str(spec["run"])], "Git index", errors,
+        )
+
     remote_sha = "未请求"
     remote_runs = "未请求"
     qa_scope = "INDEX"
@@ -246,12 +389,34 @@ def main() -> None:
                     remote_tree, published, claim_evidence,
                     "远端 commit tree", errors, remote_sha,
                 )
+                w04_results["REMOTE"] = {}
+                for spec in W04_WINDOWS:
+                    blob = git(
+                        "show", f"{remote_sha}:{repo_path(str(spec['path']))}", binary=True,
+                    )
+                    assert isinstance(blob, bytes)
+                    w04_results["REMOTE"][str(spec["run"])] = check_w04_blob(
+                        blob, spec, w04_evidence[str(spec["run"])],
+                        "远端 commit tree", errors,
+                    )
 
     status = Counter(r["publication_status"] for r in source)
     largest = sorted(((p.stat().st_size, str(p.relative_to(OUT))) for p in files), reverse=True)[:10]
     redacted_chunks = sum(int(r["redacted_secret_matches"]) > 0 for r in session)
     redaction_matches = sum(int(r["redacted_secret_matches"]) for r in session)
     result_status = f"PASS_{qa_scope}" if not errors else "FAIL"
+    result_scope = "REMOTE" if "REMOTE" in w04_results else "INDEX"
+    w04_rows = []
+    for spec in W04_WINDOWS:
+        values = w04_results[result_scope][str(spec["run"])]
+        w04_rows.append(
+            f"| {spec['run']} | {values.get('records')} | "
+            f"{values.get('first_step')}–{values.get('last_step')} | "
+            f"{values.get('train_count')} | {values.get('train_mean')} | "
+            f"{values.get('train_std_population')} | {values.get('pool_count')} | "
+            f"{values.get('pool_mean')} | {values.get('pool_std_population')} |"
+        )
+    w04_table = "\n".join(w04_rows)
     report = f"""# Stage G 独立 QA
 
 状态：**{result_status}**。
@@ -270,6 +435,16 @@ def main() -> None:
 - Git index 中每个 FULL_TEXT/EXCERPT `review_path` 与 claim `evidence_path` 均要求存在且 blob 可读。
 - 远端分支：`{args.remote_ref or '未请求'}`；远端 SHA：`{remote_sha}`。
 - `PASS_INDEX` 只允许提交前使用；交付完成必须另行取得 `PASS_REMOTE`。
+
+## W04 末窗数值语义门禁（{result_scope} blob）
+
+- 选择政策：保留完整原 JSONL 行，`global_step` 位于 `(last_step-20000, last_step]`，训练日志 cadence 为 20 step。
+- 每个 blob 必须有非空 records、合法 `global_step`、`extras.routing_kl`；R8 另要求 200 个 `extras.fixed_train_pool_routing_kl`。
+- mean 与 std 使用所有对应字段的算术均值和 population std，并与 `W04_LOCAL_EVIDENCE.csv` 的 10 位小数报告值核对。
+
+| Run | JSON records | global_step | train n | train mean | train pop std | full-pool n | full-pool mean | full-pool pop std |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+{w04_table}
 
 ## 安全与可读性
 
@@ -292,6 +467,7 @@ def main() -> None:
         "sessions": len(session_ids), "chunks": len(session), "files": len(files),
         "local_runs": len(local_runs), "tracked_runs": len(tracked_runs),
         "remote_runs": remote_runs, "remote_sha": remote_sha,
+        "w04": w04_results[result_scope],
         "secret_hits": dict(secret_hits),
     }, ensure_ascii=False))
     if errors:
