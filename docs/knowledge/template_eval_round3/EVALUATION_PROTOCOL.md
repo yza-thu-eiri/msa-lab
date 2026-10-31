@@ -6,6 +6,18 @@
 
 一条数据 = `<WID, task_id, candidate_id, use_mode, source-anchor, response/evidence>`。候选对照包括旧 Quick / 新 Main / 合理分层组合；避免将 Quick 以 90 秒预算和 15 分钟 Main 直接排名。若某材料服务的认知模式不同，记 `NON_COMPARABLE_ROLE`，并说明具体用户目的。
 
+## 0A. 复习题语言质量是先于事实评分的硬门
+
+这份协议原来强调来源、答案和条件，却遗漏了**题目是否能被隔月归来的读者直接看懂**。自 2026-10-31 起：
+
+1. 先在两三句中文里重建场景和双方职责，再出现工程名词；仅写 `backbone`、`KL-only backward`、`fixed`、`canonical` 等不算充分题意。
+2. 每个变量、计数字段要交代统计对象、单位和上下文；考名称必须另标 `TERMINOLOGY_RECALL`，不要把命名遗忘错判成机制遗忘。
+3. 将 `PROMPT_SELF_CONTAINED` 作为 **F/R/X 评估之前**的硬性条件。出题后若读者首先在问“你这实验到底是什么意思”，应检查题目而非先评判读者。
+4. 澄清题意如果已经揭示被考机制，则状态记 `PROMPT_CONTAMINATED`，取消该题的闭卷基线资格，设计新条件替代。
+5. 评分要分开写 `MECHANISM_ERROR`、`TERMINOLOGY_GAP`、`PROMPT_AMBIGUITY`、`NOT_PREVIOUSLY_TAUGHT`，不能无证据地归因。
+
+这条对下一次用户实测、后续所有模板生成的 Quiz/Quick 均为强制要求，不因“用户过去学过”而豁免。
+
 ## 1. 一道题的评估顺序
 
 1. **先定题与事实答案**：题目、输入、输出、条件和“不能推出什么”写入 [EVALUATION_TASKS.md](EVALUATION_TASKS.md)，用冻结源码/文档定位或独立数学演算核对；不让原 Work worker 挑题或改稿。
