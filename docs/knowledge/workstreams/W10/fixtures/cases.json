@@ -1,0 +1,104 @@
+[
+  {
+    "name": "missing_source",
+    "file": "raw/selection.md",
+    "operation": "delete",
+    "expect": "SOURCE_MISSING"
+  },
+  {
+    "name": "unknown_claim_source",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "\"sources\":[\"SRC-R02\"]",
+    "to": "\"sources\":[\"SRC-UNKNOWN\"]",
+    "expect": "UNKNOWN_SOURCE_ID"
+  },
+  {
+    "name": "duplicate_page_id",
+    "file": "wiki/pages/f02.md",
+    "operation": "replace",
+    "from": "\"page_id\":\"F02\"",
+    "to": "\"page_id\":\"R02\"",
+    "expect": "DUPLICATE_PAGE_ID"
+  },
+  {
+    "name": "broken_wikilink",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "[[F02]]",
+    "to": "[[GHOST]]",
+    "expect": "BROKEN_WIKILINK"
+  },
+  {
+    "name": "untracked_claim",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "<!-- claim:CL-R02-01 -->",
+    "to": "<!-- claim:CL-ABSENT -->",
+    "expect": "CLAIM_ANCHOR"
+  },
+  {
+    "name": "missing_index",
+    "file": "wiki/index.md",
+    "operation": "replace",
+    "from": "- [F02](pages/f02.md) — 块编号与 token 可见性\n",
+    "to": "",
+    "expect": "INDEX_COVERAGE"
+  },
+  {
+    "name": "bad_log",
+    "file": "wiki/log.md",
+    "operation": "replace",
+    "from": "## [2026-11-01] ingest | R02",
+    "to": "## [2026-11-01] ??? | R02",
+    "expect": "BAD_LOG_ENTRY"
+  },
+  {
+    "name": "private_source_disallowed",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "\"kind\":\"repo\"",
+    "to": "\"kind\":\"private\"",
+    "expect": "PRIVATE_OR_BAD_SOURCE"
+  },
+  {
+    "name": "unsafe_source_escape",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "\"path\":\"raw/selection.md\"",
+    "to": "\"path\":\"../private.txt\"",
+    "expect": "SOURCE_ESCAPE"
+  },
+  {
+    "name": "unpinned_revision",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "be0f2c8df17592b4a000fc71f8e7c85b79a5c282",
+    "to": "main",
+    "expect": "UNPINNED_SOURCE"
+  },
+  {
+    "name": "incomplete_provenance",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "\"limits\":\"尚未由本测试重新运行 reference 或真实训练\"",
+    "to": "\"limits\":\"\"",
+    "expect": "MISSING_LIMITS"
+  },
+  {
+    "name": "bad_date",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "\"updated\": \"2026-11-01\"",
+    "to": "\"updated\": \"2026-02-30\"",
+    "expect": "INVALID_DATE"
+  },
+  {
+    "name": "bad_supersede",
+    "file": "wiki/pages/r02.md",
+    "operation": "replace",
+    "from": "\"supersedes\":[]",
+    "to": "\"supersedes\":[\"NOT_REAL\"]",
+    "expect": "UNKNOWN_SUPERSEDED"
+  }
+]
