@@ -34,20 +34,23 @@
 ## 工程边界与分工
 
 - **网页 GPT**：从 C01 GPU 模型桥接到 Triton tile、数学与状态推演、未见输入的小问题；不直接给全部最终实现。
-- **本地 Codex**：在确认 `learn/phase3` 和干净/有证据的 worktree 后进行最小环境检查、教学式小 patch、最窄 benchmark / 编译观测与真实运行日志。不得覆盖 learner-owned 代码，不因开始 C02 就替 learner 写完整个练习。
+- **本地 Codex**：在确认 `learn/phase3` 与工作区安全后，提供可理解的最小脚手架、逐步操作命令、失败定位；**由 learner 本人运行 GPU/编译观测并先看真实原始输出**。Codex 不代跑本轮实验，不覆盖 learner-owned 源码，不因开始 C02 就替 learner 写完整个练习。
 - Phase1 correctness Reference / P2 Index/Selection/Main 合同保持冻结；P3-C03/C04/C05/C06 不抢跑。
 - 优先使用现有 `.venv`；**先检测 Triton 包、torch、A4000 驱动的实际情况**，无安装授权时不擅自升级 torch/CUDA/driver/toolkit。既有 ncu 仅按权限与条件复用。
 - 资料优先官方 [Triton Vector Addition](https://triton-lang.org/main/getting-started/tutorials/01-vector-add.html)、[Fused Softmax](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) 与 [API](https://triton-lang.org/main/python-api/triton.language.html)；参考它们的**编程模型**，不按网页样例机械复制最终作业。
 
-## 当前唯一下一动作（2026-11-01，同步网页→本地 Codex）
+## 当前唯一下一动作（2026-11-01，learner 自己运行并看 raw 输出）
 
-**教学判断**：网页端已经用一条连续因果链厘清 Kernel Launch、Grid、CTA/Thread Block、Warp、Thread、SM，以及 Triton Program Instance / Tile / `num_warps`。对 `tl.sum` 的 CTA 内归约、理论上不同布局的访存与通信成本已有初步理解，但实际 Layout、PTX、性能均**尚未验证**；当前不是再抛大批 API，也不是“学完 C02”。
+**教学判断**：网页端已经建立 CUDA Thread/Warp/CTA/Grid/SM、Triton Program Instance/Tile、`num_warps`、局部 `tl.sum`、可能的 Tile→Thread 布局的初步心智模型；目前没有真实本地 C02 GPU 运行或编译证据。
 
-**本轮唯一目标**：本地 A4000 上先拿到一个**真实且可复核**的 `partial_sum` 编译/执行证据，然后**停止并回网页 GPT 解释**。
+**严格分工（来自 learner 本轮明确要求）**：**learner 必须自己在终端执行命令，直接看到原始输入、真实输出和 TTGIR/PTX 原文，并亲自尝试分析；Codex 不得替其自动运行、筛选成结论报告。** 网页 GPT 负责和 learner 一起解释其实际证据；Codex 只协助准备最小可读代码、逐行解释、提供命令与定位问题。长期规则见 [COACHING_PROTOCOL](../../../../learning/COACHING_PROTOCOL.md)。
 
-1. 先核对 `learn/phase3` 分支、已有未提交改动、现有 `.venv` 的 Python / torch / Triton、真实 GPU 和驱动版本；**不得擅自安装、升级或覆盖 learner-owned 源码**。
-2. 最小 diagnostic 用 `torch.arange(256, device="cuda", dtype=torch.float32)` 作为输入，输出长度 1，`grid=(1,)`、`BLOCK=256`、`num_warps=4`；计算 `tl.load -> tl.sum(axis=0) -> tl.store`，与 PyTorch Reference 对齐，**理论预期 32640.0**。临时脚本/最小脚手架可以由 Codex 支持；这不替 learner 完成本章正式 Kernel。
-3. 按实际安装版本检查编译对象可用的 IR 键，抓取**原始 TTGIR / PTX** 至本地单独实验目录，仅摘要展示与 Layout / `tl.sum` 归约通信相关的真实片段。不得预先断言 `sizePerThread`、线程映射、Shuffle、Shared Memory 或耗时一定如何；缺失某种编译表示则明确报告。
-4. 产出**简短交接**：运行环境、最小代码及调用、真实输出、关键 TTGIR/PTX 摘录、完整原始产物的本地路径、已验证与待解释事项。源码和大日志不默认提交 GitHub；切回网页端和 learner 共同解释结果。
+**本轮唯一目标**：learner **亲手**运行 A4000 上的 1-Instance `partial_sum`，逐步观察输入、局部求和结果、原始编译产物。按**每步交互确认**推进：
 
-**停止条件**：最小局部求和正确运行并得到可解读的 TTGIR/PTX（若环境阻塞，保留具体诊断并停止）。**本轮不做 8-Warp 对比、大规模 Benchmark/Profiler、Online Softmax、S02/S03/S05 Gate 或 C03。** 这份任务卡是实施边界，不是结果已存在的声明。
+1. Codex 首先仅确认 Git 状态与同步要求；必要的环境核验命令**交给 learner 自己执行**，不要擅自安装升级任何依赖或覆写 learner-owned 源码。准备极简、可理解的独立 diagnostic 脚手架前，要向 learner 解释文件里每一步做什么，允许 learner 手写或修改核心代码。
+2. 教学输入为 `torch.arange(256, device="cuda", dtype=torch.float32)`；输出 `torch.empty((1,), device="cuda", dtype=torch.float32)`；`grid=(1,)`、`BLOCK=256`、`num_warps=4`；`tl.load → tl.sum(axis=0) → tl.store`。理论参考值是 `32640.0`，**不是已经运行得到的输出**。让 learner 能亲自查看真实 `x`、`out` 与 `torch.sum(x)`。
+3. Codex 提供**一条直接、可见的运行命令**（及所用源码位置），然后**停止，不替 learner 运行**。由 learner 自己在终端启动、观察完整 stdout/stderr/退出码、核对数值；任何失败先阅读真实报错，再决定最窄下一步。
+4. 数值正确后，Codex 可引导 learner 亲自输出并逐步打开完整编译产物（版本提供时如 TTGIR、PTX）；提供原始文件保存位置、`less`/`grep` 等查看办法，但**不自动剪裁输出成只有结论的摘要**。先让 learner 看原文、说自己观察到了什么，再讨论具体 Layout、归约指令与待验证的推论。
+5. learner 有真实输出和初步个人解释后，携**原始关键行/真实文件**返回网页 GPT，共同讨论；必要时再决定下一次对照实验。Codex 的摘要只是事后的辅助记录，不得作为替代证据。
+
+**本轮停止条件**：每次只推进当前 learner 正在执行的一步；获得并亲自观察真实 4-Warp partial_sum 数值和 TTGIR/PTX 后，进入网页端机制解释。**绝不自动跑完流程、跳读原始输出、代做 8-Warp、Profiler、Online Softmax 或 Gate**。
