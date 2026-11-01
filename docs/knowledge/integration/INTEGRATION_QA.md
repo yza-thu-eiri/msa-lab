@@ -72,3 +72,50 @@
 **2026-10-31 后续用户确认**：已查看整理后的中文统一阅读入口，反馈“还不错，OK”；因此 **W01–W07 的阅读体验抽样 = ACCEPTED_BY_USER_WITH_SCOPE**。这不是延迟学习试验，也不授权自动合并。W08–W10 尚未验收，`learn/phase3` 未动。
 
 **W90 slice 状态**：`W01_W07_STAGED / SOURCE_LINK_QA_PASS / CONTENT_PATCH_QA_PASS / USER_READING_SAMPLE_ACCEPTED / W08_W10_NOT_ADMITTED`。
+
+---
+
+## H. 2026-11-01 用户批准后三包接纳的全十包 QA
+
+**时间边界**：上面的 A–G 是 2026-10-31 W01–W07 第一轮结论。这里是在用户明确接受 W08/W09/W10 为 `ACCEPTED_PARTIAL` 后，独立核对的新时点事实，**不复写前轮的“尚未纳入”历史描述**。
+
+### H1. 文件及源身份：PASS
+
+- 原 W00：`f533c6411a0b5c4b16f5eac7087618a733769321`；三个新增 Work 与此 base 比较，`behind_by=0`，专属范围 W08/W09/W10 没有越界。
+- staged 新接纳：W08 10 文件（源 `1a57a715...`）；W09 16 文件（源 `b42cc9fa...`）；W10 13 文件（源 `f0999a7...`）；严格串行 stage commit 见 [MERGE_LOG](MERGE_LOG.md)。
+- 通过远端递归 Git Tree 逐个对比 **十包 124 个源文件的路径+blob SHA**：没有丢失文件或新增 Work 内杂项。W01/W03/W04/W06/W07 等有 **11 处历史获授权修订**；W08/W09/W10 合计 39 个文件在 staging 与原 worker 的 blob SHA **全部一致**。
+- 与 dispatch-base `01fdb13f...` 比较，GitHub 返回 **129 个 changed paths = 124 Work 文件 + 5 个 integration 文件**（补本 QA 前）；无 `src/`、`tests/`、`CURRENT_STATE.md`、课程旧 Gate/Findings 修改。阅读入口、日志、归属表与覆盖表均只在 integration 目录新增/修改。
+
+### H2. 导航/去重/主张口径：PASS_WITH_SCOPE
+
+- 静态检查 **24 份关键主稿、入口、QA/来源页**合计 **118 个 Markdown 本地相对链接**；除 W10 README 中 `fixtures/` 是一个真实 Git tree 目录外，其余目标均为 Git blob，未发现失效相对路径。原 W01–W07 第一轮检查保留。
+- [OWNERSHIP_AND_DEDUP](OWNERSHIP_AND_DEDUP.md) 固定 12 组知识 owner：W02 负责选块/合法 token 合同；W03 负责 Index 与 Routing-KL/恢复训练；W04 拟合诊断；W05 下游指标；W06 双层切换；W07 GPU；W08 真实学习行为；W09 证据身份；W10 结构化 Wiki。**不复制其它 Work 的成熟主稿来制造冗余**。
+- W08 的个人学习聊天取证是匿名化审查；**594 个导出会话、34 个主 MSA 对话、21 条审核事件**不能当学习通过次数。
+- W09 旧文的 `LOCAL_RUN=NOT_OBSERVED` 是当时事实；新文件说明 Stage G 后续恢复/独立数值复核。W04 的三组 last20k JSONL 能重算 KL，但**不等于训练重新执行**；无法复原的 dirty patch 仍未证。
+- W10 的 Wiki 页用于来源版控与跨章引用，不成为 P1–P3 技术正确性或个人记忆的新 authority。Karpathy 原始 `llm-wiki.md`（2026-04-04，Gist `442a6...`）已核对三层结构（Raw / Wiki / Schema）、ingest/query/lint、index/log 的原文，**不是 MSA Wiki 使用收益实验证据**。
+
+### H3. W10 程序 QA：LOCAL_EXECUTION_PASS / STAGED_STATIC_CHECK_PASS
+
+**真正执行的检查**：在本次可用的本地 Python 3 环境，对 W10 原始生成工作目录 `/mnt/data/work_w10/` 的 `lint.py` 与 `fixtures/run_cases.py` 执行：
+
+```text
+python lint.py --root fixtures/good --json
+exit 0, status PASS, pages 2, claims 2, errors []
+python fixtures/run_cases.py
+exit 0, SUMMARY 14/14  （1 正例、13 负例）
+```
+
+十三种负例依次覆盖：来源缺失、引用未知来源、重复 page ID、断链、claim 锚点缺失、目录缺页、日志格式、私有来源类型、路径越界、未固定来源版本、缺负面边界、无效日期、引用不存在的被替代主张。
+
+**GitHub staging 单独检查**：真实读取已提交 `lint.py`、`cases.json`、runner、两个样本页、索引、日志和源文件。13 个用例的名称互不重复，所有 `expect` 错误码在已提交代码中都有对应检查分支，样本页引用 40 位冻结来源 SHA，runner 确实调用 Python 子进程并检查退出码。这是**远端源码静态核对**。
+
+**重要限制**：实际运行的是原工作目录中的版本；**并未将已提交 Git blob 的字节下载后再执行一遍**。两份文件并非严格相同的 Git blob SHA，因此不能声称“本次在云端重新执行 staging 版本 14/14”。W10 的原工作包 QA 报告与 staged 静态检查作为两种不同证据记录。由于 W10 按 `ACCEPTED_PARTIAL` 接受，这一限制留给部署或正式 PR 前的实际 checkout/CI 确认；绝不冒充 production CI。
+
+### H4. 仍需用户最终验收或新的实验
+
+- W08 原始 10 月中旬 R0–R8 网页对话未定位，且未进行真人新题跨周无提示测量；**缺失不自动重判 W04 技术实验**。
+- W09 原 dirty patch、部分失败 stdout、完整历史训练重跑仍不可证明。
+- W10 `EVALUATION.md` 的 **Wiki vs Archive+Review 同源 A/B 未执行**，准确率、人工审查成本和检索效率收益保持 `UNKNOWN`。不能据静态 lint 宣布 Wiki 比现有学习总结更好。
+- W01–W07 此前用户已确认阅读样本，但 **W08–W10 新加入内容与全十包最终结构仍需用户一次集中验收**。最后由用户决定是否申请向 `learn/phase3` 的 PR；这里不创建 PR、不改学习分支、不合并到 `main`。
+
+**综合状态：`W01_W10_STAGED / WORKSTREAM_FILE_QA_PASS / CROSS_WORK_OWNER_PASS / W10_LOCAL_FIXTURE_PASS / W10_STAGED_RUNTIME_NOT_REEXECUTED / A_B_UNTESTED / FINAL_USER_ACCEPTANCE_PENDING`。**
