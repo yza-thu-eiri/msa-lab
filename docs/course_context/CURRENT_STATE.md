@@ -11,7 +11,7 @@ active_chapter: P3-C02
 active_task: docs/course_context/courses/phase3/C02/TASK.md
 active_planning: none
 current_checkpoint: P3-C02 S01 execution model discussed; next local Codex step is a 256-element, single-instance, 4-warp partial_sum diagnostic to capture actual TTGIR/PTX; no C02 execution or Gate evidence yet
-status: p3_c02_s01_ready_for_compiler_diagnostic
+status: p3_c02_s01_ready_for_learner_run
 prepared_next_chapter: P3-C03 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
