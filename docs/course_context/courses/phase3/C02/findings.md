@@ -41,3 +41,27 @@
 |---|---|
 | 第一次敏感扫描正则引号错误 | 未产生文件改动；简化正则后完整重跑，结果无候选。 |
 | 全量 `git diff --cached --check` 报历史 raw 文件行尾空格 | 这是待完整保存的原始 CSV/命令日志内容，不清洗；文档与 `.gitignore` 单独检查通过。 |
+
+## 2026-11-01 · S03 两阶段 Reduction
+
+### 已确认机制
+
+- CTA 内 `tl.sum` 只合并当前 Program 拥有的 Tile；多个普通 Program 不能靠写同一地址完成跨 CTA 求和。
+- 第一阶段以 `grid_stage1=(ceil(N/BLOCK),)` 启动，每个 Program 写唯一的 `partial[pid]`；第二阶段以 `grid_stage2=(1,)` 读取 `partial` 并写 `result[0]`。
+- 第一阶段 Mask 的边界是原始 `N`；第二阶段 Mask 的边界是 `num_partials`。边界由当前指针所指 Tensor 的真实所有权决定。
+- `BLOCK: tl.constexpr` 决定编译期逻辑向量形状，`num_partials` 只决定运行时有效位置；不能用普通运行时参数作为 `tl.arange` 的形状端点。
+- Mask 阻止无效地址访问，`other=0.0` 为 sum 提供加法单位元；两者职责不可互换。
+- Host 传 CUDA Tensor，Launcher 取得设备基础地址；`num_warps` 是 Launch/编译配置，不是 Kernel 普通形参。
+
+### 原始证据
+
+- `20261101_215954`：N=300 第一阶段，`partial=[32640,12210]`，exit 0。
+- `20261101_222302`：N=300 两阶段，`result=reference=44850`、`matches=True`，exit 0。
+- `20261101_223353`：N=1/256/257/300/512/513 六形状回归，所有打印 result/reference 一致、`matches=True`，exit 0；完整输入无省略。
+- 所有 Run 来自 RTX A4000 / SM86、torch 2.11.0+cu128、Triton 3.6.0；没有失败 stderr。
+
+### 边界
+
+- 当前单 CTA Stage 2 的固定宽度为 256，只验证最多 3 个 partial；`num_partials > 256` 需要多轮或其他方案，本轮未实现。
+- 未验证 max、困难浮点输入、不同 BLOCK/num_warps、性能、S03 新 IR/PTX、Profiler、Online Softmax 或 C02 Gate。
+- `torch.allclose` 使用默认容差；raw 打印值一致，但没有零容差 assert。

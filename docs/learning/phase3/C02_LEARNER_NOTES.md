@@ -211,6 +211,110 @@ learner 已能用自然语言先描述每个 Program 的候选位置、逐位置
 
 这些是同日、当前具体 Kernel 上的实现与解释证据。尚未证明：跨日独立保持、陌生形状/多维布局、其他 `N/BLOCK`、S02 TTGIR/PTX lowering、直接越界检测、不同 `num_warps`、性能，以及任何 S03 Reduction、S04 Online Softmax、S05 或 C02 Gate 结论。
 
-## 下一自然接口：S03 Reduction
+## S03 · 两阶段 Reduction 与执行布局
 
-下一轮先从小型一维或行级归约恢复自然语言数据流：一个 Program 拥有哪些输入位置、哪些值被合并、最终输出由谁写回；再区分 `sum` 与 `max` 在尾部 Mask 下所需的单位元。只有归约范围、输出所有权和尾部语义明确后，才进入 learner-owned 最小 reduction 与多形状 Reference，不直接跳到 benchmark、Profiler、online softmax 或 C03。
+### 实际实现与原始证据
+
+learner 本人设计、实现并运行两个 Triton Kernel：
+
+```text
+partial_reduce_kernel:
+  x[N] -> partial[ceil(N / BLOCK)]
+  每个 Program 只归约自己的输入 Tile，并写 partial[pid]
+
+final_reduce_kernel:
+  partial[num_partials] -> result[1]
+  只启动一个 Program，归约所有有效 partial 并写 result[0]
+```
+
+固定配置为 FP32、`BLOCK=256`、`num_warps=4`；源码与三次不覆盖的 raw run 位于：
+
+```text
+runs/p3_c02_two_stage_sum_learner/two_stage_sum_experiment.py
+runs/p3_c02_two_stage_sum_learner/20261101_215954/  # Stage 1, N=300
+runs/p3_c02_two_stage_sum_learner/20261101_222302/  # 两阶段, N=300
+runs/p3_c02_two_stage_sum_learner/20261101_223353/  # 六形状回归
+```
+
+三次运行均由 learner 在 RTX A4000 / SM86、torch `2.11.0+cu128`、Triton `3.6.0` 环境亲自执行，exit code 均为 0。最终回归完整打印输入且无 `...` 摘要，原始结果为：
+
+```text
+N=1   partial=[0]                  result=0       reference=0       matches=True
+N=256 partial=[32640]              result=32640   reference=32640   matches=True
+N=257 partial=[32640, 256]         result=32896   reference=32896   matches=True
+N=300 partial=[32640, 12210]       result=44850   reference=44850   matches=True
+N=512 partial=[32640, 98176]       result=130816  reference=130816  matches=True
+N=513 partial=[32640, 98176, 512]  result=131328  reference=131328  matches=True
+```
+
+`N=257/513` 分别让新增尾块只拥有 `x[256]` / `x[512]` 一个有效元素，直接暴露第一阶段 Grid、partial 槽位和尾部单位元是否随整块边界正确变化。最终数值与 PyTorch `torch.sum(x)` 的打印值一致；`matches` 使用默认 `torch.allclose`，本轮没有另设零容差 assert，因此 raw 数值仍是必要证据，不能只引用布尔摘要。
+
+### 两阶段所有权与单位元
+
+第一阶段的有效边界属于原始输入：
+
+```text
+num_partials = ceil(N / BLOCK)
+grid_stage1 = (num_partials,)
+Program pid 拥有 x[pid * BLOCK : (pid + 1) * BLOCK]
+Program pid 只写 partial[pid]
+mask = offsets < N
+```
+
+不同 Program 不写同一个地址，因此不需要 atomic；它们也不会在一个普通 Kernel 内自动跨 CTA 合并。Host 先分配 `partial`，把 CUDA Tensor 直接传给 Triton Launcher；Launcher 取得设备存储起始地址，Kernel 内 typed pointer 的 `ptr + offset` 再按元素类型形成具体地址。
+
+第二阶段的消费者是 `partial`，所以有效边界必须是 `num_partials`，不是原始 `N`：
+
+```text
+offsets = 0..BLOCK-1
+mask = offsets < num_partials
+```
+
+若在 `N=300` 时错误使用 `offsets < N`，`0..255` 会全部为真，但 `partial` 只有两个元素，因而会越过 `partial[0:2]` 的所有权边界。两个 Kernel 在同一 CUDA Stream 中顺序提交，Stage 2 会排在 Stage 1 后；实验中的显式 `torch.cuda.synchronize()` 额外建立了清楚的错误/观察边界，并非实现同 Stream 依赖所需的跨 CTA barrier。
+
+两阶段的 masked load 都使用 `other=0.0`，因为 0 是 sum 的加法单位元：Mask 负责不访问无效地址，`other` 负责让已存在的无效逻辑槽位不污染后续 `tl.sum`。这不是所有 reduction 的通用占位值；max 的尾部应按比较语义考虑 `-inf`。
+
+### JIT、编译期形状与运行时有效长度
+
+`@triton.jit` 把普通 Python 函数包装成 Triton Kernel：函数体不是由 CPython 逐行计算，而是在 Launch 时按参数类型和编译期常量生成 GPU 程序。函数签名中的 `BLOCK: tl.constexpr` 表示编译器生成代码时已知的值；普通的 `N` / `num_partials`、设备地址和 `program_id` 是运行时值。
+
+本轮最关键的修正是区分：
+
+```text
+BLOCK          -> 决定 tl.arange 和逻辑 Tensor 的固定形状
+num_partials   -> 决定固定形状中哪些位置本次有效
+```
+
+learner 最初在第二阶段写 `tl.arange(0, num_partials)`；这把运行时有效长度误当成编译期向量形状。修正为 `tl.arange(0, BLOCK)` 后，用 `offsets < num_partials` 产生运行时 Mask。类似地，归约轴、静态 reshape/创建形状和静态展开结构需要编译期可知；数值、地址运算、比较和 Mask 可以使用运行时参数。`num_warps` 则是 Launcher/编译配置，不是 Kernel 函数体内的普通形参。
+
+### 真实卡点、错误分类与教学修复
+
+S03 最初的脚手架把实现步骤直接列成 TODO，提前泄露了 learner 本应自行设计的逻辑；该尝试应视为 `PROMPT_CONTAMINATED / INVALID_FOR_BASELINE`，随后改为只给输入、输出、所有权与禁止事项的函数合同，由 learner 自行盘点核心实现。
+
+实际 Host/API 学习中出现并在运行前静态 review 修复：重复创建 `x` 时漏写 FP32 dtype、Host 侧误用 `tl.cdiv` 而非 `triton.cdiv`、缺少 `kernel[grid](...)` Launch 形式、`partial_ptr` 参数名拼错、单复数变量名不一致，以及漏传 `num_warps`。这些问题说明 learner 当时缺少 Host→Launcher→设备地址的具体 API 模型，不代表两阶段归约概念失败；没有对应的失败 raw run 或 stderr，不能写成实际运行错误。
+
+第二阶段初稿还遗漏 masked-load 的 `other=0.0`；Mask 只阻止非法读取，不能替代后续求和所需的逻辑值。回归循环初稿使用 `for N in test_sizes`，同时在循环前读取 `N` 设置打印阈值，可能触发 Python 局部变量未赋值；该问题也在运行前修复为 `n_elements`，并用 `max(test_sizes)+1` 保证完整打印。
+
+Pylance 对 `triton.cdiv` 的 `ConstexprFunction` 返回类型和 Launcher 的 `num_warps` 缺少完整静态认识；本轮使用显式 `int(...)` 与局部 `pyright` 忽略，保留全局 `basic` 类型检查，从而没有为了消除 Triton 误报而隐藏真实参数拼写错误。
+
+本轮卡点应按层区分，不能统一写成“Reduction 不理解”：
+
+```text
+机制理解缺口：运行时有效长度不能决定编译期 tl.arange 形状；Mask 与 other 的职责曾混在一起。
+工程边界缺口：起初不清楚 CUDA Tensor 如何由 Launcher 转成设备基础地址，以及 grid/meta 参数如何进入 Launch。
+Python/PyTorch API 不熟：torch.full 的动态形状与 NaN 哨兵、f-string 输出、torch.cuda.synchronize、
+                    torch.allclose 的容差、torch.set_printoptions 的显示作用、函数局部变量作用域。
+教学方问题：初始脚手架提前列出核心步骤，污染了 learner 自主设计基线。
+```
+
+其中前两类需要在后续真实 Kernel 中复用验证；第三类是首次接触或 API/语法提取问题，应提供最小语法支持，不能据此推断 learner 不懂两阶段算法。`torch.allclose` 的默认相对容差在 `44850` 附近可允许约 `0.4485` 的差值，因此 learner 进一步确认不能只看 `matches=True`，还要保留和检查 raw result/reference。
+
+### Learner 已展示与尚未证明
+
+learner 已能从自然语言合同推导两阶段数据流，解释 CTA 内 `tl.sum` 与跨 CTA 合并的边界；亲手实现两个 Kernel 的 offsets、Mask、load、sum 与 store；设计 `num_partials`、中间 Tensor、两个 Grid 和 Launch 顺序；区分 Host Tensor、设备基础地址、指针 Tensor、编译期形状和运行时有效长度；并能解释为什么第二阶段必须按 `partial` 的长度 Mask。
+
+当前证据只覆盖 FP32 `arange` 输入、sum、`BLOCK=256`、4 Warp、最多 3 个 partial 和单个 A4000 环境。尚未证明 `num_partials > BLOCK`、任意大 N 的多轮归约、max 的真实实现、不同 tile/warp 布局、数值困难输入、性能、S03 新 IR/PTX、Profiler、Online Softmax、S05 或整个 C02 Gate。单 CTA 第二阶段最多覆盖 256 个 partial，即当前结构只在 `ceil(N/256) <= 256` 的范围内完整；更大输入需要后续多轮方案，但不在本单元扩展。
+
+## 下一自然接口：S04 Online Softmax
+
+S03 已以 learner-owned 两阶段 sum 与六形状回归收口。下一轮先从一段 logits 的数值稳定 softmax 出发，恢复每段需要保存的最大值与指数和，以及新分段到来时旧状态为什么必须重标定；在自然语言、数学与 Tensor 所有权清楚前不写完整 Kernel。当前不自动开始 S04，不进入 benchmark、Profiler、S05 Gate 或 C03。

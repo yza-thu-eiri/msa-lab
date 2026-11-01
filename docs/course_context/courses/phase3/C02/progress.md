@@ -62,3 +62,35 @@
 | 时间 | 错误 | 尝试 | 处理 |
 |---|---|---:|---|
 | 2026-11-01 | 敏感扫描命令在凭据赋值正则处发生 shell 引号错误并提前结束 | 1 | 前半部分只完成体积与私钥头检查；未改动仓库，下一次使用简化正则。 |
+
+## 2026-11-01 · S03 两阶段 Reduction 学习与收口
+
+### learner 实现与运行
+
+- learner 先以自然语言确认每个 Stage 1 Program 拥有一个输入 Tile，并将唯一标量写入 `partial[pid]`；亲手完成 offsets、尾部 Mask、masked load、`tl.sum` 与 store。
+- Host 侧完成 `num_partials`、CUDA `partial` Tensor、`grid_stage1` 和 Launch；`20261101_215954` 得到 `partial=[32640,12210]`、exit 0。
+- learner 完成单 Program 的 Stage 2 Kernel，按 `num_partials` Mask 读取 partial，使用 `other=0.0` 后归约并写 `result[0]`。
+- Host 分配单元素 `result`、顺序 Launch 第二个 Kernel，并以 `torch.sum(x)` 为独立 Reference；`20261101_222302` 得到 `result=reference=44850`、exit 0。
+- learner 推导六个边界输入对应 `num_partials=1/1/2/2/2/3`，将单例流程改为循环；`20261101_223353` 六例全部与 Reference 对齐、exit 0。
+
+### 运行前发现并修复的问题
+
+- 初始教学脚手架泄露核心步骤，标记为 `PROMPT_CONTAMINATED / INVALID_FOR_BASELINE`；改为只保留函数输入、输出与所有权合同。
+- Host 初稿出现 FP32 输入被默认整数 `arange` 覆盖、`tl.cdiv`/`triton.cdiv` 混淆、缺少 `[grid]`、参数拼写和单复数变量名错误、漏传 `num_warps`；均在 GPU 运行前静态 review 修复。
+- Stage 2 初稿用运行时 `num_partials` 决定 `tl.arange` 形状，并遗漏 masked-load `other`；修正为编译期 `BLOCK` 形状、运行时 Mask 和加法单位元 0。
+- 回归初稿在函数内 `for N` 前读取 `N`，可能产生局部变量未赋值；运行前改为 `n_elements`，并把打印阈值设为最大输入加一。
+- Pylance 对 Triton 的 `ConstexprFunction` 与 Launcher meta 参数存在误报；采用局部类型提示/忽略，没有关闭全局 call 检查。
+
+### 收口结论
+
+- S03 两阶段 sum 的最小实现、多形状正确性、Host/设备地址边界和编译期/运行时区分已有真实证据，可标记 S03 完成。
+- S04/S05 与 C02 Gate 仍未完成；不把最多 3 个 partial 的单 CTA Stage 2 外推为任意大 N 的通用归约。
+- 三个 raw run 与源码保持原样，本次整理未重跑 GPU；commit/push 尚未授权和执行。
+
+### 整理验证
+
+- `py_compile` 与运行记录脚本 `bash -n` 均 exit 0；没有执行实验入口。
+- 三个 raw `exit_code.txt` 均为 0；非缓存 S03 文件最大约 14 KiB，没有平台体积问题。
+- S03 目录常见私钥/token/凭据赋值扫描无候选；`__pycache__` 继续被 Git ignore。
+- CURRENT_STATE、TASK 与 Learner Notes 已共同指向 `p3_c02_s04_ready_for_online_softmax_design` / S04 入口；C02 Gate 保持未完成。
+- 文档 `git diff --check` 通过；当前改动仅在本地，不能称为远端备份。

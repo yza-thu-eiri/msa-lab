@@ -1,40 +1,39 @@
-# P3-C02 S02 收口、Run 归档与同步计划
+# P3-C02 S03 收口计划
 
 ## 目标
 
-依据 learner 已完成的本地 S02 Kernel 与原始运行证据，正式收口 S02、将适合公开仓库的 `runs/` 原始产物纳入 Git，并安全提交推送到 `origin/learn/phase3`；不运行 GPU、不启动 S03、不宣称 C02 Gate 完成。
+依据 learner 已完成的两阶段 sum Kernel、Host 实现与三个本地 raw run，正式收口 S03；更新现有 Review、Archive、Task 与动态状态，不运行 GPU、不启动 S04、不宣称 C02 Gate 完成。本次未获得 commit/push 授权。
 
 ## 当前阶段
 
-全部完成；下一学习动作由 CURRENT_STATE 指向 S03 Reduction 设计。
+本地整理与静态核验完成；下一学习动作由 CURRENT_STATE 指向 S04 Online Softmax 设计。等待 learner 决定是否 commit/push。
 
 ## 阶段
 
-1. [complete] 核对分支、工作区、S02 代码与 raw run；盘点 `runs/` 的体积、文件类型、现有 tracked/ignored 状态及敏感风险。
-2. [complete] 决定最简单的 `runs/` 跟踪/排除策略，记录证据边界。
-3. [complete] 最小更新 Learner Notes、TASK、CURRENT_STATE、COACHING_PROTOCOL、`.gitignore` 与 planning 记录。
-4. [complete] 静态验证文档一致性、准备提交文件清单、秘密/大文件检查；不重跑实验。
-5. [complete] commit、非强制 push，并从远端核验提交与重要文件。
+1. [complete] 核对分支、工作区、S03 源码和三个 raw run；区分静态 review 修复与真实运行结果。
+2. [complete] 更新 Learner Notes，记录机制、真实卡点、三次运行和未证边界。
+3. [complete] 更新 TASK、CURRENT_STATE 与 planning，使唯一下一动作指向 S04 设计。
+4. [complete] 静态检查文档一致性、原始 Run 完整性、待跟踪文件与敏感/体积边界。
+5. [pending] 向 learner 交接本地整理结果；commit/push 仅在明确授权后执行。
 
 ## 关键边界
 
-- 不覆盖、裁剪或重写任何原始 Run。
-- 不运行 Python/GPU、benchmark、Profiler 或 S03 实验。
-- S02 可关闭；C02 Gate 保持未完成。
+- 不覆盖、裁剪或重写三个 S03 原始 Run。
+- 不重新运行 Python/GPU、benchmark、Profiler，也不启动 S04。
+- S03 可关闭；S04/S05 与 C02 Gate 保持未完成。
 - `CURRENT_STATE.md` 继续是唯一动态进度真源；planning 只保存执行轨迹。
-- 默认完整跟踪 Run；只排除凭据、敏感信息、极端体积权重/数据或明确平台限制对象。
+- S03 源码与非缓存 raw run 应进入 Git；`__pycache__` 继续按已有规则排除。
 
 ## 决策记录
 
 | 决策 | 理由 |
 |---|---|
-| 使用 C02 chapter-local planning workspace | 根目录三文件属于已关闭的 C01，不覆盖或跨章节复用；当前工作确实是复杂多步收口。 |
-| 默认跟踪所有非 checkpoint Run | 约 300 MiB、无单文件平台限制且敏感扫描无候选；符合原始证据优先偏好。 |
-| 继续忽略 `*.pt` / `*.pth` | 1245 个训练 checkpoint 合计约 3.19 GiB，属于明确应排除的大型权重集合。 |
+| S03 标记完成并准备 S04 | 两阶段源码、三个 exit-0 Run、六个边界输入和 learner 机制解释均已具备；未把它扩大为 C02 Gate。 |
+| 静态问题不写成运行失败 | 本轮所有真实 Run 均 exit 0；Host/API/JIT/Mask 问题是在运行前 review 中发现。 |
+| 不在本次自动 commit/push | 用户只要求“整理”，仓库规则要求 commit/push 必须明确授权。 |
 
 ## 错误记录
 
 | 错误 | 尝试 | 处理 |
 |---|---:|---|
-| 敏感扫描的 shell 正则包含冲突引号，命令提前结束 | 1 | 未改动仓库；改用不含嵌套单双引号的简化正则重新扫描。 |
-| 全量 staged whitespace check 命中历史 raw CSV/命令日志原有行尾空格 | 1 | 按“原始 Run 不得重写”保留；改为要求 docs/.gitignore 单独通过，raw 用范围、哈希、敏感项与大小检查。 |
+| 无真实运行失败 | 0 | 三次 raw run 均 exit 0；保留静态 review 轨迹但不伪造 stderr。 |
