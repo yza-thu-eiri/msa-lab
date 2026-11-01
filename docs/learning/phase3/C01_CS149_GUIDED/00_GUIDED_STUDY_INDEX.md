@@ -8,6 +8,7 @@
 - [独立思考题与 Checkpoints](03_QUESTION_BANK_AND_CHECKPOINTS.md)：问题先行，不预先公布参考答案。
 - [S01 完整教案](04_S01_FULL_LESSON.md)：历史入门材料，**不要求当前重做**。
 - [Learner 学习笔记与难点](05_LEARNER_NOTES.md)：按 S 单元记录实际理解、难点和未验证项；不同于预编写的教案。
+- **[P3-C01 联合章节总结](06_CHAPTER_REVIEW.md)**：C01 Gate 完成后，把 GPT 理论机制、Codex 本地 GPU 观察与 W07 复习稿接在一起；优先用它恢复知识，不把同一章重新学九遍。
 - [CS149 L1–L18 知识覆盖与归属](01_CS149_ALL_18_LECTURES_MAP.md)：后九讲在 P4/P5 阅读或迁移；不是 C01 先修门槛。
 
 ## P3-C01 的九个单元
