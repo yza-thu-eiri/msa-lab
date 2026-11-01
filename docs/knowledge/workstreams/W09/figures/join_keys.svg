@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="530" viewBox="0 0 960 530"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#567986"/></marker></defs><style>text{font-family:'Noto Sans CJK SC','Noto Sans SC',Arial,sans-serif;fill:#233F49}.h{font-size:22px;font-weight:bold}.t{font-size:16px;font-weight:600}.s{font-size:13px;fill:#516B77}.b{stroke-width:1.5;rx:12}.a{fill:#E3F3F0;stroke:#39857B}.w{fill:#FFF1DA;stroke:#BD9348}.g{fill:#EDF2F5;stroke:#93AAB3}.l{fill:none;stroke:#567986;stroke-width:2;marker-end:url(#arr)}</style><rect width="960" height="530" fill="#FFFFFF"/>
+<text x="34" y="44" class="h">一个数值主张必须能够回连到唯一运行身份</text><text x="34" y="70" class="s">不同节点有独立版本/哈希/统计合同；其中任何一个缺失都需标 unknown</text>
+<rect x="40" y="110" width="238" height="83" class="b a"/><text x="60" y="137" class="t">Claim + source@SHA</text><text x="60" y="163" class="s">例如：Gate P2 28/28</text>
+<rect x="360" y="110" width="251" height="83" class="b w"/><text x="379" y="137" class="t">Measurement</text><text x="379" y="163" class="s">unit / dtype / denominator</text>
+<rect x="692" y="110" width="230" height="83" class="b g"/><text x="711" y="137" class="t">Artifact bytes</text><text x="711" y="163" class="s">actual SHA or unknown</text>
+<path d="M278 151 H354" class="l"/><path d="M611 151 H686" class="l"/>
+<rect x="365" y="245" width="246" height="88" class="b a"/><text x="388" y="275" class="t">Run identity</text><text x="388" y="299" class="s">actual config SHA, command</text><text x="388" y="317" class="s">run alias</text>
+<path d="M487 194 V239" class="l"/>
+<rect x="62" y="394" width="255" height="83" class="b w"/><text x="80" y="423" class="t">Source snapshot</text><text x="80" y="446" class="s">commit + dirty diff / unknown</text>
+<rect x="352" y="394" width="255" height="83" class="b g"/><text x="370" y="423" class="t">Data + RNG / cursor</text><text x="370" y="446" class="s">same seed ≠ same full stream</text>
+<rect x="644" y="394" width="260" height="83" class="b g"/><text x="664" y="423" class="t">Checkpoint / evaluator</text><text x="664" y="446" class="s">model / optimizer / dtype</text>
+<path d="M488 333 V361 H190 V388" class="l"/><path d="M488 333 V388" class="l"/><path d="M488 333 V361 H774 V388" class="l"/>
+<text x="480" y="511" class="s" text-anchor="middle">结构关系图：不是已有原始训练程序自动收集的字段清单</text></svg>

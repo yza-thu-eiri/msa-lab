@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#567986"/></marker></defs><style>text{font-family:'Noto Sans CJK SC','Noto Sans SC',Arial,sans-serif;fill:#233F49}.h{font-size:22px;font-weight:bold}.t{font-size:16px;font-weight:600}.s{font-size:13px;fill:#516B77}.b{stroke-width:1.5;rx:12}.a{fill:#E3F3F0;stroke:#39857B}.w{fill:#FFF1DA;stroke:#BD9348}.g{fill:#EDF2F5;stroke:#93AAB3}.l{fill:none;stroke:#567986;stroke-width:2;marker-end:url(#arr)}</style><rect width="960" height="500" fill="#FFFFFF"/>
+<text x="34" y="44" class="h">证据是四个正交问题，而不是一根进度条</text><text x="34" y="70" class="s">下面每行问的是不同的事实；某行“已证”，不意味着其它行“已证”</text>
+<rect x="38" y="98" width="882" height="77" class="b a"/>
+<text x="56" y="125" class="t">① Availability · 文件是否真的可读？</text><text x="56" y="150" class="s">observed_local / reported_only / not_found_in_examined_roots / inaccessible</text>
+<rect x="38" y="190" width="882" height="77" class="b w"/>
+<text x="56" y="217" class="t">② Identity / Integrity · 是原报告提到的那份吗？</text><text x="56" y="242" class="s">actual SHA256 vs expected SHA256 · same name ≠ same bytes</text>
+<rect x="38" y="282" width="882" height="77" class="b g"/>
+<text x="56" y="309" class="t">③ Metric Validity · 可以按相同统计口径重算吗？</text><text x="56" y="334" class="s">window / denominator / precision / horizon / evaluator</text>
+<rect x="38" y="374" width="882" height="77" class="b g"/>
+<text x="56" y="401" class="t">④ Execution Reproducibility · 历史计算还能重演吗？</text><text x="56" y="426" class="s">commit + runtime dirty patch + config + data + optimizer/RNG + environment</text>
+<text x="480" y="481" class="s" text-anchor="middle">Hash match ≠ metric re-aggregation ≠ reproduced GPU run</text></svg>
