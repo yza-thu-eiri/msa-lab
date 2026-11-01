@@ -14,7 +14,7 @@
 
 | 单元 | 首要机制 | 只需到什么程度 |
 |---|---|---|
-| **S01 · Program/Tile 的所有权** | 区分 `tl.program_id`（程序实例编号）、`tl.arange`（一组逻辑位置）、CUDA Thread/Warp、grid；静态画出每个实例拥有的输出区间 | 给 `N` 和 `BLOCK` 能手工列每个 instance 的输出 IDs；不把一个值误认一个硬件线程 |
+| **S01 · 为什么 Triton 这样编程？** | 从 GPU→SM、CUDA Grid→CTA/Thread Block→Warp→Thread 的执行关系与同一计算的 CUDA 责任出发，理解 Triton 为什么改用数据块/程序实例表示工作；严格区分逻辑 Tile、CTA、真实线程及编译映射 | **先建立完整的概念因果链**，仅在理解后才转入 `tl.program_id` / `tl.arange` 和实例输出所有权；不能靠算对 offsets 宣称懂执行模型 |
 | **S02 · Load/Store/Mask** | 从输出区间推导输入指针偏移，处理非整除尾部，建立独立 correctness Oracle | 亲自完成一个最小 elementwise kernel 的核心寻址与 mask，不交付完整成品 |
 | **S03 · Reduction 与执行布局** | tile 内 max/sum 的合并范围、输出所有权；改变 tile/warps 引起的真实资源限制 | 一维或行级小 reduction，含边界与多形状回归 |
 | **S04 · Online Softmax** | FP32 稳定的 `m/l` 状态，跨 tile 合并、重标定、mask 与 LSE 的角色 | 一个小型分段 online-softmax GPU 路径与 PyTorch reference 数值对齐；不写完整 attention |
@@ -38,6 +38,6 @@
 - 优先使用现有 `.venv`；**先检测 Triton 包、torch、A4000 驱动的实际情况**，无安装授权时不擅自升级 torch/CUDA/driver/toolkit。既有 ncu 仅按权限与条件复用。
 - 资料优先官方 [Triton Vector Addition](https://triton-lang.org/main/getting-started/tutorials/01-vector-add.html)、[Fused Softmax](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) 与 [API](https://triton-lang.org/main/python-api/triton.language.html)；参考它们的**编程模型**，不按网页样例机械复制最终作业。
 
-## 当前唯一下一动作
+## 当前唯一下一动作（2026-11-01 教学修正）
 
-**S01：不运行代码，先从 `N=10`、`BLOCK_SIZE=4` 推出每个 Triton Program Instance 负责哪些输出，末尾为什么要 mask，Triton 的逻辑数据块与 CUDA Thread 何处不同。** 理解后才转到最小 elementwise Kernel 的 learner patch。
+**S01 仍在进行、首次 API/offsets 小题作废**：先从学员熟悉的 CUDA 访存/Softmax 场景解释引入 Triton 的动机；讲清 Grid、CTA = CUDA Thread Block、Warp、Thread 与 SM 的**包含/调度/物理关系**；对照 CUDA 的线程视角与 Triton 的数据块视角、真正映射到底层的编译器职责；认真回应学习者提出的“是否像面向对象”类比，指出相似处与严格差异。概念理解后再进入逻辑 Program/Tile 与 `tl.load/tl.store/mask`，**不催做 `N=10` 的 offsets 题**。依据 [仓库教学修正协议](../../../../learning/COACHING_PROTOCOL.md)，不得用“讲过/展示过 API”判学会；无新的 C02 实验或 Gate 证据。
