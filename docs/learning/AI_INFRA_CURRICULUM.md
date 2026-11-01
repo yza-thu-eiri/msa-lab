@@ -1,6 +1,6 @@
 # 从 MSA 实验走向 AI Infra：合并课程设计
 
-日期：2026-10-30。状态：**learner 已确认；Gate P2 已通过，P3-C01 经 learner 授权进入网页教学；C02–C06 尚未激活**。
+日期：2026-10-30；轻量路线修订：2026-11-01。状态快照：**Gate P2、P3-C01 已通过；P3-C02 S01 已完成，S02 待推进；C03–C06 未激活**。实时学习状态始终以 `CURRENT_STATE.md` 为准。
 当前学习状态只读取 `docs/course_context/CURRENT_STATE.md`。
 本文件维护跨阶段详细课程；简要导航见 `LONG_TERM_ROADMAP.md`，
 P2 执行合同见 `PHASE2_CODE_TASKS.md` 与 `P2_TRAINING_TO_P3_PLAN.md`。
@@ -154,10 +154,25 @@ P3 gate：有可信 forward 路径、能解释 compiler 输出与资源权衡、
 不能只以“比 Python 快”作为性能成果；至少包含适用的高效 dense baseline，报告规模与稀疏度。
 不同 query 的选块可能不同，不能默认整个 Q tile 共享相同 support；这正是 C04/C05 的设计问题。
 
+#### P3 中间成果检查点（不新增章节，也不替代原 Gate）
+
+- **作品检查点 A｜完成 C04 后**：固定 support 的 Sparse Main Forward 可运行；复用独立 Oracle 检查 O/LSE、因果、padding、不同 shape；与合理的高效 dense baseline 测量，并记录至少一次真实故障或性能归因。可以作为第一份 GPU 算子工程案例；**不要求完整反向或全形状加速**。
+- **作品检查点 B｜完成 C06 后**：将 GPU Forward 接入现有 TinyLM / Hybrid Autograd，验证梯度、短训练回归和 checkpoint 相关合同；分开报告 kernel latency、显存与完整 step time。明确此时 backward 可为 PyTorch bridge，**不能宣称已实现高性能 GPU Sparse Backward**。
+- 检查点提供创业与社招方向的可展示证据，允许在达标后提前接受真实技术面试/项目检验；不改变 C01–C06 的顺序，不将作品包装/求职准备设置成技术 Gate 前置条件。
+
 **模型回访窗口 R（不另造大阶段）：** P3-C06 后先测实际 train/eval 成本。成本可接受时做
 四层同模型内六模式评估、FULL/SPARSE 续训及公平 no-warmup；否则安排 P4-C02 后执行。
 沿用先前计划的同 anchor/数据/token 预算规则，warmup 成本计入，逐层统计不能只给均值。
 回访预估 4–8 单元加训练；只选一个有证据指向的修复，不重新扫全部 LR/seed。
+
+### P3 后训练系统实践窗口（训练/创业优先，条件性安排）
+
+P3-C06 后可先安排一段独立的训练系统实践，不必完成 P4-C03/C04 才接触真实 GPU 分布式训练。复用已有 TinyLM/Reference 与训练状态合同，使用现成 PyTorch 框架；不自行重造 DDP/FSDP/NCCL。
+
+- **单卡先行**：记录真实训练 step 的算子、显存、同步/host 开销和优化前后证据；检查数值与恢复。
+- **共享双卡可用时**：先做环境/拓扑/占用 preflight，再做标准 DDP 的 global batch、梯度/更新、吞吐、通信与 checkpoint 对照；不得假设两张 A6000 随时空闲或 NVLink/P2P 已具备。
+- **出口**：形成一个能独立解释与复现的训练性能/故障调查案例。FSDP2、TP、更大规模及生产运维经验依后续真实需求延伸；双卡不可用时记录阻塞，转入单卡或 P4/P5，不阻塞主线。
+- **与模型回访 R 的关系**：这是训练系统技能窗口，不能代替已经约定的四层与 no-warmup 回访；R 仍按其独立成本条件执行或标明尚未执行。
 
 ### P4：稀疏执行、compiler 与 runtime
 
@@ -169,9 +184,10 @@ P3 gate：有可信 forward 路径、能解释 compiler 输出与资源权衡、
 | C01；P3 | 谁消费每块 K/V？正向/反向 metadata、worklist、分布偏斜 | 手构小 reverse map，再实现必要 metadata；不先做通用 allocator | uniform/hot-block 两种 support；无遗漏重复、确定映射；把构建成本计入，说明何时可复用 | 4–7 |
 | C02；C01+P1 backward | dQ 与 dKV 怎样获得写入所有权？atomics、slot/combine、recompute | 实现 sparse backward 的一个可信路径，再对比一种 ownership 方案 | 固定 support 梯度、竞争热点、临时内存、完整 step 延迟；检查 GQA reduction 与 support 外梯度 | 7–12 |
 | C03；C02 | 算子图怎样降成 task graph？read/write set、依赖、tiling、liveness | 用小型 Python 数据结构表达一个固定 DAG 和静态计划；读 MPK lowering，不建通用编译器 | 两生产者→归约→消费者的手验；静态执行与基线 parity，证明提前消费会错；比较普通 launch/CUDA Graphs | 4–6 |
-| C04；C03 | 何时 GPU 自调度值得？原子队列、发布/获取顺序、终止、资源上界 | 先单 CTA bounded queue，再扩到有驻留保证的小型生产者/消费者实验；读 MPK/Event Tensor | 比较静态多 kernel、graphs、静态融合与受限 persistent worker；含倾斜负载、队列开销、重复运行与无死锁证据 | 6–10 |
-| C05；C04 | 融合边界到底应放哪里？局部性、调度成本、维护成本 | 选一个实际 MSA 区段做静态或任务式实现；不强制全模型 megakernel | 同语义同工作量的完整 region 测量，保存数值与模型回归；采用更简单方案也可通过 | 3–5 |
+| C04；C03（条件性深入） | 何时 GPU 自调度值得？原子队列、发布/获取顺序、终止、资源上界 | 先单 CTA bounded queue，再扩到有驻留保证的小型生产者/消费者实验；读 MPK/Event Tensor | 比较静态多 kernel、graphs、静态融合与受限 persistent worker；含倾斜负载、队列开销、重复运行与无死锁证据 | 6–10 |
+| C05；C03（按实际瓶颈） | 融合边界到底应放哪里？局部性、调度成本、维护成本 | 选一个实际 MSA 区段做静态或任务式实现；不强制全模型 megakernel | 同语义同工作量的完整 region 测量，保存数值与模型回归；采用更简单方案也可通过 | 3–5 |
 
+P4-C03 的依赖/静态 Task Graph 基础保留为跨层核心；C04 的 bounded persistent runtime 为**有真实动态调度问题时才深入的研究选项**，C05 按实际执行瓶颈选择实现路线，不以完成 C04 为硬前置。
 P4-C04 是 runtime 机制实验，不是把全部 MSA 塞进队列。若工具链不支持原论文实现，
 用课程自有微实验检验依赖与调度即可，不以搭建论文环境取代学习。
 跨 CTA 等待不能假定所有 CTA 同时驻留；只有明确 forward-progress、内存可见性和终止条件后才扩展。
@@ -183,14 +199,16 @@ P4-C04 是 runtime 机制实验，不是把全部 MSA 塞进队列。若工具�
 
 ### P5：推理与双卡系统（新增的长期模块）
 
+**顺序说明**：P5-C01/C02 的推理与请求调度路线，在 P3 Gate 后就可以解锁，**不要求先完成 P4 全部章节**；是否先走 P4 稀疏 backward 或 P5 推理，按创业任务与当时最有价值的实际问题决定，不意味着两条主线并行启动。
+
 **历史知识不过期**：P5 继续从已学 A 类机制抽样，借推理与双卡的真实实现验证 P3 性能/内存、P4 调度/ownership、P1/P2 数学/研究判断。P5 Gate 不因早期 Phase 数目变多而线性加长复习，优先用跨层变形问题。
 
 
 | 章 / 前置 | 问题与技术 | Learner 实现/阅读边界 | 最小实验与验收 | 估计 |
 |---|---|---|---|---|
-| C01；P3，主线排在 P4 后 | 为什么 prefill/decode 不同？KV 生命周期、增量状态、带宽 | 实现最小 dense KV cache 与 greedy decode；读 paged cache，MSA 增量 Index 作为迁移 | 每步 cached/uncached logits parity；context/batch 扫描；prefill、decode、显存分别记账，不要求生成文本“好看” | 4–7 |
+| C01；P3 Gate 后可解锁 | 为什么 prefill/decode 不同？KV 生命周期、增量状态、带宽 | 实现最小 dense KV cache 与 greedy decode；读 paged cache，MSA 增量 Index 作为迁移 | 每步 cached/uncached logits parity；context/batch 扫描；prefill、decode、显存分别记账，不要求生成文本“好看” | 4–7 |
 | C02；C01 | 请求调度如何改变性能？continuous batching、队列、TTFT/TPOT、goodput | 实现简化离线到达序列调度，不做 HTTP 产品；paged metadata 可做小迁移练习 | 同请求轨迹比较静态/动态 batching，记录完成与取消、长短请求、吞吐与尾延迟；CUDA Graph 捕获边界 | 4–7 |
-| C03；C01+双卡验收 | 为什么双卡不一定快？collective、DP/TP、通信计算比 | 先通信微基准；用标准 DDP 验证，再亲写一个双卡线性层 TP 分解；读 sharding，不重写通信库 | 单卡相同 global batch 的梯度/更新对照；同步边界与时间线；小 batch decode 的 TP 盈亏 | 5–8 |
+| C03；C01+训练实践窗口（双卡可用） | 为什么双卡不一定快？collective、DP/TP、通信计算比 | 复用训练实践窗口的 DDP/通信证据，再研究一个双卡线性层 TP 分解；读 sharding，不重写通信库 | 核对既有 DDP 的 global batch/梯度证据；TP 数值与同步时间线；小 batch decode 的 TP 盈亏 | 5–8 |
 | C04；C02/C03 | 论文机制解决的是哪层瓶颈？ | 对照 MPK/Event Tensor/LithOS/lithos-metal；选择一个现象复验，不完整复现四个系统 | 一份“瓶颈→机制→代价→适用条件→本机证据”比较；将论文数字与本机结果分开 | 3–5 |
 
 P5 gate：能从模型计算推导状态/请求/通信成本，并用正确测量解释系统选择。
@@ -210,9 +228,9 @@ P5 gate：能从模型计算推导状态/请求/通信成本，并用正确测�
 | Compiler/IR | fusion、layout lowering、specialization、依赖与 liveness | 观察编译结果；一个固定 task graph lowering | 通用 MLIR/LLVM pass、自动搜索编译器延后 |
 | 性能工程 | 公平 baseline、冷启动/稳态、host/device 范围、分位数 | 可复用的小型 benchmark 和 trace 解释 | 大型自动调优平台不必建 |
 | 稀疏 metadata/backward | 负载倾斜、写入 ownership、构建/复用成本 | reverse map/worklist 与一种 dKV reduction | 多层级调度优化按瓶颈选做 |
-| Runtime | 事件、队列、发布可见性、forward progress、终止 | bounded DAG/queue 小实验 | 完整 MPK、GPU OS、跨进程隔离延后 |
+| Runtime | 事件、队列、发布可见性、forward progress、终止 | 固定 DAG 小实验；bounded queue 按 C04 条件决定 | 完整 MPK、GPU OS、跨进程隔离延后 |
 | 推理 | KV、prefill/decode、batching、TTFT/TPOT | cache、简化调度器 | paged cache/推测解码可选迁移，完整服务平台延后 |
-| 双卡 | global batch、collective、DP/TP、拓扑 | 通信测量、DDP 对照、最小 TP | 大规模 FSDP/PP/集群容错延后 |
+| 双卡 | global batch、collective、DP/TP、拓扑 | 共享双卡可用时：训练窗口做通信与 DDP 对照，P5 做最小 TP | 大规模 FSDP/PP/集群容错延后 |
 | 系统论文 | 问题、机制、代价、评估条件与反例 | 用自有微实验验证一个机制 | 论文全量性能复现不是 gate |
 
 ## 7. 双卡 A6000 怎么进入课程
