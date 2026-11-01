@@ -12,7 +12,7 @@
 - RTX A4000 上完成连续/stride32 最小访存对照；两个 kernel 分别通过语义 Reference，且 raw run `20261031_215115_6701` 以 exit code 0 完成。
 - 独立复核确认：L1 sectors/request 为 `4/32`，stride32 的 L1 sector lookup hit 为 `87.5%`，两者 L2 read sectors 和 DRAM read bytes 基本相同；Event median 为 `0.688128/0.697120 ms`。
 - 历史 P1-C05 Reference trace 用于说明 Host-driven tiny kernels、DtoH 与同步的完整 callable 成本；未与本次单 kernel Event/ncu duration 做跨边界减法。
-- 证据详情：[P3-C01 coalescing evidence](../../../../../evidence/p3_c01_coalescing_ncu.md)；学习回顾：[C01 learner notes](../../../../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)。
+- 证据详情：[P3-C01 coalescing evidence](../../../../../evidence/p3_c01_coalescing_ncu.md)；真实学习难点：[C01 learner notes](../../../../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)；**跨 GPT/Codex 的长期复习入口**：[C01 联合章节总结](../../../../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)。
 
 本章不证明完整 attention K/V 访问会有相同 cache reuse，不证明 production sparse kernel 性能，也不把当场理解写成跨周保持。raw runs 在 Git 忽略的本地 `runs/` 中，尚未自动远程备份。
 
