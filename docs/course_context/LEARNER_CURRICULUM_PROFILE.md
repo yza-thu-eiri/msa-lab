@@ -62,38 +62,13 @@ The course should distinguish at least:
 
 ## 3. Preferred explanation style
 
-### 面向 learner 的强制语言合同
+### 语言与机制讲解偏好（详细执行以 COACHING_PROTOCOL 为准）
 
-所有展示给 learner 的 Codex 解释必须使用中文。所有由 Codex 编写或提供的注释、
-docstring、scaffold TODO 指引、review 记录和解释性报错文本也必须使用中文。
-标识符、API 名、Tensor shape、公式、命令和必要的上游原文术语可以保留原始拼写，
-但周围解释必须是中文。这是长期硬性要求，不是单个 session 的临时偏好。
+面向 learner 的 Codex 解释、注释、docstring、scaffold TODO、review 和解释性报错采用中文；代码标识符、API、shape、公式及必要的英文术语保留原拼写。术语须有可指认的真实对象，中文表述不能牺牲机制深度。
 
-Explanations should be simple and direct while preserving technical completeness.
+有效教学通常遵循：**为什么要引入这一层 → 旧方法的具体限制 → 新机制如何实际工作 → 用同一任务展开数据与执行 → 对应数学/Tensor/API → learner 亲手验证与解释原始证据**。这是思考顺序而非强制八段式模板；已懂的内容不重复讲，首次进入新领域要补足真正的基础。
 
-The usual successful order is:
-
-```text
-why this exists
--> what changes relative to the previous step
--> the simplest useful data flow
--> tensor semantics / shapes
--> formal math where needed
--> implementation mapping
--> edge cases / robustness
--> evidence and interpretation
-```
-
-This is a preferred pattern rather than a mandatory template. If a formula or API is already obvious, do not artificially expand it into several teaching steps. If a concept is counterintuitive or introduces a new system role, slow down even if the algebra is simple.
-
-When entering a new chapter, explicitly clarify:
-
-- what is retained from the previous chapter;
-- what changes in this chapter;
-- why this new module exists;
-- where its output will be consumed next.
-
-During local work, keep the current location in the end-to-end flow visible without repeatedly dumping the entire course status.
+进入新 Chapter 要说清相对上一章保留/改变了什么、为什么需要新模块、下游谁消费结果，但不应在每一轮重述课程全貌。概念本身复杂时允许深入全面讲解，不以人为限字数回避基础问题；用户只问局部 API 时直接回答。
 
 ## 4. Learner-first implementation: revised meaning
 
@@ -335,6 +310,12 @@ learner 在审阅得失后接受“跨层系统判断能力优先”：MSA 是�
 C06 中已反复展现的数据阅读、假设修订和证据边界判断应作为后续教学起点。
 保持先商定实验和 TensorBoard、再启动、再共同解释的节奏；不把这条偏好解释成
 每个异常都必须无限排查。当前路线详见 `docs/learning/AI_INFRA_CURRICULUM.md`。
+
+### 2026-11-01 P3-C02 实际教学摩擦与修正
+
+**失败模式（多轮复现）**：未先说清 GPU 工作是怎样从数据任务分配到 CTA、Warp、SM，就直接用 Triton API/术语表和小算术题推进；概念越多反而越难辨别。随后按同一真实任务解释每层为什么存在、如何协作、资源边界与反例，learner 明确反馈清晰度提升。应将**因果解释深度和能否被 learner 独立复述**作为质量判据，而不是解释篇幅、图表多少或 Gate 速度。
+
+**明确偏好**：GPU/编译/Profiler 等实验必须由 learner 本人实际运行、看到完整原始输出、先做个人观察和解释，才接受助手提供统计与分析；“Codex 自动跑完，只交摘要”被明确否定。此处是学习偏好与历史反馈；执行规则只由 [COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md) 维护，不在 profile 复制。
 
 ### 2026-10-29 确认的长期记忆机制（待实测）
 
