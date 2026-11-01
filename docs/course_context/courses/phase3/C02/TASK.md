@@ -21,7 +21,7 @@
 | **S04 · Online Softmax** | FP32 稳定的 `m/l` 状态，跨 tile 合并、重标定、mask 与 LSE 的角色 | 一个小型分段 online-softmax GPU 路径与 PyTorch reference 数值对齐；不写完整 attention |
 | **S05 · IR/PTX、正确性与成本** | 观察编译器如何把 tile/程序实例降到真实 GPU 指令；寄存器、warp、访存与 Event/Profiler 的测量边界 | 在本机不同 tile/num_warps 配置中给出可解释的 correctness、时间与最少一个真实编译/资源观察；无指标则标未验证 |
 
-单元并非刚性五份新文档；记录真实困难于章节学习笔记，必要源码及原始 benchmark 归本地实验目录，最后合并一个章节总结。S01 目前仅在网页对话中开始，不能算已完成。
+单元并非刚性五份新文档；记录真实困难于章节学习笔记，必要源码及原始 benchmark 归本地实验目录，最后合并一个章节总结。S01 已在网页端完成基础机制的初步对齐，但尚未取到编译器证据、没有完成 Code/Gate；一次临时 diagnostic 不代表 S02/S03/S05 的正式学习或验收已经完成。
 
 ## 最小实现与 Gate
 
@@ -39,6 +39,15 @@
 - 优先使用现有 `.venv`；**先检测 Triton 包、torch、A4000 驱动的实际情况**，无安装授权时不擅自升级 torch/CUDA/driver/toolkit。既有 ncu 仅按权限与条件复用。
 - 资料优先官方 [Triton Vector Addition](https://triton-lang.org/main/getting-started/tutorials/01-vector-add.html)、[Fused Softmax](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) 与 [API](https://triton-lang.org/main/python-api/triton.language.html)；参考它们的**编程模型**，不按网页样例机械复制最终作业。
 
-## 当前唯一下一动作（2026-11-01 教学修正）
+## 当前唯一下一动作（2026-11-01，同步网页→本地 Codex）
 
-**S01 仍在进行、首次 API/offsets 小题作废**：先从学员熟悉的 CUDA 访存/Softmax 场景解释引入 Triton 的动机；讲清 Grid、CTA = CUDA Thread Block、Warp、Thread 与 SM 的**包含/调度/物理关系**；对照 CUDA 的线程视角与 Triton 的数据块视角、真正映射到底层的编译器职责；认真回应学习者提出的“是否像面向对象”类比，指出相似处与严格差异。概念理解后再进入逻辑 Program/Tile 与 `tl.load/tl.store/mask`，**不催做 `N=10` 的 offsets 题**。依据 [仓库教学修正协议](../../../../learning/COACHING_PROTOCOL.md)，不得用“讲过/展示过 API”判学会；无新的 C02 实验或 Gate 证据。
+**教学判断**：网页端已经用一条连续因果链厘清 Kernel Launch、Grid、CTA/Thread Block、Warp、Thread、SM，以及 Triton Program Instance / Tile / `num_warps`。对 `tl.sum` 的 CTA 内归约、理论上不同布局的访存与通信成本已有初步理解，但实际 Layout、PTX、性能均**尚未验证**；当前不是再抛大批 API，也不是“学完 C02”。
+
+**本轮唯一目标**：本地 A4000 上先拿到一个**真实且可复核**的 `partial_sum` 编译/执行证据，然后**停止并回网页 GPT 解释**。
+
+1. 先核对 `learn/phase3` 分支、已有未提交改动、现有 `.venv` 的 Python / torch / Triton、真实 GPU 和驱动版本；**不得擅自安装、升级或覆盖 learner-owned 源码**。
+2. 最小 diagnostic 用 `torch.arange(256, device="cuda", dtype=torch.float32)` 作为输入，输出长度 1，`grid=(1,)`、`BLOCK=256`、`num_warps=4`；计算 `tl.load -> tl.sum(axis=0) -> tl.store`，与 PyTorch Reference 对齐，**理论预期 32640.0**。临时脚本/最小脚手架可以由 Codex 支持；这不替 learner 完成本章正式 Kernel。
+3. 按实际安装版本检查编译对象可用的 IR 键，抓取**原始 TTGIR / PTX** 至本地单独实验目录，仅摘要展示与 Layout / `tl.sum` 归约通信相关的真实片段。不得预先断言 `sizePerThread`、线程映射、Shuffle、Shared Memory 或耗时一定如何；缺失某种编译表示则明确报告。
+4. 产出**简短交接**：运行环境、最小代码及调用、真实输出、关键 TTGIR/PTX 摘录、完整原始产物的本地路径、已验证与待解释事项。源码和大日志不默认提交 GitHub；切回网页端和 learner 共同解释结果。
+
+**停止条件**：最小局部求和正确运行并得到可解读的 TTGIR/PTX（若环境阻塞，保留具体诊断并停止）。**本轮不做 8-Warp 对比、大规模 Benchmark/Profiler、Online Softmax、S02/S03/S05 Gate 或 C03。** 这份任务卡是实施边界，不是结果已存在的声明。
