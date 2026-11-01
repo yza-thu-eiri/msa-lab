@@ -1,0 +1,46 @@
+{
+  "status": "complete",
+  "selection_scope": "hindsight coarse estimate, not globally optimal timing",
+  "execution_order": [
+    "sf_to_ss",
+    "fs_to_ss"
+  ],
+  "records": [
+    {
+      "source_mode": "sf",
+      "selection": {
+        "selected_step": 20010,
+        "criterion_satisfied": true,
+        "initial_gap": 0.006851315498352051,
+        "absolute_tolerance": 0.0034256577491760254,
+        "selected_suffix_max_abs_gap": 0.0034224987030029297,
+        "rule": "earliest checkpoint whose remaining pilot abs paired gap stays <= max(half initial shock, 0.002)"
+      },
+      "source_checkpoint": "runs/c07_sf_stage100/checkpoint_step_20010.pt",
+      "intervention_checkpoint": "runs/c07_prepared/checkpoint_step_20010_sf_to_ss.pt",
+      "intervention_sha256": "3faa104c14361448215a8b48ed6151062bb10381daca9efdab1340bda1a47f27",
+      "config": "configs/c07_sf_to_ss_stage100.json",
+      "run_dir": "runs/c07_sf_to_ss_stage100",
+      "continuation_steps": 100,
+      "preserved_state_exact": true
+    },
+    {
+      "source_mode": "fs",
+      "selection": {
+        "selected_step": 20100,
+        "criterion_satisfied": true,
+        "initial_gap": 0.013359904289245605,
+        "absolute_tolerance": 0.006679952144622803,
+        "selected_suffix_max_abs_gap": 0.0019371509552001953,
+        "rule": "earliest checkpoint whose remaining pilot abs paired gap stays <= max(half initial shock, 0.002)"
+      },
+      "source_checkpoint": "runs/c07_fs_stage100/checkpoint_step_20100.pt",
+      "intervention_checkpoint": "runs/c07_prepared/checkpoint_step_20100_fs_to_ss.pt",
+      "intervention_sha256": "34e76f0e34c2d12661c3159938a635d7a67e375805cfae4c1f6c5292d944df7f",
+      "config": "configs/c07_fs_to_ss_stage100.json",
+      "run_dir": "runs/c07_fs_to_ss_stage100",
+      "continuation_steps": 100,
+      "preserved_state_exact": true
+    }
+  ]
+}

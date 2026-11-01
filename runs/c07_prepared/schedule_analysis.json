@@ -1,0 +1,258 @@
+{
+  "anchor_step": 20000,
+  "common_horizon_step": 20100,
+  "common_horizon_reason": "all non-fallback paths share 100 optimizer steps, identical data cursor, and full held-out evaluation",
+  "schedules": {
+    "synchronous": {
+      "switch_step": 20000,
+      "mode_steps_to_common_horizon": {
+        "ss": 100
+      },
+      "common_eval_loss": 1.644955922760728,
+      "main_pairs_to_common_horizon": 2304000,
+      "experiment_forward_proxy_to_common_horizon": 7088537600,
+      "main_pair_ratio_vs_ff": 0.3488372093023256,
+      "experiment_forward_ratio_vs_ff": 0.8879425346331452
+    },
+    "sf_then_ss": {
+      "switch_step": 20010,
+      "comparison_step": 20100,
+      "selection": {
+        "selected_step": 20010,
+        "criterion_satisfied": true,
+        "initial_gap": 0.006851315498352051,
+        "absolute_tolerance": 0.0034256577491760254,
+        "selected_suffix_max_abs_gap": 0.0034224987030029297,
+        "rule": "earliest checkpoint whose remaining pilot abs paired gap stays <= max(half initial shock, 0.002)"
+      },
+      "mode_steps_to_comparison_horizon": {
+        "sf": 10,
+        "ss": 90
+      },
+      "common_horizon_is_ss": true,
+      "schedule_eval_loss_at_comparison": 1.6445227422068232,
+      "synchronous_ss_eval_loss_at_comparison": 1.644955922760728,
+      "eval_gap_vs_synchronous_ss": -0.0004331805539048439,
+      "main_pairs_to_common_horizon": 2519040,
+      "experiment_forward_proxy_to_common_horizon": 7133265920,
+      "paired_after_second_switch": {
+        "paired_points": 20,
+        "mean_gap_vs_synchronous_ss": 0.0002646327018737793,
+        "final_common_gap_vs_synchronous_ss": -0.00016796588897705078,
+        "trajectory": [
+          {
+            "global_step": 20015,
+            "loss_gap_vs_synchronous_ss": 0.0006117820739746094
+          },
+          {
+            "global_step": 20020,
+            "loss_gap_vs_synchronous_ss": 0.003846883773803711
+          },
+          {
+            "global_step": 20025,
+            "loss_gap_vs_synchronous_ss": 0.0026477575302124023
+          },
+          {
+            "global_step": 20030,
+            "loss_gap_vs_synchronous_ss": -0.0017305612564086914
+          },
+          {
+            "global_step": 20035,
+            "loss_gap_vs_synchronous_ss": -0.0027136802673339844
+          },
+          {
+            "global_step": 20040,
+            "loss_gap_vs_synchronous_ss": 0.0006642341613769531
+          },
+          {
+            "global_step": 20045,
+            "loss_gap_vs_synchronous_ss": 0.0008984804153442383
+          },
+          {
+            "global_step": 20050,
+            "loss_gap_vs_synchronous_ss": 0.00030303001403808594
+          },
+          {
+            "global_step": 20055,
+            "loss_gap_vs_synchronous_ss": 0.0009080171585083008
+          },
+          {
+            "global_step": 20060,
+            "loss_gap_vs_synchronous_ss": -0.0005004405975341797
+          },
+          {
+            "global_step": 20065,
+            "loss_gap_vs_synchronous_ss": 0.00028133392333984375
+          },
+          {
+            "global_step": 20070,
+            "loss_gap_vs_synchronous_ss": -0.0007816553115844727
+          },
+          {
+            "global_step": 20075,
+            "loss_gap_vs_synchronous_ss": -0.0004899501800537109
+          },
+          {
+            "global_step": 20080,
+            "loss_gap_vs_synchronous_ss": 0.0023453235626220703
+          },
+          {
+            "global_step": 20085,
+            "loss_gap_vs_synchronous_ss": -0.0013918876647949219
+          },
+          {
+            "global_step": 20090,
+            "loss_gap_vs_synchronous_ss": -1.3709068298339844e-05
+          },
+          {
+            "global_step": 20095,
+            "loss_gap_vs_synchronous_ss": -0.00021946430206298828
+          },
+          {
+            "global_step": 20100,
+            "loss_gap_vs_synchronous_ss": -0.0004189014434814453
+          },
+          {
+            "global_step": 20105,
+            "loss_gap_vs_synchronous_ss": 0.0012140274047851562
+          },
+          {
+            "global_step": 20110,
+            "loss_gap_vs_synchronous_ss": -0.00016796588897705078
+          }
+        ]
+      },
+      "synchronous_main_pairs_to_comparison": 2304000,
+      "synchronous_forward_proxy_to_comparison": 7088537600,
+      "continuation_final_step": 20110,
+      "continuation_final_eval_loss_from_training": null,
+      "main_pair_ratio_vs_ff": 0.3813953488372093,
+      "experiment_forward_ratio_vs_ff": 0.893545407901488,
+      "main_pair_ratio_vs_same_horizon_synchronous_ss": 1.0933333333333333,
+      "forward_proxy_ratio_vs_same_horizon_synchronous_ss": 1.0063099503062523
+    },
+    "fs_then_ss": {
+      "switch_step": 20100,
+      "comparison_step": 20200,
+      "selection": {
+        "selected_step": 20100,
+        "criterion_satisfied": true,
+        "initial_gap": 0.013359904289245605,
+        "absolute_tolerance": 0.006679952144622803,
+        "selected_suffix_max_abs_gap": 0.0019371509552001953,
+        "rule": "earliest checkpoint whose remaining pilot abs paired gap stays <= max(half initial shock, 0.002)"
+      },
+      "mode_steps_to_comparison_horizon": {
+        "fs": 100,
+        "ss": 100
+      },
+      "common_horizon_is_ss": true,
+      "schedule_eval_loss_at_comparison": 1.6485758794024672,
+      "synchronous_ss_eval_loss_at_comparison": 1.6487452480193532,
+      "eval_gap_vs_synchronous_ss": -0.0001693686168859898,
+      "main_pairs_to_common_horizon": 6758400,
+      "experiment_forward_proxy_to_common_horizon": 14624358400,
+      "paired_after_second_switch": {
+        "paired_points": 20,
+        "mean_gap_vs_synchronous_ss": 0.0008183598518371582,
+        "final_common_gap_vs_synchronous_ss": 0.0010875463485717773,
+        "trajectory": [
+          {
+            "global_step": 20105,
+            "loss_gap_vs_synchronous_ss": 0.0030388832092285156
+          },
+          {
+            "global_step": 20110,
+            "loss_gap_vs_synchronous_ss": 0.0013481378555297852
+          },
+          {
+            "global_step": 20115,
+            "loss_gap_vs_synchronous_ss": 0.0016295909881591797
+          },
+          {
+            "global_step": 20120,
+            "loss_gap_vs_synchronous_ss": 0.0008393526077270508
+          },
+          {
+            "global_step": 20125,
+            "loss_gap_vs_synchronous_ss": 0.0014472007751464844
+          },
+          {
+            "global_step": 20130,
+            "loss_gap_vs_synchronous_ss": -0.0006868839263916016
+          },
+          {
+            "global_step": 20135,
+            "loss_gap_vs_synchronous_ss": 0.0011762380599975586
+          },
+          {
+            "global_step": 20140,
+            "loss_gap_vs_synchronous_ss": 0.0023527145385742188
+          },
+          {
+            "global_step": 20145,
+            "loss_gap_vs_synchronous_ss": -0.0009202957153320312
+          },
+          {
+            "global_step": 20150,
+            "loss_gap_vs_synchronous_ss": -0.001152634620666504
+          },
+          {
+            "global_step": 20155,
+            "loss_gap_vs_synchronous_ss": 0.002267003059387207
+          },
+          {
+            "global_step": 20160,
+            "loss_gap_vs_synchronous_ss": 0.001038193702697754
+          },
+          {
+            "global_step": 20165,
+            "loss_gap_vs_synchronous_ss": 0.0002665519714355469
+          },
+          {
+            "global_step": 20170,
+            "loss_gap_vs_synchronous_ss": -0.0009272098541259766
+          },
+          {
+            "global_step": 20175,
+            "loss_gap_vs_synchronous_ss": 0.0012412071228027344
+          },
+          {
+            "global_step": 20180,
+            "loss_gap_vs_synchronous_ss": -0.0008904933929443359
+          },
+          {
+            "global_step": 20185,
+            "loss_gap_vs_synchronous_ss": 0.0020842552185058594
+          },
+          {
+            "global_step": 20190,
+            "loss_gap_vs_synchronous_ss": -0.00032830238342285156
+          },
+          {
+            "global_step": 20195,
+            "loss_gap_vs_synchronous_ss": 0.001456141471862793
+          },
+          {
+            "global_step": 20200,
+            "loss_gap_vs_synchronous_ss": 0.0010875463485717773
+          }
+        ]
+      },
+      "synchronous_main_pairs_to_comparison": 4608000,
+      "synchronous_forward_proxy_to_comparison": 14177075200,
+      "continuation_final_step": 20200,
+      "continuation_final_eval_loss_from_training": 1.6485758794024672,
+      "main_pair_ratio_vs_ff": 0.5116279069767442,
+      "experiment_forward_ratio_vs_ff": 0.9159569009748589,
+      "main_pair_ratio_vs_same_horizon_synchronous_ss": 1.4666666666666666,
+      "forward_proxy_ratio_vs_same_horizon_synchronous_ss": 1.0315497515312608
+    }
+  },
+  "boundaries": {
+    "forward_proxy": "forward-only dot-work proxy; not full training FLOPs",
+    "reference_wall_time": "analyzed separately from algorithmic work",
+    "fallback": "a switch at step20100 is not SS at the common horizon and requires a longer sync control",
+    "convergence": "common-horizon quality is evidence, not by itself a frozen convergence declaration"
+  }
+}

@@ -1,0 +1,7 @@
+config device=0 dtype=float32 tiles=8 count=8192 bytes_per_array=32768 grid=32 block=256
+correctness contiguous=PASS
+samples_ms contiguous=0.006208,0.007168,0.027648
+summary_ms contiguous median=0.007168 min=0.006208 max=0.027648
+correctness stride32=PASS
+samples_ms stride32=0.008928,0.009216,0.006144
+summary_ms stride32 median=0.008928 min=0.006144 max=0.009216

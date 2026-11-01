@@ -36,7 +36,7 @@ exact_equal=True
 available_ir=['cubin', 'llir', 'ptx', 'source', 'ttgir', 'ttir']
 ```
 
-完整 `stdout_stderr.log`、`partial_sum.ttgir`、`partial_sum.ptx` 与 exit code 均保留在该 gitignored 目录；**raw run 未进入 Git、尚未验证远程备份**。本页只保存可恢复的解释和路径，不替代原始文件。
+完整 `stdout_stderr.log`、`partial_sum.ttgir`、`partial_sum.ptx` 与 exit code 均原样保留，并在 S02 收口时随非 checkpoint `runs/` 纳入 Git。本页只保存可恢复的解释和路径，不替代原始文件；是否已远程备份仍以对应 push 后核验为准。
 
 ### 教学流程的真实失误与修复
 
@@ -141,14 +141,76 @@ PTX 以等价的 (tid >> 3) & 12 清除 warp 内变化，得到同一 warp 共�
 
 这些是同日、带引导的理解证据。尚未证明：跨日独立保持、无提示阅读陌生 Kernel、SASS/最终资源占用、不同 `num_warps` 的映射、性能、尾块 mask、多程序实例或正式 S03/S05 Gate。
 
-## 下一自然接口：S02 Load/Store/Mask
+## S02 · Load / Store / Mask
 
-下一步只使用：
+### 实际实现与原始证据
+
+learner 本人完成并运行最小逐元素 Kernel：
 
 ```text
+y[i] = x[i] + 1
 N = 300
 BLOCK = 256
 grid = (2,)
+num_warps = 4
+x = torch.arange(300, device="cuda", dtype=torch.float32)
 ```
 
-先手推两个 program instance 的 `offsets`、第二个 Tile 中 `256..299` 的有效位置与 `300..511` 的越界位置，再确定 `mask = offsets < N` 对 masked load 的填充值和 masked store 的禁止写入语义。数据所有权与不变量达成共识后，learner 再实现并亲自运行最小 elementwise/copy Kernel；不从 S01 直接跳到 benchmark、8-Warp、online softmax 或 C03。
+实现与 raw run：
+
+```text
+runs/p3_c02_tail_mask_learner/tail_mask_experiment.py
+runs/p3_c02_tail_mask_learner/20261101_202413/
+```
+
+原始目录保存实际命令、合并的完整 stdout/stderr 与退出码。运行环境为 RTX A4000 / SM86、torch `2.11.0+cu128`、Triton `3.6.0`；观察到：
+
+```text
+exit_code=0
+input_x=0..299
+kernel_y=1..300
+torch_reference=1..300
+elementwise_equal=300 个 True
+mismatch_indices=[]
+exact_equal=True
+max_abs_error=0.0
+```
+
+stderr 开头有 Triton launcher C 编译阶段的 `_POSIX_C_SOURCE` 重定义 warning，但没有 Kernel 编译错误、CUDA 错误或数值失败，进程最终正常返回 0。本次 learner 实现第一次真实运行即通过，没有为了得到 PASS 而修改 Kernel；不能虚构“错误—修复”过程。
+
+### 数据所有权、指针与 Mask
+
+两个 Program Instance 先产生各自的 256 个**候选**全局下标，而不是先得到一个有效数量：
+
+```text
+program 0: offsets = 0..255，256 个都有效
+program 1: offsets = 256..511
+           256..299 有效，共 44 个
+           300..511 无效，共 212 个
+```
+
+`mask = offsets < n_elements` 是与 256 个候选位置一一对应的布尔 Tensor。`x_ptr` / `y_ptr` 是单个带元素类型的基础指针；`x_ptr + offsets` / `y_ptr + offsets` 是与 offsets 同形状的候选指针 Tensor，元素下标在 lowering 时再换算为 FP32 的字节偏移。masked load 只对 mask 为真的地址真实读取，mask 为假的逻辑槽位取 `other=0.0`；所有槽位随后都执行 `+1`，所以 212 个无效槽位逻辑上得到 `1.0`。masked store 再次使用同一 mask，只有 44 个有效尾块结果能写入 `y`，其余计算值被丢弃。
+
+当前 Kernel 只有逐位置算术、比较和访存，没有位置之间的信息合并；`program_id` / `n_elements` 是标量，`local_offsets` / `offsets` 是整数 Tensor，`mask` 是布尔 Tensor，load 后的 `value` / `output_values` 是 FP32 Tensor。Triton 的逻辑 Tensor 不表示为这些中间量额外分配全局显存；编译器后续把逻辑位置映射到线程与寄存器。
+
+### 实际测试边界与证据解释
+
+本次完整打印并对照全部 300 个输入、Kernel 输出和独立 PyTorch Reference，特别覆盖：
+
+```text
+i=255: x[255]=255 -> y[255]=256   （program 0 末尾）
+i=256: x[256]=256 -> y[256]=257   （program 1 开头）
+i=299: x[299]=299 -> y[299]=300   （最后一个有效元素）
+```
+
+这证明两个 Program 对 300 个有效输出的覆盖连续、没有可见遗漏或数值不一致，且同步后没有浮现 CUDA 错误。源码中 load/store 都带同一逐位置 mask，结合 Triton Mask 语义，支持 212 个尾部无效逻辑位置不发生真实读写；但仅凭 `y[0:300]` 数值正确，不能单独直接观察输出分配之外是否发生写入。本轮没有使用 canary/guard allocation、compute-sanitizer，也没有读取 S02 自身的 TTGIR/PTX，因此不把这些写成已验证事实。
+
+### Learner 已展示与尚未证明
+
+learner 已能用自然语言先描述每个 Program 的候选位置、逐位置合法性、读取—计算—写回，再亲手转成 Triton；能区分“有效 count”与真正用于访存的逐位置 mask；能解释 `other` 不会自动停止后续计算，Store Mask 仍必需；能区分基础指针、指针 Tensor、数值标量和数值 Tensor，并把 Triton 的 typed pointer element offset 接回 PTX 的字节地址计算。
+
+这些是同日、当前具体 Kernel 上的实现与解释证据。尚未证明：跨日独立保持、陌生形状/多维布局、其他 `N/BLOCK`、S02 TTGIR/PTX lowering、直接越界检测、不同 `num_warps`、性能，以及任何 S03 Reduction、S04 Online Softmax、S05 或 C02 Gate 结论。
+
+## 下一自然接口：S03 Reduction
+
+下一轮先从小型一维或行级归约恢复自然语言数据流：一个 Program 拥有哪些输入位置、哪些值被合并、最终输出由谁写回；再区分 `sum` 与 `max` 在尾部 Mask 下所需的单位元。只有归约范围、输出所有权和尾部语义明确后，才进入 learner-owned 最小 reduction 与多形状 Reference，不直接跳到 benchmark、Profiler、online softmax 或 C03。

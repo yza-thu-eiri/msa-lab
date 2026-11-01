@@ -1,0 +1,231 @@
+{
+  "checkpoint": "runs/c06_b2_msa_layer1_full_until_stopped/checkpoint_step_50000.pt",
+  "global_step": 50000,
+  "definition": {
+    "oracle": "FULL Main probability mass maximum under same top_k and mandatory-local budget",
+    "oracle_nonlocal_match_rate": "top_k=2 时，去掉双方必选 local block 后，Router 非 local block 与 Oracle 是否相同",
+    "mean_total_slot_overlap": "两项 block support 的交集比例；因 local 必选，该值天然至少为 0.5"
+  },
+  "config": {
+    "block_size": 16,
+    "top_k": 2,
+    "hkv": 2
+  },
+  "cohorts": {
+    "all_sparse_active": {
+      "token_count": 83616,
+      "group_row_count": 167232,
+      "oracle_nonlocal_match_rate": 0.9444902889399158,
+      "both_groups_exact_match_rate": 0.8963834672789897,
+      "mean_total_slot_overlap": 0.9722451444699579,
+      "router_coverage": {
+        "mean": 0.9576308131217957,
+        "p50": 0.9941505193710327,
+        "p90": 0.9997897744178772,
+        "p99": 0.9999877214431763,
+        "max": 1.0
+      },
+      "oracle_coverage": {
+        "mean": 0.9623513221740723,
+        "p50": 0.9942587614059448,
+        "p90": 0.999791145324707,
+        "p99": 0.999987781047821,
+        "max": 1.0
+      },
+      "coverage_regret": {
+        "mean": 0.004720416851341724,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p99": 0.15866252779960632,
+        "max": 0.9116993546485901
+      },
+      "coverage_regret_gt_1e-3_rate": 0.051114619211634134,
+      "coverage_regret_gt_1e-2_rate": 0.04103879640260237
+    },
+    "top1_changed": {
+      "token_count": 3951,
+      "group_row_count": 7902,
+      "oracle_nonlocal_match_rate": 0.8410528980005062,
+      "both_groups_exact_match_rate": 0.7099468488990129,
+      "mean_total_slot_overlap": 0.9205264490002532,
+      "router_coverage": {
+        "mean": 0.8715313076972961,
+        "p50": 0.9509087800979614,
+        "p90": 0.9993005990982056,
+        "p99": 0.9999551773071289,
+        "max": 0.9999988079071045
+      },
+      "oracle_coverage": {
+        "mean": 0.8959476351737976,
+        "p50": 0.9553639888763428,
+        "p90": 0.9993021488189697,
+        "p99": 0.9999551773071289,
+        "max": 0.9999988079071045
+      },
+      "coverage_regret": {
+        "mean": 0.02441633865237236,
+        "p50": 0.0,
+        "p90": 0.06583072245121002,
+        "p99": 0.42385566234588623,
+        "max": 0.9116993546485901
+      },
+      "coverage_regret_gt_1e-3_rate": 0.15755504935459377,
+      "coverage_regret_gt_1e-2_rate": 0.14578587699316628
+    },
+    "full_correct_sparse_wrong": {
+      "token_count": 1175,
+      "group_row_count": 2350,
+      "oracle_nonlocal_match_rate": 0.8506382978723405,
+      "both_groups_exact_match_rate": 0.7165957446808511,
+      "mean_total_slot_overlap": 0.9253191489361702,
+      "router_coverage": {
+        "mean": 0.8813914060592651,
+        "p50": 0.9517925977706909,
+        "p90": 0.9992932081222534,
+        "p99": 0.9999580979347229,
+        "max": 0.999997079372406
+      },
+      "oracle_coverage": {
+        "mean": 0.9005921483039856,
+        "p50": 0.9560800790786743,
+        "p90": 0.9992932081222534,
+        "p99": 0.9999580979347229,
+        "max": 0.999997079372406
+      },
+      "coverage_regret": {
+        "mean": 0.019200684502720833,
+        "p50": 0.0,
+        "p90": 0.041478224098682404,
+        "p99": 0.3859782814979553,
+        "max": 0.6434891819953918
+      },
+      "coverage_regret_gt_1e-3_rate": 0.14851063829787234,
+      "coverage_regret_gt_1e-2_rate": 0.13914893617021276
+    },
+    "full_wrong_sparse_correct": {
+      "token_count": 691,
+      "group_row_count": 1382,
+      "oracle_nonlocal_match_rate": 0.8314037626628076,
+      "both_groups_exact_match_rate": 0.6874095513748191,
+      "mean_total_slot_overlap": 0.9157018813314037,
+      "router_coverage": {
+        "mean": 0.8839184641838074,
+        "p50": 0.9536494016647339,
+        "p90": 0.9993658065795898,
+        "p99": 0.999951183795929,
+        "max": 0.9999971985816956
+      },
+      "oracle_coverage": {
+        "mean": 0.9092456102371216,
+        "p50": 0.9598255157470703,
+        "p90": 0.999393105506897,
+        "p99": 0.999951183795929,
+        "max": 0.9999971985816956
+      },
+      "coverage_regret": {
+        "mean": 0.025327080860733986,
+        "p50": 0.0,
+        "p90": 0.07754120975732803,
+        "p99": 0.3603897988796234,
+        "max": 0.81452876329422
+      },
+      "coverage_regret_gt_1e-3_rate": 0.16642547033285093,
+      "coverage_regret_gt_1e-2_rate": 0.15340086830680175
+    },
+    "odd_c_nll_improved": {
+      "token_count": 30,
+      "group_row_count": 60,
+      "oracle_nonlocal_match_rate": 0.9333333333333333,
+      "both_groups_exact_match_rate": 0.8666666666666667,
+      "mean_total_slot_overlap": 0.9666666666666667,
+      "router_coverage": {
+        "mean": 0.896407425403595,
+        "p50": 0.9306881427764893,
+        "p90": 0.9984226226806641,
+        "p99": 0.9994592070579529,
+        "max": 0.999879777431488
+      },
+      "oracle_coverage": {
+        "mean": 0.9056223630905151,
+        "p50": 0.9306881427764893,
+        "p90": 0.9984226226806641,
+        "p99": 0.9994592070579529,
+        "max": 0.999879777431488
+      },
+      "coverage_regret": {
+        "mean": 0.009214903227984905,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p99": 0.21446983516216278,
+        "max": 0.4572013020515442
+      },
+      "coverage_regret_gt_1e-3_rate": 0.06666666666666667,
+      "coverage_regret_gt_1e-2_rate": 0.05
+    },
+    "odd_d_nll_worsened": {
+      "token_count": 28,
+      "group_row_count": 56,
+      "oracle_nonlocal_match_rate": 0.7678571428571429,
+      "both_groups_exact_match_rate": 0.5714285714285714,
+      "mean_total_slot_overlap": 0.8839285714285714,
+      "router_coverage": {
+        "mean": 0.8675004243850708,
+        "p50": 0.9150068759918213,
+        "p90": 0.9997575283050537,
+        "p99": 0.9999574422836304,
+        "max": 0.9999766945838928
+      },
+      "oracle_coverage": {
+        "mean": 0.8887151479721069,
+        "p50": 0.9269644021987915,
+        "p90": 0.9997575283050537,
+        "p99": 0.9999574422836304,
+        "max": 0.9999766945838928
+      },
+      "coverage_regret": {
+        "mean": 0.021214690059423447,
+        "p50": 0.0,
+        "p90": 0.07093742489814758,
+        "p99": 0.260510116815567,
+        "max": 0.2879580855369568
+      },
+      "coverage_regret_gt_1e-3_rate": 0.23214285714285715,
+      "coverage_regret_gt_1e-2_rate": 0.19642857142857142
+    },
+    "odd_total": {
+      "token_count": 58,
+      "group_row_count": 116,
+      "oracle_nonlocal_match_rate": 0.853448275862069,
+      "both_groups_exact_match_rate": 0.7241379310344828,
+      "mean_total_slot_overlap": 0.9267241379310345,
+      "router_coverage": {
+        "mean": 0.8824523687362671,
+        "p50": 0.9259920120239258,
+        "p90": 0.9990661144256592,
+        "p99": 0.999940037727356,
+        "max": 0.9999766945838928
+      },
+      "oracle_coverage": {
+        "mean": 0.8974602818489075,
+        "p50": 0.9306881427764893,
+        "p90": 0.9990661144256592,
+        "p99": 0.999940037727356,
+        "max": 0.9999766945838928
+      },
+      "coverage_regret": {
+        "mean": 0.01500790286809206,
+        "p50": 0.0,
+        "p90": 0.0384422242641449,
+        "p99": 0.2804722785949707,
+        "max": 0.4572013020515442
+      },
+      "coverage_regret_gt_1e-3_rate": 0.14655172413793102,
+      "coverage_regret_gt_1e-2_rate": 0.1206896551724138
+    }
+  },
+  "checks": {
+    "oracle_coverage_ge_router": true,
+    "odd_c_count": 30,
+    "odd_d_count": 28
+  }
+}

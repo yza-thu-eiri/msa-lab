@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/src/msa_lab/training/cli.py",
+    "--config",
+    "configs/a4000_dense_smoke.json"
+  ],
+  "python": "3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "torch": "2.11.0+cu128",
+  "cuda_available": true,
+  "git_commit": "df3b698ab6fadea13f40b5f6a0afca18846578be"
+}

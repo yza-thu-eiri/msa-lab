@@ -1,0 +1,52 @@
+{
+  "checkpoint": "runs/c06_d_layer1_full_control_stage100/checkpoint_step_20100.pt",
+  "checkpoint_sha256": "a6290b5362f57f0dad8c6e75c73aab32ac3d522c3bdf02102075e29a1d9e977d",
+  "baseline_checkpoint": "runs/c06_b2_msa_layer1_full_until_stopped/checkpoint_step_20000.pt",
+  "baseline_checkpoint_sha256": "46c0cdc81a7456fb4bf5cd2d3a543f7aac9e4834b0f1dab5924df0f20c2140ce",
+  "global_step": 20100,
+  "baseline_global_step": 20000,
+  "evaluation": {
+    "batches": 28,
+    "tokens": 111488,
+    "routing_rows": 222976,
+    "full_ntp_loss": 1.6456373723311484,
+    "sparse_ntp_loss": 1.6595407419171864,
+    "sparse_minus_full_ntp_loss": 0.013903369586037995,
+    "full_support_routing_kl": 0.24200587350999173,
+    "selected_support_routing_kl": 0.23048400086800896
+  },
+  "fixed_probe": {
+    "input_ids_sha256": "68af7d7c573aa2c458df549dccb567073a7c22ef38b4180f1960dca557be550a",
+    "labels_sha256": "cae8c138b0d5a8447b8780d5aa116023a8a72ff5fd00d7d3de7876079ea055c5",
+    "group_rows": 6144.0,
+    "support_churn_from_step20000": 0.03271484375,
+    "bf16_fp32_support_disagreement_rate": 0.0017903646221384406,
+    "bf16_boundary_margin": {
+      "rows": 6144.0,
+      "mean": 2.9283394813537598,
+      "p01": 0.0625,
+      "p10": 0.640625,
+      "median": 2.85546875,
+      "p90": 5.2890625,
+      "exact_zero_rate": 0.0009765625,
+      "le_1e_3_rate": 0.0011393229942768812,
+      "le_1e_2_rate": 0.001953125
+    },
+    "fp32_boundary_margin": {
+      "rows": 6144.0,
+      "mean": 2.9281368255615234,
+      "p01": 0.06262437999248505,
+      "p10": 0.6391169428825378,
+      "median": 2.8545145988464355,
+      "p90": 5.294196128845215,
+      "exact_zero_rate": 0.0,
+      "le_1e_3_rate": 0.0,
+      "le_1e_2_rate": 0.0017903646221384406
+    }
+  },
+  "interpretation_boundary": {
+    "support_churn": "相对 step-20k baseline 的参数/输入函数变化，不自动等于震荡",
+    "bf16_fp32_disagreement": "同权重同输入的 selection 数值敏感性",
+    "boundary_margin": "排除 forced local 后，第 k-1 与第 k 个 nonlocal 候选的 Midx 差"
+  }
+}

@@ -9,9 +9,9 @@ additional_hardware: shared dual RTX A6000 backend verified; per-run availabilit
 active_phase: P3
 active_chapter: P3-C02
 active_task: docs/course_context/courses/phase3/C02/TASK.md
-active_planning: none
-current_checkpoint: P3-C02 S01 learner-run 256-element 4-warp partial_sum completed and TTGIR/PTX core path jointly explained; next step is S02 N=300, BLOCK=256, grid=(2,) tail ownership and mask design; no S02 GPU run or C02 Gate evidence yet
-status: p3_c02_s02_ready_for_tail_mask_design
+active_planning: docs/course_context/courses/phase3/C02/
+current_checkpoint: P3-C02 S01 Program/Tile and S02 learner-owned N=300 Tail Mask Kernel completed with preserved A4000 raw evidence and exact PyTorch parity; next step is S03 Reduction range/output-ownership design; no S03 formal evidence or C02 Gate completion yet
+status: p3_c02_s03_ready_for_reduction_design
 prepared_next_chapter: P3-C03 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -48,7 +48,7 @@ P2 C01–C05 已完成
 → C07 最小两层交互已完成
 → Gate P2 已通过（冻结交接点）
 → P3-C01 CS149 引导式并行计算与 GPU 执行（Gate 已通过，证据已复核）
-→ P3-C02 Triton Program/Tile、Reduction 与 Online Softmax（已激活，S01 进行中）
+→ P3-C02 Triton Program/Tile、Reduction 与 Online Softmax（已激活，S01/S02 已完成，准备 S03）
 → P3-C03–C06 稀疏 Index/Main、GQA 复用、hybrid autograd（尚未启动）
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
@@ -56,7 +56,7 @@ P2 C01–C05 已完成
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 已完成 Program/Tile 执行模型、learner-run `partial_sum` 数值核对与 TTGIR/PTX 核心路径解释。C02 目前只有 gitignored 的教学 diagnostic/raw run，没有已跟踪正式 Kernel、性能或 Gate 证据；C03–C06/P4/P5 尚未激活。共享双卡 A6000 登录与设备已验证；
+P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 已完成 Program/Tile 执行模型、learner-run `partial_sum` 数值核对与 TTGIR/PTX 核心路径解释，S02 已完成 learner-owned Tail Mask Kernel 与 PyTorch exact parity。S01/S02 完整 raw run 与历史非 checkpoint Run 已纳入版本管理；性能、S03–S05 与 C02 Gate 仍未完成，C03–C06/P4/P5 尚未激活。共享双卡 A6000 登录与设备已验证；
 每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
@@ -94,10 +94,10 @@ P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learne
 
 证据正文：[Router 调查笔记](../learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md)。
 C06-C 数据：`runs/c06_c_historical_paired_audit/`。
-运行日志与 checkpoint 属于本地实验产物，不因源码已有本地 commit 就视为已远程备份。
+非 checkpoint 运行日志从本次 P3-C02 收口起纳入 Git；`.pt/.pth` checkpoint 仍是明确排除的本地实验产物。任何产物都只有在对应 commit 成功推送并从远端核验后才算远程备份。
 C06 真实文本训练、路由诊断、配置、分析脚本与 71-test 回归基线已保存于
 commit `be81a97`；该提交本身早于 C06 closure，当前关闭结论由后续本地文档与实验产物记录，
-且本地 runs/checkpoint 未进入 Git。课程和旧动态状态冻结于 `4e4858e`；两个提交均已推送到
+且当时本地 runs/checkpoint 未进入 Git。本次 P3-C02 收口已开始跟踪非 checkpoint Run；`.pt/.pth` 训练权重仍明确排除。课程和旧动态状态冻结于 `4e4858e`；两个提交均已推送到
 `origin/learn/phase2`。
 
 ## P3-C01 已关闭：CS149 引导式学习与 GPU 证据
@@ -146,20 +146,22 @@ src/msa_lab/reference/gathered_sparse.py
 src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
-C01–C05 已完成语义不因新路线重开。FA bridge 已完成算法初步理解；C02 已有一份本地
-`partial_sum` correctness/TTGIR/PTX diagnostic，但尚无正式 learner-owned Triton implementation、性能或 Gate evidence。
+C01–C05 已完成语义不因新路线重开。FA bridge 已完成算法初步理解；C02 已有已跟踪的
+`partial_sum` correctness/TTGIR/PTX diagnostic 与 learner-owned Tail Mask Kernel/raw run，但尚无正式 S03/S04/S05、性能或 C02 Gate evidence。
 
 正常读取：`AGENTS.md` → 本文件 → `docs/learning/COACHING_PROTOCOL.md` →
 active task → 必要消费者；复杂工作再读取 active planning 三文件。
 历史单层交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`；Phase 2 总交接入口为
 `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md`。C06/C07 planning workspaces 已冻结。
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
-只有真实 evidence 与 learner 确认后才关闭/激活章节；C01 已按真实 Gate 完成，P3-C02 S01 已收口，当前**仅激活 P3-C02 S02**。原 S01–S07 对话练习不等同于 C01 的跨周记忆已通过。
+只有真实 evidence 与 learner 确认后才关闭/激活章节；C01 已按真实 Gate 完成，P3-C02 S01/S02 已收口，当前**仅准备 P3-C02 S03 Reduction**。原 S01–S07 对话练习不等同于 C01 的跨周记忆已通过。
 
 ## P3-C02 现行教学检查点（2026-11-01）
 
 用户于 C01 Gate 和联合总结完成后明确授权开始 C02。章节目标是将 CUDA 的执行/访存模型迁移到 Triton 的 Program Instance/Tile、mask、reduction、online softmax 与编译/性能观测；[C02 TASK](courses/phase3/C02/TASK.md) 是唯一任务合同。
 
-**S01 已收口**：learner 亲自在 RTX A4000 上运行 256 个 FP32、`grid=(1,)`、`BLOCK=256`、`num_warps=4` 的 `partial_sum`，raw run `20261101_151553` 记录 exit code 0、Kernel/PyTorch 均为 `32640.0`，并保存完整 TTGIR/PTX。随后从零补足 IR/PTX 阅读基础，沿真实原文解释 pointer/type、blocked layout、`tt.reduce`、线程地址计算、warp butterfly、shared-memory 跨 warp 交接、barrier、predicate 与最终写回；学习记录见 [C02 learner notes](../learning/phase3/C02_LEARNER_NOTES.md)。该单配置 diagnostic 不是 S03/S05 Gate、性能或 SASS 证据，raw run 仍只在本地且未远程备份。
+**S01 已收口**：learner 亲自在 RTX A4000 上运行 256 个 FP32、`grid=(1,)`、`BLOCK=256`、`num_warps=4` 的 `partial_sum`，raw run `20261101_151553` 记录 exit code 0、Kernel/PyTorch 均为 `32640.0`，并保存完整 TTGIR/PTX。随后从零补足 IR/PTX 阅读基础，沿真实原文解释 pointer/type、blocked layout、`tt.reduce`、线程地址计算、warp butterfly、shared-memory 跨 warp 交接、barrier、predicate 与最终写回；学习记录见 [C02 learner notes](../learning/phase3/C02_LEARNER_NOTES.md)。该单配置 diagnostic 不是 S03/S05 Gate、性能或 SASS 证据；raw run 已纳入本次非 checkpoint Run 版本管理，远端备份以本次 push 后核验为准。
 
-**现时 S02**：下一动作只用 `N=300`、`BLOCK=256`、`grid=(2,)` 手推两个程序实例分别拥有的逻辑位置、第二个实例的有效/越界位置，以及 `mask = offsets < N` 在 load/store 两侧保护的对象。先完成数据所有权与 mask 语义，再由 learner 编写并亲自运行最小 elementwise/copy Kernel；当前不启动 GPU、不进入 8-Warp、benchmark、Profiler、online softmax 或 C03。
+**S02 已收口**：learner 亲手实现 `N=300`、`BLOCK=256`、`grid=(2,)`、`num_warps=4` 的 `y[i] = x[i] + 1` Kernel。Program 0 拥有 `0..255`，Program 1 的 `256..299` 有效、`300..511` 为 212 个无效逻辑位置；同一逐位置 mask 分别保护 load 与 store，`other` 只提供无效 load 槽位的逻辑值。raw run `20261101_202413` 在 A4000 上 exit 0，完整 `x=0..299`、Kernel/Reference=`1..300`、逐元素全 True、无 mismatch、max error 0；launcher 有一条非阻塞 `_POSIX_C_SOURCE` 重定义 warning。正确输出与同步无报错不能单独直接观测越界地址未访问，保护结论还依赖源码中 load/store mask 的语义；未做 sanitizer/canary、S02 TTGIR/PTX、其他形状或性能。
+
+**现时 S03 入口**：先从小型一维或行级归约建立“一个 Program 拥有哪段输入、哪些位置被合并、谁写最终输出”的自然语言模型，再区分 sum/max 的尾部 masked-load 单位元。语义确认后才准备 learner-owned 最小 reduction 与多形状 Reference；当前不自动启动 GPU，不进入 benchmark、Profiler、online softmax、S05 Gate 或 C03。

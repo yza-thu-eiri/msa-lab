@@ -1,0 +1,34 @@
+{
+  "model": {
+    "vocab_size": 65,
+    "max_seq_len": 128,
+    "d_model": 128,
+    "n_layers": 2,
+    "n_q_heads": 4,
+    "n_kv_heads": 2,
+    "d_ff": 256,
+    "dropout": 0.0,
+    "attention_backend": "dense_sdpa"
+  },
+  "train": {
+    "seed": 2026,
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "batch_size": 32,
+    "seq_len": 128,
+    "steps": null,
+    "warmup_steps": 0,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0,
+    "grad_clip": 1.0,
+    "log_every": 100,
+    "eval_every": 100,
+    "eval_batches": 4,
+    "tensorboard": true,
+    "checkpoint_every": 500,
+    "run_dir": "runs/c06_a_dense_until_stopped",
+    "resume_from": "runs/c06_a_dense_continue_5000/checkpoint_final.pt",
+    "corpus_path": "data/tiny_shakespeare/input.txt",
+    "train_fraction": 0.9
+  }
+}

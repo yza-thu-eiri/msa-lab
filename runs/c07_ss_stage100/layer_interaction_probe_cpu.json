@@ -1,0 +1,443 @@
+{
+  "checkpoint": "runs/c07_ss_stage100/checkpoint_final.pt",
+  "global_step": 20100,
+  "probe": {
+    "split": "held-out first sequential batch",
+    "batch_size": 1,
+    "sequence_length": 128,
+    "active_tokens": 96,
+    "device": "cpu",
+    "dtype": "float32"
+  },
+  "losses": {
+    "ff": 1.0629901885986328,
+    "sf": 1.0655728578567505,
+    "fs": 1.082924723625183,
+    "ss": 1.0855845212936401,
+    "interaction_ss_minus_sf_minus_fs_plus_ff": 7.712841033935547e-05
+  },
+  "nodes": {
+    "upstream_effect_ff_to_sf": {
+      "block_input": {
+        "reference_rms": 4.8154628600117295,
+        "changed_rms": 4.8136558300690835,
+        "delta_rms": 0.10601015414630004,
+        "relative_rms": 0.022014530529686573,
+        "cosine": 0.9997576060139659
+      },
+      "ln1_output": {
+        "reference_rms": 0.9705689693800884,
+        "changed_rms": 0.9707095928219718,
+        "delta_rms": 0.020417210091605412,
+        "relative_rms": 0.02103633099319678,
+        "cosine": 0.9997787090823381
+      },
+      "attention_output": {
+        "reference_rms": 2.541400040780085,
+        "changed_rms": 2.5464398533076866,
+        "delta_rms": 0.0812627580603102,
+        "relative_rms": 0.03197558698211342,
+        "cosine": 0.9994918347553404
+      },
+      "post_attention_residual": {
+        "reference_rms": 5.152504410165735,
+        "changed_rms": 5.151532228546941,
+        "delta_rms": 0.13022707486378443,
+        "relative_rms": 0.02527451982512628,
+        "cosine": 0.9996806328260558
+      },
+      "ln2_output": {
+        "reference_rms": 1.359906790475035,
+        "changed_rms": 1.3599092449499435,
+        "delta_rms": 0.032205856780689275,
+        "relative_rms": 0.023682400151439284,
+        "cosine": 0.9997196415037276
+      },
+      "ffn_output": {
+        "reference_rms": 22.064030724754637,
+        "changed_rms": 22.028268858588277,
+        "delta_rms": 0.13669206722189362,
+        "relative_rms": 0.006195244600912043,
+        "cosine": 0.9999822277523103
+      },
+      "block_output": {
+        "reference_rms": 24.23028203267169,
+        "changed_rms": 24.19114185814803,
+        "delta_rms": 0.19480349016940324,
+        "relative_rms": 0.00803967076845138,
+        "cosine": 0.9999689231383673
+      },
+      "final_norm_output": {
+        "reference_rms": 0.8661540979360774,
+        "changed_rms": 0.8661337742488816,
+        "delta_rms": 0.008212468241876223,
+        "relative_rms": 0.009481532514185839,
+        "cosine": 0.9999550309473813
+      },
+      "centered_logits": {
+        "reference_rms": 6.903041951276969,
+        "changed_rms": 6.90717231919947,
+        "delta_rms": 0.11293231031015519,
+        "relative_rms": 0.01635978907664964,
+        "cosine": 0.9998664722410003
+      }
+    },
+    "layer1_local_on_full_input_ff_to_fs": {
+      "block_input": {
+        "reference_rms": 4.8154628600117295,
+        "changed_rms": 4.8154628600117295,
+        "delta_rms": 0.0,
+        "relative_rms": 0.0,
+        "cosine": 1.0
+      },
+      "ln1_output": {
+        "reference_rms": 0.9705689693800884,
+        "changed_rms": 0.9705689693800884,
+        "delta_rms": 0.0,
+        "relative_rms": 0.0,
+        "cosine": 1.0
+      },
+      "attention_output": {
+        "reference_rms": 2.541400040780085,
+        "changed_rms": 2.5784528427521316,
+        "delta_rms": 0.33119533255662237,
+        "relative_rms": 0.13032003118051483,
+        "cosine": 0.9917352245144533
+      },
+      "post_attention_residual": {
+        "reference_rms": 5.152504410165735,
+        "changed_rms": 5.169503612385821,
+        "delta_rms": 0.33119533255662237,
+        "relative_rms": 0.06427851510484571,
+        "cosine": 0.9979462585813328
+      },
+      "ln2_output": {
+        "reference_rms": 1.359906790475035,
+        "changed_rms": 1.3598737130715226,
+        "delta_rms": 0.08757040534818707,
+        "relative_rms": 0.06439441729502465,
+        "cosine": 0.9979266511982416
+      },
+      "ffn_output": {
+        "reference_rms": 22.064030724754637,
+        "changed_rms": 21.999030814352558,
+        "delta_rms": 0.4944456061457918,
+        "relative_rms": 0.022409577484455316,
+        "cosine": 0.9997526101513898
+      },
+      "block_output": {
+        "reference_rms": 24.23028203267169,
+        "changed_rms": 24.173258686963887,
+        "delta_rms": 0.640896530292682,
+        "relative_rms": 0.02645022989945013,
+        "cosine": 0.9996520582130185
+      },
+      "final_norm_output": {
+        "reference_rms": 0.8661540979360774,
+        "changed_rms": 0.8661350588301366,
+        "delta_rms": 0.019035737384515698,
+        "relative_rms": 0.021977310307571326,
+        "cosine": 0.9997585221946105
+      },
+      "centered_logits": {
+        "reference_rms": 6.903041951276969,
+        "changed_rms": 6.920200696821941,
+        "delta_rms": 0.2435497557421744,
+        "relative_rms": 0.03528151175397696,
+        "cosine": 0.9993823537049572
+      }
+    },
+    "layer1_local_on_shifted_input_sf_to_ss": {
+      "block_input": {
+        "reference_rms": 4.8136558300690835,
+        "changed_rms": 4.8136558300690835,
+        "delta_rms": 0.0,
+        "relative_rms": 0.0,
+        "cosine": 1.0
+      },
+      "ln1_output": {
+        "reference_rms": 0.9707095928219718,
+        "changed_rms": 0.9707095928219718,
+        "delta_rms": 0.0,
+        "relative_rms": 0.0,
+        "cosine": 1.0
+      },
+      "attention_output": {
+        "reference_rms": 2.5464398533076866,
+        "changed_rms": 2.5816223467114705,
+        "delta_rms": 0.3236994433603577,
+        "relative_rms": 0.12711843279545354,
+        "cosine": 0.9921246949399223
+      },
+      "post_attention_residual": {
+        "reference_rms": 5.151532228546941,
+        "changed_rms": 5.167350149579509,
+        "delta_rms": 0.3236994433603577,
+        "relative_rms": 0.06283556600240109,
+        "cosine": 0.9980365740462774
+      },
+      "ln2_output": {
+        "reference_rms": 1.3599092449499435,
+        "changed_rms": 1.3599107643845716,
+        "delta_rms": 0.0859768878376577,
+        "relative_rms": 0.06322251882391047,
+        "cosine": 0.9980014846415
+      },
+      "ffn_output": {
+        "reference_rms": 22.028268858588277,
+        "changed_rms": 21.965666828160014,
+        "delta_rms": 0.47088087848976723,
+        "relative_rms": 0.021376208975503876,
+        "cosine": 0.9997749361012216
+      },
+      "block_output": {
+        "reference_rms": 24.19114185814803,
+        "changed_rms": 24.135938730686618,
+        "delta_rms": 0.6129259509799567,
+        "relative_rms": 0.02533679288782773,
+        "cosine": 0.9996809222258694
+      },
+      "final_norm_output": {
+        "reference_rms": 0.8661337742488816,
+        "changed_rms": 0.8661173039132632,
+        "delta_rms": 0.01867349862144896,
+        "relative_rms": 0.021559601041585948,
+        "cosine": 0.9997675163588889
+      },
+      "centered_logits": {
+        "reference_rms": 6.90717231919947,
+        "changed_rms": 6.923657216153532,
+        "delta_rms": 0.23650455021033912,
+        "relative_rms": 0.034240429987962076,
+        "cosine": 0.999418032459721
+      }
+    },
+    "total_effect_ff_to_ss": {
+      "block_input": {
+        "reference_rms": 4.8154628600117295,
+        "changed_rms": 4.8136558300690835,
+        "delta_rms": 0.10601015414630004,
+        "relative_rms": 0.022014530529686573,
+        "cosine": 0.9997576060139659
+      },
+      "ln1_output": {
+        "reference_rms": 0.9705689693800884,
+        "changed_rms": 0.9707095928219718,
+        "delta_rms": 0.020417210091605412,
+        "relative_rms": 0.02103633099319678,
+        "cosine": 0.9997787090823381
+      },
+      "attention_output": {
+        "reference_rms": 2.541400040780085,
+        "changed_rms": 2.5816223467114705,
+        "delta_rms": 0.33970108545504435,
+        "relative_rms": 0.13366690800507455,
+        "cosine": 0.9913289362942593
+      },
+      "post_attention_residual": {
+        "reference_rms": 5.152504410165735,
+        "changed_rms": 5.167350149579509,
+        "delta_rms": 0.35431988524691976,
+        "relative_rms": 0.06876653701602999,
+        "cosine": 0.9976464348371977
+      },
+      "ln2_output": {
+        "reference_rms": 1.359906790475035,
+        "changed_rms": 1.3599107643845716,
+        "delta_rms": 0.09315476601079911,
+        "relative_rms": 0.06850084628098578,
+        "cosine": 0.9976539125221923
+      },
+      "ffn_output": {
+        "reference_rms": 22.064030724754637,
+        "changed_rms": 21.965666828160014,
+        "delta_rms": 0.5145649658302197,
+        "relative_rms": 0.02332143986968373,
+        "cosine": 0.999736910071692
+      },
+      "block_output": {
+        "reference_rms": 24.23028203267169,
+        "changed_rms": 24.135938730686618,
+        "delta_rms": 0.6667997902834569,
+        "relative_rms": 0.02751927482248683,
+        "cosine": 0.999627475410676
+      },
+      "final_norm_output": {
+        "reference_rms": 0.8661540979360774,
+        "changed_rms": 0.8661173039132632,
+        "delta_rms": 0.020601815913853534,
+        "relative_rms": 0.023785393341606006,
+        "cosine": 0.9997171495742149
+      },
+      "centered_logits": {
+        "reference_rms": 6.903041951276969,
+        "changed_rms": 6.923657216153532,
+        "delta_rms": 0.2649172922077277,
+        "relative_rms": 0.038376891532394874,
+        "cosine": 0.9992702864146408
+      }
+    }
+  },
+  "upstream_propagation_gain_over_layer1_input_delta": {
+    "ln1_output": 0.19259673996349919,
+    "attention_output": 0.7665563616496867,
+    "post_attention_residual": 1.2284396330946152,
+    "ln2_output": 0.303799735412547,
+    "ffn_output": 1.289424285085472,
+    "block_output": 1.837592745130465,
+    "final_norm_output": 0.07746869446621642,
+    "centered_logits": 1.0652971049763986
+  },
+  "upstream_residual_geometry": {
+    "post_attention_delta_input_vs_attention_cosine": -0.05123216321377866,
+    "block_delta_post_attention_vs_ffn_cosine": 0.06473208758011625
+  },
+  "layer1_support_under_upstream_switch": {
+    "changed_row_rate": 0.0,
+    "mean_token_jaccard": 1.0,
+    "ff_coverage": 0.9465673565864563,
+    "sf_coverage": 0.9473143219947815,
+    "coverage_delta": 0.0007469654083251953,
+    "ff_boundary_margin": {
+      "count": 192.0,
+      "mean": 2.7792985439300537,
+      "p10": 0.6851310133934021,
+      "median": 2.770409345626831,
+      "p90": 4.650543212890625,
+      "le_1e_3_rate": 0.0,
+      "le_1e_2_rate": 0.0
+    },
+    "sf_boundary_margin": {
+      "count": 192.0,
+      "mean": 2.7948849201202393,
+      "p10": 0.6963788866996765,
+      "median": 2.8255114555358887,
+      "p90": 4.671181678771973,
+      "le_1e_3_rate": 0.0,
+      "le_1e_2_rate": 0.0
+    }
+  },
+  "four_state_non_additivity": {
+    "attention_output": {
+      "interaction_rms": 0.022632103897478172,
+      "interaction_over_ff_rms": 0.00890536851118143
+    },
+    "block_output": {
+      "interaction_rms": 0.050155078717298074,
+      "interaction_over_ff_rms": 0.0020699337568448376
+    },
+    "centered_logits": {
+      "interaction_rms": 0.01925798921290226,
+      "interaction_over_ff_rms": 0.002789783018679148
+    }
+  },
+  "algorithmic_work": {
+    "unit": "query-head × key-token pair",
+    "main_scope": "QK and AV only; projections, softmax, Router, FFN and LM head excluded",
+    "full_pairs_per_layer": 33024,
+    "paths": {
+      "ff": {
+        "layers": [
+          {
+            "layer": 0,
+            "mode": "full",
+            "full_pairs": 33024,
+            "selected_pairs_if_sparse": 11520,
+            "selected_density": 0.3488372093023256,
+            "executed_main_pairs": 33024
+          },
+          {
+            "layer": 1,
+            "mode": "full",
+            "full_pairs": 33024,
+            "selected_pairs_if_sparse": 11520,
+            "selected_density": 0.3488372093023256,
+            "executed_main_pairs": 33024
+          }
+        ],
+        "executed_main_pairs": 66048,
+        "main_pair_ratio_vs_ff": 1.0,
+        "qk_plus_av_pair_visits": 132096,
+        "qk_plus_av_dot_flops": 8454144
+      },
+      "sf": {
+        "layers": [
+          {
+            "layer": 0,
+            "mode": "sparse",
+            "full_pairs": 33024,
+            "selected_pairs_if_sparse": 11520,
+            "selected_density": 0.3488372093023256,
+            "executed_main_pairs": 11520
+          },
+          {
+            "layer": 1,
+            "mode": "full",
+            "full_pairs": 33024,
+            "selected_pairs_if_sparse": 11520,
+            "selected_density": 0.3488372093023256,
+            "executed_main_pairs": 33024
+          }
+        ],
+        "executed_main_pairs": 44544,
+        "main_pair_ratio_vs_ff": 0.6744186046511628,
+        "qk_plus_av_pair_visits": 89088,
+        "qk_plus_av_dot_flops": 5701632
+      },
+      "fs": {
+        "layers": [
+          {
+            "layer": 0,
+            "mode": "full",
+            "full_pairs": 33024,
+            "selected_pairs_if_sparse": 11520,
+            "selected_density": 0.3488372093023256,
+            "executed_main_pairs": 33024
+          },
+          {
+            "layer": 1,
+            "mode": "sparse",
+            "full_pairs": 33024,
+            "selected_pairs_if_sparse": 11520,
+            "selected_density": 0.3488372093023256,
+            "executed_main_pairs": 11520
+          }
+        ],
+        "executed_main_pairs": 44544,
+        "main_pair_ratio_vs_ff": 0.6744186046511628,
+        "qk_plus_av_pair_visits": 89088,
+        "qk_plus_av_dot_flops": 5701632
+      },
+      "ss": {
+        "layers": [
+          {
+            "layer": 0,
+            "mode": "sparse",
+            "full_pairs": 33024,
+            "selected_pairs_if_sparse": 11520,
+            "selected_density": 0.3488372093023256,
+            "executed_main_pairs": 11520
+          },
+          {
+            "layer": 1,
+            "mode": "sparse",
+            "full_pairs": 33024,
+            "selected_pairs_if_sparse": 11520,
+            "selected_density": 0.3488372093023256,
+            "executed_main_pairs": 11520
+          }
+        ],
+        "executed_main_pairs": 23040,
+        "main_pair_ratio_vs_ff": 0.3488372093023256,
+        "qk_plus_av_pair_visits": 46080,
+        "qk_plus_av_dot_flops": 2949120
+      }
+    },
+    "router_boundary": {
+      "logical_causal_index_pairs_per_layer": 16512,
+      "current_reference_materialized_index_pairs_per_layer": 32768,
+      "note": "Router uses didx rather than Main head_dim and is not included in main ratios."
+    }
+  },
+  "interpretation_boundary": "FF→SF keeps layer1 Main FULL, so its node deltas isolate propagated input effects. Layer1 support is diagnostic in SF and does not control that FULL output."
+}

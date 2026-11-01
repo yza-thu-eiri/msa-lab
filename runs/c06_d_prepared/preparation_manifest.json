@@ -1,0 +1,20 @@
+{
+  "status": "stage100_complete_audited",
+  "source_checkpoint": "runs/c06_b2_msa_layer1_full_until_stopped/checkpoint_step_20000.pt",
+  "source_checkpoint_sha256": "46c0cdc81a7456fb4bf5cd2d3a543f7aac9e4834b0f1dab5924df0f20c2140ce",
+  "source_global_step": 20000,
+  "source_tokens_seen": 81920000,
+  "sparse_intervention_checkpoint": "runs/c06_d_prepared/checkpoint_step_20000_sparse_intervention.pt",
+  "sparse_intervention_checkpoint_sha256": "eb890afe2cd89f04b525389c0327acb81960bd707aa9ede494b3dc6937dc8ae7",
+  "full_config": "configs/c06_d_layer1_full_control_stage100.json",
+  "sparse_config": "configs/c06_d_layer1_sparse_switch_stage100.json",
+  "formal_runs_started": true,
+  "formal_runs_completed": true,
+  "stage100_review_dir": "runs/c06_d_review_stage100",
+  "verified": {
+    "preserved_training_state_exact": true,
+    "full_resume_contract": true,
+    "sparse_resume_contract": true,
+    "independent_run_dirs": true
+  }
+}

@@ -1,0 +1,25 @@
+==PROF== Connected to process 7221 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "load_contiguous": 0%....50%....100% - 4 passes
+config device=0 dtype=float32 tiles=32768 count=33554432 bytes_per_array=134217728 grid=131072 block=256
+correctness contiguous=PASS
+samples_ms contiguous=0.857024
+summary_ms contiguous median=0.857024 min=0.857024 max=0.857024
+==PROF== Disconnected from process 7221
+[7221] python3.12@127.0.0.1
+  load_contiguous (131072, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Command line profiler metrics
+    ---------------------------------------------------------- ----------- ------------
+    Metric Name                                                Metric Unit Metric Value
+    ---------------------------------------------------------- ----------- ------------
+    dram__bytes_read.sum                                             Mbyte       134.23
+    dram__bytes_write.sum                                            Mbyte       133.51
+    gpu__time_duration.sum                                              us       785.57
+    l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum                             1048576
+    l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum                  sector      4194304
+    l1tex__t_sectors_pipe_lsu_mem_global_op_ld_lookup_hit.sum       sector            0
+    l1tex__t_sectors_pipe_lsu_mem_global_op_ld_lookup_miss.sum      sector      4194304
+    lts__t_sectors_srcunit_tex_op_read.sum                          sector      4194304
+    lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum               sector            0
+    lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum              sector      4194304
+    ---------------------------------------------------------- ----------- ------------
+

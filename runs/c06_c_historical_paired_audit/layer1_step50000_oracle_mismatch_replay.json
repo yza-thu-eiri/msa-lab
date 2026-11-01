@@ -1,0 +1,819 @@
+{
+  "scope": "only odd C/D tokens whose Router support differs from mass-Oracle",
+  "excluded_identity_support_odd_tokens": 42,
+  "summary": {
+    "all_mismatches": {
+      "count": 16,
+      "oracle_matches_full_top1_count": 7,
+      "oracle_matches_router_top1_count": 7,
+      "oracle_correct_count": 8,
+      "router_ntp_gap_mean": 0.07658685743808746,
+      "oracle_ntp_gap_mean": 0.10790424793958664,
+      "oracle_minus_router_ntp_gap_mean": 0.03131738305091858
+    },
+    "odd_c_nll_improved": {
+      "count": 4,
+      "oracle_matches_full_top1_count": 2,
+      "oracle_matches_router_top1_count": 1,
+      "oracle_correct_count": 2,
+      "router_ntp_gap_mean": -0.07330828905105591,
+      "oracle_ntp_gap_mean": 0.5002471208572388,
+      "oracle_minus_router_ntp_gap_mean": 0.5735554099082947
+    },
+    "odd_d_nll_worsened": {
+      "count": 12,
+      "oracle_matches_full_top1_count": 5,
+      "oracle_matches_router_top1_count": 6,
+      "oracle_correct_count": 6,
+      "router_ntp_gap_mean": 0.12655191123485565,
+      "oracle_ntp_gap_mean": -0.022876715287566185,
+      "oracle_minus_router_ntp_gap_mean": -0.1494286209344864
+    }
+  },
+  "records": [
+    {
+      "validation_window": 49,
+      "query_position": 116,
+      "outcome_category": 2,
+      "target_token_id": 39,
+      "target_char": "a",
+      "router_blocks": [
+        [
+          6,
+          7
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "full": {
+        "top1_token_id": 58,
+        "target_probability": 0.13430051505565643,
+        "target_nll": 2.0076754093170166,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 39,
+        "target_probability": 0.1328144073486328,
+        "target_nll": 2.0188026428222656,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 39,
+        "target_probability": 0.14141587913036346,
+        "target_nll": 1.956050157546997,
+        "correct": true
+      },
+      "router_ntp_gap": 0.011127233505249023,
+      "oracle_ntp_gap": -0.05162525177001953,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": true
+    },
+    {
+      "validation_window": 250,
+      "query_position": 92,
+      "outcome_category": 1,
+      "target_token_id": 15,
+      "target_char": "C",
+      "router_blocks": [
+        [
+          4,
+          5
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "full": {
+        "top1_token_id": 15,
+        "target_probability": 0.15308864414691925,
+        "target_nll": 1.87673819065094,
+        "correct": true
+      },
+      "router": {
+        "top1_token_id": 19,
+        "target_probability": 0.17076466977596283,
+        "target_nll": 1.7674689292907715,
+        "correct": false
+      },
+      "oracle": {
+        "top1_token_id": 15,
+        "target_probability": 0.16946224868297577,
+        "target_nll": 1.7751251459121704,
+        "correct": true
+      },
+      "router_ntp_gap": -0.10926926136016846,
+      "oracle_ntp_gap": -0.10161304473876953,
+      "oracle_matches_full_top1": true,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 374,
+      "query_position": 114,
+      "outcome_category": 2,
+      "target_token_id": 57,
+      "target_char": "s",
+      "router_blocks": [
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          5,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "full": {
+        "top1_token_id": 51,
+        "target_probability": 0.15723849833011627,
+        "target_nll": 1.8499915599822998,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 57,
+        "target_probability": 0.11286970227956772,
+        "target_nll": 2.18152117729187,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 51,
+        "target_probability": 0.18976366519927979,
+        "target_nll": 1.6619758605957031,
+        "correct": false
+      },
+      "router_ntp_gap": 0.3315296173095703,
+      "oracle_ntp_gap": -0.18801569938659668,
+      "oracle_matches_full_top1": true,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 398,
+      "query_position": 120,
+      "outcome_category": 2,
+      "target_token_id": 35,
+      "target_char": "W",
+      "router_blocks": [
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          5,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "full": {
+        "top1_token_id": 21,
+        "target_probability": 0.1414305716753006,
+        "target_nll": 1.9559463262557983,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 35,
+        "target_probability": 0.13449135422706604,
+        "target_nll": 2.0062553882598877,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 35,
+        "target_probability": 0.14490245282649994,
+        "target_nll": 1.931694507598877,
+        "correct": true
+      },
+      "router_ntp_gap": 0.050309062004089355,
+      "oracle_ntp_gap": -0.024251818656921387,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": true
+    },
+    {
+      "validation_window": 428,
+      "query_position": 60,
+      "outcome_category": 2,
+      "target_token_id": 57,
+      "target_char": "s",
+      "router_blocks": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "full": {
+        "top1_token_id": 1,
+        "target_probability": 0.3521347641944885,
+        "target_nll": 1.0437413454055786,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 57,
+        "target_probability": 0.25580960512161255,
+        "target_nll": 1.3633219003677368,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 1,
+        "target_probability": 0.3345052897930145,
+        "target_nll": 1.0951025485992432,
+        "correct": false
+      },
+      "router_ntp_gap": 0.3195805549621582,
+      "oracle_ntp_gap": 0.05136120319366455,
+      "oracle_matches_full_top1": true,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 457,
+      "query_position": 46,
+      "outcome_category": 2,
+      "target_token_id": 57,
+      "target_char": "s",
+      "router_blocks": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "full": {
+        "top1_token_id": 1,
+        "target_probability": 0.35445430874824524,
+        "target_nll": 1.0371758937835693,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 57,
+        "target_probability": 0.2953071594238281,
+        "target_nll": 1.2197391986846924,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 1,
+        "target_probability": 0.37936505675315857,
+        "target_nll": 0.9692563414573669,
+        "correct": false
+      },
+      "router_ntp_gap": 0.18256330490112305,
+      "oracle_ntp_gap": -0.06791955232620239,
+      "oracle_matches_full_top1": true,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 470,
+      "query_position": 67,
+      "outcome_category": 2,
+      "target_token_id": 56,
+      "target_char": "r",
+      "router_blocks": [
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          3,
+          4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "full": {
+        "top1_token_id": 1,
+        "target_probability": 0.2664531171321869,
+        "target_nll": 1.322556972503662,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 56,
+        "target_probability": 0.23907609283924103,
+        "target_nll": 1.4309734106063843,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 56,
+        "target_probability": 0.4323156177997589,
+        "target_nll": 0.8385993838310242,
+        "correct": true
+      },
+      "router_ntp_gap": 0.10841643810272217,
+      "oracle_ntp_gap": -0.48395758867263794,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": true
+    },
+    {
+      "validation_window": 491,
+      "query_position": 65,
+      "outcome_category": 1,
+      "target_token_id": 1,
+      "target_char": " ",
+      "router_blocks": [
+        [
+          3,
+          4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "full": {
+        "top1_token_id": 1,
+        "target_probability": 0.27826589345932007,
+        "target_nll": 1.2791781425476074,
+        "correct": true
+      },
+      "router": {
+        "top1_token_id": 6,
+        "target_probability": 0.3021506369113922,
+        "target_nll": 1.1968295574188232,
+        "correct": false
+      },
+      "oracle": {
+        "top1_token_id": 8,
+        "target_probability": 0.03280652314424515,
+        "target_nll": 3.417127847671509,
+        "correct": false
+      },
+      "router_ntp_gap": -0.08234858512878418,
+      "oracle_ntp_gap": 2.1379497051239014,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 550,
+      "query_position": 49,
+      "outcome_category": 2,
+      "target_token_id": 5,
+      "target_char": "'",
+      "router_blocks": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "full": {
+        "top1_token_id": 43,
+        "target_probability": 0.3166755437850952,
+        "target_nll": 1.1498775482177734,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 5,
+        "target_probability": 0.2776898145675659,
+        "target_nll": 1.2812505960464478,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 43,
+        "target_probability": 0.3595230281352997,
+        "target_nll": 1.0229771137237549,
+        "correct": false
+      },
+      "router_ntp_gap": 0.13137304782867432,
+      "oracle_ntp_gap": -0.12690043449401855,
+      "oracle_matches_full_top1": true,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 577,
+      "query_position": 72,
+      "outcome_category": 2,
+      "target_token_id": 12,
+      "target_char": "?",
+      "router_blocks": [
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "full": {
+        "top1_token_id": 1,
+        "target_probability": 0.4404773712158203,
+        "target_nll": 0.8198962211608887,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 12,
+        "target_probability": 0.3462405800819397,
+        "target_nll": 1.0606213808059692,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 12,
+        "target_probability": 0.5572587847709656,
+        "target_nll": 0.584725558757782,
+        "correct": true
+      },
+      "router_ntp_gap": 0.24072515964508057,
+      "oracle_ntp_gap": -0.2351706624031067,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": true
+    },
+    {
+      "validation_window": 619,
+      "query_position": 119,
+      "outcome_category": 2,
+      "target_token_id": 32,
+      "target_char": "T",
+      "router_blocks": [
+        [
+          6,
+          7
+        ],
+        [
+          3,
+          7
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "full": {
+        "top1_token_id": 13,
+        "target_probability": 0.13955606520175934,
+        "target_nll": 1.9692888259887695,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 32,
+        "target_probability": 0.13574476540088654,
+        "target_nll": 1.9969788789749146,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 58,
+        "target_probability": 0.04344896227121353,
+        "target_nll": 3.1361682415008545,
+        "correct": false
+      },
+      "router_ntp_gap": 0.02769005298614502,
+      "oracle_ntp_gap": 1.166879415512085,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 675,
+      "query_position": 59,
+      "outcome_category": 2,
+      "target_token_id": 63,
+      "target_char": "y",
+      "router_blocks": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "full": {
+        "top1_token_id": 1,
+        "target_probability": 0.34168270230293274,
+        "target_nll": 1.0738728046417236,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 63,
+        "target_probability": 0.3215588331222534,
+        "target_nll": 1.1345747709274292,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 1,
+        "target_probability": 0.36709317564964294,
+        "target_nll": 1.0021395683288574,
+        "correct": false
+      },
+      "router_ntp_gap": 0.060701966285705566,
+      "oracle_ntp_gap": -0.07173323631286621,
+      "oracle_matches_full_top1": true,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 711,
+      "query_position": 34,
+      "outcome_category": 2,
+      "target_token_id": 56,
+      "target_char": "r",
+      "router_blocks": [
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "full": {
+        "top1_token_id": 52,
+        "target_probability": 0.41706034541130066,
+        "target_nll": 0.8745244145393372,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 56,
+        "target_probability": 0.395624577999115,
+        "target_nll": 0.927289605140686,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 56,
+        "target_probability": 0.502444863319397,
+        "target_nll": 0.688269317150116,
+        "correct": true
+      },
+      "router_ntp_gap": 0.05276519060134888,
+      "oracle_ntp_gap": -0.1862550973892212,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": true
+    },
+    {
+      "validation_window": 818,
+      "query_position": 53,
+      "outcome_category": 2,
+      "target_token_id": 57,
+      "target_char": "s",
+      "router_blocks": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "full": {
+        "top1_token_id": 1,
+        "target_probability": 0.3702641725540161,
+        "target_nll": 0.9935386180877686,
+        "correct": false
+      },
+      "router": {
+        "top1_token_id": 57,
+        "target_probability": 0.36958301067352295,
+        "target_nll": 0.9953799247741699,
+        "correct": true
+      },
+      "oracle": {
+        "top1_token_id": 57,
+        "target_probability": 0.39195558428764343,
+        "target_nll": 0.936606764793396,
+        "correct": true
+      },
+      "router_ntp_gap": 0.0018413066864013672,
+      "oracle_ntp_gap": -0.05693185329437256,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": true
+    },
+    {
+      "validation_window": 822,
+      "query_position": 107,
+      "outcome_category": 1,
+      "target_token_id": 53,
+      "target_char": "o",
+      "router_blocks": [
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          5,
+          6
+        ],
+        [
+          3,
+          6
+        ]
+      ],
+      "full": {
+        "top1_token_id": 53,
+        "target_probability": 0.4060077369213104,
+        "target_nll": 0.9013831615447998,
+        "correct": true
+      },
+      "router": {
+        "top1_token_id": 6,
+        "target_probability": 0.41308465600013733,
+        "target_nll": 0.8841027021408081,
+        "correct": false
+      },
+      "oracle": {
+        "top1_token_id": 53,
+        "target_probability": 0.4350534677505493,
+        "target_nll": 0.8322864174842834,
+        "correct": true
+      },
+      "router_ntp_gap": -0.0172804594039917,
+      "oracle_ntp_gap": -0.06909674406051636,
+      "oracle_matches_full_top1": true,
+      "oracle_matches_router_top1": false
+    },
+    {
+      "validation_window": 845,
+      "query_position": 98,
+      "outcome_category": 1,
+      "target_token_id": 53,
+      "target_char": "o",
+      "router_blocks": [
+        [
+          5,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "oracle_blocks": [
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "full": {
+        "top1_token_id": 53,
+        "target_probability": 0.09969595074653625,
+        "target_nll": 2.3056302070617676,
+        "correct": true
+      },
+      "router": {
+        "top1_token_id": 58,
+        "target_probability": 0.10846851021051407,
+        "target_nll": 2.2212953567504883,
+        "correct": false
+      },
+      "oracle": {
+        "top1_token_id": 58,
+        "target_probability": 0.09638749063014984,
+        "target_nll": 2.339378833770752,
+        "correct": false
+      },
+      "router_ntp_gap": -0.0843348503112793,
+      "oracle_ntp_gap": 0.033748626708984375,
+      "oracle_matches_full_top1": false,
+      "oracle_matches_router_top1": true
+    }
+  ]
+}

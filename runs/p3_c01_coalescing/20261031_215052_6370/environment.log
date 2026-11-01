@@ -1,0 +1,20 @@
+captured_at=2026-10-31T21:50:52+08:00
+repo_root=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2
+git_branch=learn/phase3
+git_commit=315a9c7595fc6ad8926cc7b9f59cdc9f7de93f53
+git_status_begin
+ M docs/learning/COACHING_PROTOCOL.md
+?? benchmarks/gpu/
+?? evidence/p3_c01_coalescing_ncu.md
+?? findings.md
+?? nsight-compute-linux-2025.1.1.2-35528883.run
+?? progress.md
+?? task_plan.md
+git_status_end
+NVIDIA RTX A4000, 572.16, 8.6, 16376 MiB
+NVIDIA (R) Nsight Compute Command Line Profiler
+Copyright (c) 2018-2025 NVIDIA Corporation
+Version 2025.1.1.0 (build 35528883) (public-release)
+cuda.bindings 12.9.4
+torch 2.11.0+cu128
+torch CUDA runtime 12.8
