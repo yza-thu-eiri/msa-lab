@@ -317,6 +317,8 @@ C06 中已反复展现的数据阅读、假设修订和证据边界判断应作�
 
 **明确偏好**：GPU/编译/Profiler 等实验必须由 learner 本人实际运行、看到完整原始输出、先做个人观察和解释，才接受助手提供统计与分析；“Codex 自动跑完，只交摘要”被明确否定。此处是学习偏好与历史反馈；执行规则只由 [COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md) 维护，不在 profile 复制。
 
+**当前技能约束与成功修复**：learner 在本次之前没有 LLVM IR、PTX、汇编或其他编译器中间表示阅读经验。把完整 TTGIR/PTX 直接交给 learner 并要求自行找证据，是一次明确的教学设计失败；raw-first 不等于 blind-first。有效修复路径是先确认背景，再沿真实文件按“单行 IR 句型与类型 → `loc` → blocked layout → `tt.reduce` → PTX 指令/寄存器/predicate → 线程地址 → warp shuffle → shared memory/barrier → 写回”逐层建立语法和机制。learner 随后能独立手推线程读取位置、识别 shared-memory 跨 warp 桥接并追问通用 lowering 的冗余操作；这是本轮有效的即时理解证据，但尚不是跨日保持或独立阅读陌生 Kernel 的证据。
+
 ### 2026-10-29 确认的长期记忆机制（待实测）
 
 learner 认可在继续 P3–P5 主线时建立简单、持续的知识保持机制，不接受“P1/P2 复习一次就算永久掌握”，也不希望在每个 Phase 结束时按历史阶段逐章重学。试行：新章相关旧知识 5–10 分钟无提示冷启动、学习活跃周约 20 分钟滚动抽检、Phase 结束 45–60 分钟跨阶段迁移；通过旧机制在新工程任务中的真实复用提高保持。只对数学/Tensor/ownership 等关键能力保持长期独立提取；API 和实验历史数字按需查阅。错因分提取不足与机制/迁移缺口，不因简单 API 遗忘重教整章。

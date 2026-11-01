@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C02
 active_task: docs/course_context/courses/phase3/C02/TASK.md
 active_planning: none
-current_checkpoint: P3-C02 S01 execution model discussed; next step: learner runs the 256-element single-instance 4-warp partial_sum and inspects original numerical/TTGIR/PTX output; Codex only guides setup; no C02 execution or Gate evidence yet
-status: p3_c02_s01_ready_for_learner_run
+current_checkpoint: P3-C02 S01 learner-run 256-element 4-warp partial_sum completed and TTGIR/PTX core path jointly explained; next step is S02 N=300, BLOCK=256, grid=(2,) tail ownership and mask design; no S02 GPU run or C02 Gate evidence yet
+status: p3_c02_s02_ready_for_tail_mask_design
 prepared_next_chapter: P3-C03 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -56,7 +56,7 @@ P2 C01–C05 已完成
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 从 Triton Program Instance/Tile 数据所有权起步。C02 目前无代码与 Gate 证据，C03–C06/P4/P5 尚未激活。共享双卡 A6000 登录与设备已验证；
+P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 已完成 Program/Tile 执行模型、learner-run `partial_sum` 数值核对与 TTGIR/PTX 核心路径解释。C02 目前只有 gitignored 的教学 diagnostic/raw run，没有已跟踪正式 Kernel、性能或 Gate 证据；C03–C06/P4/P5 尚未激活。共享双卡 A6000 登录与设备已验证；
 每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
@@ -146,18 +146,20 @@ src/msa_lab/reference/gathered_sparse.py
 src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
-C01–C05 已完成语义不因新路线重开。FA bridge 已完成算法初步理解，
-尚无 Triton/CUDA implementation/performance evidence。
+C01–C05 已完成语义不因新路线重开。FA bridge 已完成算法初步理解；C02 已有一份本地
+`partial_sum` correctness/TTGIR/PTX diagnostic，但尚无正式 learner-owned Triton implementation、性能或 Gate evidence。
 
 正常读取：`AGENTS.md` → 本文件 → `docs/learning/COACHING_PROTOCOL.md` →
 active task → 必要消费者；复杂工作再读取 active planning 三文件。
 历史单层交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`；Phase 2 总交接入口为
 `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md`。C06/C07 planning workspaces 已冻结。
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
-只有真实 evidence 与 learner 确认后才关闭/激活章节；C01 已按真实 Gate 完成，当前**仅激活 P3-C02 S01**。原 S01–S07 对话练习不等同于 C01 的跨周记忆已通过。
+只有真实 evidence 与 learner 确认后才关闭/激活章节；C01 已按真实 Gate 完成，P3-C02 S01 已收口，当前**仅激活 P3-C02 S02**。原 S01–S07 对话练习不等同于 C01 的跨周记忆已通过。
 
 ## P3-C02 现行教学检查点（2026-11-01）
 
 用户于 C01 Gate 和联合总结完成后明确授权开始 C02。章节目标是将 CUDA 的执行/访存模型迁移到 Triton 的 Program Instance/Tile、mask、reduction、online softmax 与编译/性能观测；[C02 TASK](courses/phase3/C02/TASK.md) 是唯一任务合同。
 
-**现时 S01：网页端已针对 CUDA Thread/Warp/CTA/Grid/SM、Triton Program/Tile、`num_warps`、Tile→Thread 的可能布局、`tl.sum` 的 CTA 内归约完成初步机制推导；本地尚无本章 Triton 编译或运行证据。** 下一动作是 Codex 只讲解和准备最小脚手架与运行命令，由 learner 本人在终端运行 partial_sum（256 个 float32，`grid=(1,)`、`BLOCK=256`、`num_warps=4`），先检查原始输入/结果与 TTGIR/PTX 完整输出，自行初步分析，再带真实证据回网页端共同解释。Codex 不代跑或用摘要代替原始输出；`32640.0` 只是理论预期。不要把概念讨论或 diagnostic 算成 S01/S03 或 C02 Gate 通过；不要抢跑 8-Warp、完整 benchmark、online softmax 或 C03。不得修改 learner-owned 源码，依既有仓库权限约束办理。
+**S01 已收口**：learner 亲自在 RTX A4000 上运行 256 个 FP32、`grid=(1,)`、`BLOCK=256`、`num_warps=4` 的 `partial_sum`，raw run `20261101_151553` 记录 exit code 0、Kernel/PyTorch 均为 `32640.0`，并保存完整 TTGIR/PTX。随后从零补足 IR/PTX 阅读基础，沿真实原文解释 pointer/type、blocked layout、`tt.reduce`、线程地址计算、warp butterfly、shared-memory 跨 warp 交接、barrier、predicate 与最终写回；学习记录见 [C02 learner notes](../learning/phase3/C02_LEARNER_NOTES.md)。该单配置 diagnostic 不是 S03/S05 Gate、性能或 SASS 证据，raw run 仍只在本地且未远程备份。
+
+**现时 S02**：下一动作只用 `N=300`、`BLOCK=256`、`grid=(2,)` 手推两个程序实例分别拥有的逻辑位置、第二个实例的有效/越界位置，以及 `mask = offsets < N` 在 load/store 两侧保护的对象。先完成数据所有权与 mask 语义，再由 learner 编写并亲自运行最小 elementwise/copy Kernel；当前不启动 GPU、不进入 8-Warp、benchmark、Profiler、online softmax 或 C03。
