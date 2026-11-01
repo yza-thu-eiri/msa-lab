@@ -160,4 +160,4 @@ active task → 必要消费者；复杂工作再读取 active planning 三文�
 
 用户于 C01 Gate 和联合总结完成后明确授权开始 C02。章节目标是将 CUDA 的执行/访存模型迁移到 Triton 的 Program Instance/Tile、mask、reduction、online softmax 与编译/性能观测；[C02 TASK](courses/phase3/C02/TASK.md) 是唯一任务合同。
 
-**现时 S01：网页端已针对 CUDA Thread/Warp/CTA/Grid/SM、Triton Program/Tile、`num_warps`、Tile→Thread 的可能布局、`tl.sum` 的 CTA 内归约完成初步机制推导；本地尚无本章 Triton 编译或运行证据。** 下一动作是本地 Codex 进行一个只读环境预检和最小临时 partial_sum diagnostic（256 个 float32，`grid=(1,)`、`BLOCK=256`、`num_warps=4`），核对结果 `32640.0`，提取真实 TTGIR/PTX 并形成短交接，随后回网页端共同分析。不要把概念讨论或 diagnostic 算成 S01/S03 或 C02 Gate 通过；不要抢跑 8-Warp、完整 benchmark、online softmax 或 C03。不得修改 learner-owned 源码，依既有仓库权限约束办理。
+**现时 S01：网页端已针对 CUDA Thread/Warp/CTA/Grid/SM、Triton Program/Tile、`num_warps`、Tile→Thread 的可能布局、`tl.sum` 的 CTA 内归约完成初步机制推导；本地尚无本章 Triton 编译或运行证据。** 下一动作是 Codex 只讲解和准备最小脚手架与运行命令，由 learner 本人在终端运行 partial_sum（256 个 float32，`grid=(1,)`、`BLOCK=256`、`num_warps=4`），先检查原始输入/结果与 TTGIR/PTX 完整输出，自行初步分析，再带真实证据回网页端共同解释。Codex 不代跑或用摘要代替原始输出；`32640.0` 只是理论预期。不要把概念讨论或 diagnostic 算成 S01/S03 或 C02 Gate 通过；不要抢跑 8-Warp、完整 benchmark、online softmax 或 C03。不得修改 learner-owned 源码，依既有仓库权限约束办理。
