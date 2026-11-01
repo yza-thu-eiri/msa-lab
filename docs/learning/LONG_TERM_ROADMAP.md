@@ -12,8 +12,16 @@
 | P1 已冻结 | support 与 Main 的数学是否可信？ | 透明 forward/backward Oracle、性能反例 |
 | P2 已完成 | Router 如何学习并影响模型？ | C06 单层诊断/实际切换，C07 两层交互、短续训与 population audit |
 | P3 | 算法怎样成为高效 GPU 执行？ | 硬件/测量、Triton/IR、Index/Main、GQA reuse、hybrid autograd |
-| P4 | 不规则工作如何获得依赖与执行所有权？ | metadata、backward、task graph、受限 runtime、模型集成复盘 |
-| P5 | 执行如何进入推理与双卡系统？ | KV cache、prefill/decode、请求调度、通信/DP/TP、系统论文对照 |
+| P4（深耕路线） | 不规则工作如何获得依赖与执行所有权？ | metadata、backward、task graph；persistent runtime 按瓶颈深入 |
+| P5（系统拓展路线） | 执行如何进入推理与双卡系统？ | KV cache、prefill/decode、请求调度、通信/TP、系统论文对照 |
+
+## P3 之后的成果出口与选修顺序
+
+- **C04 检查点 A**：一个正确、可测量、有故障/性能归因证据的 fixed-support GPU Sparse Forward，作为首份算子作品；不是整个 MSA 完成。
+- **C06 检查点 B**：GPU Forward + Hybrid Autograd 的短训练闭环，报告梯度、checkpoint、kernel 与端到端成本；不冒称高性能 Sparse Backward。
+- **P3 后训练系统窗口**：优先单卡完整训练性能闭环；共享双卡可用时用标准 PyTorch DDP 测量、对照与排障。原 P5 双卡内容重点保留 TP，避免重复造框架。
+- **后续二选一先推进**：P4 的 sparse backward/metadata 深耕，或 P5 的 KV Cache/Serving；P5-C01/C02 不以完成整个 P4 为前置。P4-C04 persistent runtime 有明确调度瓶颈再深入。
+- 上述检查点是阶段性工程作品与市场检验出口，不替代既有技术 Gate；**不改变当前 P3-C02 的任务与进度**。就业准备不是新必修课，创业任务如有更直接的工程需求可优先。
 
 ## 必须保留的模型回访窗口 R
 
