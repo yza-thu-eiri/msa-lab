@@ -1,5 +1,8 @@
 # W08 · SOURCES：来源覆盖与可信度
 
+> **2026-11-01 补充：六份 ChatGPT 原始导出已收到并做了限定范围审查**。原文恢复了 34 个 MSA 主项目会话及 21 条可定位学习事件；旧文中“原始对话/消息 ID 不可获取”的表述是 **2026-10-30 历史状态**，请以 [Stage D 最新审查](STAGE_D_CHATGPT_EXPORT_REVIEW.md) 为准。此更新不证明独立长期保持，不代替 Git/Codex/run 证据；私有原文没有上传 GitHub。
+
+
 > 2026-10-30。独立来源版本 `learn/phase3@be0f2c8df17592b4a000fc71f8e7c85b79a5c282`，派工基线 `knowledge/dispatch-base@f533c6411a0b5c4b16f5eac7087618a733769321`。本包只在 `docs/knowledge/workstreams/W08/` 写入。**没有取得所有 GPT 历史对话的完整导出、原始 message ID 或永久链接。** 因此本包 `source_coverage=PARTIAL`；不能把当前会话附带的历史片段、工具返回的用户消息摘要称作“完整会话”。
 
 ## 实际接触的来源
