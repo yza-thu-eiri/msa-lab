@@ -39,8 +39,12 @@
 
 ### 阶段 5：提交、推送与远端核验
 
-- **状态**：进行中
-- 待重新确认远端未前进，然后提交、非强推 push，并读取远端 commit/tree 中的 CURRENT_STATE、S02 notes 与 S01/S02 raw 文件。
+- **状态**：完成
+- push 前重新 fetch，确认本地基线与远端 ahead/behind 均为 0。
+- 创建主收口提交 `2b6d421a4400d425b88642a6c1fb41c4d33a9dfa`，292 个条目；非强制 push 到 `origin/learn/phase3` 成功。
+- `git ls-remote` 返回相同 SHA；再次 fetch 后 local HEAD 与 `origin/learn/phase3` 相同。
+- 从远端树实际读取 CURRENT_STATE、Learner Notes、S02 learner Kernel、raw stdout/stderr、exit code 与 `.gitignore`；S01/S02 16 个文件全部存在，远端共 284 个 Run 条目、0 个 `.pt/.pth`。
+- 本地仍有 1245 个 ignored checkpoint；未运行 GPU/Python 实验，未开始 S03。
 
 ## 验证结果
 

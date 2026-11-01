@@ -25,6 +25,7 @@
 - 对非 checkpoint 文件检查私钥头、常见 live-token 前缀、凭据赋值形式和敏感文件名，均未发现候选；提交前继续检查 staged 内容。
 - S01 diagnostic、S01 learner run、S02 learner run 共 16 个文件，包含脚本、stdout/stderr、exit code、环境信息以及 S01 的 TTGIR/PTX；SHA-256 已审计，原始内容不修改。
 - S02 raw run `20261101_202413`：命令与预期一致，RTX A4000/SM86、torch 2.11.0+cu128、Triton 3.6.0，exit code 0；`x=0..299`，Kernel/Reference 均为 `1..300`，逐元素全 True、无 mismatch、最大误差 0。唯一 stderr 是 launcher C 编译的 `_POSIX_C_SOURCE` 重定义 warning，未阻塞编译/运行。
+- 主收口提交 `2b6d421a4400d425b88642a6c1fb41c4d33a9dfa` 已非强制推送；GitHub branch ref、fetch 后 remote-tracking ref 与本地 HEAD 一致。远端树可读取 284 个 Run 条目、S01/S02 16 个完整文件，且没有 `.pt/.pth`。
 
 ## 技术决策
 
@@ -32,6 +33,7 @@
 |---|---|
 | 删除 `.gitignore` 的整目录 `runs/` 规则，保留全局 `*.pt` / `*.pth` | 默认完整跟踪约 300 MiB 的非权重原始 Run；以最简单规则排除约 3.19 GiB checkpoint，不引入 LFS/DVC。 |
 | 所有历史非 checkpoint Run 与 S01/S02 一并提交 | 没有平台单文件限制或敏感扫描 blocker，符合用户“能合理直接同步就一起同步”的偏好。 |
+| 远端核验读取 branch tree 与关键原文 | 不只依赖 push 成功提示；实际读取 CURRENT_STATE、Learner Notes、S02 Kernel/raw log/exit code 与 `.gitignore`。 |
 
 ## 问题与处理
 

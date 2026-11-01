@@ -6,7 +6,7 @@
 
 ## 当前阶段
 
-阶段 5：提交、推送与远端核验。
+全部完成；下一学习动作由 CURRENT_STATE 指向 S03 Reduction 设计。
 
 ## 阶段
 
@@ -14,7 +14,7 @@
 2. [complete] 决定最简单的 `runs/` 跟踪/排除策略，记录证据边界。
 3. [complete] 最小更新 Learner Notes、TASK、CURRENT_STATE、COACHING_PROTOCOL、`.gitignore` 与 planning 记录。
 4. [complete] 静态验证文档一致性、准备提交文件清单、秘密/大文件检查；不重跑实验。
-5. [in_progress] commit、非强制 push，并从远端核验提交与重要文件。
+5. [complete] commit、非强制 push，并从远端核验提交与重要文件。
 
 ## 关键边界
 
