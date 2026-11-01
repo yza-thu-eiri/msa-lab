@@ -51,3 +51,26 @@ W08（GPT 对话学习证据）、W09（本地工程原始证据）、W10（Wiki
 **2026-10-31 用户反馈更新**：用户查看统一阅读入口与 W03/W06/W07 的新解释后回复“我感觉还不错，OK”，表示本轮**阅读体验抽样可以接受**。这仅解除 W01–W07 staging 的阅读入口抽样待审状态；不表示批准全量合并、W08–W10、长期记忆效果或向 `learn/phase3` 自动发 PR。
 
 用户抽样已确认；仍需完成剩余 W08–W10 范围决策以及是否向 `learn/phase3` 发 PR 的单独决定。不得自动合入。
+
+---
+
+## 6. 2026-11-01：用户明确授权补接 W08–W10（W90 第二段）
+
+**新授权**：用户明确接受 `W08`、`W09`、`W10` 为 `ACCEPTED_PARTIAL`，并要求继续在 `knowledge/integration-staging` 完成全十包整理、去重与 QA；**禁止自动并入 `learn/phase3` 或 `main`**，到最终验收时才报告。
+
+| Work | 原独立 worker SHA | 串行接纳后的 stage commit | 源文件数 | 验收 |
+|---|---|---|---:|---|
+| W08 | `1a57a7150de3d029eab54a66243a21ace8edfc69` | `dc64c28d6d4aebb4151cf52cd6d9e956036203f8` | 10 | `ACCEPTED_PARTIAL`：真实 GPT 导出 34 主 MSA 会话，审 21 事件；私人原话不发布 |
+| W09 | `b42cc9faa6e89222606170754386d32a9357e532` | `9a72461f52691c7185aea599c62ba470b96163a0` | 16 | `ACCEPTED_PARTIAL`：已恢复部分本地证据，历史 dirty patch/训练重跑仍未证 |
+| W10 | `f0999a7ac98a28c7cce9e0af77db3ba90c631981` | `ee139f880d1a1a0bd6b2d2c4a202a190080a4b39` | 13 | `ACCEPTED_PARTIAL`：Schema、lint、fixtures 和 A/B 预案，真实用户效果未测 |
+
+以上三笔均以 worker 自身 Git tree 中 `docs/knowledge/workstreams/WXX/` 的 blob SHA 为原件，建立在阶段性 staging tree 上，**严格使用前一 staging HEAD 作为 parent，且只有目标专属目录发生新增**。不是整分支合并，也没有回写任何 worker 冻结历史原文。W01–W07 的 85 个 Work 文件按第一段原样保留；现在 Work 源文件合计 **124 个**。
+
+### W90 统一整理与归属（只改 integration 目录）
+
+- [LEARNING_ENTRY](LEARNING_ENTRY.md)：统一十包按问题选择的中文入口；W08–W10 定位为取证、研究实践、知识平台而非额外三章强制课。
+- [OWNERSHIP_AND_DEDUP](OWNERSHIP_AND_DEDUP.md)：为机制、科学结论、个人学习事实、工程证据身份、Wiki 结构分别选**唯一 owner**，其它工作包只链接。
+- [COVERAGE_MATRIX](COVERAGE_MATRIX.md)：明确 10/10 已 stage、缺口与未证明事项。
+- [INTEGRATION_QA](INTEGRATION_QA.md)：新增第二段集成 QA，保留之前 2026-10-31 的第一段审查结论，避免抹平历史时点。
+
+W90 **没有**将“ChatGPT 曾有完整对话”说成“已证长期记忆”，也没有把“本地统计已复算”说成“旧训练已复现”。用户最终抽样后，才讨论是否发往 `learn/phase3` 的 PR。
