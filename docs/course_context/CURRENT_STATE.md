@@ -7,12 +7,12 @@ learning_branch: learn/phase3
 hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
-active_chapter: P3-C01
-active_task: docs/course_context/courses/phase3/C01/HANDOFF.md
+active_chapter: P3-C02
+active_task: docs/course_context/courses/phase3/C02/TASK.md
 active_planning: none
-current_checkpoint: P3-C01 Gate passed and chapter closed; GPU coalescing evidence reviewed; awaiting explicit P3-C02 activation
-status: p3_c01_complete_awaiting_c02_activation
-prepared_next_chapter: P3-C02 planned_not_active
+current_checkpoint: P3-C02 S01 activated 2026-11-01; learning Triton Program Instance and Tile ownership; no C02 kernel or Gate evidence yet
+status: p3_c02_in_progress_s01_theory
+prepared_next_chapter: P3-C03 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
@@ -30,6 +30,7 @@ p2_c06: complete_evidence_preserved
 p2_c07: complete_and_evidence_preserved
 p2_gate: complete_and_reviewed
 p3_c01: complete_and_reviewed
+p3_c02: in_progress
 forward_half: closed
 flashattention_algorithm_bridge: complete_initial
 ```
@@ -47,21 +48,23 @@ P2 C01–C05 已完成
 → C07 最小两层交互已完成
 → Gate P2 已通过（冻结交接点）
 → P3-C01 CS149 引导式并行计算与 GPU 执行（Gate 已通过，证据已复核）
-→ P3-C02–C06 GPU/kernel/IR/hybrid autograd（尚未启动）
+→ P3-C02 Triton Program/Tile、Reduction 与 Online Softmax（已激活，S01 进行中）
+→ P3-C03–C06 稀疏 Index/Main、GQA 复用、hybrid autograd（尚未启动）
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
 ```
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；P3-C02/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登录与设备已验证；
+P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 从 Triton Program Instance/Tile 数据所有权起步。C02 目前无代码与 Gate 证据，C03–C06/P4/P5 尚未激活。共享双卡 A6000 登录与设备已验证；
 每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
 - 详细课程与取舍：[AI Infra 课程](../learning/AI_INFRA_CURRICULUM.md)
 - P2 合同：[Phase 2](../learning/PHASE2_CODE_TASKS.md)
 - 下一实验与回访合同：[P2→P3 交接](../learning/P2_TRAINING_TO_P3_PLAN.md)
-- 当前 P3-C01 任务：[CS149 引导式学习](courses/phase3/C01/TASK.md)
+- 已关闭的 P3-C01：[Gate 与章节交接](courses/phase3/C01/HANDOFF.md) · [联合章节总结](../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)
+- **当前 P3-C02 任务**：[Triton Tile 与 Online Softmax](courses/phase3/C02/TASK.md)
 
 ## 已有证据：不要重新从头排查
 
@@ -107,7 +110,7 @@ P3-C01 的 S01–S09 已覆盖 Work/Span、调度、Coalescing、Warp/SM、Reduc
 
 2026-10-31 在 RTX A4000 上完成 128 MiB FP32 连续/stride32 读取对照；2026-11-01 从 raw run `20261031_215115_6701` 独立复核 correctness、30 个 CUDA Event 样本、L1 sectors/request、L1 hit、L2 sectors 与 DRAM bytes。实测说明 stride32 的 L1 sectors/request 为连续版 8×，但本配置中的 L1 复用使 L2/DRAM 读流量基本相同，warm-run Event 中位数仅约 `1.0131×`。详细证据见 [P3-C01 coalescing evidence](../../evidence/p3_c01_coalescing_ncu.md)。
 
-C01 Gate 已经 learner 确认关闭。跨周独立保持、完整 kernel 从零实现和 attention K/V 布局下的同类 cache 复用均未被本章证明；这些边界已保留到后续自然消费者。C02 仍为 `planned_not_active`，本次不启动。
+C01 Gate 已经 learner 确认关闭。跨周独立保持、完整 kernel 从零实现和 attention K/V 布局下的同类 cache 复用均未被本章证明；这些边界已保留到后续自然消费者。C02 已于 2026-11-01 获 learner 授权激活；此处保留 C01 Gate 的原有证据边界。
 
 Phase 2 source/config/tests/scripts/docs 已由 `2371cda` 提交，P2 closure 快照由 `2f4f205` 记录；二者均已推送到 `origin/learn/phase2`（2026-10-30 远端已核实）。
 `runs/`、checkpoints 的远程备份仍未验证；PDF exports 未含最新 Gate review，未纳入该次提交。
@@ -151,4 +154,10 @@ active task → 必要消费者；复杂工作再读取 active planning 三文�
 历史单层交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`；Phase 2 总交接入口为
 `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md`。C06/C07 planning workspaces 已冻结。
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
-只有真实 evidence 与 learner 确认后才关闭/激活章节；本次仅激活 P3-C01，不把 S01–S07 对话练习等同 C01 Gate。
+只有真实 evidence 与 learner 确认后才关闭/激活章节；C01 已按真实 Gate 完成，当前**仅激活 P3-C02 S01**。原 S01–S07 对话练习不等同于 C01 的跨周记忆已通过。
+
+## P3-C02 现行教学检查点（2026-11-01）
+
+用户于 C01 Gate 和联合总结完成后明确授权开始 C02。章节目标是将 CUDA 的执行/访存模型迁移到 Triton 的 Program Instance/Tile、mask、reduction、online softmax 与编译/性能观测；[C02 TASK](courses/phase3/C02/TASK.md) 是唯一任务合同。
+
+**现时 S01：仅进行网页机制教学与可手推的小例子**；没有运行 Triton Kernel、CUDA Event、Profiler 或编译器观测，不得标记任何 C02 correctness/latency/Gate PASS。后续实际落地由本地 Codex 小步带领，尊重 learner-owned 源码与工程环境权限边界。C03 不提前启动。
