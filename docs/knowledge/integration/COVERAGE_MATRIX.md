@@ -1,4 +1,4 @@
-# W90｜知识与来源覆盖矩阵（W01–W07 本轮范围）
+# W90｜知识与来源覆盖矩阵（W01–W10 全十包）
 
 > 本表回答“哪些机制已经有默认复习入口，哪些原件/训练证据还缺、哪些不属于本次授权”。不要把文件存在、文档一致性 QA、个人闭卷成绩和真实 GPU 运行混在一起。
 
@@ -12,17 +12,19 @@
 | **W06 · 双层系统与 Gate** | [INTEGRATED_STUDY_GUIDE](../workstreams/W06/INTEGRATED_STUDY_GUIDE.md) | FF/SF/FS/SS 同参数状态、checkpoint authority、层间连续影响、切换成本和证据级别 | C07/Gate 源及历史 7×4 population 统计，原 Main/Deep/图均保留；新版 Quick 入口已修复 | 深层级联完全不存在、长期 time-to-quality 最优、生产 Kernel 可用 |
 | **W07 · GPU 执行** | [V2_MAIN_REVIEW](../workstreams/W07/V2_MAIN_REVIEW.md) | warp shuffle、跨 warp 合并、Hillis–Steele/Blelloch scan、双屏障、work/span/内存成本 | 冻结 Phase3 S01–S08 notes；真人闭卷 S08 scan 有逐轮演算记录；本轮首屏解释改良 | S09 已学会、CUDA Kernel 已通过 profiler/benchmark、个人所有 GPU 代码技能成熟 |
 
-## W08–W10：不在此次集成许可中
+## W08–W10：新增接纳与保留证据边界
 
-| Work | 当前事实 | 本次 W90 处理 |
-|---|---|---|
-| W08 · GPT 学习对话 | 独立分支有对话摩擦提炼资料；完整用户对话来源覆盖仍受权限/导出范围限制 | **NOT_ADMITTED**，不替用户推定全部历史对话已核验 |
-| W09 · 工程与 runs 来源 | 独立分支有证据级别、资产记录；部分本地材料此前已补入 `knowledge/local-codex-extraction`，本次仅消费 W04 数值 R3 审查结论 | **NOT_ADMITTED**，不自动把本地提取工件作为 W09 已全部验收 |
-| W10 · Wiki schema/lint | 原 W90 指定独立 Schema、实际 lint/fixtures、Archive/Review/Wiki 三方比较；需按自己分支的当前产物和真实运行结果检验 | **NOT_ADMITTED / QA NOT RUN IN THIS W90 SLICE**；不得称 Wiki 平台验收完毕 |
+| Work | 唯一主入口 | 已新增且可核验的部分 | 没有据此证实的内容 | 状态 |
+|---|---|---|---|---|
+| **W08 · 真实学习对话** | [README](../workstreams/W08/README.md) → [Stage D 审查](../workstreams/W08/STAGE_D_CHATGPT_EXPORT_REVIEW.md) | 用户导出六份 JSON，594 个不同会话；34 个主 MSA 会话，已抽核 21 条关键事件及相邻助手上下文；保留私人定位包 | 没找到 R0–R8 同期完整 GPT 问答；不证明历史所有会话完整或本人跨周保持 | `ACCEPTED_PARTIAL` |
+| **W09 · 工程原件与来源** | [README](../workstreams/W09/README.md) → [证据状态更新](../workstreams/W09/POST_EXTRACTION_EVIDENCE_UPDATE.md) | 已将 Stage G 本地证据补提、47 个 MSA Codex 技术 session、W04 R3 KL 数值复算与旧版远端只读状态区分 | 不能由已重算的日志推出旧训练可逐位重放；没有恢复全部 dirty patch、失败 stdout | `ACCEPTED_PARTIAL` |
+| **W10 · Wiki 平台试验** | [README](../workstreams/W10/README.md) → [Schema](../workstreams/W10/SCHEMA.md) → [QA](../workstreams/W10/QA.md) | provenance 结构、更新和撤销合同、Python 静态 lint、正负 fixture（用户此前审查阶段记录 14/14）；本 W90 另核对文件及引用 | 真实 Wiki 尚未上线；同源 Wiki vs Archive+Review 效果/时间成本 A/B 未执行 | `ACCEPTED_PARTIAL` |
 
-## 整体进度与不可越界的结论
+## 全部十包当前状态
 
-- **W01–W07：7/7 在 staging，原 85 个文件无遗漏，外加指定 11 个旧文档的轻量改动（其中一处仅为来源锚点精度修正）。** 内容完整性和路径静态检查见 [INTEGRATION_QA](INTEGRATION_QA.md)。
-- **W08–W10：0/3 集成，不是自动失败，而是这轮尚未获授权**。
-- 资料组织的可查性提高不等于真实延迟记忆显著提高；用户已完成 W02/W03/W07 **同日闭卷基线**，未做读稿后新题或跨周测量。
-- 当前正式复习优先从 [LEARNING_ENTRY](LEARNING_ENTRY.md) 按需进入，不要求对 85 个文件从头读完。
+- **W01–W07：7/7** 依此前用户批准在 staging；原 85 个文件未覆盖，11 个指定内容/导航修订保留。阅读反馈已通过当时的用户抽样。
+- **W08–W10：3/3** 已按用户 2026-11-01 明确授权**串行接纳**（10 + 16 + 13 = 39 个源文件）；其余缺口依原 Work 报告留存。
+- **合计 124 份 Workstream 源文件**，另有 W90 integration 自己的路由、QA 与审查文档。与 source 的逐字节对应关系请以 [MERGE_LOG](MERGE_LOG.md) 的原始 source SHA 和 [INTEGRATION_QA](INTEGRATION_QA.md) 新时点的审计补充为准。
+- 认知模型的主张 owner 已固定，避免同一技术结论多篇竞争：[OWNERSHIP_AND_DEDUP](OWNERSHIP_AND_DEDUP.md)。
+- **未做**：重新训练、正式 Wiki 使用收益 A/B、跨周独立学习保持测量、用户最终全十包抽样验收、自动合入 `learn/phase3` 或 `main`。
+- 下一读稿：[LEARNING_ENTRY](LEARNING_ENTRY.md)。完整 W90 此时为 `TEN_WORKSTREAMS_STAGED / FINAL_QA_IN_PROGRESS / FINAL_USER_ACCEPTANCE_PENDING`。
