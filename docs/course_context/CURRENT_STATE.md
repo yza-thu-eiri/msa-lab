@@ -8,10 +8,10 @@ hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
 active_chapter: P3-C01
-active_task: docs/course_context/courses/phase3/C01/TASK.md
+active_task: docs/course_context/courses/phase3/C01/HANDOFF.md
 active_planning: none
-current_checkpoint: P3-C01 S01-S09 theory covered in web dialogue; S09 learner notes and local Codex handoff filed; next local GPU coalescing experiment and C01 gate (not yet complete)
-status: p3_c01_local_gpu_practice_pending
+current_checkpoint: P3-C01 Gate passed and chapter closed; GPU coalescing evidence reviewed; awaiting explicit P3-C02 activation
+status: p3_c01_complete_awaiting_c02_activation
 prepared_next_chapter: P3-C02 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -29,7 +29,7 @@ p2_c06_e1: optional_stress_probe_not_gate
 p2_c06: complete_evidence_preserved
 p2_c07: complete_and_evidence_preserved
 p2_gate: complete_and_reviewed
-p3_c01: in_progress
+p3_c01: complete_and_reviewed
 forward_half: closed
 flashattention_algorithm_bridge: complete_initial
 ```
@@ -46,7 +46,7 @@ P2 C01–C05 已完成
 → C06 单层诊断与真实切换已完成；深入入口按条件重开
 → C07 最小两层交互已完成
 → Gate P2 已通过（冻结交接点）
-→ P3-C01 CS149 引导式并行计算与 GPU 执行（网页理论已覆盖，设备实验待完成）
+→ P3-C01 CS149 引导式并行计算与 GPU 执行（Gate 已通过，证据已复核）
 → P3-C02–C06 GPU/kernel/IR/hybrid autograd（尚未启动）
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
@@ -54,7 +54,7 @@ P2 C01–C05 已完成
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3-C01 网页端主要理论已讲授，待本地 Codex 带领完成 GPU 实践和 Gate；P3-C02/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登录与设备已验证；
+P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；P3-C02/P4/P5 尚未激活，无 future chapter 空 planning。共享双卡 A6000 登录与设备已验证；
 每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
@@ -97,14 +97,17 @@ commit `be81a97`；该提交本身早于 C06 closure，当前关闭结论由后�
 且本地 runs/checkpoint 未进入 Git。课程和旧动态状态冻结于 `4e4858e`；两个提交均已推送到
 `origin/learn/phase2`。
 
-## P3-C01 已激活：CS149 引导式学习与待完成验收
+## P3-C01 已关闭：CS149 引导式学习与 GPU 证据
 
 Gate P2 review 已通过：完整回归 `77 passed`，C01–C07 的 semantic、gradient/state、单层功能与
 两层 interaction evidence 均有 owner。稳定交接入口为
 [Gate P2 handoff](courses/phase2/GATE_P2/HANDOFF.md)。
 
-P3-C01 的 S01–S09 已在网页端覆盖主要理论：Work/Span、调度、Coalescing、Warp/SM、Reduction/Scan、Fusion 与资源取舍、CUDA Event/CPU Wall Time、Profiler 与端到端账本。学习难点和 S09 整理见 [C01 Learner Notes](../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)。网页端当场理解**不等于**独立 Kernel 实现、跨周保持或 C01 Gate 通过；章节合同见 [P3-C01 TASK](courses/phase3/C01/TASK.md)。
-下一步由本地 Codex 根据 [C01 HANDOFF](courses/phase3/C01/HANDOFF.md) 带领 learner 完成最小连续/stride32 访存实验，真实 CUDA Event/Profiler 证据、对照已有 P1-C05 trace，并按原 Gate 验收。尚无本次 GPU 新实测，不可写成完成；不重开 Router 拟合、不提前实现完整 sparse kernel，也不把未同步的 Python wall time 当 GPU 性能结论。
+P3-C01 的 S01–S09 已覆盖 Work/Span、调度、Coalescing、Warp/SM、Reduction/Scan、Fusion 与资源取舍、CUDA Event/CPU Wall Time、Profiler 与端到端账本。学习难点和实测整理见 [C01 Learner Notes](../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)，章节关闭入口为 [C01 HANDOFF](courses/phase3/C01/HANDOFF.md)。
+
+2026-10-31 在 RTX A4000 上完成 128 MiB FP32 连续/stride32 读取对照；2026-11-01 从 raw run `20261031_215115_6701` 独立复核 correctness、30 个 CUDA Event 样本、L1 sectors/request、L1 hit、L2 sectors 与 DRAM bytes。实测说明 stride32 的 L1 sectors/request 为连续版 8×，但本配置中的 L1 复用使 L2/DRAM 读流量基本相同，warm-run Event 中位数仅约 `1.0131×`。详细证据见 [P3-C01 coalescing evidence](../../evidence/p3_c01_coalescing_ncu.md)。
+
+C01 Gate 已经 learner 确认关闭。跨周独立保持、完整 kernel 从零实现和 attention K/V 布局下的同类 cache 复用均未被本章证明；这些边界已保留到后续自然消费者。C02 仍为 `planned_not_active`，本次不启动。
 
 Phase 2 source/config/tests/scripts/docs 已由 `2371cda` 提交，P2 closure 快照由 `2f4f205` 记录；二者均已推送到 `origin/learn/phase2`（2026-10-30 远端已核实）。
 `runs/`、checkpoints 的远程备份仍未验证；PDF exports 未含最新 Gate review，未纳入该次提交。

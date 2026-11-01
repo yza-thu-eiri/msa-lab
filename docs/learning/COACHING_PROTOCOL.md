@@ -220,6 +220,23 @@ API 不熟      -> 最小独立 API 示例
 
 始终说明证据**能证明什么、不能证明什么**。
 
+#### 原始运行输出与学习整理
+
+真实实验默认遵守“两层证据”合同：
+
+```text
+实际命令 / 环境 / stdout / stderr / exit code
+-> 不覆盖的 raw run 目录
+-> 可选的表格、图、解释与复习材料
+```
+
+- **先保存事实，再做解释**：每次真实 benchmark、profiler、训练或诊断运行，都应把实际命令、关键环境、原样 stdout/stderr 和最终 exit code 保存到带唯一 run id 的目录；不能只在终端展示后丢失，也不能只留下人工抄写的几个数字。
+- **raw 与 derived 分层**：raw log 是“工具实际说了什么”，默认不改写、不覆盖；表格、统计、图和教学解释是 derived view，必须能指回具体 raw run，不能替代原始输出。
+- **失败也留档**：编译失败、权限错误、空采集和中途退出同样保存原始 stderr 与 exit code；不得只保留成功结果。
+- **可复现入口**：实验应提供一条 learner 可直接运行的命令，并说明每个输出文件是什么、先看哪一行、字段单位是什么。复杂命令可由薄 wrapper 固化，但 wrapper 不隐藏真实命令；应把展开后的命令一并保存。
+- **保存范围有层级**：本地逐次 raw runs 可放在 Git 忽略的 `runs/<experiment>/<run_id>/`；值得长期引用的结论再整理到 tracked `evidence/` 或章内 Archive，并记录 raw run id。若 raw runs 尚未远程备份，必须明确该边界。
+- **教学顺序**：learner 先看到或亲手检查原始输出中的关键行，再按需查看整理表格和机制解释。不要一开始只给结论图，导致 learner 无法把结论映射回 profiler 字段。
+
 ## Semantic freeze 与 implementation freeze
 
 ```text

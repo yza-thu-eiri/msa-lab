@@ -1,8 +1,22 @@
-# P3-C01 → 本地 Codex 接手：GPU 实验与章节验收
+# P3-C01 关闭与后续交接
 
-**交接日期：2026-10-31**  
-**目标分支：** `learn/phase3`  
-**章节状态：** P3-C01 正在进行；S01–S09 主要理论已在网页端讨论，**真实 GPU 访存对照未完成，C01 Gate 未通过，C02 未激活**。本文件是交接索引，不是新的 TASK 或独立课程表；动态进度唯一 authority 是 [CURRENT_STATE](../../../CURRENT_STATE.md)。
+**原始交接日期：2026-10-31；关闭日期：2026-11-01**
+
+**目标分支：** `learn/phase3`
+
+**章节状态：** P3-C01 Gate 已通过并关闭；C02 仍为 `planned_not_active`。本文件现为关闭与恢复入口；动态进度唯一 authority 是 [CURRENT_STATE](../../../CURRENT_STATE.md)。
+
+## 关闭结论
+
+- S01–S09 理论、Reduction/Scan 代码追踪、结果所有权、同步范围和分层性能账本已完成当前章节学习。
+- RTX A4000 上完成连续/stride32 最小访存对照；两个 kernel 分别通过语义 Reference，且 raw run `20261031_215115_6701` 以 exit code 0 完成。
+- 独立复核确认：L1 sectors/request 为 `4/32`，stride32 的 L1 sector lookup hit 为 `87.5%`，两者 L2 read sectors 和 DRAM read bytes 基本相同；Event median 为 `0.688128/0.697120 ms`。
+- 历史 P1-C05 Reference trace 用于说明 Host-driven tiny kernels、DtoH 与同步的完整 callable 成本；未与本次单 kernel Event/ncu duration 做跨边界减法。
+- 证据详情：[P3-C01 coalescing evidence](../../../../../evidence/p3_c01_coalescing_ncu.md)；学习回顾：[C01 learner notes](../../../../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)。
+
+本章不证明完整 attention K/V 访问会有相同 cache reuse，不证明 production sparse kernel 性能，也不把当场理解写成跨周保持。raw runs 在 Git 忽略的本地 `runs/` 中，尚未自动远程备份。
+
+## 实验前交接（历史记录）
 
 ## Codex 接手先做
 

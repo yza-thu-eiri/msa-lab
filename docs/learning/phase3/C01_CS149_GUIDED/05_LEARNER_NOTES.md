@@ -87,10 +87,13 @@ s[right_index] += t;             // 父前缀 + 旧左区间和
 
 历史 P1-C05 的 [A4000 tiny GPU facts](../../../../evidence/p1_c05_gpu_facts.md) 已记录：`Ksel=2` 下透明 gathered-sparse 的 QK/PV 理论 FLOPs 约为 masked-dense 的 1/2.65，但完整 callable Event 中位数为 gathered **229.488ms**、Dense SDPA **0.060ms**（两条执行路径不等价，均仅 2 次采样）。Profiler 里 gathered 有 **7189 GPU kernels、1283 次 DtoH、1283 次 cudaStreamSynchronize**；Kernel 累计约 18.6ms，相关 annotation 跨度约 332.4ms。用户据此主动优先选择减少 Host-driven 微 Kernel / DtoH / 同步而非先优化 tiny MM；这是**瓶颈优先级判断**，不是新运行的复测或生产 Sparse 性能结论。CPU/GPU Profiler、CUDA Event 样本测量边界不同，不可作减法。
 
-### 交给本地 Codex 的未完成事项
+### 本地 GPU 实测补记（2026-10-31）
 
-- **P3-C01 GPU 访存实验未运行**：同样输入和逻辑数据，比较一个 Warp 的连续与 stride32 读取；保持输出连续写，验证正确性，预热后用 CUDA Event 多次采样。Nsight Compute 如可用，验证 L1 sectors/request；另观察 Cache/L2/DRAM 指标，不能把 8× sector 放大当作 8× HBM 流量或延迟。
-- **已有 P1-C05 trace 可复用**：仓库保存 Profiler 原始表和事实汇总；大 Chrome trace JSON 在本地、Git 忽略。若本地不存在，按原有 Benchmark 路径重新生成，不假定可在 Git 读到 JSON。
-- **C01 Gate 未通过、C02 未启动**：待本地真实实验、学习回顾与 learner 确认。独立 Kernel 编写及跨周保持未验证；不要把网页端“理解了”当作实验/延迟回忆的通过证据。
+- **Correctness 与 Event**：RTX A4000 上的连续/stride32 读取分别通过自己的 NumPy Reference。33,554,432 个 FP32 元素、30 个 warm-run CUDA Event 样本的中位数分别为 `0.688128 ms` / `0.697120 ms`，stride32 约为 `1.0131×`。
+- **Profiler 观测**：两者都有 1,048,576 个 global-load requests；L1 load sectors/request 为 `4` / `32`，实测放大 `8×`。stride32 中 87.5% 的 L1 sector lookup 命中，因此进入 L2 的读 sector 数与 DRAM read bytes 与连续版基本相同，没有放大 8×。
+- **证据边界**：Event 是预热后的正常单次 kernel 时间；Nsight Compute 使用 counter replay 和 `--cache-control all`，其 duration 不与 Event 样本混合。该结果不证明 attention K/V 有相同复用顺序，也不能外推端到端模型。详细数据见 [A4000 连续 / stride32 证据](../../../../evidence/p3_c01_coalescing_ncu.md)，raw run 为 `20261031_215115_6701`。
+- **当前状态**：GPU 观察项已有真实证据；C01 Gate 仍等待 learner 确认。独立从零编写完整 Kernel 与跨周保持仍未验证，且不是本次 GPU 实验已证明的事项。
+
+已有 P1-C05 trace 仍作为另一层级的结构证据：它显示冻结 gathered Reference 的数千个 tiny kernels、DtoH 与同步主导完整 callable；不与本次单 kernel Event 或 ncu duration 做减法。
 
 交接入口：[P3-C01 HANDOFF](../../../course_context/courses/phase3/C01/HANDOFF.md)。保持课程计划与 Gate 不变，不再把这些细节逐轮写进 TASK。
