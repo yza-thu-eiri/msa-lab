@@ -1,0 +1,114 @@
+In file included from /home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp5u9kr41l/__triton_launcher.c:7:
+/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp5u9kr41l/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+torch_version=2.11.0+cu128
+torch_cuda_version=12.8
+triton_version=3.6.0
+cuda_available=True
+device_name=NVIDIA RTX A4000
+device_capability=(8, 6)
+QK_COLS=64, VO_COLS=32, BLOCK_QO_ROWS=16, BLOCK_KV_ROWS=32, num_warps=4
+shape_cases=(('single_tail', 1, 1), ('single_full_tile', 16, 32), ('double_tail', 17, 33), ('baseline', 32, 70), ('multi_program_tail', 33, 65))
+case_begin=single_tail
+qo_rows=1, kv_rows=1, seed=20261103, grid=(1,), Q_shape=(1, 64), K_shape=(1, 64), V_shape=(1, 32), O_shape=(1, 32)
+Q_stride=(64, 1), K_stride=(64, 1), V_stride=(32, 1), O_stride=(32, 1)
+sample_q_rows=[0], sample_cols=4
+kernel_o_sample=tensor([[-0.52539062, -0.89550781, -0.40527344, -0.41137695]], device='cuda:0', dtype=torch.float16)
+torch_reference_o_fp32_sample=tensor([[-0.52539062, -0.89550781, -0.40527344, -0.41137695]], device='cuda:0')
+kernel_lse_sample=tensor([0.24883781], device='cuda:0')
+torch_reference_lse_sample=tensor([0.24883783], device='cuda:0')
+o_mismatch_count=0
+o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 2), dtype=torch.int64)
+o_max_abs_error=0.0
+lse_mismatch_count=0
+lse_mismatch_rows_first_16=tensor([], device='cuda:0', dtype=torch.int64)
+lse_max_abs_error=1.4901161193847656e-08
+case_end=single_tail, status=PASS
+case_begin=single_full_tile
+qo_rows=16, kv_rows=32, seed=20261104, grid=(1,), Q_shape=(16, 64), K_shape=(32, 64), V_shape=(32, 32), O_shape=(16, 32)
+Q_stride=(64, 1), K_stride=(64, 1), V_stride=(32, 1), O_stride=(32, 1)
+sample_q_rows=[0, 15], sample_cols=4
+kernel_o_sample=tensor([[-0.16723633,  0.00550079, -0.02282715, -0.05337524],
+        [-0.19189453,  0.06433105, -0.04095459, -0.06909180]], device='cuda:0', dtype=torch.float16)
+torch_reference_o_fp32_sample=tensor([[-0.16725120,  0.00549873, -0.02283385, -0.05337806],
+        [-0.19186190,  0.06429446, -0.04095435, -0.06906864]], device='cuda:0')
+kernel_lse_sample=tensor([3.45537329, 3.56257272], device='cuda:0')
+torch_reference_lse_sample=tensor([3.45537329, 3.56257272], device='cuda:0')
+o_mismatch_count=0
+o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 2), dtype=torch.int64)
+o_max_abs_error=9.328126907348633e-05
+lse_mismatch_count=0
+lse_mismatch_rows_first_16=tensor([], device='cuda:0', dtype=torch.int64)
+lse_max_abs_error=2.384185791015625e-07
+case_end=single_full_tile, status=PASS
+case_begin=double_tail
+qo_rows=17, kv_rows=33, seed=20261105, grid=(2,), Q_shape=(17, 64), K_shape=(33, 64), V_shape=(33, 32), O_shape=(17, 32)
+Q_stride=(64, 1), K_stride=(64, 1), V_stride=(32, 1), O_stride=(32, 1)
+sample_q_rows=[0, 15, 16], sample_cols=4
+kernel_o_sample=tensor([[-0.15429688, -0.10168457,  0.01782227,  0.12976074],
+        [-0.11322021, -0.08465576,  0.01895142,  0.10510254],
+        [-0.13427734, -0.10400391,  0.05172729,  0.11151123]], device='cuda:0', dtype=torch.float16)
+torch_reference_o_fp32_sample=tensor([[-0.15437472, -0.10169809,  0.01781468,  0.12979895],
+        [-0.11321459, -0.08464675,  0.01896660,  0.10508030],
+        [-0.13426138, -0.10398720,  0.05174563,  0.11149650]], device='cuda:0')
+kernel_lse_sample=tensor([3.41473913, 3.43390059, 3.45569730], device='cuda:0')
+torch_reference_lse_sample=tensor([3.41473889, 3.43390059, 3.45569730], device='cuda:0')
+o_mismatch_count=0
+o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 2), dtype=torch.int64)
+o_max_abs_error=8.916854858398438e-05
+lse_mismatch_count=0
+lse_mismatch_rows_first_16=tensor([], device='cuda:0', dtype=torch.int64)
+lse_max_abs_error=2.384185791015625e-07
+case_end=double_tail, status=PASS
+case_begin=baseline
+qo_rows=32, kv_rows=70, seed=20261106, grid=(2,), Q_shape=(32, 64), K_shape=(70, 64), V_shape=(70, 32), O_shape=(32, 32)
+Q_stride=(64, 1), K_stride=(64, 1), V_stride=(32, 1), O_stride=(32, 1)
+sample_q_rows=[0, 15, 16, 31], sample_cols=4
+kernel_o_sample=tensor([[-0.04278564,  0.05270386,  0.00827789, -0.02363586],
+        [-0.04653931,  0.03631592,  0.01057434, -0.05502319],
+        [-0.03726196,  0.04840088, -0.00796509, -0.04537964],
+        [-0.04602051,  0.00171471,  0.02188110, -0.05255127]], device='cuda:0', dtype=torch.float16)
+torch_reference_o_fp32_sample=tensor([[-0.04279877,  0.05271662,  0.00828596, -0.02363201],
+        [-0.04652714,  0.03630532,  0.01056209, -0.05502266],
+        [-0.03724870,  0.04840601, -0.00796364, -0.04539913],
+        [-0.04602717,  0.00168617,  0.02188633, -0.05255414]], device='cuda:0')
+kernel_lse_sample=tensor([4.28860044, 4.29569817, 4.24781179, 4.25570488], device='cuda:0')
+torch_reference_lse_sample=tensor([4.28860044, 4.29569817, 4.24781227, 4.25570488], device='cuda:0')
+o_mismatch_count=0
+o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 2), dtype=torch.int64)
+o_max_abs_error=7.061660289764404e-05
+lse_mismatch_count=0
+lse_mismatch_rows_first_16=tensor([], device='cuda:0', dtype=torch.int64)
+lse_max_abs_error=4.76837158203125e-07
+case_end=baseline, status=PASS
+case_begin=multi_program_tail
+qo_rows=33, kv_rows=65, seed=20261107, grid=(3,), Q_shape=(33, 64), K_shape=(65, 64), V_shape=(65, 32), O_shape=(33, 32)
+Q_stride=(64, 1), K_stride=(64, 1), V_stride=(32, 1), O_stride=(32, 1)
+sample_q_rows=[0, 15, 16, 32], sample_cols=4
+kernel_o_sample=tensor([[0.01994324, 0.02021790, 0.01715088, 0.15246582],
+        [0.00477600, 0.05737305, 0.05252075, 0.11578369],
+        [0.01609802, 0.02922058, 0.03701782, 0.13757324],
+        [0.01013184, 0.02084351, 0.04550171, 0.14843750]], device='cuda:0', dtype=torch.float16)
+torch_reference_o_fp32_sample=tensor([[0.01992804, 0.02020328, 0.01714647, 0.15241961],
+        [0.00477852, 0.05733278, 0.05253357, 0.11580299],
+        [0.01607636, 0.02922658, 0.03702110, 0.13751185],
+        [0.01013639, 0.02084513, 0.04550267, 0.14844768]], device='cuda:0')
+kernel_lse_sample=tensor([4.18135786, 4.19664097, 4.19425058, 4.19457531], device='cuda:0')
+torch_reference_lse_sample=tensor([4.18135786, 4.19664097, 4.19425058, 4.19457531], device='cuda:0')
+o_mismatch_count=0
+o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 2), dtype=torch.int64)
+o_max_abs_error=6.753206253051758e-05
+lse_mismatch_count=0
+lse_mismatch_rows_first_16=tensor([], device='cuda:0', dtype=torch.int64)
+lse_max_abs_error=4.76837158203125e-07
+case_end=multi_program_tail, status=PASS
+all_shape_cases_passed=5

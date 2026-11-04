@@ -65,3 +65,60 @@
 - 当前单 CTA Stage 2 的固定宽度为 256，只验证最多 3 个 partial；`num_partials > 256` 需要多轮或其他方案，本轮未实现。
 - 未验证 max、困难浮点输入、不同 BLOCK/num_warps、性能、S03 新 IR/PTX、Profiler、Online Softmax 或 C02 Gate。
 - `torch.allclose` 使用默认容差；raw 打印值一致，但没有零容差 assert。
+
+## 2026-11-03 · S04 路线调整与 S04-A 接口
+
+### 路线决策
+
+- S04-A 保留原 C02 Gate 必修：最小分段 Online Softmax，先做 `X[M,N] -> LSE[M]`，隔离 FP32 `m/l`、跨 Tile 重标定、二维寻址与尾部 Mask。
+- S04-B 新增为非 Gate 强制扩展：S04-A 后可将同一状态机制扩为 Dense FA2 Forward 的 `m/l/acc`，但不包含 backward、causal、multi-head/GQA、dropout、sparse index 或生产级优化。
+- S05 的真实 TTGIR/PTX、资源和 A4000 时间证据合同保持不变；不因新增 S04-B 提前启动。
+
+### 已有设计理解与证据边界
+
+- learner 已在网页端推导 FA2 `m/l/acc` 重标定、最终 `O=acc/l`、Query 行独立性、状态 shape/生命周期、二维 stride 地址和 Key Mask 的访存/Score 双重语义。
+- 上述内容是设计理解，不是 S04 GPU correctness/编译/性能 evidence；S04-A/S04-B 仍未实现或运行。
+- S03 已由提交 `d50235a` 推送并远端核验；旧 CURRENT_STATE 的“尚未 commit/push”是文档滞后，本轮按 Git 事实修正，不重复练习。
+
+### S04-A 初始合同
+
+```text
+input:  X[32,70] FP32, explicit row/column strides
+output: LSE[32] FP32 contiguous
+layout: BLOCK_M=16, BLOCK_N=32, grid=(2,), num_warps=4
+oracle: torch.logsumexp(X, dim=1)
+owner:  learner implements addressing, masks, FP32 m/l update and store
+```
+
+初始 Host fixture 应让列 4/36/68 分别提供逐 Tile 增大的最大值，并包含极大正/负 logits；这只构造测试数据，不泄露 Kernel 更新公式。首轮完整打印输入、Kernel LSE、Reference、逐行误差和接近判断，raw wrapper 保存实际命令、stdout/stderr 与 exit code。
+
+## 2026-11-03 · learner 改为完整 Dense FA2 Forward
+
+- learner 在阅读隔离 `online_lse_kernel(X -> LSE)` 的真实接口后指出：若 production forward 本身是一个融合 Kernel，希望直接从 `Q/K/V` 开始写完整计算，以保持整个 Attention 数据流可见，并由 Codex 根据真实 compile/test evidence 抓错。
+- 当前实践因此调整为 `Q[32,64]`、`K[70,64]`、`V[70,32]` 到 `O[32,32]`，同时输出 production backward 常需保存的 `LSE[32]`；Score、`m/l/acc` 和 PyTorch Reference 累加使用 FP32，输入/输出 O 为 FP16。
+- 隔离 LSE 脚本不是已完成证据，也不再是前置关卡；因其中已有 learner-owned 编辑，原样保留，仅在完整 Kernel 的错误无法局部定位时按需使用。
+- 直接完整实现提高了首次排错的耦合度，但这是 learner 明确选择的学习取舍。Codex 的职责是先运行最窄静态/编译/行为诊断、报告第一处真实 blocker，而不是为降低风险预填核心实现。
+
+## 2026-11-04 · S04 Dense FA2 Forward correctness 收口
+
+### 已确认实现与证据
+
+- learner 已完成完整 `Q/K/V -> O,LSE` Kernel：二维 stride 地址、Query/Key Mask、K 的逻辑转置、分块 QK、FP32 `m/l/acc`、跨 Tile 重标定、PV 与最终 masked store 均在同一 Program 的 forward 中完成。
+- 当前精度链为 FP16 Q/K/V、FP32 QK/online state、P 转 FP16 后参与 PV dot、FP32 acc、FP16 O、FP32 LSE；这是当前 correctness 实现，不是性能最优性结论。
+- `20261104_185832`：baseline `Q[32,64] K[70,64] V[70,32]`，O/LSE mismatch 均为 0，exit 0。
+- `20261104_190559`：`(Q rows,K/V rows)=(1,1)/(16,32)/(17,33)/(32,70)/(33,65)` 五形状，所有 O/LSE mismatch 均为 0，exit 0。
+- `20261104_190945`：五形状继续通过；额外 late-max fixture 的 score maxima 为 `-1000/0/1000`，概率质量落在最后 Tile，O=3、LSE=1001.791748046875，Kernel/Reference mismatch 为 0，exit 0。
+
+### 编码问题归因
+
+- 机制/Tensor：一度把逐 Query 行的 `m/l` 当标量；online 更新曾混淆 `m_old/m_cur/m_new`；`acc` 的二维 shape 与 `alpha[:,None]` 广播需要通过显式维度标注恢复。
+- 地址/Mask：Q stride 初稿混入多余 Block 因子；K loop 的 `k_start` 曾被当 Tile 编号并重置；masked dot 输入必须先用 0 保证算术安全，再用 score `-inf` Mask 排除无效 Key。
+- 接口命名：`n_q/n_k/d_qk/d_v` 与过长逐矩阵轴名都降低可读性；改成共享轴 `QO_ROWS/QK_COLS/KV_ROWS/VO_COLS` 后，QK/PV 的收缩轴与 V shape 更容易核对。这部分属于教学接口摩擦，不等于矩阵乘理解失败。
+- 精度/API：FP32 P 与 FP16 V 不能直接满足当前 `tl.dot` 输入 dtype 合同；转为 `tl.float16` 后参与 PV，同时保留 FP32 P 更新 l。`tl.float16`、reduction axis、广播、`tl.range` 等属于必要 API 支撑。
+- Host/教学：完整 Tensor 打印冲刷终端，后续压缩为样本与误差统计；Codex 写 late-max fixture 时出现一次 f-string 语法错误，由 `py_compile` 在 GPU 前捕获。两者不是 learner 的 online-softmax 机制错误。
+
+### 未验证边界
+
+- 尚无本 S04 Kernel 的 TTGIR/PTX、资源使用、warm GPU timing、tile/num_warps 受控对比或 Profiler 证据。
+- 尚未覆盖 backward、causal、multi-head/GQA、dropout、sparse、非连续输出、任意 DK/DV 或 production FlashAttention。
+- 因此只收口 S04 correctness；S05 与 C02 Gate 保持未完成。

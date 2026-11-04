@@ -315,6 +315,138 @@ learner 已能从自然语言合同推导两阶段数据流，解释 CTA 内 `tl
 
 当前证据只覆盖 FP32 `arange` 输入、sum、`BLOCK=256`、4 Warp、最多 3 个 partial 和单个 A4000 环境。尚未证明 `num_partials > BLOCK`、任意大 N 的多轮归约、max 的真实实现、不同 tile/warp 布局、数值困难输入、性能、S03 新 IR/PTX、Profiler、Online Softmax、S05 或整个 C02 Gate。单 CTA 第二阶段最多覆盖 256 个 partial，即当前结构只在 `ceil(N/256) <= 256` 的范围内完整；更大输入需要后续多轮方案，但不在本单元扩展。
 
-## 下一自然接口：S04 Online Softmax
+## S04 设计输入与路线调整
 
-S03 已以 learner-owned 两阶段 sum 与六形状回归收口。下一轮先从一段 logits 的数值稳定 softmax 出发，恢复每段需要保存的最大值与指数和，以及新分段到来时旧状态为什么必须重标定；在自然语言、数学与 Tensor 所有权清楚前不写完整 Kernel。当前不自动开始 S04，不进入 benchmark、Profiler、S05 Gate 或 C03。
+2026-11-03，learner 在网页端已完成 Online Softmax 到 Dense FA2 Forward 的机制讨论，并确认无需在本地重新从头讲授：
+
+- FA2 跨 K/V Tile 保存并更新每个 Query 行的 `m/l/acc`；旧状态在出现新最大值时按指数比例重标定。
+- 每轮不生成完整归一化 Softmax；最终才执行 `O=acc/l`。
+- 一个 Program Instance 可拥有若干 Query 行并顺序遍历 K/V Tile；不同 Query 行的 Attention 输出状态彼此独立。
+- 对 `BLOCK_M` 行，`m/l` shape 为 `[BLOCK_M]`，`acc` shape 为 `[BLOCK_M,Dv]`；这些状态在同一 Program 的循环中保留，不需要每轮写回 HBM。
+- 二维候选地址可由 `row[:,None] * stride + col[None,:]` 表达；同一 Key 合法性条件既保护访存，也必须在 Score 语义中确保无效位置不参与 Softmax。
+
+本章实践最初拆分为：
+
+```text
+S04-A（Gate 必修）：X[M,N] -> LSE[M]，隔离 m/l、重标定、二维寻址和尾部 Mask。
+S04-B（扩展）：Q/K/V -> O 的最小 Dense FA2 Forward，引入 acc 与矩阵乘；不是原 Gate 强制项。
+```
+
+learner 在看到实际 `X -> LSE` Kernel 签名后立即追问 Q/K/V 所在位置，并指出该拆分切断了其希望观察的完整 production forward 链路。解释清楚隔离实验与完整 Attention 的边界后，learner 明确选择直接实现 `Q/K/V -> O,LSE` 的最小 Dense FA2 Forward，并接受由真实 compile/test evidence 定位耦合错误的取舍。因此隔离 LSE 脚本保留为可选诊断而非前置关卡；初始配置为 `Q[32,64]`、`K[70,64]`、`V[70,32]`、`O[32,32]`、`LSE[32]`，核心 Kernel 由 learner 亲自实现。
+
+## S04 · 完整 Dense FA2 Forward correctness 收口
+
+### 实际实现与 Tensor / 精度链
+
+learner-owned 实现位于：
+
+```text
+runs/p3_c02_dense_fa2_learner/dense_fa2_forward_experiment.py
+```
+
+一个 Program Instance 拥有 `BLOCK_QO_ROWS` 个 Query/O 行；Q Tile 只加载一次，然后沿 K/V 的共享行轴顺序处理多个 Tile。当前逻辑轴命名为：
+
+```text
+Q[QO_ROWS, QK_COLS]
+K[KV_ROWS, QK_COLS]
+V[KV_ROWS, VO_COLS]
+O[QO_ROWS, VO_COLS]
+LSE[QO_ROWS]
+```
+
+每轮先形成 `score[BLOCK_QO_ROWS, BLOCK_KV_ROWS]`，再逐 Query 行维护 `m/l`，并维护 `acc[BLOCK_QO_ROWS, BLOCK_VO_COLS]`。出现更大的 Tile 行最大值时，旧 `l/acc` 通过 `alpha=exp(m_old-m_new)` 重标定；循环结束后写 `O=acc/l[:,None]` 和 `LSE=m+log(l)`。
+
+当前实现明确经历以下精度链：
+
+```text
+Q/K/V load: FP16
+QK dot output、score、m/l/alpha、未归一化 P: FP32
+P 送入 PV dot 前: FP16（满足当前 Triton tl.dot 两输入 dtype 合同）
+PV dot / acc: FP32
+O store: FP16
+LSE store: FP32
+```
+
+因此 O 的误差主要受 FP16 输入、P 的 FP16 转换与最终 FP16 存储影响；LSE 没有经过 P→FP16→PV 路径，实际误差明显更小。这里记录的是当前实现的 correctness 取舍，不是 Tensor Core 或最优精度策略的性能结论。
+
+### 原始运行证据
+
+```text
+runs/p3_c02_dense_fa2_learner/20261104_185832/
+runs/p3_c02_dense_fa2_learner/20261104_190559/
+runs/p3_c02_dense_fa2_learner/20261104_190945/
+```
+
+三次运行均在 RTX A4000 / SM86 上完成，原始命令、合并 stdout/stderr 与 exit code 保持原样；三个 `exit_code.txt` 均为 0。
+
+基线 `20261104_185832`：
+
+```text
+Q[32,64], K[70,64], V[70,32]
+O mismatch_count=0,   max_abs_error=9.419023990631104e-05
+LSE mismatch_count=0, max_abs_error=4.76837158203125e-07
+```
+
+五形状回归 `20261104_190559`：
+
+```text
+(Q rows, K/V rows) = (1,1), (16,32), (17,33), (32,70), (33,65)
+num_programs          = 1,     1,       2,       2,       3
+K/V tiles             = 1,     1,       2,       3,       3
+```
+
+这些输入同时覆盖单元素、整 Tile、Q/K 双尾块、基线三 Tile和多 Program Query 尾块；所有 case 的 O/LSE mismatch count 均为 0，`all_shape_cases_passed=5`。O 最大绝对误差约在 `0` 到 `9.33e-05`，LSE 最大绝对误差不超过 `4.77e-07`。
+
+稳定性 run `20261104_190945` 另外构造 late-max case：三个 K Tile 的有效 score 分别为 `-1000`、`0`、`1000`，对应 V 常量分别为 `-1`、`2`、`3`。Reference 的概率质量全部落在最后一个 Tile；手算 `O=3`，`LSE=1000+log(6)=1001.791759...`。Kernel/Reference 的 O 均为 3，FP32 LSE 均为 `1001.791748046875`，mismatch count 和 max error 均为 0。这直接覆盖了“后续 Tile 出现远大新最大值时，旧状态必须缩小”的核心 online-rescaling 机制，而不只是随机输入 parity。
+
+### 编码过程中暴露的问题：按层归因
+
+以下多数问题在静态 review 和逐步推导中修正，**没有对应失败 GPU raw run**；不能改写成“真实运行报错后修复”。
+
+#### 1. 数学到 Tensor / Shape 的映射
+
+- 初始曾把 `m/l` 当作整个 Tile 的标量；标注维度后修正为每个 Query 行一个值，即 `[BLOCK_QO_ROWS]`，并用 `[:,None]` 与二维 score/acc 广播。
+- 在线公式一度被简化为“把单 Tile 的 `m_cur` 换成 `m_old`”；随后恢复为 `m_new=max(m_old,rowmax(score_tile))`、`p=exp(score-m_new)`、`alpha=exp(m_old-m_new)`，明确新基准同时重标定旧状态和当前 Tile。
+- `acc_old` 初始没有稳定保持二维 `[BLOCK_QO_ROWS,BLOCK_VO_COLS]` 心智模型；修正后 `alpha[:,None] * acc_old` 的行广播和 `P@V` 输出维度变得清楚。
+- LSE 和 O 的职责在实现后段曾短暂遗忘；恢复为 LSE 是每行 `log(sum(exp(score)))=m+log(l)`，O 是最终归一化输出 `acc/l[:,None]`。
+
+这些是真正值得在 S05/后续 Kernel 中继续复用检查的机制点：先写出每个中间量的 shape，再写 reduction axis 与 broadcast。
+
+#### 2. 二维地址、stride 与 Mask
+
+- Q 初稿把“行号变化”“列号变化”和 Block 常量混在同一个表达式中；修正为 `row_index*stride_row + col_index*stride_col`，再通过 `[:,None] + [None,:]` 形成二维地址。
+- K 循环初稿混淆 `tl.range` 的循环起点与 Tile 编号：`k_start` 已是元素起始位置，不应再次乘 `BLOCK`；循环体内也不能把它重置为 0。
+- K 的“转置加载”最终理解为逻辑输出 shape 的索引排列 `[QK_COLS,KV_ROWS]`，不是先在 HBM 中复制一份转置矩阵。
+- masked Q/K load 使用 `other=0.0`，随后在 score 上将无效 Key 位置置为 `-inf`。若把 `-inf` 直接送入 dot，乘加中可能出现 `0 * -inf -> NaN`；访存补值和 Softmax 语义 Mask 必须分开。
+- 曾担心 LSE 缺少 row stride；当前 Host 分配 contiguous 1D LSE，元素 stride 固定为 1，因此当前合同不缺。若未来允许非连续输出，才需要显式 `stride_lse_row`。
+
+#### 3. 共享维度命名与接口可读性
+
+最初的 `n_q/n_k/d_qk/d_v` 以及随后过长的逐矩阵轴名，反而遮蔽了哪些轴必须相等。learner 明确提出后，改用 `QO_ROWS/QK_COLS/KV_ROWS/VO_COLS`：每个名字描述一条共享逻辑轴，而不是强迫读者先猜缩写或在每个矩阵重复命名。这次摩擦部分来自教学脚手架的接口设计，不应归因为 learner 不懂矩阵乘。
+
+该命名直接帮助发现 V 的候选 shape 必须是 `[BLOCK_KV_ROWS,BLOCK_VO_COLS]`，而不是把 QK 列宽或输出列宽放错轴；也让 `Q@K^T` 与 `P@V` 的收缩轴能够从名字直接核对。
+
+#### 4. Triton API 与混合精度
+
+- `tl.dot` 的两个输入在当前 Triton 合同下需要兼容 dtype；`p_domin` 为 FP32、V 为 FP16 时不能直接相乘。learner 将送入 PV 的 P 显式转换为 `tl.float16`，同时保留 FP32 P 用于 `l` 更新。
+- dtype 名必须写 `tl.float16`，不能在 Kernel 中使用未限定的 `float16`。
+- `tl.max(..., axis=1)` / `tl.sum(..., axis=1)` 是逐 Query 行归约；减去 `[BLOCK_QO_ROWS]` 的 `m_new` 时需写成 `m_new[:,None]` 进行二维广播。
+- `@triton.jit`、`tl.constexpr`、`tl.range`、masked load/store 和 Launcher 语法的不熟悉属于 API 提取问题；只有当 API 选择改变 shape、所有权或编译期/运行时边界时，才上升为机制问题。
+- 当前源码中 `p_domin_fp16` 的注释写成了不存在的 `BLOCK_KV_COLS`；实际第二维是 `BLOCK_KV_ROWS`。这是注释笔误，不影响运行，本轮遵守 learner-owned 边界未改源码，进入 S05 阅读产物前应避免让该注释干扰 shape 判断。
+
+#### 5. Host / 测试与教学方问题
+
+- 初版输出打印完整大 Tensor，终端被大量数值淹没。Host 后续改为固定样本、误差/mismatch count 与 `torch.testing.assert_close`；完整运算仍执行，原始 stdout/stderr 仍保留，但可读性显著提高。
+- `_POSIX_C_SOURCE redefined` 是 Triton launcher C 编译阶段的非阻塞 warning，是否出现受缓存/编译路径影响；已观察的 run 均 exit 0，不能把 warning 当成 Kernel correctness 错误。
+- Codex 增加 late-max Host fixture 时曾写出无效 f-string 表达式，由 `py_compile` 在 GPU 运行前捕获并修正。它是 Codex/Host 脚手架错误，不属于 learner 的编码问题。
+- 早期把 S04 强制拆成隔离 LSE 再完整 Forward，违背 learner 希望保持完整 Attention 因果链的目标；路线已按 learner 选择修正。隔离脚本没有 GPU 证据，也不是 S04 完成条件。
+
+### Learner 已展示与证据边界
+
+learner 已亲自把 FA2 数学映射为完整 Triton Kernel：能从二维 stride 构造 Q/K/V 地址，说明 K 的逻辑转置，维护逐行 `m/l` 和二维 `acc`，解释 late-max 的重标定，处理 Query/Key 尾部，并把混合精度问题定位到 `tl.dot` 输入合同。特别重要的是，learner 在给中间量补上 shape 与 dtype 后，能自行发现多处轴和广播错误；这说明有效工作方法已经从“凭表达式感觉”转向“先核对 Tensor 合同”。
+
+当前证据仍只覆盖 forward correctness、单头 dense attention、固定 `QK_COLS=64` / `VO_COLS=32`、当前 tile 与 4 Warp，以及保存的三组 A4000 run。尚未验证 backward、causal、multi-head/GQA、dropout、sparse index、不同 DK/DV block、非连续输出、极端 NaN/Inf 输入、真实 TTGIR/PTX/寄存器资源、warm timing、tile/warp 对比、Profiler 或 production FlashAttention。它也不是跨日无提示从零实现能力的证明。
+
+## S05 准确入口
+
+下一步不是继续改数学，而是把已经正确的 Kernel 当作 baseline，设计并采集编译与成本证据：保存真实 TTGIR/PTX/编译元信息与资源信息，明确 warm GPU timing 的测量边界，再只改变一个 tile 或 `num_warps` 参数做受控对照。每个配置仍需先通过 O/LSE correctness；learner 先看原始产物并提出观察，之后再讨论布局、寄存器、访存和时间之间的关系。当前尚未执行这些动作，C02 Gate 保持未完成。

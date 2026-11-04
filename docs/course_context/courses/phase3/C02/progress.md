@@ -94,3 +94,68 @@
 - S03 目录常见私钥/token/凭据赋值扫描无候选；`__pycache__` 继续被 Git ignore。
 - CURRENT_STATE、TASK 与 Learner Notes 已共同指向 `p3_c02_s04_ready_for_online_softmax_design` / S04 入口；C02 Gate 保持未完成。
 - 文档 `git diff --check` 通过；当前改动仅在本地，不能称为远端备份。
+
+## 2026-11-03 · S04-A 启动与课程调整
+
+### 上下文恢复
+
+- 分支为 `learn/phase3`，工作区初始干净并与 `origin/learn/phase3` 对齐；未切分支、fetch、清理或覆盖文件。
+- 已读取 AGENTS、CURRENT_STATE、COACHING_PROTOCOL、C02 TASK、C02 Learner Notes 和 chapter-local planning。
+- 发现 CURRENT_STATE 仍称 S03 未推送；实际 HEAD/远端已包含 `d50235a`，本轮按真实 Git 状态修正文档。
+
+### 课程调整
+
+- TASK 已将 S04 拆为 Gate 必修的 S04-A 分段 Online Softmax和非 Gate 强制的 S04-B Dense FA2 Forward 扩展；S05 合同保持不变。
+- CURRENT_STATE 的唯一下一动作更新为 `p3_c02_s04a_ready_for_learner_kernel`；没有把 S04-A/B/S05 或 C02 Gate 标为完成。
+- Learner Notes 只记录网页端已经形成的设计理解及其“尚无 GPU evidence”边界，不虚构本地实现或运行结果。
+
+### 脚手架准备边界
+
+- 复用 `runs/<experiment>/script + thin raw wrapper` 的现有模式，不引入新框架。
+- 本地 torch/triton 版本探测在工具 10 秒窗口内没有返回完整版本输出；未据此声明环境失败，也未运行 GPU。后续静态检查只使用 `py_compile`/shell parse，不执行实验入口。
+- Codex 只创建 Host/Reference/Launcher/日志设施和空 Kernel 合同；核心实现保持 learner-owned。
+
+### 已准备文件与静态验证
+
+- 新建 `runs/p3_c02_online_lse_learner/online_lse_experiment.py`：固定 `X[32,70]` FP32、`BLOCK_M=16`、`BLOCK_N=32`、`grid=(2,)`、4 Warp；Host fixture、NaN 输出、Launcher、`torch.logsumexp` Reference、逐行误差与显式容差比较均已准备。
+- fixture 的列 4/36/68 位于三个不同列 Tile，普通行的最大值逐 Tile 增大；前三个特殊行把 `80` 分别放在第一/第二/尾部 Tile，另有一行全为约 `-80` 的大负数。
+- `online_lse_kernel` 只有输入/输出/所有权合同和 `pass`；没有 offsets、Mask、循环、`m/l` 公式或 store 实现，也没有逐行 TODO。
+- 新建 `run_experiment.sh`，只在 learner 执行时创建时间戳目录并保存 command、完整 stdout/stderr 与 exit code。
+- `py_compile`、`bash -n`、`git diff --check` 均 exit 0；冻结 Phase 1 Reference diff 为空，未运行 GPU。
+- 当前变更仅在本地，未 stage、commit 或 push。
+
+## 2026-11-03 · S04 改为完整 Dense FA2 Forward
+
+- learner 明确否决把隔离 `X -> LSE` 当作必须先完成的实现步骤，选择直接实现 production-style 的完整最小 Dense Attention Forward。
+- 保留已有 `runs/p3_c02_online_lse_learner/` 及 learner 编辑，不覆盖、不删除；它降为可选诊断，没有运行证据。
+- 新建 `runs/p3_c02_dense_fa2_learner/dense_fa2_forward_experiment.py` 与 `run_experiment.sh`：准备 Q/K/V、O/LSE、空 Kernel 合同、PyTorch FP32 Score/Softmax/O/LSE Reference、完整原始输出、比较与时间戳 raw logging。
+- Kernel 核心仍为 `pass`；没有预填二维寻址、Mask、QK、`m/l/acc`、重标定或写回，也未运行 GPU。
+- CURRENT_STATE、TASK、planning 与 Learner Notes 调整为完整 Forward 当前入口；S04/S05/C02 Gate 仍未完成，未 commit/push。
+- 新脚手架 `py_compile`、raw wrapper `bash -n`、`git diff --check` 均 exit 0；AST 确认 Kernel docstring 后唯一可执行语句为 `pass`，冻结 Reference diff 为空。
+
+## 2026-11-04 · S04 实现、验证与 S05 前收口
+
+### learner 实现
+
+- learner 亲手完成 Dense FA2 Forward 核心 Kernel；Codex 没有替写二维寻址、Mask、QK、`m/l/acc` 在线更新或写回。
+- 实现过程中逐步修正 stride 表达、K Tile loop/转置 shape、逐行 reduction/broadcast、online max 重标定、V/acc shape 和混合精度 `tl.dot` 输入。
+- Host/测试侧由 Codex 按 learner 授权补充紧凑输出、五形状回归和 late-max stability fixture；历史 raw run 不覆盖、不裁剪。
+
+### 原始运行
+
+- `runs/p3_c02_dense_fa2_learner/20261104_185832/`：baseline O/LSE 与 PyTorch Reference 对齐，exit 0。
+- `runs/p3_c02_dense_fa2_learner/20261104_190559/`：五个边界 shape 全部通过，`all_shape_cases_passed=5`，exit 0。
+- `runs/p3_c02_dense_fa2_learner/20261104_190945/`：五 shape 继续通过；late-max `-1000 -> 0 -> 1000` case 的 O/LSE 与手算和 Reference 对齐，`all_correctness_cases_passed=True`，exit 0。
+- 前两组由 learner 运行；第三组是在 learner 明确授权“你来设计 case，你来跑”后由 Codex 运行。运行 owner 在 Learner Notes 中不混写。
+
+### 过程错误与处理
+
+- learner 过程问题按数学→Tensor、stride/Mask、shared-axis 命名、Triton API/混合精度分层记录；多数在静态 review 中修正，没有虚构失败 GPU run。
+- Codex 添加 late-max Host fixture 时首次写出无效 f-string 内表达式；`py_compile` exit 非 0 后改为先计算 `probability_mass_by_tile` 再格式化，随后才运行 GPU。该错误归 Host 脚手架，不归 learner。
+- 大量 Tensor 全量打印曾冲刷终端；后续只打印固定样本、mismatch count 和 max error，完整计算仍由 `torch.testing.assert_close` 覆盖，stdout/stderr 原样保存。
+
+### 收口结论
+
+- S04 forward correctness、尾块和 late-max 在线重标定已有足够原始证据，可标记 S04 完成。
+- 本轮整理不运行新的 GPU，不开始 S05。S05 的 TTGIR/PTX、资源、计时和受控配置对比尚无证据，C02 Gate 仍打开。
+- CURRENT_STATE 的下一状态更新为 `p3_c02_s05_ready_for_compiler_performance_design`；本地改动未经授权不 commit/push。

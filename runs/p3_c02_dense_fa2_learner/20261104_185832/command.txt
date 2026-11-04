@@ -1,0 +1,1 @@
+.venv/bin/python runs/p3_c02_dense_fa2_learner/dense_fa2_forward_experiment.py

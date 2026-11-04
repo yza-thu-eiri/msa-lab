@@ -1,39 +1,44 @@
-# P3-C02 S03 收口计划
+# P3-C02 S04 正确性收口与 S05 交接计划
 
 ## 目标
 
-依据 learner 已完成的两阶段 sum Kernel、Host 实现与三个本地 raw run，正式收口 S03；更新现有 Review、Archive、Task 与动态状态，不运行 GPU、不启动 S04、不宣称 C02 Gate 完成。本次未获得 commit/push 授权。
+以 learner-owned Dense FA2 Forward 源码和现有 raw run 为准，正式收口 S04 correctness；把编码过程中的机制、Tensor/shape、精度、API 与教学脚手架问题分层记录；将唯一动态状态推进到 S05 开始之前。不得运行新的 GPU 实验、修改 learner-owned Kernel、提前分析性能、宣布 C02 Gate 完成或 commit/push。
 
 ## 当前阶段
 
-本地整理与静态核验完成；下一学习动作由 CURRENT_STATE 指向 S04 Online Softmax 设计。等待 learner 决定是否 commit/push。
+S04 源码、原始运行证据和学习过程已完成审计；课程状态、Learner Notes 与 chapter-local planning 已同步并通过静态一致性检查。当前停在 S05 evidence contract 设计之前，等待 learner 开始下一轮。
 
 ## 阶段
 
-1. [complete] 核对分支、工作区、S03 源码和三个 raw run；区分静态 review 修复与真实运行结果。
-2. [complete] 更新 Learner Notes，记录机制、真实卡点、三次运行和未证边界。
-3. [complete] 更新 TASK、CURRENT_STATE 与 planning，使唯一下一动作指向 S04 设计。
-4. [complete] 静态检查文档一致性、原始 Run 完整性、待跟踪文件与敏感/体积边界。
-5. [pending] 向 learner 交接本地整理结果；commit/push 仅在明确授权后执行。
+1. [complete] 检查 `learn/phase3`、工作区、AGENTS、CURRENT_STATE、COACHING_PROTOCOL、C02 TASK、Learner Notes 与已有 planning；识别并保留所有既有改动。
+2. [complete] 审计 learner-owned Dense FA2 Forward、三组 S04 raw run、stdout/stderr、退出码和数值结果；不重跑 GPU。
+3. [complete] 更新 Learner Notes、TASK、CURRENT_STATE、findings/progress，区分已证事实、编码问题归因和未验证边界。
+4. [complete] 对文档状态、raw-run 路径、冻结边界和 diff 做静态一致性检查。
+5. [complete] 交接 S05 的准确学习入口；停止，不启动 S05、不 commit/push。
 
 ## 关键边界
 
-- 不覆盖、裁剪或重写三个 S03 原始 Run。
-- 不重新运行 Python/GPU、benchmark、Profiler，也不启动 S04。
-- S03 可关闭；S04/S05 与 C02 Gate 保持未完成。
-- `CURRENT_STATE.md` 继续是唯一动态进度真源；planning 只保存执行轨迹。
-- S03 源码与非缓存 raw run 应进入 Git；`__pycache__` 继续按已有规则排除。
+- S01–S03 已完成且原始证据只读，不重复运行或改写。
+- S04 只按现有 correctness evidence 收口；S05 编译、资源和性能证据尚未开始。
+- learner-owned Kernel 保持原样；本轮只整理材料与动态状态。
+- 不运行 GPU、benchmark、Profiler，不生成新的编译产物。
+- 已含 learner 编辑的 `online_lse_kernel` 原样保留，不删除、重写或冒充已验证实现。
+- `CURRENT_STATE.md` 是唯一动态状态真源；chapter planning 保存本次决策与执行轨迹。
+- 未经本轮额外授权，不 commit/push。
 
 ## 决策记录
 
 | 决策 | 理由 |
 |---|---|
-| S03 标记完成并准备 S04 | 两阶段源码、三个 exit-0 Run、六个边界输入和 learner 机制解释均已具备；未把它扩大为 C02 Gate。 |
-| 静态问题不写成运行失败 | 本轮所有真实 Run 均 exit 0；Host/API/JIT/Mask 问题是在运行前 review 中发现。 |
-| 不在本次自动 commit/push | 用户只要求“整理”，仓库规则要求 commit/push 必须明确授权。 |
+| S04 correctness 可收口 | 基线、5 形状回归和 late-max 重标定 fixture 均有原始日志、exit 0、O/LSE 与独立 Reference 对齐。 |
+| 不把 S04 通过外推为 S05/Gate | 当前没有 S04 的真实 TTGIR/PTX、资源信息、GPU timing 或受控 tile/warp 对比。 |
+| 编码问题按层记录 | stride/shape/broadcast/online 公式属于需要保持的机制链；Triton 语法、命名摩擦和 Host 打印不冒充算法失败。 |
+| S05 从“证据设计”开始 | 下一步先确定 baseline 编译/计时捕获合同，再由 learner 运行；本轮不实际采集。 |
 
 ## 错误记录
 
 | 错误 | 尝试 | 处理 |
 |---|---:|---|
-| 无真实运行失败 | 0 | 三次 raw run 均 exit 0；保留静态 review 轨迹但不伪造 stderr。 |
+| `CURRENT_STATE` 仍称 S03 未 commit/push | 1 | 以已推送提交 `d50235a` 和干净同步工作区为准，本轮文档中修正，不重做 S03。 |
+| 同一 `apply_patch` 同时 delete/add planning 路径被拒绝 | 1 | 未产生文件改动；改用单次 `Update File` 整段更新。 |
+| Codex 添加 late-max Host fixture 时写出无效 f-string 表达式 | 1 | `py_compile` 捕获，改为先计算概率质量 Tensor 再格式化；这是 Codex/Host 错误，不归因 learner，也未进入 GPU raw run。 |
