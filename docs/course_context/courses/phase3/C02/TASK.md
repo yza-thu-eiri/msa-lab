@@ -1,6 +1,6 @@
 # P3-C02 · 从 Triton Tile 到 Online Softmax Kernel（章节合同）
 
-**状态**：2026-11-01 激活；S01 Program/Tile、S02 Load/Store/Mask、S03 Reduction、S04 Dense FA2 Forward correctness 与 S05 编译/性能归因已在本地完成。隔离 `X -> LSE` 仅保留为可选诊断。**C02 Gate 尚未由 learner 确认关闭**。唯一动态状态来源为 [CURRENT_STATE](../../../CURRENT_STATE.md)。
+**状态**：2026-11-01 激活；S01 Program/Tile、S02 Load/Store/Mask、S03 Reduction、S04 Dense FA2 Forward correctness 与 S05 编译/性能归因已在本地完成。隔离 `X -> LSE` 仅保留为可选诊断。**C02 Gate 已于 2026-11-05 经 learner 复盘确认通过**。唯一动态状态来源为 [CURRENT_STATE](../../../CURRENT_STATE.md)。
 **先修**：[P3-C01 联合章节总结](../../../../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)（Gate 已完成）；[长期知识保持矩阵](../../../../learning/KNOWLEDGE_RETENTION_MATRIX.md) 的 F05（LSE）与 FA01（FlashAttention online softmax），只在自然使用点无提示恢复，不为复习退回原章。
 **课程范围权威**：[AI Infra 课程 · P3 C02](../../../../learning/AI_INFRA_CURRICULUM.md)。
 **S01 术语与硬件模型的固定真源**：[GPU 执行概念图：Kernel / CTA / Block / Warp / Thread / SM / Triton Instance / Tile](../../../../learning/phase3/C02_GPU_EXECUTION_CONCEPT_MAP.md)；基础概念不清时先按对象类型恢复，不再用含糊的“通常一一对应”跳过范围条件。
@@ -21,7 +21,7 @@
 | **S04 · 完整最小 Dense FA2 Forward** | 分块 `QK^T`、FP32 `m/l/acc`、跨 tile 重标定、Key Mask、最终 `O=acc/l` 与 LSE | learner 选择直接完成 `Q/K/V -> O,LSE`；隔离 `X -> LSE` 只作为出错时的可选诊断，不是前置关卡 |
 | **S05 · IR/PTX、正确性与成本** | 观察编译器如何把 tile/程序实例降到真实 GPU 指令；寄存器、warp、访存与 Event/Profiler 的测量边界 | 在本机不同 tile/num_warps 配置中给出可解释的 correctness、时间与最少一个真实编译/资源观察；无指标则标未验证 |
 
-单元并非刚性文档数量；记录真实困难于章节学习笔记，必要源码及原始 benchmark 归原始实验目录，最后合并一个章节总结。S01 已完成基础机制、learner-run 数值核对和一份真实 TTGIR/PTX 核心路径解释；S02 已完成 learner-owned Tail Mask Kernel、A4000 原始运行与独立 PyTorch Reference 对齐；S03 已完成 learner-owned 两阶段 sum、Host 中间 Tensor/双 Launch 与六形状回归；S04 已完成 learner-owned Dense FA2 Forward、五形状回归与 late-max 在线重标定稳定性验证；S05 已完成 4/8-Warp 编译资源、受控 CUDA Event 与定向 NCU 归因。现有证据尚不代表 C02 Gate 已关闭。
+单元并非刚性文档数量；记录真实困难于章节学习笔记，必要源码及原始 benchmark 归原始实验目录，最后合并一个章节总结。S01 已完成基础机制、learner-run 数值核对和一份真实 TTGIR/PTX 核心路径解释；S02 已完成 learner-owned Tail Mask Kernel、A4000 原始运行与独立 PyTorch Reference 对齐；S03 已完成 learner-owned 两阶段 sum、Host 中间 Tensor/双 Launch 与六形状回归；S04 已完成 learner-owned Dense FA2 Forward、五形状回归与 late-max 在线重标定稳定性验证；S05 已完成 4/8-Warp 编译资源、受控 CUDA Event 与定向 NCU 归因。C02 Gate 关闭结论及证据边界见 [本章 HANDOFF](HANDOFF.md)。
 
 ### S04 固定实践合同
 
@@ -91,6 +91,6 @@ learner-owned Kernel 位于 `runs/p3_c02_dense_fa2_learner/dense_fa2_forward_exp
 - 定向 NCU：`runs/p3_c02_s05_warp_comparison/ncu_20261105_122725/`，保存 `.ncu-rep`、完整文本/CSV、命令、环境和退出码。8-Warp 的 occupancy 提高，但 executed instructions 增加 `77.18%`，并伴随更高 short-scoreboard、barrier、MIO-throttle 等待；DRAM 数据量近似不变。
 - learner 已完成第一次引导式原始证据阅读，能据此形成“更多并行机会没有抵消额外物理工作和片上协同等待”的结论；尚未证明无提示独立复现完整 Profiler 排查。
 
-## 当前唯一下一动作（2026-11-05，C02 Gate review）
+## Gate 关闭与后续交接（2026-11-05）
 
-按本章五项 Gate 合同复核 S01–S05 的机制、原始证据、证明范围与未证明边界，由 learner 明确决定是否关闭 C02 Gate。停止边界：`S01-S05=completed locally`、`C02 Gate=open`；不修改 S04 Kernel，不扩展 NCU 指标、不启动 C03。
+S01–S05 的源码、原始运行和范围已复核；learner 在网页端完成综合复习与小型 Stride/Tile 边界迁移检查，明确确认结束 C02、继续后续学习。**Gate 已关闭**，见 [HANDOFF](HANDOFF.md) 和 [联合章节复习](../../../../learning/phase3/C02_CHAPTER_REVIEW.md)。这些结论不延伸为独立生产级性能分析能力、causal/GQA/backward 或稀疏 Main 已实现。C03 从设计合同开始，不自动复用或重写 C02 的实验 Kernel。

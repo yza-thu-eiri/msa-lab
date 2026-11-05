@@ -222,3 +222,11 @@
 - learner 明确授权提交并推送；S05 文档、脚手架、完整编译产物、CUDA Event 原始样本与 NCU 报告由 `cab81714575bf96c5e0304eae8c8d791da908fbc` 推送到 `origin/learn/phase3`。
 - push 后本地 HEAD、remote-tracking ref 与 `git ls-remote` SHA 一致，ahead/behind 为 `0/0`；远端 tree 已核验可读取 CURRENT_STATE、TTGIR、timing stdout 和两份 `.ncu-rep`。
 - `.vscode/settings.json` 及两个本地备份未进入提交，继续保留为 learner-owned 本地改动。
+
+## 2026-11-05 · C02 最终 Gate Review 与交接
+
+- 远端 HEAD `4e9139c` 已确认：S04 correctness、S05 编译与 CUDA Event/NCU 全部已归档；没有要求新 GPU 运行或重新改写 raw evidence。
+- learner 已在网页端复盘 Program/Tile、二维 stride 与 Mask、跨 CTA Reduction、FA2 `m/l/acc`、TTGIR/PTX/SASS 和 4/8-Warp 性能归因，并完成新形状下的基础偏移计算。
+- 该迁移检查中有口头简述和 off-by-one 表达，但未呈现阻塞 Gate 的机制问题；不把回答篇幅当作掌握程度，更不宣称跨周无提示复杂 NCU 调查能力。
+- 五项合同（正确性、所有权、编译观察、性能证据、learner 归因）完成；learner 已明确同意结束 C02 并继续，因此 C02 Gate 标记通过。
+- C02 历史源码与 runs 保持只读；新建 HANDOFF/Chapter Review，下一阶段只激活 P3-C03 S01 的 Index BlockMax 架构设计。
