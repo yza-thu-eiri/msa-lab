@@ -159,3 +159,60 @@
 - S04 forward correctness、尾块和 late-max 在线重标定已有足够原始证据，可标记 S04 完成。
 - 本轮整理不运行新的 GPU，不开始 S05。S05 的 TTGIR/PTX、资源、计时和受控配置对比尚无证据，C02 Gate 仍打开。
 - CURRENT_STATE 的下一状态更新为 `p3_c02_s05_ready_for_compiler_performance_design`；本地改动未经授权不 commit/push。
+
+### 远端归档补记
+
+- S04 收口文档、learner-owned Dense FA2 源码、可选 LSE 脚手架和三组完整 raw run 已由提交 `98f0c3e34b12229c2c147ba874883c3f8ef09380` 推送到 `origin/learn/phase3`。
+- push 后 `git ls-remote`、fetch 和远端 tree/readback 已核验：本地/远端 SHA 一致，ahead/behind 为 0/0，三组 `command.txt`、`stdout_stderr.log`、`exit_code.txt` 均可从远端树读取。
+
+## 2026-11-04 · S05 第一轮编译/资源实验准备
+
+### 上下文与接口审计
+
+- 初始分支为 `learn/phase3`，HEAD 与 `origin/learn/phase3` 均为 `98f0c3e`；仅有既存 `.vscode/settings.json` 修改和两个本地备份，全部保留且未触碰。
+- 完整读取 AGENTS、CURRENT_STATE、COACHING_PROTOCOL、C02 TASK/Learner Notes 和 chapter-local planning。
+- 直接读取本地 Triton 3.6.0 package source，确认 `warmup -> CompiledKernel`、`compiled.asm`、metadata、cubin load 和 driver 资源字段的实际行为；没有执行 CUDA 编译、JIT 或 Kernel Launch。
+- 确认 `n_regs` 来自 `CU_FUNC_ATTRIBUTE_NUM_REGS`；`n_spills` 来自 `CU_FUNC_ATTRIBUTE_LOCAL_SIZE_BYTES / 4`，不能单独等同 spill 指令数。
+
+### 已准备资产
+
+- `runs/p3_c02_s05_compile_evidence/collect_compile_evidence.py`：只 import S04 JITFunction，用 dtype MockTensor 编译固定 4-Warp specialization；保存完整编译阶段、metadata、cache manifest、resource JSON、cubin 与可选 SASS；读取 cubin 资源但不 Launch。
+- `runs/p3_c02_s05_compile_evidence/run_compile_evidence.sh`：每次创建新时间戳目录，记录命令、nvidia-smi、完整 stdout/stderr 和退出码；设置 `TRITON_ALWAYS_COMPILE=1` 与 `TRITON_DUMP_PTXAS_LOG=1`，确保保存同次强制重编译的 ptxas 原始日志。
+- `runs/p3_c02_s05_compile_evidence/README.md`：固定 specialization、运行命令、预期文件、每类证据的层级与限制。
+
+### 当前停止点
+
+- 尚未执行采集脚本，因而没有 S05 TTGIR/PTX/SASS、资源结果或失败证据。
+- 尚未创建或执行 4/8-Warp timing；性能输入与 CUDA Event 边界只保留为后续合同。
+- S04 Kernel/raw run 未修改；S05 未测量，C02 Gate 保持打开；本轮未经授权不 commit/push。
+
+### 静态验证
+
+- `collect_compile_evidence.py` 的 `py_compile` exit 0；`run_compile_evidence.sh` 的 `bash -n` exit 0。
+- 本轮文档/脚手架 `git diff --check` exit 0。
+- S04 Dense FA2/LSE 源码与既有 raw run 相对 HEAD diff 为空；冻结 Phase 1 Reference diff 为空。
+- S05 脚手架中没有 Kernel `[...]` Launch、CUDA Event 或 benchmark 调用；仅在 learner 未来执行时进行 warmup 编译、cubin load 和资源读取。
+- 当前仅完成实验设计与静态检查，没有可用于机制或性能结论的新数据。
+
+## 2026-11-05 · S05 第一轮 4/8-Warp 受控对照
+
+- 新建 `runs/p3_c02_s05_warp_comparison/` Host 观测脚手架与 README；通过 `py_compile`、`bash -n`、`git diff --check` 后才启动 GPU。
+- 在 learner 明确授权下由 Codex 执行 `run_warp_comparison.sh`；raw run 为 `20261105_121924`，RTX A4000、driver 572.16、CUDA 12.8，exit 0。
+- 4/8-Warp 均通过大输入 O/LSE correctness，输出彼此完全一致；随后完成 25 轮预热、50 样本/配置、20 Launch/样本的交替 CUDA Event 计时。
+- 4-Warp median `0.0362663999 ms`；8-Warp median `0.0503480017 ms`；比值 `1.38828232`。全部原始样本、实际命令、GPU 环境和退出码均保留。
+- 未运行 Profiler，未修改 learner-owned Kernel，未调整其他参数，未 commit/push；S05 进入 learner 原始证据阅读与机制归因，C02 Gate 仍打开。
+
+## 2026-11-05 · S05 定向 NCU 扩展
+
+- learner 随后明确授权运行 Profiler；确认本机 NCU 2025.1.1 可用后，新建单 Launch profile target 与 raw wrapper，静态检查全部 exit 0。
+- 分别捕获 4/8-Warp 的一个 warmup 后目标 Launch；每份报告完成 15-pass replay，输出 finite 且样本一致。主 wrapper、profile、raw/details export 和 nvidia-smi 的退出码全部为 0。
+- 原始目录 `runs/p3_c02_s05_warp_comparison/ncu_20261105_122725/` 保存两份 `.ncu-rep`、raw metrics CSV、完整 details、命令、环境和退出码。
+- NCU 证实 8-Warp 的 occupancy 更高而非更低，但执行指令增加 77.18%，short-scoreboard、barrier 和 MIO-throttle 等待增加；Profiler duration 比值 1.405，与 CUDA Event 比值 1.388 方向和幅度接近。
+- learner-owned Kernel 未修改，未做参数优化、Source-level 全量采集或额外配置搜索；未 commit/push，C02 Gate 仍打开。
+
+## 2026-11-05 · S05 教学收口
+
+- learner 依次从原始 timing/NCU 文本中定位逻辑工作量、物理指令量、scheduler readiness、warp stall 与 memory 指标，并在引导下完成一次完整归因。
+- learner 最终总结为：8-Warp 提高了发射机会，但同一有用输出执行了更多指令，且每条已发射指令对应的依赖、barrier 与 MIO 等待更重，额外成本超过并行收益。该结论与 CUDA Event 和 NCU 两条证据一致。
+- 教学边界如实记录为“第一次能顺着原始证据读懂”，不将其夸大为无提示独立 Profiler 能力；后续通过真实 Kernel 重复使用逐步巩固，不继续堆叠本轮自动建议细节。
+- S05 标记本地完成；CURRENT_STATE 的唯一下一入口改为 C02 Gate review。Gate 仍等待 learner 明确确认，C03 未激活；新脚手架与 raw run 尚未 commit/push。

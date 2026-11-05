@@ -1,0 +1,46 @@
+{
+  "cache_manifest.json": {
+    "bytes": 1038,
+    "sha256": "17e941336ed8d7f7f530595f85d2afbd5b2461867f4ea124d055ee279fa2664a"
+  },
+  "compile_metadata.json": {
+    "bytes": 1290,
+    "sha256": "40ea70ba8045d52998ccd35be7fb9ea198fe33d67d9389ebd975b88150e0fb4c"
+  },
+  "dense_fa2_forward.cubin": {
+    "bytes": 32944,
+    "sha256": "e45b878205b7e822b15f23d0de671dd4ec38f02e349d5cee18e66a2fad627df6"
+  },
+  "dense_fa2_forward.llir": {
+    "bytes": 51756,
+    "sha256": "877ac33fc89731b0b3bccd065e018203a932464ffe962173c339cc63daa6cbf5"
+  },
+  "dense_fa2_forward.ptx": {
+    "bytes": 39246,
+    "sha256": "175340800b08590147a53376c071c07dee6c89950cde920a8164e08a5807dc7e"
+  },
+  "dense_fa2_forward.sass": {
+    "bytes": 19244,
+    "sha256": "7db63155979fe543076d4c6ccc217144a81da1f6995b45cfa04ac588bb22e30c"
+  },
+  "dense_fa2_forward.source": {
+    "bytes": 59532,
+    "sha256": "c86851143ad5b2f0c504a2a7fec8dc45ae746542b29566f1d915b73ecbffe9e1"
+  },
+  "dense_fa2_forward.ttgir": {
+    "bytes": 48601,
+    "sha256": "0309c4e66fa8d7e13ebc50f4deeb586ed724b435b53d9715b314cb2f1e4df56b"
+  },
+  "dense_fa2_forward.ttir": {
+    "bytes": 27667,
+    "sha256": "c324dd702a1a14a71e75753535c2e7b3c943c6ebc05da2151db072fca7bf7b0d"
+  },
+  "environment.json": {
+    "bytes": 318,
+    "sha256": "16f2a663f797d48764493011f9c8daee13d318a41a20da0f6d3f5b4b4a0eeb72"
+  },
+  "resources.json": {
+    "bytes": 1003,
+    "sha256": "1a410d00fdc5b56f66ffcfb24e9ef03359dc280694e49a76a8513c067ce8b506"
+  }
+}

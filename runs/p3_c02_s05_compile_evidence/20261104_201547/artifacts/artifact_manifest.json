@@ -1,0 +1,46 @@
+{
+  "cache_manifest.json": {
+    "bytes": 1038,
+    "sha256": "a4e27b81bce943e8ccbb9f62788b625647fe02de81d2419b80212d544aeb71f8"
+  },
+  "compile_metadata.json": {
+    "bytes": 1290,
+    "sha256": "b24d28c38520b956d967ad085d518e0d22c17e6023726dae77f13b9a54b70bcf"
+  },
+  "dense_fa2_forward.cubin": {
+    "bytes": 35632,
+    "sha256": "c32246528e8ac0602e41d73eb5812da92eedc9f6e1bb09be826ea3188c201693"
+  },
+  "dense_fa2_forward.llir": {
+    "bytes": 54415,
+    "sha256": "597b03fa4723412fcf5f92bf27d7d98c7cb44c0259b9f977cdecfffaee748aa9"
+  },
+  "dense_fa2_forward.ptx": {
+    "bytes": 41182,
+    "sha256": "6e08d8958cf9bcbf77b6b75861288b3c30e9f79b9bb7127e2cea9da5e43fd2b4"
+  },
+  "dense_fa2_forward.sass": {
+    "bytes": 21938,
+    "sha256": "53f689d7cfb77fac0c24419a787c6e94f0b6ed6e2fad12da2a6d9d7693595c6e"
+  },
+  "dense_fa2_forward.source": {
+    "bytes": 59532,
+    "sha256": "c86851143ad5b2f0c504a2a7fec8dc45ae746542b29566f1d915b73ecbffe9e1"
+  },
+  "dense_fa2_forward.ttgir": {
+    "bytes": 48599,
+    "sha256": "b53c30d706a776d6ed3ba804e04f30f1133ebdb3b824db35849aa9fea9733002"
+  },
+  "dense_fa2_forward.ttir": {
+    "bytes": 27667,
+    "sha256": "c324dd702a1a14a71e75753535c2e7b3c943c6ebc05da2151db072fca7bf7b0d"
+  },
+  "environment.json": {
+    "bytes": 318,
+    "sha256": "16f2a663f797d48764493011f9c8daee13d318a41a20da0f6d3f5b4b4a0eeb72"
+  },
+  "resources.json": {
+    "bytes": 1003,
+    "sha256": "d7112a9d801719ede99cf28162aecd20647ef07416fd95d694fc481a0e4b94ed"
+  }
+}

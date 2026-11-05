@@ -1,0 +1,12 @@
+==PROF== Connected to process 414302 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+profile_num_warps=4
+profile_grid=(64,)
+launch_1=warmup_skipped_by_ncu
+launch_2=profile_target
+==PROF== Profiling "dense_fa2_forward_kernel": 0%....50%....100% - 15 passes
+o_sample=tensor([-0.0041, -0.0268, -0.0190, -0.0006], device='cuda:0',
+       dtype=torch.float16)
+lse_sample=tensor([6.9598, 6.9591, 6.9524, 6.9525], device='cuda:0')
+outputs_finite=True
+==PROF== Disconnected from process 414302
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c02_s05_warp_comparison/ncu_20261105_122725/warps_4/dense_fa2_warps_4.ncu-rep

@@ -1,0 +1,9 @@
+{
+  "dense_fa2_forward_kernel.cubin": "/home/ziang/.triton/cache/WLNQCM7WRO44WLEGOHESZTZ7T5BXO6COHP4JMF4GAMLEJUUWSEIA/dense_fa2_forward_kernel.cubin",
+  "dense_fa2_forward_kernel.json": "/home/ziang/.triton/cache/WLNQCM7WRO44WLEGOHESZTZ7T5BXO6COHP4JMF4GAMLEJUUWSEIA/dense_fa2_forward_kernel.json",
+  "dense_fa2_forward_kernel.llir": "/home/ziang/.triton/cache/WLNQCM7WRO44WLEGOHESZTZ7T5BXO6COHP4JMF4GAMLEJUUWSEIA/dense_fa2_forward_kernel.llir",
+  "dense_fa2_forward_kernel.ptx": "/home/ziang/.triton/cache/WLNQCM7WRO44WLEGOHESZTZ7T5BXO6COHP4JMF4GAMLEJUUWSEIA/dense_fa2_forward_kernel.ptx",
+  "dense_fa2_forward_kernel.source": "/home/ziang/.triton/cache/WLNQCM7WRO44WLEGOHESZTZ7T5BXO6COHP4JMF4GAMLEJUUWSEIA/dense_fa2_forward_kernel.source",
+  "dense_fa2_forward_kernel.ttgir": "/home/ziang/.triton/cache/WLNQCM7WRO44WLEGOHESZTZ7T5BXO6COHP4JMF4GAMLEJUUWSEIA/dense_fa2_forward_kernel.ttgir",
+  "dense_fa2_forward_kernel.ttir": "/home/ziang/.triton/cache/WLNQCM7WRO44WLEGOHESZTZ7T5BXO6COHP4JMF4GAMLEJUUWSEIA/dense_fa2_forward_kernel.ttir"
+}

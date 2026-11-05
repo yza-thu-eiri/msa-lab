@@ -1,0 +1,29 @@
+torch_version=2.11.0+cu128
+torch_cuda_version=12.8
+triton_version=3.6.0
+cuda_available=True
+device_name=NVIDIA RTX A4000
+device_capability=(8, 6)
+specialization=Q[32,64], K[70,64], V[70,32], O[32,32], grid=(2,), num_warps=4
+ptxas info    : 11 bytes gmem, 8 bytes cmem[4]
+ptxas info    : Compiling entry function 'dense_fa2_forward_kernel' for 'sm_86'
+ptxas info    : Function properties for dense_fa2_forward_kernel
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 448 bytes cmem[0]
+ptxas info    : Compile time = 713.500 ms
+
+available_asm_before_sass=['cubin', 'llir', 'ptx', 'source', 'ttgir', 'ttir']
+saved_cubin=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c02_s05_compile_evidence/20261104_201547/artifacts/dense_fa2_forward.cubin
+saved_llir=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c02_s05_compile_evidence/20261104_201547/artifacts/dense_fa2_forward.llir
+saved_ptx=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c02_s05_compile_evidence/20261104_201547/artifacts/dense_fa2_forward.ptx
+saved_source=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c02_s05_compile_evidence/20261104_201547/artifacts/dense_fa2_forward.source
+saved_ttgir=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c02_s05_compile_evidence/20261104_201547/artifacts/dense_fa2_forward.ttgir
+saved_ttir=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c02_s05_compile_evidence/20261104_201547/artifacts/dense_fa2_forward.ttir
+saved_sass=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c02_s05_compile_evidence/20261104_201547/artifacts/dense_fa2_forward.sass
+compiled_hash=3765760092fa8c642ea5d31aec856dab0d11f84f1d9b204ebbf2040f8b702f07
+metadata_shared_bytes=15360
+driver_num_regs_per_thread=56
+driver_local_size_words_per_thread_as_n_spills=0
+driver_max_threads_per_block=1024
+kernel_launch_performed=False
+artifact_count=11

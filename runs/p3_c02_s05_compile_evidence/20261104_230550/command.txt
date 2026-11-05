@@ -1,0 +1,1 @@
+.venv/bin/python runs/p3_c02_s05_compile_evidence/collect_compile_evidence.py --output-dir runs/p3_c02_s05_compile_evidence/20261104_230550/artifacts --num-warps 8

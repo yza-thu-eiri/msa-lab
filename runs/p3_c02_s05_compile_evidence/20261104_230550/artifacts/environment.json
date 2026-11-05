@@ -1,0 +1,14 @@
+{
+  "device_capability": [
+    8,
+    6
+  ],
+  "device_index": 0,
+  "device_multi_processor_count": 48,
+  "device_name": "NVIDIA RTX A4000",
+  "device_total_memory_bytes": 17170956288,
+  "kernel_launch_performed": false,
+  "torch_cuda_version": "12.8",
+  "torch_version": "2.11.0+cu128",
+  "triton_version": "3.6.0"
+}

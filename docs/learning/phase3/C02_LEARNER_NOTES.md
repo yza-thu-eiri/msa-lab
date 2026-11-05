@@ -445,8 +445,29 @@ K/V tiles             = 1,     1,       2,       3,       3
 
 learner 已亲自把 FA2 数学映射为完整 Triton Kernel：能从二维 stride 构造 Q/K/V 地址，说明 K 的逻辑转置，维护逐行 `m/l` 和二维 `acc`，解释 late-max 的重标定，处理 Query/Key 尾部，并把混合精度问题定位到 `tl.dot` 输入合同。特别重要的是，learner 在给中间量补上 shape 与 dtype 后，能自行发现多处轴和广播错误；这说明有效工作方法已经从“凭表达式感觉”转向“先核对 Tensor 合同”。
 
-当前证据仍只覆盖 forward correctness、单头 dense attention、固定 `QK_COLS=64` / `VO_COLS=32`、当前 tile 与 4 Warp，以及保存的三组 A4000 run。尚未验证 backward、causal、multi-head/GQA、dropout、sparse index、不同 DK/DV block、非连续输出、极端 NaN/Inf 输入、真实 TTGIR/PTX/寄存器资源、warm timing、tile/warp 对比、Profiler 或 production FlashAttention。它也不是跨日无提示从零实现能力的证明。
+截至 S04 收口时，证据只覆盖 forward correctness、单头 dense attention、固定 `QK_COLS=64` / `VO_COLS=32`、当前 tile 与 4 Warp，以及保存的三组 A4000 run；当时尚未验证真实 TTGIR/PTX/寄存器资源、warm timing、warp 对比或 Profiler，后续由 S05 补足这些观测。整个 C02 仍未覆盖 backward、causal、multi-head/GQA、dropout、sparse index、不同 DK/DV block、非连续输出、极端 NaN/Inf 输入或 production FlashAttention；S04 也不是跨日无提示从零实现能力的证明。
 
-## S05 准确入口
+## S05 · 编译资源、4/8-Warp 成本与第一次 NCU 阅读
 
-下一步不是继续改数学，而是把已经正确的 Kernel 当作 baseline，设计并采集编译与成本证据：保存真实 TTGIR/PTX/编译元信息与资源信息，明确 warm GPU timing 的测量边界，再只改变一个 tile 或 `num_warps` 参数做受控对照。每个配置仍需先通过 O/LSE correctness；learner 先看原始产物并提出观察，之后再讨论布局、寄存器、访存和时间之间的关系。当前尚未执行这些动作，C02 Gate 保持未完成。
+### 原始证据与受控变量
+
+- 小输入编译 run：`runs/p3_c02_s05_compile_evidence/20261104_201547/`（4-Warp）与 `20261104_230550/`（8-Warp），保存完整 TTGIR/PTX/SASS、metadata、资源字段、命令和退出码。
+- 大输入对照：`runs/p3_c02_s05_warp_comparison/20261105_121924/`，固定 `Q/K/V=[1024,64]/[1024,64]/[1024,32]`、Tile、精度和 Grid，只改变 `num_warps=4/8`。两者 O/LSE 均与 FP32 PyTorch Reference 对齐且彼此逐元素一致。
+- CUDA Event 排除首次 JIT，输入/输出预分配，25 轮交替预热；随后每配置保留 50 个原始样本，每个样本测 20 次连续 Launch。中位数为 `0.0362664 / 0.0503480 ms`，8/4=`1.3883`。
+- 定向 NCU run：`runs/p3_c02_s05_warp_comparison/ncu_20261105_122725/`，两种配置均保留二进制报告、完整文本、raw metrics、环境和退出码。
+
+### Learner 形成的机制解释
+
+learner 能在引导下从原始报告中定位 Grid/Block Size、Instructions Executed、Active/Eligible Warps、No Eligible、Warp Cycles Per Issued Instruction，以及 short-scoreboard、barrier、MIO-throttle 等指标，并主动形成核心总结：8-Warp 增加每周期可发射的机会，但每条已发射指令对应的等待更长，同步与 MIO 压力增加，因此总体更慢。进一步结合原始数据后，完整结论是：
+
+- 逻辑 Grid 和有用输出相同，Block 从 128 线程变为 256 线程；
+- occupancy 和 eligible warps 确实提高，所以不能把变慢归因于并行驻留下降；
+- executed instructions 从 `1,730,688` 增至 `3,066,496`，增加 `77.18%`；
+- short-scoreboard `2.11 -> 3.69`、barrier `1.14 -> 2.09`、MIO throttle `0.02 -> 0.60`，warp cycles/issued instruction `7.04 -> 10.31`；
+- 由 bandwidth×duration 反推的 DRAM 数据量约 `339 KB / 337 KB`，基本相同且远未达到带宽瓶颈。
+
+因此，当前证据支持“额外 Warp 带来的更多物理指令和片上协同/等待成本超过了并行性收益”，而不是“HBM 搬运增多”或“occupancy 下降”。NCU 的 `Est. Speedup` 是各规则在自身局部假设下给出的诊断上界，不可相加，也不是优化后的实测预测；bank conflict 在本轮只学习了概念，报告没有提供足够证据证明它是当前根因。
+
+### 能力边界与下一入口
+
+这是 learner 第一次完整阅读复杂 TTGIR/PTX/NCU 证据：在逐级引导下能找到多数关键字段、纠正 `No Eligible = Active - Eligible` 等误解，并把多个指标连成一致因果链；需要帮助定位 timing 日志、DRAM byte 的间接计算方式和自动建议的适用边界。这里记录的是“第一次读懂并完成一次真实归因”，不宣称已经能无提示、独立复现同等细节的 Profiler 排查，也不要求记住所有指标。S05 的合同已经满足；下一步是 C02 Gate review，由 learner 明确确认后才能关闭 Gate并启动 C03。

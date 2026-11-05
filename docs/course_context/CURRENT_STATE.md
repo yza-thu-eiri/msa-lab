@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C02
 active_task: docs/course_context/courses/phase3/C02/TASK.md
 active_planning: docs/course_context/courses/phase3/C02/
-current_checkpoint: P3-C02 S01-S04 correctness completed with preserved A4000 evidence; learner implemented the core Dense FA2 Forward Q/K/V-to-O,LSE path and existing raw runs verify baseline, five boundary shapes, tail masks and a late-maximum online-rescaling case; S05 compiler/resource/performance evidence has not started and C02 Gate remains open
-status: p3_c02_s05_ready_for_compiler_performance_design
+current_checkpoint: P3-C02 S01-S05 completed locally; S05 has 4/8-Warp compile/resource, large-input correctness, CUDA Event timing, and directed NCU evidence, and the learner completed a first guided evidence attribution; C02 Gate remains open pending explicit learner review/confirmation and the new S05 runs are not yet committed or remotely verified
+status: p3_c02_gate_review_ready
 prepared_next_chapter: P3-C03 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -48,7 +48,7 @@ P2 C01–C05 已完成
 → C07 最小两层交互已完成
 → Gate P2 已通过（冻结交接点）
 → P3-C01 CS149 引导式并行计算与 GPU 执行（Gate 已通过，证据已复核）
-→ P3-C02 Triton Program/Tile、Reduction 与 Online Softmax（已激活，S01–S04 correctness 已完成；下一步为 S05 编译与性能证据设计）
+→ P3-C02 Triton Program/Tile、Reduction 与 Online Softmax（S01–S05 已在本地完成；下一步为 C02 Gate review）
 → P3-C03–C06 稀疏 Index/Main、GQA 复用、hybrid autograd（尚未启动）
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
@@ -56,7 +56,7 @@ P2 C01–C05 已完成
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 已完成 Program/Tile 执行模型、learner-run `partial_sum` 数值核对与 TTGIR/PTX 核心路径解释，S02 已完成 learner-owned Tail Mask Kernel 与 PyTorch exact parity，S03 已完成 learner-owned 两阶段 sum 与六个边界形状回归。S01–S03 raw run 已纳入版本管理；S03 收口提交 `d50235a` 已推送并从远端核验。2026-11-03 learner 起初接受 S04-A 隔离 LSE / S04-B 完整 Forward 的拆分，看到实际接口后明确改为从 `Q/K/V` 开始实现一个完整最小 Dense FA2 Forward；隔离 LSE 脚本保留为可选诊断，不再是前置实现关卡。2026-11-04 learner 已完成核心 Dense FA2 Forward；A4000 raw run 覆盖基线、五个边界形状和 late-max 重标定稳定性，O/LSE 均与独立 PyTorch Reference 对齐，S04 correctness 因而收口。S05 编译/资源/计时证据与 C02 Gate 仍未完成，C03–C06/P4/P5 尚未激活。共享双卡 A6000 登录与设备已验证；
+P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 已完成 Program/Tile 执行模型、learner-run `partial_sum` 数值核对与 TTGIR/PTX 核心路径解释，S02 已完成 learner-owned Tail Mask Kernel 与 PyTorch exact parity，S03 已完成 learner-owned 两阶段 sum 与六个边界形状回归。S01–S03 raw run 已纳入版本管理；S03 收口提交 `d50235a` 已推送并从远端核验。2026-11-03 learner 起初接受 S04-A 隔离 LSE / S04-B 完整 Forward 的拆分，看到实际接口后明确改为从 `Q/K/V` 开始实现一个完整最小 Dense FA2 Forward；隔离 LSE 脚本保留为可选诊断，不再是前置实现关卡。2026-11-04 learner 已完成核心 Dense FA2 Forward；A4000 raw run 覆盖基线、五个边界形状和 late-max 重标定稳定性，O/LSE 均与独立 PyTorch Reference 对齐，S04 correctness 因而收口。2026-11-05 S05 已取得 4/8-Warp 编译资源、受控 correctness/timing 与定向 NCU 原始证据，并完成第一次引导式机制归因；C02 Gate 仍等待 learner 明确 review/确认，C03–C06/P4/P5 尚未激活。共享双卡 A6000 登录与设备已验证；
 每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
@@ -147,14 +147,14 @@ src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
 C01–C05 已完成语义不因新路线重开。FA bridge 已完成算法初步理解；C02 已有已跟踪的
-`partial_sum` correctness/TTGIR/PTX diagnostic、learner-owned Tail Mask、S03 两阶段 sum/raw run，以及本地尚未提交的 S04 Dense FA2 Forward correctness raw run；尚无 S04/S05 的新编译资源、计时对比或 C02 Gate evidence。
+`partial_sum` correctness/TTGIR/PTX diagnostic、learner-owned Tail Mask、S03 两阶段 sum/raw run，以及由 `98f0c3e` 提交并远端核验的 S04 Dense FA2 Forward correctness raw run。S05 本地另有完整编译产物、4/8-Warp 受控计时和 NCU 报告；这些新 run 尚未 commit/push 或远端核验，C02 Gate 也尚未由 learner 确认关闭。
 
 正常读取：`AGENTS.md` → 本文件 → `docs/learning/COACHING_PROTOCOL.md` →
 active task → 必要消费者；复杂工作再读取 active planning 三文件。
 历史单层交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`；Phase 2 总交接入口为
 `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md`。C06/C07 planning workspaces 已冻结。
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
-只有真实 evidence 与 learner 确认后才关闭/激活章节；C01 已按真实 Gate 完成，P3-C02 S01–S04 correctness 已收口，当前准备 **P3-C02 S05 编译、资源与性能证据设计**。隔离 `X -> LSE` 仍只是可选诊断；原 S01–S07 对话练习不等同于 C01 的跨周记忆已通过。
+只有真实 evidence 与 learner 确认后才关闭/激活章节；C01 已按真实 Gate 完成，P3-C02 S01–S05 已在本地收口，当前唯一下一动作是 **C02 Gate review**：复核本章机制、证据证明范围和未证明边界，由 learner 决定是否关闭 Gate。隔离 `X -> LSE` 仍只是可选诊断；不自动启动 C03。
 
 ## P3-C02 现行教学检查点（2026-11-01）
 
@@ -166,4 +166,6 @@ active task → 必要消费者；复杂工作再读取 active planning 三文�
 
 **S03 已收口**：learner 亲手实现第一阶段 `x -> partial[pid]` 与第二阶段单 CTA `partial -> result[0]`，明确不同 CTA 不直接写同一地址、第二阶段按 `num_partials` 而非原始 `N` Mask，并区分 `BLOCK: tl.constexpr` 的固定形状与运行时有效长度。A4000 raw run `20261101_215954`、`20261101_222302`、`20261101_223353` 均 exit 0；最终回归覆盖 `N=1/256/257/300/512/513`，完整打印的 partial/result 与 PyTorch Reference 一致、`matches=True`。证据只覆盖最多 3 个 partial、FP32 sum、固定 256/4-Warp；没有证明多轮归约、max、不同布局、性能或新 IR/PTX。源码、raw run 与学习记录已由 `d50235a` 推送并远端核验。
 
-**S04 已收口**：learner 亲自完成完整最小 Dense FA2 Forward 的二维 stride 寻址、Query/Key Mask、分块 QK、FP32 `m/l/acc`、跨 Tile 重标定、O/LSE 写回；Q/K/V 与 O 使用 FP16，在线状态与 LSE 使用 FP32。A4000 raw run `20261104_185832` 验证初始 `Q[32,64]`、`K[70,64]`、`V[70,32]`；`20261104_190559` 覆盖 `(Q rows,K/V rows)=(1,1)/(16,32)/(17,33)/(32,70)/(33,65)`；`20261104_190945` 额外构造后续 Tile 最大值从 `-1000 -> 0 -> 1000` 的 late-max case，验证旧状态重标定。三次均 exit 0，所有 O/LSE mismatch count 为 0。该证据只收口 correctness；尚未采集本 Kernel 的 TTGIR/PTX、资源信息、受控 tile/warp 对比或 GPU 时间。下一步从 S05 evidence contract 设计开始，不自动运行 benchmark、Profiler 或启动 C03。
+**S04 已收口**：learner 亲自完成完整最小 Dense FA2 Forward 的二维 stride 寻址、Query/Key Mask、分块 QK、FP32 `m/l/acc`、跨 Tile 重标定、O/LSE 写回；Q/K/V 与 O 使用 FP16，在线状态与 LSE 使用 FP32。A4000 raw run `20261104_185832` 验证初始 `Q[32,64]`、`K[70,64]`、`V[70,32]`；`20261104_190559` 覆盖 `(Q rows,K/V rows)=(1,1)/(16,32)/(17,33)/(32,70)/(33,65)`；`20261104_190945` 额外构造后续 Tile 最大值从 `-1000 -> 0 -> 1000` 的 late-max case，验证旧状态重标定。三次均 exit 0，所有 O/LSE mismatch count 为 0。
+
+**S05 已在本地收口**：小输入 4/8-Warp 编译 run `20261104_201547` / `20261104_230550` 保存完整 TTGIR/PTX/SASS 与资源信息；大输入 run `20261105_121924` 在固定逻辑 Tile 下验证两配置 O/LSE 均正确且彼此一致，并以 50 组原始 CUDA Event 样本测得中位数 `0.0362664 / 0.0503480 ms`（8/4=`1.3883`）。定向 NCU run `ncu_20261105_122725` 显示 8-Warp occupancy/issue opportunity 提高，但 warp-level executed instructions 增加 `77.18%`，short-scoreboard、barrier 与 MIO-throttle 等待同时增加，支持“额外物理工作与片上协同成本超过并行收益”的归因；DRAM 数据量近似不变且远未饱和。learner 已在引导下亲自查找并解释主要原始指标，但这只是第一次完整阅读，不证明以后能无提示独立复现全部 NCU 排查。S05 新目录尚未 commit/push；当前只进入 C02 Gate review，不启动 C03。
