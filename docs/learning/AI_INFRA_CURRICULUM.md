@@ -337,3 +337,12 @@ SHA-256 `bdcd3b9f02a3467faae6bff8569a6dbe5d0b2b73820fa4b37792fc3776e4ae99`。
 compiler/runtime 与推理/双卡升级为正式学习模块，并授权课程、当前状态提交推送。
 取向是跨层系统判断能力优先，专项研究按窗口回访；kernel/稀疏执行较深，
 compiler/runtime 为代表性机制实现，不以完整重造生产系统为 gate。
+
+## 12. MSA 官方公开工程实现：长期对照材料（2026-11-05 增补）
+
+- **官方仓库**：[MiniMax-AI/MSA](https://github.com/MiniMax-AI/MSA)（fmha_sm100，公开实现，MIT 主仓库许可；第三方组件保留各自许可）。
+- **入口**：[README / API 示例](https://github.com/MiniMax-AI/MSA/blob/main/README.md)、[CuTe-DSL 深入说明](https://github.com/MiniMax-AI/MSA/blob/main/python/fmha_sm100/cute/README.md)。
+- **P3-C03 对照**：[FP4 Block Score Indexer](https://github.com/MiniMax-AI/MSA/blob/main/python/fmha_sm100/cute/src/sm100/fp4_indexer.py)、[Top-k Selection](https://github.com/MiniMax-AI/MSA/blob/main/python/fmha_sm100/csrc/include/sparse_topk_select.cuh)。README 的公开示例包含 `max_score -> sparse_topk_select -> sparse attention` 分段路径。
+- **后续复用**：P3 的 Tile、causal 工作裁剪、Index/Selection 成本、P4 的调度与 metadata、P5 的 prefill/decode 与工程接口，遇到真实设计问题时再按需对读对应源码；不要求一次通读、移植或复刻。
+- **身份与硬件边界**：这是 MiniMax **官方公开的、面向工程应用的 MSA Kernel 代码库**，不能直接等同其全部未公开线上部署代码。当前公开仓库 README 明确面向 NVIDIA SM100，不能把其运行命令或性能数字直接套到课程 A4000/SM86、A6000 或 H100。我们的 P2 Reference 仍是 correctness Oracle，官方代码只用于机制与工程成熟度对照。
+- **课程纪律**：这是一份长期目标/参考，而非新增 Chapter 或 Gate。当前 P3-C03 仍先实现可验证的 tiled Index→BlockMax、接通 Selection、取得完整成本实测；MMA 选择、负载均衡、全量 Midx 与在线/分层 Top-k 的架构优劣均保留为待测假设。未采集 evidence 前不以官方实现替代本章设计推理。
