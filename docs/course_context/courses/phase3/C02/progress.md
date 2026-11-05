@@ -216,3 +216,9 @@
 - learner 最终总结为：8-Warp 提高了发射机会，但同一有用输出执行了更多指令，且每条已发射指令对应的依赖、barrier 与 MIO 等待更重，额外成本超过并行收益。该结论与 CUDA Event 和 NCU 两条证据一致。
 - 教学边界如实记录为“第一次能顺着原始证据读懂”，不将其夸大为无提示独立 Profiler 能力；后续通过真实 Kernel 重复使用逐步巩固，不继续堆叠本轮自动建议细节。
 - S05 标记本地完成；CURRENT_STATE 的唯一下一入口改为 C02 Gate review。Gate 仍等待 learner 明确确认，C03 未激活；新脚手架与 raw run 尚未 commit/push。
+
+### 远端归档补记
+
+- learner 明确授权提交并推送；S05 文档、脚手架、完整编译产物、CUDA Event 原始样本与 NCU 报告由 `cab81714575bf96c5e0304eae8c8d791da908fbc` 推送到 `origin/learn/phase3`。
+- push 后本地 HEAD、remote-tracking ref 与 `git ls-remote` SHA 一致，ahead/behind 为 `0/0`；远端 tree 已核验可读取 CURRENT_STATE、TTGIR、timing stdout 和两份 `.ncu-rep`。
+- `.vscode/settings.json` 及两个本地备份未进入提交，继续保留为 learner-owned 本地改动。
