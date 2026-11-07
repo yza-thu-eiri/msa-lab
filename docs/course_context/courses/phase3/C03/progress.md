@@ -13,3 +13,12 @@
 - 已讨论 CTA 所有权、causal skip 与 Warp divergence 的区别、CTA 内 Tile 与数学 Block 的关系；选用一个 CTA 拥有 Query Tile × 完整数学 Key Block，第一版 R=1。
 - 放弃四个独立实验项目和预先穷举 MMA/Tile；确定**一个参数化 learner-owned Kernel、一个 Host、一个主场景、少量自动边界输入**。
 - 真实代码/跑分未启动；本次只新增 [S02→S03 单实验交接](S02_S03_LOCAL_EXPERIMENT_HANDOFF.md)，并同步动态状态与 planning。下一步 Codex 只做 S02 interface+scaffold，无 GPU 运行。
+
+## 2026-11-05 · S02 单实验脚手架完成，交还 learner
+
+- 本地 `learn/phase3` 起初比远端落后一个 C03 激活提交；只读核对后 fast-forward 到 `1932f3e`。既存 `.vscode` 修改与备份文件未触碰。
+- 核对本机 Python 3.12.13、torch 2.11.0+cu128、Triton 3.6.0、CUDA runtime 12.8、RTX A4000 / SM86、driver 572.16；只读取设备属性，未运行 C03 Kernel。
+- 新增 `runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py`：唯一 Kernel 真源、固定 seed Host、主场景和两个边界输入、FP32 Midx 分配、P2-C01 differential check、误差/样本打印、S04 Selection consumer 接口。核心地址/Score/mask/reduction/store 保留五个 learner TODO，并以 `tl.static_assert(False, ...)` 阻止未完成实现产生假输出。
+- 新增 `runs/p3_c03_index_blockmax_learner/run_experiment.sh`：每次创建不覆盖的时间戳目录，保存 command、environment、nvidia-smi、完整 stdout/stderr 与 exit code。
+- `py_compile`、`bash -n`、Host `--help`、`git diff --check` 均 exit 0；冻结 P1/P2 Reference diff 为空。未触发 Triton compile、CUDA correctness、benchmark 或 profiler，未 commit/push。
+- 下一步由 learner 从 Kernel 的 TODO 1 开始写二维 Q/K 地址与三类 index/mask；完成五个 TODO 并删除编译期断言后，先运行 `run_experiment.sh --case early_future_partial`。

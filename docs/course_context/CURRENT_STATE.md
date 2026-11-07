@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C03
 active_task: docs/course_context/courses/phase3/C03/TASK.md
 active_planning: docs/course_context/courses/phase3/C03/
-current_checkpoint: P3-C03 S01 architecture/interface baseline agreed with learner; S02 single-local-experiment mapping and Codex scaffold preparation next, per C03/S02_S03_LOCAL_EXPERIMENT_HANDOFF.md; no C03 kernel, benchmark, correctness run or gate evidence yet
-status: p3_c03_s02_scaffold_preparation_active
+current_checkpoint: P3-C03 S02 single-local-experiment interface/Host/TODO scaffold prepared and statically checked; S03 learner-owned Kernel implementation and first narrow raw run next, per C03/S02_S03_LOCAL_EXPERIMENT_HANDOFF.md; no C03 Triton compile, GPU correctness, benchmark, profiler or gate evidence yet
+status: p3_c03_s03_learner_kernel_implementation_next
 prepared_next_chapter: P3-C04 planned_not_active
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -157,7 +157,7 @@ active task → 必要消费者；复杂工作再读取 active planning 三文�
 历史单层交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`；Phase 2 总交接入口为
 `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md`。C06/C07 planning workspaces 已冻结。
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
-只有真实 evidence 与 learner 确认后才关闭/激活章节；P3-C01/C02 已完成 Gate，C02 收口与复习入口见 [C02 HANDOFF](courses/phase3/C02/HANDOFF.md) 和 [C02 CHAPTER REVIEW](../learning/phase3/C02_CHAPTER_REVIEW.md)。当前下一动作是 **P3-C03 S02 单一实验脚手架准备**：S01 已明确 Index→Midx→Selection 的语义/物理边界，Codex 依据 [S02→S03 交接](courses/phase3/C03/S02_S03_LOCAL_EXPERIMENT_HANDOFF.md) 核对真实接口、准备 Host/fixture 并给 learner 留核心 Kernel TODO；不提前运行 C03 GPU、完成 learner-owned Kernel 或启动 S04/S05。隔离 `X -> LSE` 仍只是 C02 的历史可选诊断。
+只有真实 evidence 与 learner 确认后才关闭/激活章节；P3-C01/C02 已完成 Gate，C02 收口与复习入口见 [C02 HANDOFF](courses/phase3/C02/HANDOFF.md) 和 [C02 CHAPTER REVIEW](../learning/phase3/C02_CHAPTER_REVIEW.md)。当前下一动作是 **P3-C03 S03 learner-owned Kernel 实现**：S02 已依据 [S02→S03 交接](courses/phase3/C03/S02_S03_LOCAL_EXPERIMENT_HANDOFF.md) 核对真实接口/环境并准备一个 Host、一个 Kernel TODO 与 raw-run 薄 wrapper；learner 先完成 Q/K 地址、Score、causal mask、BlockMax reduction 和写回，再亲自运行最窄边界 case。尚未编译或运行 C03 GPU，不启动 S04/S05。隔离 `X -> LSE` 仍只是 C02 的历史可选诊断。
 
 ## P3-C02 现行教学检查点（2026-11-01）
 
