@@ -1,0 +1,13 @@
+
+case=main
+geometry=B=1,N=1024,Hkv=4,didx=32,block_size=64,Nb=16,k_sel=8
+launch=grid=(64,8,4), BLOCK_M=16,BLOCK_D=32,BLOCK_K=128,num_warps=4
+q_shape=(1, 1024, 4, 32), q_stride=(131072, 128, 32, 1), q_dtype=torch.float16
+k_shape=(1, 1024, 1, 32), k_stride=(32768, 32, 32, 1), k_dtype=torch.float16
+midx_shape=(1, 1024, 4, 16), midx_stride=(65536, 64, 16, 1), actual_dtype=torch.float32, reference_dtype=torch.float16
+mismatch_count=0, max_finite_abs_error=0.00081182
+sample[b=0,q=0,g=0] actual=[0.025680527091026306, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf] reference=[0.0256805419921875, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf]
+sample[b=0,q=64,g=0] actual=[0.7882195711135864, 0.06781715154647827, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf] reference=[0.7880859375, 0.06781005859375, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf, -inf]
+sample[b=0,q=1023,g=0] actual=[0.6566283106803894, 0.46157288551330566, 0.6157953143119812, 0.606968879699707, 0.6150506138801575, 0.7297411561012268, 0.5974704027175903, 0.6839010715484619, 0.4976789653301239, 0.682969331741333, 0.7147067785263062, 1.0342680215835571, 0.5761322975158691, 0.6373657584190369, 0.6524965763092041, 0.6283501982688904] reference=[0.65673828125, 0.461669921875, 0.61572265625, 0.60693359375, 0.61474609375, 0.72998046875, 0.59716796875, 0.68408203125, 0.49755859375, 0.68310546875, 0.71484375, 1.0341796875, 0.576171875, 0.63720703125, 0.65234375, 0.62841796875]
+case_passed=main
+all_requested_cases_passed=True

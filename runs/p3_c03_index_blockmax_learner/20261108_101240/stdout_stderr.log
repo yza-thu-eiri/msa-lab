@@ -1,0 +1,13 @@
+
+case=query_tail_last_block
+geometry=B=2,N=130,Hkv=4,didx=32,block_size=64,Nb=3,k_sel=3
+launch=grid=(9,2,8), BLOCK_M=16,BLOCK_D=32,BLOCK_K=128,num_warps=4
+q_shape=(2, 130, 4, 32), q_stride=(16640, 128, 32, 1), q_dtype=torch.float16
+k_shape=(2, 130, 1, 32), k_stride=(4160, 32, 32, 1), k_dtype=torch.float16
+midx_shape=(2, 130, 4, 3), midx_stride=(1560, 12, 3, 1), actual_dtype=torch.float32, reference_dtype=torch.float16
+mismatch_count=0, max_finite_abs_error=0.00056261
+sample[b=0,q=0,g=0] actual=[-0.3451939523220062, -inf, -inf] reference=[-0.34521484375, -inf, -inf]
+sample[b=0,q=64,g=0] actual=[1.158782720565796, -0.006955968216061592, -inf] reference=[1.1591796875, -0.006954193115234375, -inf]
+sample[b=0,q=129,g=0] actual=[0.6618630290031433, 0.46274498105049133, 0.012978805229067802] reference=[0.662109375, 0.462646484375, 0.01297760009765625]
+case_passed=query_tail_last_block
+all_requested_cases_passed=True

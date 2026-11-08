@@ -34,6 +34,7 @@ class ExperimentCase:
     num_kv_groups: int
     index_dim: int
     block_size: int
+    block_k: int
     k_sel: int
     seed: int
     block_m: int = 16
@@ -48,12 +49,6 @@ class ExperimentCase:
         # tl.arange 的编译期范围使用 2 的幂；无效特征列以后由 learner mask。
         return max(16, triton.next_power_of_2(self.index_dim))
 
-    @property
-    def block_k(self) -> int:
-        # 数学 block_size 可以小于物理 dot tile；多出的 key 槽位必须 mask。
-        return max(16, triton.next_power_of_2(self.block_size))
-
-
 CASES = {
     "main": ExperimentCase(
         name="main",
@@ -62,6 +57,7 @@ CASES = {
         num_kv_groups=4,
         index_dim=32,
         block_size=64,
+        block_k=128,
         k_sel=8,
         seed=20261105,
     ),
@@ -70,18 +66,20 @@ CASES = {
         batch_size=1,
         sequence_length=9,
         num_kv_groups=4,
-        index_dim=32,
+        index_dim=30,
         block_size=4,
+        block_k=16,
         k_sel=3,
         seed=20261106,
     ),
     "query_tail_last_block": ExperimentCase(
         name="query_tail_last_block",
-        batch_size=1,
+        batch_size=2,
         sequence_length=130,
         num_kv_groups=4,
         index_dim=32,
         block_size=64,
+        block_k=128,
         k_sel=3,
         seed=20261107,
     ),
@@ -96,7 +94,7 @@ def index_blockmax_kernel(
     sequence_length,
     num_kv_groups,
     index_dim,
-    block_size,
+    block_size: tl.constexpr,
     scale,
     stride_qb,
     stride_qn,
@@ -114,55 +112,157 @@ def index_blockmax_kernel(
     BLOCK_D: tl.constexpr,
     BLOCK_K: tl.constexpr,
 ):
-    """生成 `Midx[B,N,Hkv,Nb]` 的一个独占 Tile。
+    """计算 Index Query/Key 的 causal BlockMax，并将结果写入 Midx。
 
-    Grid：`(ceil(N/BLOCK_M), Nb, B*Hkv)`。
+    数学功能：
+    `Qidx[b,q,g,:]` 与 `Kidx[b,k,0,:]` 沿 Index 特征轴做点积并乘
+    `scale`。对每个 Query、每个 group、每个数学 Key Block，只保留满足
+    `k <= q` 的 Key score 最大值；该 Block 完全位于未来时写 `-inf`。
+    Kernel 不返回完整 Token Score，也不执行后续 top-k Selection。
 
-    一个 Program 独占：
-    - 连续 `BLOCK_M` 个 query；
-    - 一个完整的数学 Key Block；
-    - 一个 `(batch, kv_group)`；
-    - 因而独占 `BLOCK_M` 个合法 Midx 输出位置。
+    Tensor 轴：
+    - `B`：batch size，一次输入中的序列数量。
+    - `N`：sequence length，同时是 Query token 和 Key token 的数量。
+    - `Hkv`：Index/KV group 数；每个 group 有独立 Qidx，所有 group 共享 Kidx。
+    - `didx`：一条 Qidx/Kidx 向量包含的 Index 特征数量，也是 QK 点积维度。
+    - `Nb`：数学 Key Block 数，等于 `ceil_div(N, block_size)`。
 
-    目标局部 Tensor：
-    `Q[BLOCK_M,BLOCK_D] @ K^T[BLOCK_D,BLOCK_K]`
-    `-> Score[BLOCK_M,BLOCK_K] -> max(axis=1) -> [BLOCK_M]`。
+    设备内存参数：
+    - `q_idx_ptr`：FP16 Qidx 的首地址，逻辑 shape 为 `[B,N,Hkv,didx]`。
+    - `k_idx_ptr`：FP16 Kidx 的首地址，逻辑 shape 为 `[B,N,1,didx]`；
+      长度为 1 的 group 轴表示所有 Q group 读取同一组 Kidx。
+    - `midx_ptr`：Host 已分配的 FP32 Midx 首地址，逻辑 shape 为
+      `[B,N,Hkv,Nb]`；本 Kernel 的结果写入这里。
 
-    `BLOCK_D/BLOCK_K` 是物理编译期 tile；`index_dim/block_size` 是数学
-    范围。物理 padding 槽位不得参与点积或 max。future-only Program 可以
-    跳过 QK，但所有合法 Midx 位置仍必须写 `-inf`。
+    运行时标量参数：
+    - `sequence_length`：实际 `N`。
+    - `num_kv_groups`：实际 `Hkv`。
+    - `index_dim`：实际 `didx`。
+    - `block_size`：一个数学 Key Block 包含的连续 Key token 数量。
+    - `scale`：QK score 的缩放系数，Host 当前传入 `1/sqrt(didx)`。
+
+    Qidx 元素 stride：
+    - `stride_qb`：Qidx 的 batch 轴前进一步跨过的元素数。
+    - `stride_qn`：Qidx 的 Query token 轴前进一步跨过的元素数。
+    - `stride_qg`：Qidx 的 group 轴前进一步跨过的元素数。
+    - `stride_qd`：Qidx 的 Index 特征轴前进一步跨过的元素数。
+
+    Kidx 元素 stride：
+    - `stride_kb`：Kidx 的 batch 轴前进一步跨过的元素数。
+    - `stride_kn`：Kidx 的 Key token 轴前进一步跨过的元素数。
+    - `stride_kg`：Kidx 的 singleton group 轴前进一步跨过的元素数。
+    - `stride_kd`：Kidx 的 Index 特征轴前进一步跨过的元素数。
+
+    Midx 元素 stride：
+    - `stride_mb`：Midx 的 batch 轴前进一步跨过的元素数。
+    - `stride_mn`：Midx 的 Query token 轴前进一步跨过的元素数。
+    - `stride_mg`：Midx 的 group 轴前进一步跨过的元素数。
+    - `stride_mblock`：Midx 的 Key Block 轴前进一步跨过的元素数。
+
+    编译期 Tile 参数：
+    - `BLOCK_M`：一个 Program 同时处理的 Query token 数量。
+    - `BLOCK_D`：物理 Index 特征 Tile 宽度；有效范围由 `index_dim` 限定。
+    - `BLOCK_K`：一个 Program 加载的 Key Tile 宽度；只决定本次取数范围。
+
+    输出：
+    无 Python 返回值。最终结果写入 `Midx[B,N,Hkv,Nb]`；当前 learner
+    实现只完成 Q/K Tile 取数，尚未实现 Score、BlockMax 和写回。
     """
 
     query_tile_id = tl.program_id(axis=0)
-    key_block_id = tl.program_id(axis=1)
+    key_tile_id = tl.program_id(axis=1)
     batch_group_id = tl.program_id(axis=2)
+
     batch_id = batch_group_id // num_kv_groups
-    group_id = batch_group_id % num_kv_groups
 
-    # TODO(learner 1)：构造 query/key/feature 下标与 mask，并使用传入 stride
-    # 形成 Q[BLOCK_M,BLOCK_D]、K^T[BLOCK_D,BLOCK_K] 的地址。
-    # Kidx 的 group 轴固定读取语义位置 0；不要用 group_id 索引 Kidx。
+    q_group_id = batch_group_id % num_kv_groups
+    k_group_id = 0
 
-    # TODO(learner 2)：加载 FP16 Q/K，特征 padding 以 0 填充，计算
-    # tl.dot(Q, K^T) * scale。不要把完整 Token Score 写回 HBM。
+    blocks_per_tile: tl.constexpr = BLOCK_K // block_size
+    # 计算/加载出当前tile对应读取的qidx
+    query_offsets = query_tile_id * BLOCK_M + tl.arange(0, BLOCK_M)                             # [BLOCK_M, ]
+    didx_offsets = tl.arange(0, BLOCK_D)                                                        # [BLOCK_D, ]
 
-    # TODO(learner 3)：同时施加 sequence tail、数学 Key Block 边界、
-    # causal k<=q 与 Query tail mask。future-only 行的候选值必须为 -inf。
+    qidx_offsets = (                                                                            # [BLOCK_M, BLOCK_D]
+        query_offsets[:, None] * stride_qn  
+        + didx_offsets[None, :] * stride_qd 
+        + batch_id * stride_qb  
+        + q_group_id * stride_qg    
+    )   
 
-    # TODO(learner 4)：只沿当前数学 Key Block 的 key 轴做 max reduction，
-    # 得到每个 query 的独立 BlockMax；不能跨 key_block_id 混合归约。
+    qidx_safe_mask = (                                                                          # [BLOCK_M, BLOCK_D]
+        (query_offsets[:, None] < sequence_length)  
+        & (didx_offsets[None, :] < index_dim)   
+    )   
 
-    # TODO(learner 5)：按 [batch, query, group, key_block] stride 写回 FP32
-    # Midx。只 mask 非法 Query tail；合法 future-only 输出也必须写 -inf。
+    qidx_value = tl.load(                                                                       # fp16, [BLOCK_M, BLOCK_D]
+        pointer=q_idx_ptr+qidx_offsets, 
+        mask=qidx_safe_mask,    
+        other=0.0   
+    )   
 
-    # 保证未完成核心实现时不会静默产生未初始化输出。完成 TODO 后删除此行。
-    tl.static_assert(False, "请先完成 learner-owned Index BlockMax TODO")
+    # 计算/加载出当前tile对应读取的kidx 
+    key_offsets = key_tile_id * BLOCK_K + tl.arange(0, BLOCK_K)                                 # [BLOCK_K, ]
 
-    # 这些标量先显式保留，方便 learner 从既定 ownership 继续写地址公式。
-    _ = query_tile_id
-    _ = key_block_id
-    _ = batch_id
-    _ = group_id
+    kt_idx_offsets = (                                                                          # [BLOCK_D, BLOCK_K]
+        key_offsets[None, :] * stride_kn    
+        + didx_offsets[:, None] * stride_kd 
+        + batch_id * stride_kb  
+        + k_group_id * stride_kg    
+    )   
+
+    kt_idx_safe_mask = (                                                                        # [BLOCK_D, BLOCK_K]
+        (key_offsets[None, :] < sequence_length)    
+        & (didx_offsets[:, None] < index_dim)   
+    )   
+
+    kt_idx_value = tl.load(                                                                     # fp16, [BLOCK_D, BLOCK_K]
+        pointer=k_idx_ptr+kt_idx_offsets,   
+        mask=kt_idx_safe_mask,  
+        other=0.0   
+    )   
+
+    # 计算tile score    
+    score = tl.dot(                                                                             # fp32, [BLOCK_M, BLOCK_K]
+        qidx_value, 
+        kt_idx_value    
+    ) * scale   
+
+    # 计算当前tile的因果mask    
+    casual_mask = query_offsets[:, None] >= key_offsets[None, :]                                # [BLOCK_M, BLOCK_K]
+
+    safe_score = tl.where(                                                                      # fp32, [BLOCK_M, BLOCK_K]
+        condition=casual_mask,  
+        x=score,
+        y=float("-inf")
+    )
+
+    # 计算出block的max
+    safe_score_reshaped = tl.reshape(safe_score, (BLOCK_M, BLOCK_K // block_size, block_size))  # fp32, [BLOCK_M, BLOCK_K // block_size, block_size]
+    Midx_tile = tl.max(safe_score_reshaped, axis = 2)                                           # fp32, [BLOCK_M, BLOCK_K // block_size]
+
+    # 当前 Key Tile 内的各列对应连续的全局数学 Block。
+    block_offsets = key_tile_id * blocks_per_tile + tl.arange(0, blocks_per_tile)               # [blocks_per_tile]
+    num_blocks = tl.cdiv(sequence_length, block_size)
+
+    # 行对应 Query，列对应数学 Block；batch 和 group 在当前 Program 内固定。
+    midx_offsets = (                                                                            # [BLOCK_M, blocks_per_tile]
+        batch_id * stride_mb
+        + query_offsets[:, None] * stride_mn
+        + q_group_id * stride_mg
+        + block_offsets[None, :] * stride_mblock
+    )
+    midx_store_mask = (                                                                         # [BLOCK_M, blocks_per_tile]
+        (query_offsets[:, None] < sequence_length)
+        & (block_offsets[None, :] < num_blocks)
+    )
+
+    # 按坐标判断是否写回；合法的 future-only 结果 -inf 也必须写入。
+    tl.store(                                                                                   # [BLOCK_M, blocks_per_tile]
+        pointer=midx_ptr + midx_offsets, 
+        value=Midx_tile, 
+        mask=midx_store_mask
+    )
 
 
 def make_inputs(case: ExperimentCase) -> tuple[torch.Tensor, torch.Tensor]:
@@ -195,6 +295,7 @@ def triton_index_blockmax(
     k_idx: torch.Tensor,
     *,
     block_size: int,
+    block_k: int,
     block_m: int = 16,
     num_warps: int = 4,
 ) -> torch.Tensor:
@@ -203,7 +304,7 @@ def triton_index_blockmax(
     batch_size, sequence_length, num_kv_groups, index_dim = q_idx.shape
     num_blocks = triton.cdiv(sequence_length, block_size)
     block_d = max(16, triton.next_power_of_2(index_dim))
-    block_k = max(16, triton.next_power_of_2(block_size))
+    num_key_tiles = triton.cdiv(sequence_length, block_k)
 
     # 先填 NaN，使漏写合法位置在 Host 对照中可见；正确 Kernel 必须全覆盖。
     midx = torch.full(
@@ -214,7 +315,7 @@ def triton_index_blockmax(
     )
     grid = (
         triton.cdiv(sequence_length, block_m),
-        num_blocks,
+        num_key_tiles,
         batch_size * num_kv_groups,
     )
     index_blockmax_kernel[grid](
@@ -275,7 +376,8 @@ def _print_case_summary(
     )
     print(
         f"launch=grid=({triton.cdiv(case.sequence_length, case.block_m)},"
-        f"{case.num_blocks},{case.batch_size * case.num_kv_groups}),"
+        f"{triton.cdiv(case.sequence_length, case.block_k)},"
+        f"{case.batch_size * case.num_kv_groups}),"
         f" BLOCK_M={case.block_m},BLOCK_D={case.block_d},"
         f"BLOCK_K={case.block_k},num_warps={case.num_warps}"
     )
@@ -331,6 +433,7 @@ def run_case(case: ExperimentCase) -> None:
         q_idx,
         k_idx,
         block_size=case.block_size,
+        block_k=case.block_k,
         block_m=case.block_m,
         num_warps=case.num_warps,
     )

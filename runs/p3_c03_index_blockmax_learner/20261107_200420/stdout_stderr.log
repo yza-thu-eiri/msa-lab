@@ -1,0 +1,25 @@
+In file included from /home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp2o1849lt/__triton_launcher.c:7:
+/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp2o1849lt/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+
+case=early_future_partial
+geometry=B=1,N=9,Hkv=4,didx=30,block_size=4,Nb=3,k_sel=3
+launch=grid=(1,1,4), BLOCK_M=16,BLOCK_D=32,BLOCK_K=16,num_warps=4
+q_shape=(1, 9, 4, 30), q_stride=(1080, 120, 30, 1), q_dtype=torch.float16
+k_shape=(1, 9, 1, 30), k_stride=(270, 30, 30, 1), k_dtype=torch.float16
+midx_shape=(1, 9, 4, 3), midx_stride=(108, 12, 3, 1), actual_dtype=torch.float32, reference_dtype=torch.float16
+mismatch_count=0, max_finite_abs_error=0.00027961
+sample[b=0,q=0,g=0] actual=[0.05338495969772339, -inf, -inf] reference=[0.05340576171875, -inf, -inf]
+sample[b=0,q=4,g=0] actual=[0.4052242338657379, -0.3618389070034027, -inf] reference=[0.405029296875, -0.36181640625, -inf]
+sample[b=0,q=8,g=0] actual=[0.5519059300422668, 0.4570038616657257, 0.3174806237220764] reference=[0.5517578125, 0.45703125, 0.317626953125]
+case_passed=early_future_partial
+all_requested_cases_passed=True
