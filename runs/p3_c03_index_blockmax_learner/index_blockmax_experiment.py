@@ -1,16 +1,10 @@
-"""P3-C03 S02：单一 learner-owned Index BlockMax Kernel 与 Host。
-
-本文件当前只提供可读的接口、fixture、P2-C01 Oracle 对照和 raw-run 入口。
-Q/K 地址、Score、causal mask、BlockMax reduction 与写回故意保留为 TODO；
-learner 完成这些 TODO 前，Kernel 会在编译期明确停止，避免把未初始化 Midx
-误当成正确输出。
-"""
+"""P3-C03：learner-owned Index BlockMax Kernel、Host 与 P2-C01 对照。"""
 
 from __future__ import annotations
 
 import argparse
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import torch
 import triton
@@ -134,7 +128,7 @@ def index_blockmax_kernel(
     - `midx_ptr`：Host 已分配的 FP32 Midx 首地址，逻辑 shape 为
       `[B,N,Hkv,Nb]`；本 Kernel 的结果写入这里。
 
-    运行时标量参数：
+    标量参数：
     - `sequence_length`：实际 `N`。
     - `num_kv_groups`：实际 `Hkv`。
     - `index_dim`：实际 `didx`。
@@ -165,8 +159,7 @@ def index_blockmax_kernel(
     - `BLOCK_K`：一个 Program 加载的 Key Tile 宽度；只决定本次取数范围。
 
     输出：
-    无 Python 返回值。最终结果写入 `Midx[B,N,Hkv,Nb]`；当前 learner
-    实现只完成 Q/K Tile 取数，尚未实现 Score、BlockMax 和写回。
+    无 Python 返回值。结果写入 Host 分配的 `Midx[B,N,Hkv,Nb]`。
     """
 
     query_tile_id = tl.program_id(axis=0)
@@ -300,6 +293,17 @@ def triton_index_blockmax(
     num_warps: int = 4,
 ) -> torch.Tensor:
     """S03 的稳定 Host 接口；S04 可直接把返回的 Midx 交给 Selection。"""
+
+    if block_size <= 0:
+        raise ValueError("block_size 必须大于 0")
+    if block_k < block_size:
+        raise ValueError("block_k 必须大于或等于 block_size")
+    if block_k % block_size != 0:
+        raise ValueError("block_k 必须能被 block_size 整除")
+    if block_size & (block_size - 1):
+        raise ValueError("block_size 必须是 2 的幂")
+    if block_k & (block_k - 1):
+        raise ValueError("block_k 必须是 2 的幂")
 
     batch_size, sequence_length, num_kv_groups, index_dim = q_idx.shape
     num_blocks = triton.cdiv(sequence_length, block_size)
@@ -463,6 +467,12 @@ def parse_args() -> argparse.Namespace:
         default="all",
         help="先用 early_future_partial 做最窄检查，再运行 all。",
     )
+    parser.add_argument(
+        "--block-k",
+        type=int,
+        default=None,
+        help="覆盖所选输入的 Key Tile 宽度；默认使用各 case 的配置。",
+    )
     return parser.parse_args()
 
 
@@ -470,6 +480,8 @@ def main() -> None:
     args = parse_args()
     selected_cases = CASES.values() if args.case == "all" else (CASES[args.case],)
     for case in selected_cases:
+        if args.block_k is not None:
+            case = replace(case, block_k=args.block_k)
         run_case(case)
     print("all_requested_cases_passed=True")
 

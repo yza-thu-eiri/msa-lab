@@ -24,5 +24,11 @@
 - 本地真实环境：Python 3.12.13、torch 2.11.0+cu128、Triton 3.6.0、CUDA runtime 12.8；设备为 RTX A4000 / SM86，driver 572.16，显存查询值 16,376 MiB。
 - 主场景 contiguous layout 的元素 stride 应为：`Qidx [1,1024,4,32] -> (131072,128,32,1)`、`Kidx [1,1024,1,32] -> (32768,32,32,1)`、`Midx [1,1024,4,16] -> (65536,64,16,1)`。Kernel 接口仍显式接收 stride，不把 contiguous 当成地址公式中的隐藏常量。
 - Triton 3.6.0 本机 `tl.dot` 合同允许 2D/3D compatible block，FP16 为支持输入类型，默认输出/累加路径为 FP32。公开 API 不承诺“某个任意小 shape 必然降低为 MMA”；本章起点只采用与 SM86/C02 实践相容的 `16x32 @ 32x64`，实际 lowering 仍须以后由 learner 的 TTGIR/PTX 证据确认。
-- 小边界 `block_size=4` 不能把数学 block 宽度与物理 dot tile 机械等同。单一 Kernel 仍使用至少 16 的 `BLOCK_K`，通过 key token mask 只保留当前数学 block 的 4 个位置；这不改变一个 Program 只拥有一个完整数学 Key Block 的输出语义。
+- 当时的 `R=1` 脚手架设想：`block_size=4`、`BLOCK_K=16` 时，通过 mask 让一个 Program 只负责一个数学 Block。该设想已被后续 learner 参与的 Tile 设计取代，见下文。
 - P2-C01 Oracle 的返回 dtype 跟随 FP16 输入，而候选 Triton 路径输出 FP32 Midx；Host 应比较 `reference.float()`、显式报告 finite 误差/不匹配位置并用容差断言，不能宣称 bitwise parity。
+
+## S03 实际 Tile / Block 合同（2026-11-08）
+
+- Grid 为 `(ceil(N/BLOCK_M), ceil(N/BLOCK_K), B*Hkv)`；Key Tile 编号决定取数范围，`Nb=ceil(N/block_size)` 决定输出列数。两种编号及数量不可混同。
+- 当前实现要求 `block_size` 和 `BLOCK_K` 为正的 2 的幂，且 `BLOCK_K >= block_size`、`BLOCK_K % block_size == 0`。Host 在启动前检查；不支持跨 Tile 合并数学 Block。
+- 当 `BLOCK_K=128, block_size=64`，一个 Program 分别归约两个数学 Block 并写两个独立 Midx 列，不跨 Block 求同一个 max。未来 Tile 裁剪与性能仍需实测。

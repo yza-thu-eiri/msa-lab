@@ -1,0 +1,1 @@
+.venv/bin/python runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py --case main --block-k 64 

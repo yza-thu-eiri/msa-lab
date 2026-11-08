@@ -1,16 +1,22 @@
 # P3-C03 Task Plan
 
-## 当前检查点
-**S03：learner-owned Kernel 实现待开始**（2026-11-05）。S02 已核实真实接口/环境并准备一个 Host、一个 Kernel TODO 与 raw-run 薄 wrapper；核心 Q/K 地址、Score、causal mask、BlockMax reduction 和写回由 learner 实现。**尚无 C03 Triton compile、GPU correctness、benchmark、profiler 或 Gate。**
+## S03 正确性收口任务（已完成，2026-11-08）
 
-**唯一执行交接**：[S02→S03 单实验交接](S02_S03_LOCAL_EXPERIMENT_HANDOFF.md)。不要把不同 shape/Tile 的自动测试当作多份 Kernel 或多套实验项目。
+1. [完成] 补齐 Host 的 `block_size` / `block_k` 最小合同，保留 learner-owned Kernel 算法。
+2. [完成] 同一 Kernel 和 Host 通过 `--block-k` 运行主场景 64，raw run `20261108_102916` exit 0、mismatch 0。
+3. [完成] 同步动态状态、计划和进度；静态语法、diff 与冻结 Reference 检查见本轮交付。
+
+## 当前检查点
+**S03：Index BlockMax correctness 已完成；S04 Selection 集成尚未开始**（2026-11-08）。S02 脚手架已完成；learner 实现中央计算，写回在明确请求下由 Codex 辅助。三个原有 A4000 case 和主场景 `BLOCK_K=64` 补充验证均通过。尚无 S04 Selection parity、S05 benchmark/Profiler 或 C03 Gate。
+
+历史脚手架交接：[S02→S03 单实验交接](S02_S03_LOCAL_EXPERIMENT_HANDOFF.md)；其中 R=1 和 Grid 设想已由 [findings](findings.md) 的实际设计取代。不同 shape/Tile 仍使用同一 Kernel。
 
 ## 本章后续
 
 1. [complete: design only] S01：数学合同、Index/BlockMax/Selection 的 producer/consumer、显式 Midx 边界、CTA 输出所有权已完成架构讨论；不是性能最优性证明。
 2. [complete: scaffold only] S02：Codex 已核对 A4000/SM86 + Triton 真实 API/dtype/layout、一个 Program 对应的 Q/Key Block 与 Midx 地址，并准备**一个 Kernel TODO + 一个 Host 实验入口**；只有静态语法/CLI 检查，无 C03 GPU 运行。
-3. [next: learner] S03：learner-owned Triton GPU Index BlockMax，P2-C01 parity 与边界 case（同一程序多输入）。
-4. [pending] S04：冻结 Selection consumer 对接，ties/local/canonical metadata parity。
+3. [complete: correctness] S03：learner-owned Triton GPU Index BlockMax，P2-C01 parity、边界 case 及主场景两种 Key Tile；见 [progress](progress.md)。
+4. [next, not started] S04：冻结 Selection consumer 对接，ties/local/canonical metadata parity。
 5. [pending] S05：先测完整 Index→Selection 路径，再受控改变少量 Tile/warps；原始证据归档、Review、Gate。
 
 约束：不编辑 P1/P2 frozen References，不抢跑 C04/C05/C06，未经明确授权不代替 learner 运行 GPU，不默认 commit/push learner work。不预先实现多种 kernel 后端或生产级调度。
