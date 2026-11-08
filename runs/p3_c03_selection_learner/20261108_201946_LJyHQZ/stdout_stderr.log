@@ -1,0 +1,15 @@
+torch=2.11.0+cu128, triton=3.6.0, device=NVIDIA RTX A4000
+case=fast_only, source=index, config=SelectionCase(batch_size=1, sequence_length=9, num_kv_groups=2, block_size=4, k_sel=3, pattern='random', block_m=16)
+Midx shape=(1, 9, 2, 3), stride=(54, 6, 3, 1), dtype=torch.float32
+grid=(1, 2), BLOCK_M=16, BLOCK_NB=4, BLOCK_SEL=4
+row[b=0,q=0,g=0] Midx=[0.304088294506073, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=1,g=0] Midx=[0.13826635479927063, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=2,g=0] Midx=[0.18318301439285278, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=3,g=0] Midx=[0.29274728894233704, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=4,g=0] Midx=[0.2534654438495636, 0.23812389373779297, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=5,g=0] Midx=[0.10570874065160751, 0.20313221216201782, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=6,g=0] Midx=[0.2810538411140442, 0.3030410706996918, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=7,g=0] Midx=[0.19867120683193207, 0.6389221549034119, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=8,g=0] Midx=[0.06673339009284973, 0.16353832185268402, 0.023721426725387573] IDs=[0, 1, 2] count=3 Oracle_IDs=[0, 1, 2] Oracle_count=3
+mismatch_rows=0
+case_passed=fast_only

@@ -26,3 +26,18 @@
 1. [complete] 核对分支/动态状态、冻结 Reference 签名、C02 raw-run 组织、本机 torch/Triton/SM86 与 `tl.dot` dtype/shape 边界；未编译或运行 C03 Kernel。
 2. [complete] 在 `runs/p3_c03_index_blockmax_learner/` 准备单一 Python 实验入口与薄 raw-run wrapper；核心 Q/K 地址、Score、causal mask、BlockMax 和写回全部保留 learner TODO。
 3. [complete] `py_compile`、`bash -n`、Host `--help`、`git diff --check` 与冻结 Reference diff 核对通过；未触发 Triton compile/CUDA，GPU correctness、benchmark、Profiler 均交还 learner。
+
+## S04 独立 Review（2026-11-08，Review 分支）
+
+本次授权以 `runs/p3_c03_selection_learner/S04_CODEX_REVIEW_HANDOFF.md` 为准，
+在独立 worktree 的 `review/p3-c03-s04-selection-20261108` 执行，不切换学习分支。
+
+1. [完成] 检查原目录未提交改动、读取 handoff、从远端 Review HEAD 创建独立 checkout。
+2. [完成] 静态审查冻结 Oracle 与 M1–M6；复用原有 .venv，不安装环境。
+3. [完成] 指定顺序六轮 A4000 运行全部 exit0/mismatch_rows=0；无需 Kernel 修复。
+4. [完成] S03→S04 两个 case 均精确通过；额外非连续 stride/保护区通过；跨 producer 10/4096 行选择变化已保留完整分数。
+5. [完成] Review/阶段总结、冻结边界和所有 raw run 完整性检查已完成。
+
+本轮结果按用户要求提交推送同一 Review 分支；提交号与远端核验以 Git history 和最终交付为准。
+
+不关闭 C03，不运行 S05 benchmark/profile，不更改 S03 或冻结 P2。

@@ -1,0 +1,35 @@
+torch=2.11.0+cu128, triton=3.6.0, device=NVIDIA RTX A4000
+case=tie, source=fixture, config=SelectionCase(batch_size=1, sequence_length=29, num_kv_groups=2, block_size=4, k_sel=3, pattern='tie', block_m=16)
+Midx shape=(1, 29, 2, 8), stride=(464, 16, 8, 1), dtype=torch.float32
+grid=(2, 2), BLOCK_M=16, BLOCK_NB=8, BLOCK_SEL=4
+row[b=0,q=0,g=0] Midx=[-100.0, -inf, -inf, -inf, -inf, -inf, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=1,g=0] Midx=[-100.0, -inf, -inf, -inf, -inf, -inf, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=2,g=0] Midx=[-100.0, -inf, -inf, -inf, -inf, -inf, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=3,g=0] Midx=[-100.0, -inf, -inf, -inf, -inf, -inf, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=4,g=0] Midx=[0.0, -100.0, -inf, -inf, -inf, -inf, -inf, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=5,g=0] Midx=[0.0, -100.0, -inf, -inf, -inf, -inf, -inf, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=6,g=0] Midx=[0.0, -100.0, -inf, -inf, -inf, -inf, -inf, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=7,g=0] Midx=[0.0, -100.0, -inf, -inf, -inf, -inf, -inf, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=8,g=0] Midx=[0.0, 0.0, -100.0, -inf, -inf, -inf, -inf, -inf] IDs=[0, 1, 2] count=3 Oracle_IDs=[0, 1, 2] Oracle_count=3
+row[b=0,q=9,g=0] Midx=[0.0, 0.0, -100.0, -inf, -inf, -inf, -inf, -inf] IDs=[0, 1, 2] count=3 Oracle_IDs=[0, 1, 2] Oracle_count=3
+row[b=0,q=10,g=0] Midx=[0.0, 0.0, -100.0, -inf, -inf, -inf, -inf, -inf] IDs=[0, 1, 2] count=3 Oracle_IDs=[0, 1, 2] Oracle_count=3
+row[b=0,q=11,g=0] Midx=[0.0, 0.0, -100.0, -inf, -inf, -inf, -inf, -inf] IDs=[0, 1, 2] count=3 Oracle_IDs=[0, 1, 2] Oracle_count=3
+row[b=0,q=12,g=0] Midx=[0.0, 0.0, 0.0, -100.0, -inf, -inf, -inf, -inf] IDs=[0, 1, 3] count=3 Oracle_IDs=[0, 1, 3] Oracle_count=3
+row[b=0,q=13,g=0] Midx=[0.0, 0.0, 0.0, -100.0, -inf, -inf, -inf, -inf] IDs=[0, 1, 3] count=3 Oracle_IDs=[0, 1, 3] Oracle_count=3
+row[b=0,q=14,g=0] Midx=[0.0, 0.0, 0.0, -100.0, -inf, -inf, -inf, -inf] IDs=[0, 1, 3] count=3 Oracle_IDs=[0, 1, 3] Oracle_count=3
+row[b=0,q=15,g=0] Midx=[0.0, 0.0, 0.0, -100.0, -inf, -inf, -inf, -inf] IDs=[0, 1, 3] count=3 Oracle_IDs=[0, 1, 3] Oracle_count=3
+row[b=0,q=16,g=0] Midx=[0.0, 0.0, 0.0, 0.0, -100.0, -inf, -inf, -inf] IDs=[0, 1, 4] count=3 Oracle_IDs=[0, 1, 4] Oracle_count=3
+row[b=0,q=17,g=0] Midx=[0.0, 0.0, 0.0, 0.0, -100.0, -inf, -inf, -inf] IDs=[0, 1, 4] count=3 Oracle_IDs=[0, 1, 4] Oracle_count=3
+row[b=0,q=18,g=0] Midx=[0.0, 0.0, 0.0, 0.0, -100.0, -inf, -inf, -inf] IDs=[0, 1, 4] count=3 Oracle_IDs=[0, 1, 4] Oracle_count=3
+row[b=0,q=19,g=0] Midx=[0.0, 0.0, 0.0, 0.0, -100.0, -inf, -inf, -inf] IDs=[0, 1, 4] count=3 Oracle_IDs=[0, 1, 4] Oracle_count=3
+row[b=0,q=20,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, -100.0, -inf, -inf] IDs=[0, 1, 5] count=3 Oracle_IDs=[0, 1, 5] Oracle_count=3
+row[b=0,q=21,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, -100.0, -inf, -inf] IDs=[0, 1, 5] count=3 Oracle_IDs=[0, 1, 5] Oracle_count=3
+row[b=0,q=22,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, -100.0, -inf, -inf] IDs=[0, 1, 5] count=3 Oracle_IDs=[0, 1, 5] Oracle_count=3
+row[b=0,q=23,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, -100.0, -inf, -inf] IDs=[0, 1, 5] count=3 Oracle_IDs=[0, 1, 5] Oracle_count=3
+row[b=0,q=24,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -100.0, -inf] IDs=[0, 1, 6] count=3 Oracle_IDs=[0, 1, 6] Oracle_count=3
+row[b=0,q=25,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -100.0, -inf] IDs=[0, 1, 6] count=3 Oracle_IDs=[0, 1, 6] Oracle_count=3
+row[b=0,q=26,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -100.0, -inf] IDs=[0, 1, 6] count=3 Oracle_IDs=[0, 1, 6] Oracle_count=3
+row[b=0,q=27,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -100.0, -inf] IDs=[0, 1, 6] count=3 Oracle_IDs=[0, 1, 6] Oracle_count=3
+row[b=0,q=28,g=0] Midx=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -100.0] IDs=[0, 1, 7] count=3 Oracle_IDs=[0, 1, 7] Oracle_count=3
+mismatch_rows=0
+case_passed=tie

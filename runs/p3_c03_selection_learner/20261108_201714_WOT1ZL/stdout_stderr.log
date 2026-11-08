@@ -1,0 +1,27 @@
+torch=2.11.0+cu128, triton=3.6.0, device=NVIDIA RTX A4000
+case=fast_only, source=fixture, config=SelectionCase(batch_size=1, sequence_length=9, num_kv_groups=2, block_size=4, k_sel=3, pattern='random', block_m=16)
+Midx shape=(1, 9, 2, 3), stride=(54, 6, 3, 1), dtype=torch.float32
+grid=(1, 2), BLOCK_M=16, BLOCK_NB=4, BLOCK_SEL=4
+In file included from /home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmp4betm6db/__triton_launcher.c:7:
+/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmp4betm6db/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+row[b=0,q=0,g=0] Midx=[-100.0, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=1,g=0] Midx=[-100.0, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=2,g=0] Midx=[-100.0, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=3,g=0] Midx=[-100.0, -inf, -inf] IDs=[0, -1, -1] count=1 Oracle_IDs=[0, -1, -1] Oracle_count=1
+row[b=0,q=4,g=0] Midx=[-0.7611854672431946, -100.0, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=5,g=0] Midx=[-0.6008331179618835, -100.0, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=6,g=0] Midx=[0.0619991198182106, -100.0, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=7,g=0] Midx=[0.1492418497800827, -100.0, -inf] IDs=[0, 1, -1] count=2 Oracle_IDs=[0, 1, -1] Oracle_count=2
+row[b=0,q=8,g=0] Midx=[-0.17367227375507355, 0.9780985713005066, -100.0] IDs=[0, 1, 2] count=3 Oracle_IDs=[0, 1, 2] Oracle_count=3
+mismatch_rows=0
+case_passed=fast_only

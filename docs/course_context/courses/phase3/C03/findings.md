@@ -32,3 +32,17 @@
 - Grid 为 `(ceil(N/BLOCK_M), ceil(N/BLOCK_K), B*Hkv)`；Key Tile 编号决定取数范围，`Nb=ceil(N/block_size)` 决定输出列数。两种编号及数量不可混同。
 - 当前实现要求 `block_size` 和 `BLOCK_K` 为正的 2 的幂，且 `BLOCK_K >= block_size`、`BLOCK_K % block_size == 0`。Host 在启动前检查；不支持跨 Tile 合并数学 Block。
 - 当 `BLOCK_K=128, block_size=64`，一个 Program 分别归约两个数学 Block 并写两个独立 Midx 列，不跨 Block 求同一个 max。未来 Tile 裁剪与性能仍需实测。
+
+## S04 独立 Review 静态发现（2026-11-08）
+
+- Review 基线 `c542a8df7da8223cb324f14fb69299e8efa41c2f`，使用独立 checkout；与原目录 learner 实现只读比较后，未复制覆盖任何源文件。
+- M1 以 Q 行/候选 K 列/输出 S 槽位区分两张二维表。M4 显式使用 Midx 四个元素 stride；M6 分别按输出 stride 写 IDs/count，并以 Q<N、S<k_sel 保护实际输出。
+- M5 的 `slot < visible_block_counts` 在“所有可见 Block 分数有限、future-only 为 -inf”的上游合同下与 Oracle 的获胜值有效性一致；不能据此推广到可见分数含 -inf/NaN 的任意外部 Midx。保留 handoff 指定策略，未增加 tile/block 对齐限制。
+- 无效 Q 行可能在 M2 参与快速条件、M4 临时 Local 提升；M6 mask 排除它们的读写副作用。可能额外选择常规路径，但未从静态检查发现其污染真实 Query 的机制。
+- Reference 使用 stable descending relevance sort，Kernel 沿 K 用 left-tie argmax，再沿 S 升序；Nb sentinel 在合法 ID 之后，额外物理 S 槽位不写回。
+
+## S04 真实数值边界与运行结论（2026-11-08）
+
+- 同一 Midx 的 Selection 在指定五个 fixture、all回归、S03联合路径和非连续stride诊断中均与 P2 精确一致，无需改Kernel。
+- 跨 producer 不能沿用该精确结论：S03 FP32 与 P2 FP16 Index 在4096行有10行改变支持集合，全部变化行已保存于定向诊断。例(0,602,2)：S03 block4分数0.4688901305高于block3的0.4687492847；P2均为0.468994140625，stable tie改选较小block3。
+- 这是两条Index数值路径的离散后果，不是 Selection tie错误；不能仅靠前序BlockMax容差通过推断支持集合相同，也未隔离为仅最后一次cast导致。

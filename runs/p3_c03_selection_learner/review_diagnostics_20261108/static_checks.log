@@ -1,0 +1,6 @@
+py_compile_exit=0
+bash_n_exit=0
+diff_check_exit=0
+kernel_and_frozen_diff_exit=0
+staged_including_raw_whitespace_exit=2
+authored_source_docs_whitespace_exit=0
