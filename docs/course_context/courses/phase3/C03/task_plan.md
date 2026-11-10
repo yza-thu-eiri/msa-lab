@@ -7,7 +7,7 @@
 3. [完成] 同步动态状态、计划和进度；静态语法、diff 与冻结 Reference 检查见本轮交付。
 
 ## 当前检查点
-**S03：Index BlockMax correctness 已完成；S04 Selection 集成尚未开始**（2026-11-08）。S02 脚手架已完成；learner 实现中央计算，写回在明确请求下由 Codex 辅助。三个原有 A4000 case 和主场景 `BLOCK_K=64` 补充验证均通过。尚无 S04 Selection parity、S05 benchmark/Profiler 或 C03 Gate。
+**S03–S05 工程证据已依次完成；C03 Gate 待 learner 复核**（2026-11-10）。S03 Index BlockMax correctness、S04 Selection parity 与联合路径、S05 Benchmark/Profiler 均已保存并推送。S05 提交以 S04 最终提交为直接祖先；尚未由 learner 明确关闭 C03 Gate。
 
 历史脚手架交接：[S02→S03 单实验交接](S02_S03_LOCAL_EXPERIMENT_HANDOFF.md)；其中 R=1 和 Grid 设想已由 [findings](findings.md) 的实际设计取代。不同 shape/Tile 仍使用同一 Kernel。
 
@@ -16,8 +16,8 @@
 1. [complete: design only] S01：数学合同、Index/BlockMax/Selection 的 producer/consumer、显式 Midx 边界、CTA 输出所有权已完成架构讨论；不是性能最优性证明。
 2. [complete: scaffold only] S02：Codex 已核对 A4000/SM86 + Triton 真实 API/dtype/layout、一个 Program 对应的 Q/Key Block 与 Midx 地址，并准备**一个 Kernel TODO + 一个 Host 实验入口**；只有静态语法/CLI 检查，无 C03 GPU 运行。
 3. [complete: correctness] S03：learner-owned Triton GPU Index BlockMax，P2-C01 parity、边界 case 及主场景两种 Key Tile；见 [progress](progress.md)。
-4. [next, not started] S04：冻结 Selection consumer 对接，ties/local/canonical metadata parity。
-5. [pending] S05：先测完整 Index→Selection 路径，再受控改变少量 Tile/warps；原始证据归档、Review、Gate。
+4. [complete: correctness review] S04：冻结 Selection consumer 对接，ties/local/canonical metadata parity 与 S03→S04 联合路径已验证。
+5. [complete: engineering evidence] S05：完整 Index→Selection 路径、受控 Tile/warp 对照、原始证据归档与 Review 已完成；Gate learner 复核待完成。
 
 约束：不编辑 P1/P2 frozen References，不抢跑 C04/C05/C06，未经明确授权不代替 learner 运行 GPU，不默认 commit/push learner work。不预先实现多种 kernel 后端或生产级调度。
 
@@ -42,7 +42,7 @@
 
 不关闭 C03，不运行 S05 benchmark/profile，不更改 S03 或冻结 P2。
 
-## S05 独立性能 Review（2026-11-10，进行中）
+## S05 独立性能 Review（2026-11-10，已完成）
 
 工作分支：`review/p3-c03-s05-performance`，起点为已验证的 S04 Review
 `66e0c15d70b343c518b395133da6ecc7bb65a033`。原 `learn/phase3` 工作区保留未提交

@@ -1,6 +1,6 @@
 # P3-C03 · GPU Index BlockMax 与 Selection 全路径成本（章节合同）
 
-**状态：2026-11-05 已激活，当前 S01 架构设计；尚无 C03 Kernel/GPU 实验或 Gate。** 动态状态唯一真源：[CURRENT_STATE](../../../CURRENT_STATE.md)。前置：[C02 Gate/HANDOFF](../C02/HANDOFF.md)，详细课程：[AI Infra Curriculum](../../../../learning/AI_INFRA_CURRICULUM.md)。
+**状态：2026-11-10 S03–S05 工程证据已完成；C03 Gate 待 learner 复核与明确确认。** 动态状态唯一真源：[CURRENT_STATE](../../../CURRENT_STATE.md)。前置：[C02 Gate/HANDOFF](../C02/HANDOFF.md)，详细课程：[AI Infra Curriculum](../../../../learning/AI_INFRA_CURRICULUM.md)。
 
 ## Chapter Question
 
@@ -33,11 +33,11 @@ Selection 既有合同：`local block` 必选且占预算 `k_sel`；仅有效可
 | **S04 Selection 合同接通** | Midx 如何变为 canonical block_ids/valid_count；tie/local/margin/padding | 与 P2-C02 Reference parity；起步允许复用 Reference，后续优化按成本证据决策 |
 | **S05 成本与 Gate** | Index kernel、Selection、metadata 与必要 Launch/同步如何记账 | 原始测量分开报告各段及整体路径；比较基线，并且不以单 Kernel 加速冒充整个路径加速 |
 
-## 当前唯一动作：S01
+## 当前动作：C03 Gate 复核
 
-先把旧 `Qidx/Kidx → token relevance → causal BlockMax → top-k/local/canonical → Main` 的 **producer/consumer 与 Tensor 生命周期**重新画清。由 learner 参与决定哪部分适合融合、哪部分应独立暴露，确认之后才敲定 Grid、Tile、Kernel 签名和最小脚手架。
+S03 learner-owned Index、S04 Selection correctness review 和 S05 performance/profiler evidence 已依次完成。下一步由 learner 阅读原始 Event、Graph 与 NCU 证据，解释测量边界、Tile/Warp 成本和 Midx materialization 账本，再明确确认 C03 Gate。
 
-不得在 S01 自动实现 C03 GPU Kernel、重构冻结 P2 Reference、抢跑 C04 Sparse Main/C05 GQA reuse/C06 hybrid autograd。Codex 可帮助审查 API、准备测试/Host；GPU 运行默认由 learner 发起，原始证据先于摘要。不要制造防御性输入检查矩阵或在未测量时宣称节省 HBM 一定更快。
+不得重构冻结 P2 Reference、重写已验证的 S03/S04 Kernel，或抢跑 C04 Sparse Main/C05 GQA reuse/C06 hybrid autograd。原始证据先于摘要；S05 工程 evidence 完成不等于 learner 已独立掌握性能分析，也不自动关闭 C03。
 
 ## Gate 边界
 

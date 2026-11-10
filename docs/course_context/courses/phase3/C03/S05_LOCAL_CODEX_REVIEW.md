@@ -7,8 +7,8 @@ S05 的工程证据合同已经具备：S03、S04、Joint 与冻结 P2 Reference
 stall 与 cache/DRAM 指标。S03/S04 Kernel 和冻结 Reference 均未修改。
 
 这份证据可以进入 C03 Gate 讨论，但不能自动关闭 Gate，也不证明 learner 已经能独立完成
-性能测量与归因。`CURRENT_STATE.md` 在本 Review 分支仍是 S04 前的旧版本化状态；本轮只按
-要求更新 C03 planning，待 Review 合并策略确定后再同步动态状态。
+性能测量与归因。S04 与 S05 的顺序、完成状态及 Gate 边界已在 S05 分支同步到
+`CURRENT_STATE.md`；C03 仍保持 `in_progress`，等待 learner 明确确认。
 
 ## 主要答案
 
