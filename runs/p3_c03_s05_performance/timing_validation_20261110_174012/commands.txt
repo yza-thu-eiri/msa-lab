@@ -1,0 +1,1 @@
+.venv/bin/python -u runs/p3_c03_s05_performance/benchmark_timing_validation.py --output-dir runs/p3_c03_s05_performance/timing_validation_20261110_174012 --case all --rounds 3 --samples 50 --normal-repeats 200 --graph-repeats 200 --capture-warmup 20 --round-warmup-cycles 5 

@@ -1,0 +1,14 @@
+## review/p3-c03-s05-performance
+ M docs/course_context/courses/phase3/C03/progress.md
+ M docs/course_context/courses/phase3/C03/task_plan.md
+?? .venv
+?? docs/course_context/courses/phase3/C03/S05_BENCHMARK_PLAN.md
+?? runs/p3_c03_s05_performance/
+66e0c15d70b343c518b395133da6ecc7bb65a033
+3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]
+2.11.0+cu128
+3.6.0
+12.8
+NVIDIA (R) Nsight Compute Command Line Profiler
+Copyright (c) 2018-2025 NVIDIA Corporation
+Version 2025.1.1.0 (build 35528883) (public-release)

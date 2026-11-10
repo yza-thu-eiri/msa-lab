@@ -1,0 +1,8 @@
+==PROF== Connected to process 412151 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+profile_target=selection, block_k=128, selection_warps=8
+target_launch_1=warmup
+target_launch_2=profile
+==PROF== Profiling "selection_kernel": 0%....50%....100% - 15 passes
+midx_finite_or_neginf=True
+==PROF== Disconnected from process 412151
+==PROF== Report: /home/ziang/.codex/worktrees/p3-c03-s05-performance/msa_lab_seed_v0_2/runs/p3_c03_s05_performance/ncu_20261110_115241_9mdSIj/selection_w8/selection_w8.ncu-rep

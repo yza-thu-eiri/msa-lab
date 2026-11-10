@@ -1,0 +1,8 @@
+==PROF== Connected to process 411969 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+profile_target=index, block_k=128, selection_warps=4
+target_launch_1=warmup
+==PROF== Profiling "index_blockmax_kernel": 0%....50%....100% - 15 passes
+target_launch_2=profile
+midx_finite_or_neginf=True
+==PROF== Disconnected from process 411969
+==PROF== Report: /home/ziang/.codex/worktrees/p3-c03-s05-performance/msa_lab_seed_v0_2/runs/p3_c03_s05_performance/ncu_20261110_115241_9mdSIj/index_bk128/index_bk128.ncu-rep
