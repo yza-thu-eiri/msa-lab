@@ -1,6 +1,6 @@
 # P3-C03 Learner Notes
 
-本页记录 2026-11-07–08 的实际学习卡点、可恢复的推导和证据边界，不替代章节合同或动态状态。S03 实现和原有三次运行见提交 `f7480c6`；当前进度以 `CURRENT_STATE.md` 为准。S02→S03 handoff 保留旧脚手架设计，其 R=1 设想不代表 S03 实际实现。
+本页记录 C03 S02–S05 的实际学习卡点、可恢复的推导和证据边界，不替代章节合同或动态状态。S03 实现和原有三次运行见提交 `f7480c6`；当前进度以 `CURRENT_STATE.md` 为准。S02→S03 handoff 保留旧脚手架设计，其 R=1 设想不代表 S03 实际实现。
 
 ## S02/S03 · 从 Q/K 多维地址到 Tile 内 BlockMax
 
@@ -45,4 +45,20 @@ learner 自己写了 Q/K 取数、Score、causal mask、reshape 和 max；助手
 | [20261108_101050](../../../runs/p3_c03_index_blockmax_learner/20261108_101050/stdout_stderr.log) | learner | `N=1024,BLOCK_K=128,block_size=64`；多个 Query/Key Tile、全局输出 | exit 0，65,536 元素 mismatch 0；最大有限绝对误差 0.00081182 |
 | [20261108_101240](../../../runs/p3_c03_index_blockmax_learner/20261108_101240/stdout_stderr.log) | Codex（learner 授权代跑） | `B=2,N=130`；batch 和 Query/Key tail | exit 0，3,120 元素 mismatch 0；最大有限绝对误差 0.00056261 |
 
-以上证明这三个输入在既定容差下与 P2-C01 Reference 对齐，且检查中没有 NaN 漏写。它们不证明任意 shape、非整除 Block 配置、bitwise 等价、Selection 语义或性能；尚无本章 profiler/benchmark 证据，也没有据此关闭 C03 Gate。learner 对 Block/Tile 的区分有真实主动纠错证据；跨时间独立恢复和写回独立实现仍未验证。
+以上证明这三个输入在既定容差下与 P2-C01 Reference 对齐，且检查中没有 NaN 漏写。它们不证明任意 shape、非整除 Block 配置、bitwise 等价、Selection 语义或性能；这三次 S03 run 本身并不提供 profiler/benchmark 或整章 Gate 证据；后续 S04/S05 的独立原始证据与 Gate 关闭结论见 [C03 HANDOFF](../../course_context/courses/phase3/C03/HANDOFF.md)。learner 对 Block/Tile 的区分有真实主动纠错证据；跨时间独立恢复和写回独立实现仍未验证。
+
+## S05 · 真实性能调查的学习成果与未稳固能力（2026-11-10）
+
+本节只记录 learner 在此次对话中表现出的判断，不把助手或 Codex 机械收集/提取指标的工作标记为 learner 独立完成。详细数据与不同测量边界见 [C03 HANDOFF](../../course_context/courses/phase3/C03/HANDOFF.md) 以及正式 [Timing Validation](../../course_context/courses/phase3/C03/S05_TIMING_VALIDATION.md)、[Timing Round 2](../../course_context/courses/phase3/C03/S05_TIMING_ROUND2.md)、[Profiler](../../course_context/courses/phase3/C03/S05_PROFILER_FINDINGS.md)。
+
+**已表现出的独立推理：**
+
+- Index BK64→128：能够从每 CTA 更多逻辑工作、CTA 总量减少、片上资源上升与总耗时下降建立复合成本模型，并明确不能线性外推 BK256。证据补充是总 warp-level instructions 减少约 30.6%；「每个 CTA 用时更长」未经逐 CTA 计时，不能当成已测事实。
+- Selection W4/W8：提出跨 Warp reduction/协作会触发 shared/barrier 的机制假设，并从 NCU 中查找 stall、barrier 与 shared 指标。现有证据支持协作成本增加，但未追踪到特定 `tl.argmax` / `tl.sort` 或准确 PTX/SASS 指令源。
+- Joint：主动发现分段耗时中位数之和与联合测量不相等，提出缓存复用假设，并在两次正式 Graph 复测里坚持区分可重复现象与因果归因。独立对象 Graph 并非 Joint 内逐 Kernel 同场计时，尚不能定性为 L1/L2 缓存收益。
+- Midx：认识到中间物化可以作为 Fusion 优化对象，但当前逻辑字节账不能证明 DRAM 瓶颈；融合改变了 CTA ownership、并行供给、片上资源与依赖链，真实收益需设计加实验。
+- 测量边界：能指出 Python 逐次提交的 Normal Event 不宜当纯 Kernel 算力瓶颈指标，Graph 摊销说明短 Selection 执行成本更小；同时保留真实部署使用 Normal/API 路径时它们确实构成端到端成本的限定。
+
+**Gate 的可回忆判断（A01/A02/B01/C01/D01）：** 必须给 future-only Midx 写 `-inf`；同位置 partial max 跨 CTA 普通 store 有 race；BK128 的速度是复合资源效应，BK256 不可外推；区分 Event/Graph/Profiler；本章目标完成后应冻结 Baseline、延期精细优化。这些回答经复盘达到了当前章节的学习目标。
+
+**仍待真实消费者验证：** 对陌生 Kernel **独立制定** NCU/Benchmark 调查顺序、主动找原始材料并排除竞争机制，尚未形成跨章节稳定能力；不把辅助式调查记作独立 profiler 专家能力。后续 C04/C05 遇到新的真实性能问题时采用 learner-led 原始证据流程，再评价是否达到 L3/L4。
