@@ -1,0 +1,1 @@
+未采集 Nsight Systems：当前环境 PATH 中没有 nsys。

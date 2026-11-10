@@ -1,0 +1,15 @@
+ENVIRONMENT {"command": "runs/p3_c03_s05_performance/benchmark_timing_validation.py --output-dir runs/p3_c03_s05_performance/timing_validation_20261110_174300 --case all --rounds 3 --samples 50 --normal-repeats 200 --graph-repeats 200 --capture-warmup 20 --round-warmup-cycles 5", "cuda_runtime": "12.8", "cuda_visible_devices": "0", "git_sha": "7b9adea9026238130aaf3af8f5cb78a2146793a8", "gpu": {"capability": [8, 6], "name": "NVIDIA RTX A4000", "total_memory_bytes": 17170956288}, "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43", "python": "3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]", "torch": "2.11.0+cu128", "triton": "3.6.0", "uname": "Linux admin 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 "}
+CASE_BEGIN main
+CORRECTNESS main {"cuda_graph": {"index_bk128": {"max_finite_abs_error": 0.0008118152618408203, "passed": true}, "index_bk64": {"max_finite_abs_error": 0.0008118152618408203, "passed": true}, "joint_bk128_w4": {"max_finite_abs_error": 0.0008118152618408203, "passed": true, "selection_mismatch_rows": 0}, "joint_bk64_w4": {"max_finite_abs_error": 0.0008118152618408203, "passed": true, "selection_mismatch_rows": 0}, "selection_w4": {"mismatch_rows": 0, "passed": true}}, "normal": {"index_bk128": {"max_finite_abs_error": 0.0008118152618408203, "passed": true}, "index_bk64": {"max_finite_abs_error": 0.0008118152618408203, "passed": true}, "joint_bk128_w4": {"max_finite_abs_error": 0.0008118152618408203, "passed": true, "selection_mismatch_rows": 0}, "joint_bk64_w4": {"max_finite_abs_error": 0.0008118152618408203, "passed": true, "selection_mismatch_rows": 0}, "selection_w4": {"mismatch_rows": 0, "passed": true}}}
+ROUND_END case=main round=0
+ROUND_END case=main round=1
+ROUND_END case=main round=2
+CASE_END main
+CASE_BEGIN n2048
+CORRECTNESS n2048 {"cuda_graph": {"index_bk128": {"max_finite_abs_error": 0.0008150339126586914, "passed": true}, "index_bk64": {"max_finite_abs_error": 0.0008150339126586914, "passed": true}, "joint_bk128_w4": {"max_finite_abs_error": 0.0008150339126586914, "passed": true, "selection_mismatch_rows": 0}, "joint_bk64_w4": {"max_finite_abs_error": 0.0008150339126586914, "passed": true, "selection_mismatch_rows": 0}, "selection_w4": {"mismatch_rows": 0, "passed": true}}, "normal": {"index_bk128": {"max_finite_abs_error": 0.0008150339126586914, "passed": true}, "index_bk64": {"max_finite_abs_error": 0.0008150339126586914, "passed": true}, "joint_bk128_w4": {"max_finite_abs_error": 0.0008150339126586914, "passed": true, "selection_mismatch_rows": 0}, "joint_bk64_w4": {"max_finite_abs_error": 0.0008150339126586914, "passed": true, "selection_mismatch_rows": 0}, "selection_w4": {"mismatch_rows": 0, "passed": true}}}
+ROUND_END case=n2048 round=0
+ROUND_END case=n2048 round=1
+ROUND_END case=n2048 round=2
+CASE_END n2048
+raw_results=runs/p3_c03_s05_performance/timing_validation_20261110_174300/raw_results.json
+summary=runs/p3_c03_s05_performance/timing_validation_20261110_174300/summary.csv
