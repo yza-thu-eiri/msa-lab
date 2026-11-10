@@ -107,3 +107,10 @@
 - 新增 Benchmark计划、成本账本、Profiler结论、Local Review、测量/Profiler脚本与
   可复算 `S05_DERIVED_SUMMARY.json`。下一步只做最终静态/冻结检查、提交推送与远端SHA核验。
 - S05工程证据可进入Gate讨论；learner机制复核与明确Gate确认尚未发生，不关闭C03。
+
+## 2026-11-10 · C03 Gate 通过与版本收口
+
+- learner 在会话中完成 A01/A02/B01/C01/D01 Review：明确 future-only Midx 必须写 `-inf`；禁止跨 CTA 普通 store 覆盖 partial max；分析 BK64/128 是资源与并行的复合效应；区分 Normal Event/Graph/NCU replay；明确停止本章精细调优。
+- **Gate PASS 是本章学习验收，不是生产性能最优性声明**。现阶段保留 Index BK128 + Selection 4W；future-only CTA 裁剪、Selection Warp 布局、Midx 融合和更大 N 的专项实验延期。
+- 收口入口为 [HANDOFF](HANDOFF.md)。课程状态同步至 `CURRENT_STATE.md`；旧报告中的「Gate 待复核」保留作历史执行快照，不再表示当前状态。
+- 版本整合：此前 S04/S05 和两轮正式复测位于独立 Review/Experiment 分支；本次收口通过 GitHub PR 合并回 `learn/phase3`（最终合并 SHA 以 PR 为准）。不改 Kernel、Reference 或原始运行结果；仅删除内容与 `S05_DERIVED_SUMMARY.json` 完全相同的派生 `.stdout` 副本。
