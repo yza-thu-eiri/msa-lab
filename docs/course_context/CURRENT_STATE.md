@@ -159,16 +159,6 @@ active task → 必要消费者；复杂工作再读取 active planning 三文�
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
 只有真实 evidence 与 learner 确认后才关闭/激活章节。P3-C01/C02 已完成 Gate，见 [C02 HANDOFF](courses/phase3/C02/HANDOFF.md)；**P3-C03 已于 2026-11-10 learner Review 后 PASS**：S03 learner-owned Index、S04 Selection 正确性、S05 正式复测与 NCU 性能证据及其归因边界均有原始文件可回查，见 [C03 HANDOFF](courses/phase3/C03/HANDOFF.md)。此前 S04、S05、复测的独立工作分支由本次 PR 整合至 `learn/phase3`；当前仍在章间，尚不自动启动 C04。原 [S02→S03 交接](courses/phase3/C03/S02_S03_LOCAL_EXPERIMENT_HANDOFF.md) 只是历史脚手架记录，实际 Tile/Block 以 C03 findings 和 HANDOFF 为准。
 
-## P3-C02 现行教学检查点（2026-11-01）
+## 已冻结 P3-C02 的历史细节（迁回原归档）
 
-用户于 C01 Gate 和联合总结完成后明确授权开始 C02。章节目标是将 CUDA 的执行/访存模型迁移到 Triton 的 Program Instance/Tile、mask、reduction、online softmax 与编译/性能观测；[C02 TASK](courses/phase3/C02/TASK.md) 是唯一任务合同。
-
-**S01 已收口**：learner 亲自在 RTX A4000 上运行 256 个 FP32、`grid=(1,)`、`BLOCK=256`、`num_warps=4` 的 `partial_sum`，raw run `20261101_151553` 记录 exit code 0、Kernel/PyTorch 均为 `32640.0`，并保存完整 TTGIR/PTX。随后从零补足 IR/PTX 阅读基础，沿真实原文解释 pointer/type、blocked layout、`tt.reduce`、线程地址计算、warp butterfly、shared-memory 跨 warp 交接、barrier、predicate 与最终写回；学习记录见 [C02 learner notes](../learning/phase3/C02_LEARNER_NOTES.md)。该单配置 diagnostic 不是 S03/S05 Gate、性能或 SASS 证据；raw run 已纳入本次非 checkpoint Run 版本管理，远端备份以本次 push 后核验为准。
-
-**S02 已收口**：learner 亲手实现 `N=300`、`BLOCK=256`、`grid=(2,)`、`num_warps=4` 的 `y[i] = x[i] + 1` Kernel。Program 0 拥有 `0..255`，Program 1 的 `256..299` 有效、`300..511` 为 212 个无效逻辑位置；同一逐位置 mask 分别保护 load 与 store，`other` 只提供无效 load 槽位的逻辑值。raw run `20261101_202413` 在 A4000 上 exit 0，完整 `x=0..299`、Kernel/Reference=`1..300`、逐元素全 True、无 mismatch、max error 0；launcher 有一条非阻塞 `_POSIX_C_SOURCE` 重定义 warning。正确输出与同步无报错不能单独直接观测越界地址未访问，保护结论还依赖源码中 load/store mask 的语义；未做 sanitizer/canary、S02 TTGIR/PTX、其他形状或性能。
-
-**S03 已收口**：learner 亲手实现第一阶段 `x -> partial[pid]` 与第二阶段单 CTA `partial -> result[0]`，明确不同 CTA 不直接写同一地址、第二阶段按 `num_partials` 而非原始 `N` Mask，并区分 `BLOCK: tl.constexpr` 的固定形状与运行时有效长度。A4000 raw run `20261101_215954`、`20261101_222302`、`20261101_223353` 均 exit 0；最终回归覆盖 `N=1/256/257/300/512/513`，完整打印的 partial/result 与 PyTorch Reference 一致、`matches=True`。证据只覆盖最多 3 个 partial、FP32 sum、固定 256/4-Warp；没有证明多轮归约、max、不同布局、性能或新 IR/PTX。源码、raw run 与学习记录已由 `d50235a` 推送并远端核验。
-
-**S04 已收口**：learner 亲自完成完整最小 Dense FA2 Forward 的二维 stride 寻址、Query/Key Mask、分块 QK、FP32 `m/l/acc`、跨 Tile 重标定、O/LSE 写回；Q/K/V 与 O 使用 FP16，在线状态与 LSE 使用 FP32。A4000 raw run `20261104_185832` 验证初始 `Q[32,64]`、`K[70,64]`、`V[70,32]`；`20261104_190559` 覆盖 `(Q rows,K/V rows)=(1,1)/(16,32)/(17,33)/(32,70)/(33,65)`；`20261104_190945` 额外构造后续 Tile 最大值从 `-1000 -> 0 -> 1000` 的 late-max case，验证旧状态重标定。三次均 exit 0，所有 O/LSE mismatch count 为 0。
-
-**S05 已收口并远端归档**：小输入 4/8-Warp 编译 run `20261104_201547` / `20261104_230550` 保存完整 TTGIR/PTX/SASS 与资源信息；大输入 run `20261105_121924` 在固定逻辑 Tile 下验证两配置 O/LSE 均正确且彼此一致，并以 50 组原始 CUDA Event 样本测得中位数 `0.0362664 / 0.0503480 ms`（8/4=`1.3883`）。定向 NCU run `ncu_20261105_122725` 显示 8-Warp occupancy/issue opportunity 提高，但 warp-level executed instructions 增加 `77.18%`，short-scoreboard、barrier 与 MIO-throttle 等待同时增加，支持“额外物理工作与片上协同成本超过并行收益”的归因；DRAM 数据量近似不变且远未饱和。learner 已在引导下亲自查找并解释主要原始指标，但这只是第一次完整阅读，不证明以后能无提示独立复现全部 NCU 排查。S05 文档与完整 raw runs 已由 `cab8171` 推送并从远端核验；2026-11-05 C02 Gate 完成复盘并确认通过，详见 [C02 HANDOFF](courses/phase3/C02/HANDOFF.md)。
+P3-C02 S01–S05 的逐实验详细执行结果和限制已保存于 [C02 TASK](courses/phase3/C02/TASK.md)、[C02 HANDOFF](courses/phase3/C02/HANDOFF.md)、[C02 Learner Notes](../learning/phase3/C02_LEARNER_NOTES.md) 以及原始 `runs/p3_c02_*/` 目录。此处不再复制大量历史运行记录，以免旧章节被误判为当前活跃任务。C02 Gate 已于 2026-11-05 learner 确认通过。
