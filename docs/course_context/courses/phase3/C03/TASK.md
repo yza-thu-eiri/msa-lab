@@ -1,6 +1,6 @@
 # P3-C03 · GPU Index BlockMax 与 Selection 全路径成本（章节合同）
 
-**状态：2026-11-10 S03–S05 工程证据已完成；C03 Gate 待 learner 复核与明确确认。** 动态状态唯一真源：[CURRENT_STATE](../../../CURRENT_STATE.md)。前置：[C02 Gate/HANDOFF](../C02/HANDOFF.md)，详细课程：[AI Infra Curriculum](../../../../learning/AI_INFRA_CURRICULUM.md)。
+**状态：2026-11-10 C03 Gate 经 learner 逐题复盘确认通过；章节关闭。** [稳定 HANDOFF](HANDOFF.md) 记录证据、数值边界、优化延期与下一章接口。 动态状态唯一真源：[CURRENT_STATE](../../../CURRENT_STATE.md)。前置：[C02 Gate/HANDOFF](../C02/HANDOFF.md)，详细课程：[AI Infra Curriculum](../../../../learning/AI_INFRA_CURRICULUM.md)。
 
 ## Chapter Question
 
@@ -33,11 +33,11 @@ Selection 既有合同：`local block` 必选且占预算 `k_sel`；仅有效可
 | **S04 Selection 合同接通** | Midx 如何变为 canonical block_ids/valid_count；tie/local/margin/padding | 与 P2-C02 Reference parity；起步允许复用 Reference，后续优化按成本证据决策 |
 | **S05 成本与 Gate** | Index kernel、Selection、metadata 与必要 Launch/同步如何记账 | 原始测量分开报告各段及整体路径；比较基线，并且不以单 Kernel 加速冒充整个路径加速 |
 
-## 当前动作：C03 Gate 复核
+## 当前动作：章节已关闭
 
-S03 learner-owned Index、S04 Selection correctness review 和 S05 performance/profiler evidence 已依次完成。下一步由 learner 阅读原始 Event、Graph 与 NCU 证据，解释测量边界、Tile/Warp 成本和 Midx materialization 账本，再明确确认 C03 Gate。
+S01–S05 及 learner Gate 复盘已完成；对应正确性、性能证据与解释边界请从 [HANDOFF](HANDOFF.md) 进入。课程目标是建立可验证的 Index→Selection GPU baseline 和初步性能判断，不在 C03 进行生产级调优。
 
-不得重构冻结 P2 Reference、重写已验证的 S03/S04 Kernel，或抢跑 C04 Sparse Main/C05 GQA reuse/C06 hybrid autograd。原始证据先于摘要；S05 工程 evidence 完成不等于 learner 已独立掌握性能分析，也不自动关闭 C03。
+**下一章为 P3-C04 Sparse Main（准备阶段，尚未激活）**。不改冻结的 P2 Reference、不重写已验证的 S03/S04 Kernel；future-only pruning、Tile 搜索、Selection 片上协作及 Index/Selection 融合留待独立优化实验。
 
 ## Gate 边界
 
