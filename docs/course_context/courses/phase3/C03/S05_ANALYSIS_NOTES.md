@@ -23,3 +23,20 @@ References: `docs/course_context/courses/phase3/C03/S05_PROFILER_FINDINGS.md`, `
 
 - Selection 4W vs 8W: distinguish CTA residency and theoretical/achieved occupancy from useful throughput; interpret grid waves, warp instructions, per-instruction stalls, and NCU duration without treating occupancy as a performance target.
 - Then aggregate Index→Selection and Midx materialization cost, respecting Normal vs Graph measurement boundaries.
+
+## A02 · Selection 4W/8W: learner-led investigation, AI-assisted raw-metric cross-check
+
+**Learner-proposed mechanism:** With the Selection mathematics and Grid unchanged, doubling warps per CTA might alter row-wise reduction layout, introducing cross-warp collaboration via shared memory / barriers. Learner independently inspected `Instruction Statistics`, `Warp State (All Cycles)`, `Memory Workload Analysis`, and `Launch Statistics`; opted to delegate detailed PTX/opcode-level counting to AI.
+
+**AI-assisted audit of already tracked raw evidence (no new run):**
+
+- `runs/p3_c03_s05_performance/ncu_20261110_115241_9mdSIj/selection_w{4,8}/command.txt`: identical NCU section set and target, with `--selection-warps 4` vs `8` as intended control.
+- `.../selection_w{4,8}/raw_metrics.csv`: `launch__barrier_count` = **0 vs 1**. This is a profiler-reported launch barrier resource/count metric; do **not** interpret as precisely one executed barrier event for the entire launch.
+- `.../selection_w{4,8}/details.txt`: Dynamic Shared Memory per CTA = **0 vs 512 bytes**; Stall Short Scoreboard **1.10 vs 2.44**, Stall Barrier **0 vs 0.28**, Stall MIO Throttle **0.11 vs 0.51** (NCU warp-state metrics, not total kernel cycles).
+- Same NCU details: warp-level Instructions Executed **285,696 vs 563,712**; Grid **256 vs 256**, Threads/CTA **128 vs 256**. Mean executed Warp-level instructions per logical warp **279 vs 275.25**; the ~2x instruction count alone cannot be called ~2x mathematical work.
+- NCU Replay Duration **8.51 us vs 11.36 us** (4W faster within profiler). Previous normal Event distributions largely overlap, so do not claim a stable normal-call speedup from these NCU durations.
+- `runs/p3_c03_selection_learner/selection_experiment.py`: regular selection performs `k_sel` rounds of row-wise `tl.argmax(..., axis=1)` and a `tl.sort(..., dim=1)`. Either may involve layout-specific collaboration; code alone does not identify exact lowered shared-memory instructions.
+
+**Evidence ranking:** We can confirm 8W changes compilation resource requirements (512 B of dynamic shared memory and nonzero barrier metric) and increases certain measured stalls; this **supports** the learner's cross-warp-cooperation hypothesis. We **cannot yet prove** that the extra instructions/stalls are sourced specifically from `tl.argmax` rather than `tl.sort` or other compiler-generated code, nor quantify individual `LDS/STS/BAR` operations or their contribution to time. No separately exported 4W/8W PTX or readable SASS listing was located in the inspected run directories; the exported `sass__inst_executed_per_opcode` summary did not provide mnemonic-labeled per-opcode values. PTX is an intermediate, not exact executed SASS; exact opcode accounting would require an explicit disassembly/source-correlation step, not assumption.
+
+**Pedagogical division:** learner correctly selected PTX as the discriminator, then delegated repetitive instruction extraction/comparison to AI. Preserve learner ownership of the research question and interpretation, rather than insisting on manual opcode counting. **No additional experiments, source edits, or Gate change authorized.**
