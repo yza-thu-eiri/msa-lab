@@ -1,7 +1,7 @@
 # P3-C03 S05 learner analysis notes (analysis in progress)
 
-Status: **evidence collected; analysis ongoing; C03 Gate remains pending**.
-This file records interpretation and candidate optimizations only. It does not authorize code changes, new profiling runs, or Gate closure.
+Status: **C03 Gate PASS (2026-11-10); exploratory analysis closed; optimization ideas deferred**.
+This file preserves the original learner-led investigation and candidate optimizations. Actual Gate closure and C04 handoff are recorded in [HANDOFF](HANDOFF.md). This file does not authorize new code/profiling work.
 
 ## A01 · Index causal future-only tile pruning (deferred)
 
@@ -19,10 +19,9 @@ This file records interpretation and candidate optimizations only. It does not a
 
 References: `docs/course_context/courses/phase3/C03/S05_PROFILER_FINDINGS.md`, `S05_TIMING_VALIDATION.md`, `S05_TIMING_ROUND2.md`.
 
-## Next analysis
+## Historical next-analysis plan (completed)
 
-- Selection 4W vs 8W: distinguish CTA residency and theoretical/achieved occupancy from useful throughput; interpret grid waves, warp instructions, per-instruction stalls, and NCU duration without treating occupancy as a performance target.
-- Then aggregate Index→Selection and Midx materialization cost, respecting Normal vs Graph measurement boundaries.
+The original plan was to review Selection 4W/8W and Index→Selection/Midx costs. Both were examined; the investigation is now closed for C03. See A02 below, [Profiler Findings](S05_PROFILER_FINDINGS.md), [Cost Ledger](S05_COST_LEDGER.md) and [HANDOFF](HANDOFF.md). The historical text is retained only to preserve investigation chronology.
 
 ## A02 · Selection 4W/8W: learner-led investigation, AI-assisted raw-metric cross-check
 
