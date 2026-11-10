@@ -35,7 +35,7 @@ Use the compact control plane:
 AGENTS.md
 -> docs/course_context/CURRENT_STATE.md
 -> docs/learning/COACHING_PROTOCOL.md
--> active task card named by CURRENT_STATE
+-> active task card named by CURRENT_STATE (if not null)
 -> only source / handoff / API notes required by that task
 ```
 
