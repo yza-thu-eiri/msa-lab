@@ -41,3 +41,19 @@
 本轮结果按用户要求提交推送同一 Review 分支；提交号与远端核验以 Git history 和最终交付为准。
 
 不关闭 C03，不运行 S05 benchmark/profile，不更改 S03 或冻结 P2。
+
+## S05 独立性能 Review（2026-11-10，进行中）
+
+工作分支：`review/p3-c03-s05-performance`，起点为已验证的 S04 Review
+`66e0c15d70b343c518b395133da6ecc7bb65a033`。原 `learn/phase3` 工作区保留未提交
+learner 修改，只读核对，不 reset/stash/覆盖。
+
+1. [完成] 环境、分支、冻结边界、S04 Review 与 C02 S05 NCU 工作流核对。
+2. [完成] 建立 Benchmark/Profiler 计划和只调用既有 S03/S04 Kernel 的测量脚手架。
+3. [完成] 三组 case correctness、50 个交错 Event 样本与 30 个 Host wall 样本；前三轮
+   测量失败完整保留，第四轮作为正式受控对照。
+4. [完成] Index BK64/128 与 Selection 4/8-Warp 定向 NCU，四配置采集/导出均 exit 0。
+5. [完成] 成本账本、Profiler 结论、阶段 Review 与可复算 JSON；未修改 Kernel/Oracle。
+6. [完成] 最终静态/冻结 diff/证据完整性检查；提交推送与远端 SHA 由 Git history 和最终交付记录。
+
+S05 工程证据满足章节合同；C03 Gate 仍待 learner 复核与明确确认，本 Review 不关闭章节。

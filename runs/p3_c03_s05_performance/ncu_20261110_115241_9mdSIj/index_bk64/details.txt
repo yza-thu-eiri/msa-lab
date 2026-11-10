@@ -1,0 +1,432 @@
+[411877] python3.12@127.0.0.1
+  index_blockmax_kernel (64, 16, 4)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         6.49
+    SM Frequency                    Mhz       733.81
+    Elapsed Cycles                cycle        29521
+    Memory Throughput                 %        71.78
+    DRAM Throughput                   %         3.21
+    Duration                         us        40.22
+    L1/TEX Cache Throughput           %        77.90
+    Waves Per SM                                8.53
+    L2 Cache Throughput               %        50.84
+    SM Active Cycles              cycle     27145.85
+    Compute (SM) Throughput           %        58.51
+    ----------------------- ----------- ------------
+
+    GPU Throughput Chart
+    Table Name : GPU Throughput
+    ---------------- ----------- ------------
+    Metric Name      Metric Unit Metric Value
+    ---------------- ----------- ------------
+    Memory [%]                 %        71.78
+    Compute (SM) [%]           %        58.51
+    ---------------- ----------- ------------
+
+    GPU Throughput Breakdown
+    Table Name : Compute Throughput Breakdown
+    -------------------------------------------- ----------- ------------
+    Metric Name                                  Metric Unit Metric Value
+    -------------------------------------------- ----------- ------------
+    SM: Inst Executed Pipe Lsu                             %        58.51
+    SM: Issue Active                                       %        58.41
+    SM: Inst Executed                                      %        58.07
+    SM: Pipe Alu Cycles Active                             %        57.35
+    SM: Pipe Fmaheavy Cycles Active                        %        26.65
+    SM: Mio Inst Issued                                    %        24.91
+    SM: Mio2rf Writeback Active                            %        24.28
+    SM: Mio Pq Read Cycles Active                          %        24.07
+    SM: Mio Pq Write Cycles Active                         %        24.04
+    SM: Pipe Tensor Cycles Active                          %        18.54
+    SM: Inst Executed Pipe Adu                             %        16.22
+    SM: Pipe Fma Cycles Active                             %        15.06
+    SM: Inst Executed Pipe Xu                              %         6.95
+    SM: Inst Executed Pipe Uniform                         %         3.48
+    SM: Inst Executed Pipe Cbu Pred On Any                 %         1.45
+    IDC: Request Cycles Active                             %            0
+    SM: Inst Executed Pipe Ipa                             %            0
+    SM: Inst Executed Pipe Tex                             %            0
+    SM: Instruction Throughput Internal Activity           %            0
+    SM: Memory Throughput Internal Activity                %            0
+    SM: Pipe Fp64 Cycles Active                            %            0
+    -------------------------------------------- ----------- ------------
+
+    Table Name : Memory Throughput Breakdown
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    L1: Data Pipe Lsu Wavefronts                                       %        71.78
+    L1: Lsuin Requests                                                 %        58.51
+    L2: T Sectors                                                      %        50.84
+    L2: Lts2xbar Cycles Active                                         %        43.83
+    L1: Lsu Writeback Active                                           %        43.46
+    L1: M Xbar2l1tex Read Sectors                                      %        27.63
+    L2: Xbar2lts Cycles Active                                         %        22.25
+    GPU: Compute Memory Access Throughput Internal Activity            %        21.40
+    L2: T Tag Requests                                                 %        21.34
+    L1: Data Bank Reads                                                %        15.71
+    L1: M L1tex2xbar Req Cycles Active                                 %        13.84
+    L2: D Sectors                                                      %        13.08
+    L1: Data Bank Writes                                               %         9.67
+    DRAM: Dram Sectors                                                 %         3.21
+    DRAM: Cycles Active                                                %         2.79
+    L1: Texin Sm2tex Req Cycles Active                                 %         1.20
+    L2: D Sectors Fill Device                                          %         1.15
+    GPU: Compute Memory Request Throughput Internal Activity           %            0
+    L1: Data Pipe Tex Wavefronts                                       %            0
+    L1: F Wavefronts                                                   %            0
+    L1: Tex Writeback Active                                           %            0
+    L2: D Atomic Input Cycles Active                                   %            0
+    L2: D Sectors Fill Sysmem                                          %            0
+    -------------------------------------------------------- ----------- ------------
+
+    OPT   Memory is more heavily utilized than Compute: Look at the Memory Workload Analysis section to identify the L1 
+          bottleneck. Check memory replay (coalescing) metrics to make sure you're efficiently utilizing the bytes      
+          transferred. Also consider whether it is possible to do more work per memory access (kernel fusion) or        
+          whether there are values you can (re)compute.                                                                 
+
+    Section: Memory Workload Analysis
+    ---------------------------- ----------- ------------
+    Metric Name                  Metric Unit Metric Value
+    ---------------------------- ----------- ------------
+    Memory Throughput                Gbyte/s        11.57
+    Mem Busy                               %        71.78
+    Max Bandwidth                          %        58.51
+    L1/TEX Hit Rate                        %        37.82
+    L2 Compression Success Rate            %            0
+    L2 Compression Ratio                                0
+    L2 Compression Input Sectors      sector            0
+    L2 Hit Rate                            %        98.21
+    Mem Pipes Busy                         %        58.51
+    ---------------------------- ----------- ------------
+
+    Section: Scheduler Statistics
+    -------------------------------------- ----------- ------------
+    Metric Name                            Metric Unit Metric Value
+    -------------------------------------- ----------- ------------
+    One or More Eligible                             %        63.55
+    Issued Warp Per Scheduler                                  0.64
+    No Eligible                                      %        36.45
+    Theoretical Active Warps Per Scheduler        warp           12
+    Active Warps Per Scheduler                    warp         8.84
+    Eligible Warps Per Scheduler                  warp         1.79
+    -------------------------------------- ----------- ------------
+
+    Table Name : Warps Per Scheduler
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Issued Warp Per Scheduler                           0.64
+    Theoretical Warps Per Scheduler        warp           10
+    GPU Maximum Warps Per Scheduler        warp           12
+    Active Warps Per Scheduler             warp         8.84
+    Eligible Warps Per Scheduler           warp         1.79
+    ------------------------------- ----------- ------------
+
+    Section: Warp State Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Warp Cycles Per Issued Instruction             cycle        13.91
+    Warp Cycles Per Executed Instruction           cycle        13.99
+    Issued Warp Per Scheduler                                    0.64
+    Avg. Active Threads Per Warp                                31.96
+    Avg. Not Predicated Off Threads Per Warp                    30.68
+    ---------------------------------------- ----------- ------------
+
+    Table Name : Warp State (All Cycles)
+    ------------------------ ----------- ------------
+    Metric Name              Metric Unit Metric Value
+    ------------------------ ----------- ------------
+    Stall Short Scoreboard          inst         2.29
+    Stall Barrier                   inst         2.26
+    Stall Long Scoreboard           inst         2.04
+    Stall Not Selected              inst         1.83
+    Stall MIO Throttle              inst         1.57
+    Stall Math Pipe Throttle        inst         1.19
+    Stall Wait                      inst         1.03
+    Selected                        inst         1.00
+    Stall Dispatch Stall            inst         0.26
+    Stall IMC Miss                  inst         0.23
+    Stall Drain                     inst         0.10
+    Stall No Instruction            inst         0.06
+    Stall Branch Resolving          inst         0.05
+    Stall LG Throttle               inst         0.00
+    Stall Membar                    inst            0
+    Stall Misc                      inst         0.00
+    Stall Sleeping                  inst            0
+    Stall Tex Throttle              inst         0.00
+    ------------------------ ----------- ------------
+
+    WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could 
+          enable the rule to provide more guidance.                                                                     
+
+    Section: Instruction Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Instructions Executed                           inst      3284992
+    Avg. Executed Instructions Per Scheduler        inst     17109.33
+    Executed Instructions                           inst      3284992
+    Avg. Issued Instructions Per Scheduler          inst     17207.15
+    Issued Instructions                             inst      3303772
+    ---------------------------------------- ----------- ------------
+
+    Table Name : Executed Instruction Mix
+    ----------------------------------------------------- ----------- ------------------------------
+    Metric Name                                           Metric Unit                   Metric Value
+    ----------------------------------------------------- ----------- ------------------------------
+    Executed Warp-Level Instructions By Basic SASS Opcode                   3284992 (688128; 409600;
+                                                                             393216; 196608; 163840;
+                                                                             131072; 131072; 131072;
+                                                                         98304; 98304; 81920; 81920;
+                                                                         65536; 65536; 65536; 65536;
+                                                                         65536; 49152; 49152; 32768;
+                                                                         32768; 32768; 20480; 16384;
+                                                                         16384; 16384; 16384; 16384;
+                                                                          16384; 16384; 16384; 4096)
+    ----------------------------------------------------- ----------- ------------------------------
+
+    OPT   Est. Local Speedup: 50%                                                                                       
+          This kernel executes 0 fused and 131072 non-fused FP32 instructions. By converting pairs of non-fused         
+          instructions to their fused (https://docs.nvidia.com/cuda/floating-point/#cuda-and-floating-point),           
+          higher-throughput equivalent, the achieved FP32 performance could be increased by up to 50% (relative to its  
+          current performance). Check the Source page to identify where this kernel executes FP32 instructions.         
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                   128
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                   4096
+    Registers Per Thread             register/thread              47
+    Shared Memory Configuration Size           Kbyte           65.54
+    Driver Shared Memory Per Block       Kbyte/block            1.02
+    Dynamic Shared Memory Per Block      Kbyte/block            5.12
+    Static Shared Memory Per Block        byte/block               0
+    # SMs                                         SM              48
+    Stack Size                                                  1024
+    Threads                                   thread          524288
+    # TPCs                                                        24
+    Enabled TPC IDs                                              all
+    Uses Green Context                                             0
+    Waves Per SM                                                8.53
+    Theoretical Occupancy                          %           83.33
+    Achieved Occupancy                             %           74.06
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block           10
+    Block Limit Shared Mem                block           10
+    Block Limit Warps                     block           12
+    Theoretical Active Warps per SM        warp           40
+    Theoretical Occupancy                     %        83.33
+    Achieved Occupancy                        %        74.06
+    Achieved Active Warps Per SM           warp        35.55
+    Theoretical Warps Per Scheduler        warp           10
+    GPU Maximum Warps Per Scheduler        warp           12
+    ------------------------------- ----------- ------------
+
+    % Occupancy Graphs
+    Table Name : Impact of Varying Register Count Per Thread
+    ------------------------------ --------------- ------------------------------
+    Metric Name                        Metric Unit                   Metric Value
+    ------------------------------ --------------- ------------------------------
+    % Occupancy Per Register Count      %/register     10179 (83; 83; 83; 83; 83;
+                                                      83; 83; 83; 83; 83; 83; 83;
+                                                      83; 83; 83; 83; 83; 83; 83;
+                                                      83; 83; 83; 83; 83; 83; 83;
+                                                      83; 83; 83; 83; 83; 83; 83;
+                                                      83; 83; 83; 83; 83; 83; 83;
+                                                      83; 83; 83; 83; 83; 83; 83;
+                                                      83; 83; 75; 75; 75; 75; 75;
+                                                      75; 75; 75; 66; 66; 66; 66;
+                                                      66; 66; 66; 66; 58; 58; 58;
+                                                      58; 58; 58; 58; 58; 50; 50;
+                                                      50; 50; 50; 50; 50; 50; 41;
+                                                      41; 41; 41; 41; 41; 41; 41;
+                                                      41; 41; 41; 41; 41; 41; 41;
+                                                      41; 33; 33; 33; 33; 33; 33;
+                                                      33; 33; 33; 33; 33; 33; 33;
+                                                      33; 33; 33; 33; 33; 33; 33;
+                                                      33; 33; 33; 33; 33; 33; 33;
+                                                      33; 33; 33; 33; 33; 25; 25;
+                                                      25; 25; 25; 25; 25; 25; 25;
+                                                      25; 25; 25; 25; 25; 25; 25;
+                                                      25; 25; 25; 25; 25; 25; 25;
+                                                      25; 25; 25; 25; 25; 25; 25;
+                                                      25; 25; 25; 25; 25; 25; 25;
+                                                      25; 25; 25; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16;
+                                                      16; 16; 16; 16; 16; 16; 16)
+    Registers Per Thread           register/thread                             47
+    ------------------------------ --------------- ------------------------------
+
+    Table Name : Impact of Varying Block Size
+    -------------------------- ----------- ------------------------------
+    Metric Name                Metric Unit                   Metric Value
+    -------------------------- ----------- ------------------------------
+    % Occupancy Per Block Size           %  4122 (20; 20; 20; 41; 41; 62;
+                                              62; 83; 83; 83; 83; 75; 75;
+                                              72; 72; 83; 83; 75; 75; 83;
+                                              83; 68; 68; 75; 75; 81; 81;
+                                              58; 58; 62; 62; 66; 66; 70;
+                                              70; 75; 75; 79; 79; 83; 83;
+                                              43; 43; 45; 45; 47; 47; 50;
+                                              50; 52; 52; 54; 54; 56; 56;
+                                              58; 58; 60; 60; 62; 62; 64;
+                                                              64; 66; 66)
+    Block Size                                                        128
+    -------------------------- ----------- ------------------------------
+
+    Table Name : Impact of Varying Shared Memory Usage Per Block
+    ------------------------------- ----------- ------------------------------
+    Metric Name                     Metric Unit                   Metric Value
+    ------------------------------- ----------- ------------------------------
+    % Occupancy Per Shared Mem Size     %/Kbyte  2.88 (0.08; 0.08; 0.08; 0.08;
+                                                       0.08; 0.08; 0.08; 0.08;
+                                                       0.08; 0.08; 0.08; 0.08;
+                                                       0.08; 0.07; 0.07; 0.07;
+                                                       0.07; 0.06; 0.06; 0.05;
+                                                       0.05; 0.05; 0.04; 0.04;
+                                                       0.04; 0.04; 0.03; 0.03;
+                                                       0.03; 0.03; 0.03; 0.03;
+                                                       0.03; 0.03; 0.03; 0.03;
+                                                       0.03; 0.03; 0.03; 0.03;
+                                                       0.03; 0.03; 0.03; 0.02;
+                                                       0.02; 0.02; 0.02; 0.02;
+                                                       0.02; 0.02; 0.02; 0.02;
+                                                       0.02; 0.02; 0.02; 0.02;
+                                                       0.02; 0.02; 0.02; 0.02;
+                                                       0.02; 0.02; 0.02; 0.02;
+                                                       0.02; 0.01; 0.01; 0.01;
+                                                       0.01; 0.01; 0.01; 0.01;
+                                                       0.01; 0.01; 0.01; 0.01;
+                                                       0.01; 0.01; 0.01; 0.01;
+                                                       0.01; 0.01; 0.01; 0.01;
+                                                       0.01; 0.01; 0.01; 0.01;
+                                                       0.01; 0.01; 0.01; 0.01;
+                                                       0.01; 0.01; 0.01; 0.01;
+                                                    0.01; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                    0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                             0; 0; 0; 0; 0; 0)
+    Shared Memory Per Block         Kbyte/block                           6.14
+    ------------------------------- ----------- ------------------------------
+
+    # Warps Graphs
+    Table Name : Impact of Varying Register Count Per Thread
+    -------------------------- --------------- ------------------------------
+    Metric Name                    Metric Unit                   Metric Value
+    -------------------------- --------------- ------------------------------
+    # Warps Per Register Count                  4936 (40; 40; 40; 40; 40; 40;
+                                                  40; 40; 40; 40; 40; 40; 40;
+                                                  40; 40; 40; 40; 40; 40; 40;
+                                                  40; 40; 40; 40; 40; 40; 40;
+                                                  40; 40; 40; 40; 40; 40; 40;
+                                                  40; 40; 40; 40; 40; 40; 40;
+                                                  40; 40; 40; 40; 40; 40; 40;
+                                                  40; 36; 36; 36; 36; 36; 36;
+                                                  36; 36; 32; 32; 32; 32; 32;
+                                                  32; 32; 32; 28; 28; 28; 28;
+                                                  28; 28; 28; 28; 24; 24; 24;
+                                                  24; 24; 24; 24; 24; 20; 20;
+                                                  20; 20; 20; 20; 20; 20; 20;
+                                                  20; 20; 20; 20; 20; 20; 20;
+                                                  16; 16; 16; 16; 16; 16; 16;
+                                                  16; 16; 16; 16; 16; 16; 16;
+                                                  16; 16; 16; 16; 16; 16; 16;
+                                                  16; 16; 16; 16; 16; 16; 16;
+                                                  16; 16; 16; 16; 12; 12; 12;
+                                                  12; 12; 12; 12; 12; 12; 12;
+                                                  12; 12; 12; 12; 12; 12; 12;
+                                                  12; 12; 12; 12; 12; 12; 12;
+                                                  12; 12; 12; 12; 12; 12; 12;
+                                                  12; 12; 12; 12; 12; 12; 12;
+                                                 12; 12; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                   8; 8; 8; 8; 8; 8; 8; 8; 8)
+    Registers Per Thread       register/thread                             47
+    -------------------------- --------------- ------------------------------
+
+    Table Name : Impact of Varying Block Size
+    ---------------------- ----------- ------------------------------
+    Metric Name            Metric Unit                   Metric Value
+    ---------------------- ----------- ------------------------------
+    Block Size                                                    128
+    # Warps Per Block Size              1992 (10; 10; 10; 20; 20; 30;
+                                          30; 40; 40; 40; 40; 36; 36;
+                                          35; 35; 40; 40; 36; 36; 40;
+                                          40; 33; 33; 36; 36; 39; 39;
+                                          28; 28; 30; 30; 32; 32; 34;
+                                          34; 36; 36; 38; 38; 40; 40;
+                                          21; 21; 22; 22; 23; 23; 24;
+                                          24; 25; 25; 26; 26; 27; 27;
+                                          28; 28; 29; 29; 30; 30; 31;
+                                                          31; 32; 32)
+    ---------------------- ----------- ------------------------------
+
+    Table Name : Impact of Varying Shared Memory Usage Per Block
+    --------------------------- ----------- ------------------------------
+    Metric Name                 Metric Unit                   Metric Value
+    --------------------------- ----------- ------------------------------
+    # Warps Per Shared Mem Size              1400 (40; 40; 40; 40; 40; 40;
+                                               40; 40; 40; 40; 40; 40; 40;
+                                               36; 36; 32; 32; 28; 28; 24;
+                                               24; 24; 20; 20; 20; 20; 16;
+                                               16; 16; 16; 16; 16; 16; 12;
+                                               12; 12; 12; 12; 12; 12; 12;
+                                              12; 12; 8; 8; 8; 8; 8; 8; 8;
+                                                8; 8; 8; 8; 8; 8; 8; 8; 8;
+                                                8; 8; 8; 8; 8; 8; 4; 4; 4;
+                                                4; 4; 4; 4; 4; 4; 4; 4; 4;
+                                                4; 4; 4; 4; 4; 4; 4; 4; 4;
+                                                4; 4; 4; 4; 4; 4; 4; 4; 4;
+                                                4; 4; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                0; 0; 0; 0; 0; 0; 0; 0; 0;
+                                                         0; 0; 0; 0; 0; 0)
+    Shared Memory Per Block     Kbyte/block                           6.14
+    --------------------------- ----------- ------------------------------
+

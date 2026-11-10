@@ -46,3 +46,32 @@
 - 同一 Midx 的 Selection 在指定五个 fixture、all回归、S03联合路径和非连续stride诊断中均与 P2 精确一致，无需改Kernel。
 - 跨 producer 不能沿用该精确结论：S03 FP32 与 P2 FP16 Index 在4096行有10行改变支持集合，全部变化行已保存于定向诊断。例(0,602,2)：S03 block4分数0.4688901305高于block3的0.4687492847；P2均为0.468994140625，stable tie改选较小block3。
 - 这是两条Index数值路径的离散后果，不是 Selection tie错误；不能仅靠前序BlockMax容差通过推断支持集合相同，也未隔离为仅最后一次cast导致。
+
+## S05 正式性能证据（2026-11-10）
+
+- 正式 raw run `20261110_115137_bxfT0t` 使用六个 Triton 对象交错采样，每个 Event raw
+  sample 为 200 次正常 launch 平均，50 samples；Host wall 30 samples。前三轮由于单 launch
+  量化和顺序采样状态漂移只作为失败诊断，不用于 Tile/Warp 结论。
+- 主场景 BK128 Index/Selection4/Joint Event 中位数为 16.990/15.578/31.458 us；
+  N=2048 为 58.324/15.891/69.701 us；fast-only 为 15.019/15.408/31.221 us。
+- 主场景 Graph 摊薄后 Index/Selection/Joint 为 17.033/2.699/19.351 us。Selection 的
+  正常 Event 很大部分属于第二次短 Kernel launch/timeline 边界；Graph 是交叉边界，不替代
+  正常 Event。
+- BK128 相比 BK64 的 Index Event 在 main/N2048 加速 1.131×/1.289×。NCU 中 Grid 减半、
+  Warp-level instructions 减少30.6%，动态 shared 从5120增至9216B，寄存器与occupancy近似不变；
+  支持“大 Tile 用片上容量换更少Program/物理指令”，未做逐 source 指令唯一归因。
+- Selection 8-Warp 的 Event 与4-Warp分布重叠；NCU achieved occupancy 27.64%→52.73%，
+  但指令增加97.3%、duration 8.51→11.36us，short-scoreboard/MIO/barrier等待增加。因此保持
+  4-Warp，没有修改 learner Kernel。
+- 主场景 Midx 逻辑容量/写为256KiB；因一半 Query Tile 走 fast path，S04 逻辑读128KiB；
+  完整 Token Score 理论容量为 FP16 8MiB/FP32 16MiB。Index NCU L2 hit约98%、DRAM throughput
+  不到4%，不能把逻辑字节直接当实测HBM流量或宣称Midx是DRAM瓶颈。
+- 本轮 main 使用 seed20261105，跨 producer support 差异14/4096；S04 seed20261108 的
+  10/4096事实仍保留。每份Midx单独输入Selection均精确一致，性能和数值结论分开。
+
+## S05 Gate 准备边界
+
+- 工程 evidence 已满足 S05 合同：分段/Joint/P2、逻辑成本账、受控变体、NCU 与失败记录齐全。
+- 仍需 learner 解释 Event/Graph/Host/NCU 边界、Tile 资源交换、occupancy 反例与
+  materialization 判断，再明确确认 C03 Gate；Codex 代采集不等于 learner 已独立掌握。
+- 不启动融合 Kernel、不重写 Selection、不更新 C03 complete、不进入 C04。

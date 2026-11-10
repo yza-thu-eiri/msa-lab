@@ -46,3 +46,64 @@
 - 同一 seed20261108 主场景 Q/K，S03 FP32 与 P2 FP16 Index 分数最大有限差0.0007759332656860352，跨 producer 10/4096行选块不同；每份 Midx 单独与冻结 Selection 精确对照均 mismatch0。所有变化行分数/ID 已打印保存，不修改 dtype/容差/Oracle。
 - Selection 源文件相对 Review 基线 c542a8d 零修改，未重写核心算法，M1–M6/轴注释保留；S03和冻结References diff为空。新增 raw wrapper、定向诊断与 S04_LOCAL_CODEX_REVIEW.md，核心无需 corrective patch。
 - 本轮是助手经授权代跑和独立 review，不证明 learner 已无提示掌握；阶段总结记录 Q/K/S、广播/归约/逐轮状态的真实学习短板。S05测量与C03 Gate仍未执行，等待 learner 复核明确SHA。
+
+## 2026-11-10 · S05 独立性能 Review 启动
+
+- 原学习工作区确认仍为 `learn/phase3@f41d623`，有 C03 planning、CURRENT_STATE、VS Code
+  配置与 runs 的未提交 learner 修改；未写入、切换、stash 或 reset。
+- 从 `66e0c15d70b343c518b395133da6ecc7bb65a033` 创建独立 managed worktree 与
+  `review/p3-c03-s05-performance` 分支。复用现有 `.venv`，未安装依赖。
+- 环境预检：RTX A4000 / SM86 / 16,376 MiB，driver 查询 572.16；Python 3.12.13、
+  torch 2.11.0+cu128、CUDA runtime 12.8、Triton 3.6.0、NCU 2025.1.1。系统无 `nvcc`；
+  当前 Triton JIT 与 NCU 路径不依赖单独 nvcc，仍在报告保留该边界。
+- 已新增 S05 Benchmark 计划和 Host 测量脚手架；只 import/launch 既有 S03/S04 Kernel，
+  尚未取得新的正确性、计时或 NCU 结果。
+
+## 2026-11-10 · S05 第一轮计时诊断（保留但不作为正式 latency）
+
+- raw run `20261110_114706_HeHI2c` 的三组 correctness 全部通过：两种 Index Tile 均在既有
+  容差内，Selection 4/8-Warp 在同一 Midx 上均与 Oracle 精确一致。
+- 第一轮每个 Event 只包含一次 launch；样本在当前 WSL/A4000 路径出现明显量化、分簇和
+  与 Host wall 不可能同时成立的中位数，例如 fast-only Index Event 109.568 us，而包含 Host
+  分配与同步的 API wall 中位数仅 54.404 us。该结果判定为测量分辨率失败，原始日志保留。
+- 主场景 CUDA Graph 每 replay 含 20 个节点的交叉验证稳定为 Index 14.029 us、Selection
+  2.970 us、Joint 17.459 us，说明可通过批量 Event 提高可测性。正式 Event 改为每个 raw
+  sample 含 20 次**正常 launch**后取单次平均；不是 Graph，也不删除第一轮失败证据。
+
+## 2026-11-10 · S05 第二轮计时诊断
+
+- raw run `20261110_114843_9Diopg` 使用每 sample 20 次正常 launch；主场景结果已收敛，
+  `BLOCK_K=64/128` Index 中位数为 24.006/20.685 us，Selection 4-Warp 为 15.404 us，
+  Joint 128 为 30.307 us。
+- fast-only 的首个 `BLOCK_K=64` 仍在采样期间从高延迟状态转入低延迟状态，P10/Median/P90
+  为 121.549/148.557/188.959 us，后续同形状路径降到约 15–31 us；N=2048 的 BK64 也有
+  较弱分段。该轮说明“批量 Event”解决分辨率但未完全解决计时前设备状态稳定问题。
+- 正式轮把每个 Triton 对象的同对象 warmup 提高到 1000 次，P2/Host warmup 同步增加。
+  第二轮保留为设备状态诊断，不挑选其中局部低值替代完整分布。
+
+## 2026-11-10 · S05 第三轮计时诊断
+
+- raw run `20261110_115009_IFw7IG` 对每个对象先做 1000 次 warmup，但 fast-only 与 N=2048
+  的 Event 仍出现多个时间平台，且不同对象的平台切换时刻不同；仅增加顺序 warmup 不能保证
+  受控 Tile/Warp 对比。
+- 原因边界：实际观测到的是采集期间设备/WSL 计时状态漂移；尚无 GPU 指标证明唯一原因是
+  DVFS、温度或 WSL Event 实现。不能从不稳定分布挑一个最低平台当正式结果。
+- 正式设计改为六个 Triton 对象轮流采样、每轮旋转首个对象；每个 Event raw sample 覆盖
+  200 次正常 launch 的平均值。这样比较对象在相近时间窗口经历相近外部状态，同时保持
+  CUDA Graph 与正常 launch 口径分离。P2 已稳定，继续每 sample 20 次 callable。
+
+## 2026-11-10 · S05 正式 Benchmark 与 NCU 完成
+
+- 正式 Benchmark `20261110_115137_bxfT0t` exit0。fast/main/N2048 的两种 Index Tile 均
+  correctness 通过；Selection 4/8-Warp 在同一 Midx 上均 exact。每对象保留50个Event raw
+  samples，Host API各30个wall samples，主场景另有Graph交叉验证。
+- 主场景 BK128 Index/Selection4/Joint 中位数16.990/15.578/31.458us；N=2048为
+  58.324/15.891/69.701us。P2 callable stream主场景451.249us，Host wall545.567us，
+  已明确不同口径。
+- 定向 NCU `ncu_20261110_115241_9mdSIj` 的 BK64/BK128/Selection4/Selection8 四配置
+  profiling、raw export、details export均exit0；完整 `.ncu-rep` 与命令保留。
+- BK128 Grid减半、物理指令少30.6%，以更高shared换取Event/NCU收益；Selection8 occupancy
+  更高但指令近翻倍、NCU duration更长。没有调整现有Kernel配置或源码。
+- 新增 Benchmark计划、成本账本、Profiler结论、Local Review、测量/Profiler脚本与
+  可复算 `S05_DERIVED_SUMMARY.json`。下一步只做最终静态/冻结检查、提交推送与远端SHA核验。
+- S05工程证据可进入Gate讨论；learner机制复核与明确Gate确认尚未发生，不关闭C03。
