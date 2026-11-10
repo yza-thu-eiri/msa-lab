@@ -249,8 +249,8 @@ gradient / state ownership（若相关）
 1. 运行 `git branch --show-current`。
 2. 读取 `docs/course_context/CURRENT_STATE.md` 并核对其声明的学习分支；不一致时停止并报告，不自行切换学习分支。
 3. 读取 `docs/learning/COACHING_PROTOCOL.md`。
-4. 读取 `CURRENT_STATE.md` 指向的 active task card。
-5. 只按 active task 的真实消费者继续读取必要 source / handoff / API notes；不要默认预加载未来章节、历史 task、hint 或 acceptance assertions。
+4. 若 `CURRENT_STATE.md` 的 `active_task` 非 `null`，读取其指向的 active task card；若为 `null`，说明处于章间，仅阅读最近章节 HANDOFF 与 `prepared_next_chapter`，不得自行激活或实现下一章。
+5. 只按 active task 的真实消费者继续读取必要 source / handoff / API notes；章间以 HANDOFF 为入口，不默认预加载未来章节、历史 task、hint 或 acceptance assertions。
 6. 只有当前工作确实是复杂多步任务、需要 `planning-with-files` 时，才读取 `CURRENT_STATE.md` 指向的 `active_planning` 目录。
 7. 只有需要判断长期课程设计、learner 能力变化、历史学习摩擦或细粒度教学偏好时，才读取 `LEARNER_CURRICULUM_PROFILE.md`。
 
