@@ -223,6 +223,21 @@ learner 运行的真实命令 / 环境 / stdout / stderr / exit code / 完整原
 - **保存边界**：逐次完整原始数据默认原样保存在并纳入版本管理的 `runs/<experiment>/<run_id>/`，后续有信息增益的结论再引用到 `evidence/` 或既有章内 Archive，标记 run id；凭据、敏感数据、大型训练权重/数据集与平台明确拒绝的单文件继续排除，未成功推送并核验远端前不得声称已备份。
 - **学习证据**：单靠助手生成的正确性摘要、代码执行成功或看过一张图，不能当成 learner 已能解释硬件机制；可确认 learner 看到了什么、如何判断以及证据不能证明什么。
 
+## CUDA / Profiler 原始证据调查（领域教学合同）
+
+CUDA 性能分析、NCU/Nsight Systems、Benchmark、PTX/TTGIR 等工作，**强制复用** [CUDA 性能原始证据调查手册](CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md)。这是本协议下属的领域操作附录，而非新的动态状态或第二份通用教学 owner。
+
+本类任务的考核重心是 **learner 独立决定从何处入手、下一步查什么、为何查该证据**，不是 coach 指定字段后 learner 能找到、也不是能复述已经加工好的性能结论。必须区分：
+
+```text
+知道原始文件在哪里 → 能亲自找到字段 → 懂字段口径
+→ 能独立选择下一步调查方向 → 能交叉反证与归因
+```
+
+默认节奏：**原始目录/计时合同 → learner 自主提出当前调查问题及证据类别 → learner 打开原始字段、读取并解释 → coach 只审核当前推理 → learner 决定下一条证据 → 结案后才整理报告**。导航提示按能力逐步撤除；初学工具时可以教 `find/rg/less`、文件层级和 NCU 面板，但不提前指认本案的「关键字段」。一次只推进一个主要调查动作，不先罗列整张 NCU 归因表、所有 Stall、源码机制和最终答案，再让 learner 猜老师已经给出的结论。
+
+**禁止以 Codex 总结或已运行实验代替 learner 的原始材料分析**。coach 可以预先阅读全部报告保证数据可靠，但面向 learner 应按调查进度逐步暴露证据；评估自主性时，已被 coach 透露的证据不算陌生证据。learner 明确请求直接解释、完整总结时应遵从，之后再恢复当前调查位置。已有实验全部完成时，应承认 `evidence_complete != analysis_complete`，不得擅自改 Gate/自动重跑或跳到下一章。
+
 ## Semantic freeze 与 implementation freeze
 
 ```text
