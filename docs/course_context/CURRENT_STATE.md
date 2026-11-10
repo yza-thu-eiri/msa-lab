@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: null  # between chapters; C03 closed, C04 not yet activated
 active_task: null
 active_planning: null
-current_checkpoint: P3-C03 Gate PASS（2026-11-10 learner复盘确认）；Index→Selection baseline与raw evidence已收口并归档；下一步是P3-C04 Sparse Main的设计Gate，尚未启动实现
+current_checkpoint: P3-C03 Gate PASS；P3-C04 S01–S05 课程合同和 S01 Start Card 已备课归档；C04 ready_not_active，下一次从 S01 Sparse Main dataflow / CTA ownership 设计开始
 status: p3_c03_gate_passed_c04_ready_not_active
 prepared_next_chapter: P3-C04 ready_not_active
 p1_gate: complete_and_frozen
@@ -68,6 +68,7 @@ P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learne
 - 已关闭的 P3-C01：[Gate 与章节交接](courses/phase3/C01/HANDOFF.md) · [联合章节总结](../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)
 - **已关闭的 P3-C02**：[Gate 与交接](courses/phase3/C02/HANDOFF.md) · [联合章节复习](../learning/phase3/C02_CHAPTER_REVIEW.md)
 - **已关闭 P3-C03**：[Gate 结论、证据与 C04 交接](courses/phase3/C03/HANDOFF.md) · [历史章节任务](courses/phase3/C03/TASK.md)
+- **下一章 P3-C04（仅备课、尚未激活）**：[S01 启动卡](courses/phase3/C04/S01_START_CARD.md) · [S01–S05 课程任务与 Gate](courses/phase3/C04/TASK.md) · [章内计划](courses/phase3/C04/task_plan.md)
 
 ## 已有证据：不要重新从头排查
 
