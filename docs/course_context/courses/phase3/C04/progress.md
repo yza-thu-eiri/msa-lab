@@ -10,3 +10,11 @@
 - [ ] S03–S05 GPU 编写、正确性、动态集成、性能/Gate（均未开始）。
 
 **无 C04 Kernel、无新 A4000 实验、无测试通过证据；C04 不因本次备课自动激活。** 本地 working tree 已由 learner 口头确认无未提交修改，但本轮仅操作远端 GitHub，未读取/更新其本地状态。开工当天如需 Codex，按 START_CARD 检查当前 HEAD 并安全 fast-forward。
+
+## 2026-11-11 · S01 正式开始；架构讨论完成初稿，待 Review 确认
+
+- learner 正式宣布启动 P3-C04 S01；`CURRENT_STATE.md` 已单独激活该学习状态。
+- 与 learner 讨论 C03→C04 producer/consumer、按 GQA group 的 CTA output ownership、不同 Query 的不规则 support、CTA 内 Key Tile 循环、online m/l/acc 以及 CTA 内/间并行性区别。
+- learner 主动提出以 (b,q,hkv) 为一个 CTA、组内共享 K/V 的候选，并指出 block_size 和 softmax 更新粒度不应被无依据绑定；讨论后保留性能未决假设。
+- 本次知识复盘与可恢复 shape/ownership 决策详见 [findings](findings.md) 2026-11-11 段。**尚待 learner 确认正式 S01 收口，不标记通过、也不自动推进 S02。**
+- 未写 C04 Kernel、未运行 GPU/测试/Profiler、无新数值正确性或性能证据。
