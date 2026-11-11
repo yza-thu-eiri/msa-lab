@@ -44,6 +44,8 @@ Output: O [B,N,Hq,D], LSE [B,N,Hq] (natural log)
 |---|---|---|---|
 | **S01 · System & Ownership** | 现有 C03 metadata、P2 Sparse Oracle、C02 FA2 如何拼接？不规则 support 对 CTA 的影响是什么？ | 自己恢复固定 Query 的 block→token→K/V→O/LSE 链；对比单 Query vs 多 Query / 分组 CTA owner，不预先定性能结论 | 画出模块边界、shape ledger、每个输出由谁写；确认一套最小可学习的候选设计，记录未决假设 |
 | **S02 · GPU Dataflow & Minimal Fixture** | Gather 地址、slot/padding、tail、causal mask 怎样映射到一个程序实例？在线 m/l/acc 如何在非连续 Key 上保持正确？ | 对小型固定 support fixture 手工算 token IDs、mask、输出与共享/独立轴，之后才确认 Kernel 签名和 Tile/loop | 一份可复查的手算 fixture、地址及 mask ledger、单 Kernel / 单 Host / raw-run 的脚手架方案；无需跑 GPU |
+**S02–S05 Intra-CTA 并行性检查点（2026-11-11 learner Review 补充，属于原有单元而非新 Gate）**：S02 必须由 learner 解释逻辑 Tensor Tile 元素、Triton Program/CTA、Warp/Lane 的区别，给出 QK→mask/reduction→PV 的并行轴与跨 Key Tile 在线状态依赖；不预设真实线程映射或最优 Warp 数。S03 将此设计落实到唯一 learner-owned Kernel，能够解释协作/归约在哪里发生。S05 根据实际 TTGIR/PTX/资源/计时（视真实问题选 NCU）核对编译后的布局和并行效率，并由 learner 主导一次证据归因。C05 再针对 GQA 物理共享与布局效率优化；不要求在 C04 实现 warp specialization、异步 pipeline 或跨 CTA Split-K。
+
 | **S03 · Learner-Owned Fixed-Support Kernel** | 如何把 Selected K/V、QK、online softmax、PV 真正写成 Triton Forward？ | 主导核心 Gather、QK、mask、`m/l/acc` 重标定与唯一 O/LSE 写回；Codex 仅按授权准备机械脚手架 | 在 A4000 上固定支持集合与冻结独立 Oracle 对照；先基例再针对失败扩展，保存 raw run |
 | **S04 · Correctness Scope & C03 Integration** | 不同 Query support、local/future/tail、GQA head 映射、动态 routing 的联合正确性是否成立？ | 解释并验证不同 row 不同选块、`-1`/`valid_count`、少量必要边界；将 C03 输出接给 C04（不改 S03 Kernel） | 固定 + 动态 Support，O/LSE parity；全支持与 Dense 语义对照；报告 FP16/FP32 numerical differences |
 | **S05 · Performance & Gate** | Sparse Main 与合理 Dense GPU baseline 的真实成本如何比较？动态 Index→Selection→Main 总账如何记？ | 选择受控 Benchmark/Profiler 证据、解释 CTA/指令/访存/Launch 及有效稀疏度，不把单一算子速度冒充全链路收益 | raw samples + 条件/口径、关键对照与至少一次真实性能/故障归因；learner 复盘后才可关闭 Gate |
