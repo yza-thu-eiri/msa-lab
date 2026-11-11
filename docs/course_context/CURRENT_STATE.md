@@ -7,12 +7,12 @@ learning_branch: learn/phase3
 hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
-active_chapter: null  # between chapters; C03 closed, C04 not yet activated
-active_task: null
-active_planning: null
-current_checkpoint: P3-C03 Gate PASS；P3-C04 S01–S05 课程合同和 S01 Start Card 已备课归档；C04 ready_not_active，下一次从 S01 Sparse Main dataflow / CTA ownership 设计开始
-status: p3_c03_gate_passed_c04_ready_not_active
-prepared_next_chapter: P3-C04 ready_not_active
+active_chapter: P3-C04
+active_task: S01 Sparse Main dataflow / CTA ownership
+active_planning: docs/course_context/courses/phase3/C04/task_plan.md
+current_checkpoint: P3-C03 Gate PASS；2026-11-11 learner 明确正式启动 P3-C04 S01，当前仅进行 Sparse Main dataflow / CTA ownership 架构讨论；尚无 C04 Kernel、GPU 实验或 S01 Gate 结论
+status: p3_c04_s01_active
+prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
@@ -37,6 +37,8 @@ flashattention_algorithm_bridge: complete_initial
 ```
 
 本文件是动态学习状态的唯一真源，不承担逐次实验历史。课程批准不等于 chapter 完成。
+
+2026-11-11：learner 在网页会话中明确要求正式启动 P3-C04 S01。仅激活架构学习状态；尚未选择最终 CTA 设计、写 Kernel、运行 GPU 或形成 S01 收口证据。下文截至 2026-11-10 的“尚未激活”表述保留为历史快照，以此处动态 YAML 为当前状态。
 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记。
 
 ## 已确认路线与当前位置
