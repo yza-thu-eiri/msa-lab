@@ -63,3 +63,11 @@ for (b,q,hkv): Q_group[G,D], selected K/V [M,D] (M 每行可变)
 - **未定**：实际 BLOCK_N/循环打包方式、warp 数和布局、dtype/容差、一个完整合法 tiny fixture、host/kernel 签名、完全无效 tile 的安全更新、最终性能优劣。
 - **延后**：多 Query 合并/union、KV-outer/reverse worklist、跨 CTA Split-K、优化式 GQA 数据复用/流水线。P3-C05 深入物理 group reuse，P4-C01 学 reverse metadata/worklist；不将这些变成 C04-S01 前置。
 - S02 下一步：同一个 tiny fixture 上手算 metadata slot→block→token→K/V 地址、causal/tail/padding masks、G 个 head 的状态与输出 ownership；确认后才制定单 Kernel/单 Host。没有运行 GPU、写 Kernel、测性能或确认 S01 Gate。
+
+## 2026-11-11 · S01 Review 确认与 S02 教学关注点
+
+Learner 在此前归档的 S01 Review 基础上明确要求“检查后续 Intra-CTA Parallelism 的安排，然后继续”，据此 S01 作为**架构设计单元**收口并进入 S02；并非 Kernel、性能或编译证据的 PASS。第一版 (b,q,hkv) 单 CTA / GQA-group ownership 是 S02 的 baseline 候选，性能未定。
+
+核对课程表发现：原 C04 S02/S03 已有 Tile/loop、Warp 布局和实现，但没有明确要求 learner 能将逻辑 Tensor Tile 的并行轴与 CTA 内 Warp/Lane 的执行区别对应；S05 的 resource/IR 归因亦未被作为该机制的明确消费者。现将该检查点嵌入 C04 TASK 与 task_plan；不新建单元，不提前要求 production 优化。
+
+S02 的第一项任务从 hand fixture 的 slot/block/token 地址与 mask ledger 开始，再连接 Q[G,D]、K/V Tile 和 Score[G,BLOCK_N] 并行计算轴。尚未开始 GPU 实验。
