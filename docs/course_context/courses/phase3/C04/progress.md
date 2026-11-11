@@ -18,3 +18,9 @@
 - learner 主动提出以 (b,q,hkv) 为一个 CTA、组内共享 K/V 的候选，并指出 block_size 和 softmax 更新粒度不应被无依据绑定；讨论后保留性能未决假设。
 - 本次知识复盘与可恢复 shape/ownership 决策详见 [findings](findings.md) 2026-11-11 段。**尚待 learner 确认正式 S01 收口，不标记通过、也不自动推进 S02。**
 - 未写 C04 Kernel、未运行 GPU/测试/Profiler、无新数值正确性或性能证据。
+
+## 2026-11-11 · S01 Review 收口，启动 S02（设计阶段）
+
+- Learner 已复核 S01 的模块边界、group CTA ownership、循环 Key Tile、online state 与跨 CTA/CTA 内并行差别；在被询问是否确认设计并进入 S02 后，明确要求先检查 Intra-CTA Parallelism 教学安排，“然后继续”。据此确认 S01 架构 Review 完成；不等于 C04 Chapter Gate 通过。
+- 核对 C04 TASK、task_plan 和长期课程表后，将 intra-CTA 的逻辑 Tile→Warp/Lane、Reduction/状态依赖、后续 IR/性能证据分别嵌入 S02/S03/S05。细节见 [findings](findings.md) 的 2026-11-11 Review 段。
+- S02 已开始的范围仅为手算/dataflow 和设计。尚无 Kernel、GPU/编译运行、正确性或性能证据。
