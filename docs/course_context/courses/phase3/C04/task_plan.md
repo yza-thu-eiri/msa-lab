@@ -12,6 +12,13 @@
 | S04 Generality/Integration | S03 已核对 | GQA 映射、不同 Query support、mask/tail/空 slot、多形状；然后接 C03 动态 block_ids/valid_count 并核对 | 冻结正确性基线，进入性能测量设计 |
 | S05 Performance/Gate | S04 验证完成 | GPU Dense vs Sparse Main 及 Index+Selection+Main 分段/Joint raw timing；必要 NCU 与 learner-led 归因；Gate 复盘 | 完成 HANDOFF 后准备 C05 |
 
+## Intra-CTA Parallelism 的嵌入式学习约定（2026-11-11 补充）
+
+- **S02 机制/设计**：对一个确定的 `Q[G,D] @ Kᵀ[D,BLOCK_N]` 和在线 `m/l/acc`，区分逻辑元素数、CTA 线程/Warp 数、实际协作与 reduction 轴；说明同 Tile 可并行、跨 Tile 最小实现为何顺序更新。Learner 先画出数据/依赖，warp 数和 layout 留待设计与实测。
+- **S03 实现**：在唯一 learner-owned kernel 内实现 Tile 内 QK/reduction/PV 与跨 Tile 在线状态，能指出编译器负责的映射和尚需核验的物理布局；不以 API 编写成功等同硬件理解。
+- **S05 原始证据**：结合资源报告、TTGIR/PTX 与受控性能证据回答一个实际 CTA 内并行/资源问题；仅在必要时做定向 NCU，不另开矩阵式调参或独立 Gate。
+- **C05 深化**：沿已验证的 Forward 路径考察 group reuse、Warp/布局/片上资源取舍。复杂 warp specialization、异步流水线、跨 CTA Split-K 按后续真实需要决定，不列为 C04 前置。
+
 ## 本章风险与缩范围规则
 
 1. **Highest risk：Query 间 selected blocks 不一致**。S01 决定数据/CTA ownership，不能先写一个所有 Q rows 共用同一 K Tile 的错误实现。
