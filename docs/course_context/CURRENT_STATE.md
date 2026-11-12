@@ -42,6 +42,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-11 S01 Review 收口并启动 S02。Intra-CTA Parallelism 嵌入 S02 机制设计、S03 实现、S05 IR/资源调查，不新增章节/Gate。
 2026-11-12：C04 S02 D1–D5 Design Review 完成。learner 同意单 CTA (b,q,hkv)、按 valid_count 遍历 Selected Block、QK/PV tl.dot、Online m/l/acc、N34 固定支持集 Fixture；BLOCK_M=16、BLOCK_N=16、num_warps=4 与 FP16/FP32 是待验证候选。S03 active，Codex handoff 与 S01/S02 Learner Notes 已归档；尚无 Kernel/Host/GPU compile/test/parity/benchmark/profiler 证据。
 2026-11-12：learner 完成 S03 Sparse Main Forward 核心实现并亲自运行 n34/n256；两套 Case 的冻结 Oracle 交叉核对和 Kernel O/LSE mismatch 均为 0，exit code 均为 0，raw-run 已归档。S03 Correctness Checkpoint 成立；性能、编译布局/资源和真实 C03 producer 集成仍未验证，active task 不变，不自动进入 S04。
+2026-11-12 当日收口：S03 错误复盘及 R1–R8 复习题已入 Git；C04 task_plan、Learner Notes、findings、progress 和 S03 历史 Handoff 已同步。下次先短闭卷复习，再讨论 S04 的 B>1 / 真实 C03 producer 最小验证；**今日不激活 S04**。旧 S03 Handoff 仅供恢复实现合同，不得重做脚手架。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
@@ -73,7 +74,7 @@ P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learne
 - 已关闭的 P3-C01：[Gate 与章节交接](courses/phase3/C01/HANDOFF.md) · [联合章节总结](../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)
 - **已关闭的 P3-C02**：[Gate 与交接](courses/phase3/C02/HANDOFF.md) · [联合章节复习](../learning/phase3/C02_CHAPTER_REVIEW.md)
 - **已关闭 P3-C03**：[Gate 结论、证据与 C04 交接](courses/phase3/C03/HANDOFF.md) · [历史章节任务](courses/phase3/C03/TASK.md)
-- **当前 P3-C04 S03**：[Codex Handoff](courses/phase3/C04/S03_CODEX_HANDOFF.md) · [章节合同与 Gate](courses/phase3/C04/TASK.md) · [章内计划](courses/phase3/C04/task_plan.md) · [S01/S02 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)
+- **当前 P3-C04 · S03 已归档，S04 待激活**：[S03 历史 Handoff](courses/phase3/C04/S03_CODEX_HANDOFF.md) · [章节合同与 Gate](courses/phase3/C04/TASK.md) · [下次学习入口](courses/phase3/C04/task_plan.md) · [S01–S03 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md) · [S03 错误复盘与复习卡](../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)
 
 ## 已有证据：不要重新从头排查
 
