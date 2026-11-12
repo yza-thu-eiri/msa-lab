@@ -1,6 +1,6 @@
-# P3-C04 Learner Notes · S01/S02
+# P3-C04 Learner Notes · S01–S03
 
-> 本文件是 learner 的精炼复习入口，不是逐轮聊天记录。详细设计决策和历史讨论见 C04 findings.md；当前任务以 CURRENT_STATE.md 为准。
+> 本文件是 learner 的精炼复习入口，不是逐轮聊天记录。S01/S02 机制说明保留其学习时原貌；S03 已有真实 GPU correctness 证据。详细错误诊断与闭卷复习见 [C04 S03 Error Review](C04_S03_LEARNER_ERROR_REVIEW.md)，进度以 `docs/course_context/CURRENT_STATE.md` 为准。
 
 ## S01 · Sparse Main 的系统边界与 Ownership
 
@@ -112,6 +112,13 @@ N=34、block_size=16，共 3 个数学 Block。该 Fixture 覆盖不同 Query su
 
 纸面锚点 N=11,q=9,block_size=4,block_ids=[0,2,-1]：Block 0 展开 [0,1,2,3]；Block 2 展开 [8,9,10,11]；因果后有效 Token 为 [0,1,2,3,8,9]。
 
-## 证据边界
+## S03 · 已验证的学习结果（2026-11-12）
 
-S01/S02 完成的是架构与设计理解，不是 Kernel 实现 Gate。当前没有 C04 Kernel、Host fixture 的实际运行、Triton compile、GPU parity、benchmark 或 profiler 证据。下一步是 S03 learner-owned 实现；实验由 learner 亲自运行并先看原始输出。
+- Learner 自己完成 CTA `(b,qtoken,hkv)`、GQA Head 映射、Selected Block Gather、QK/Score Mask、FP32 Online `m/l/acc`、PV 和 O/LSE Store；没有交由 Codex 重写核心算法。
+- `n34`（G2）与 `n256`（G8、不同 Query/KV group 的 support）在 A4000/SM86 上两份 Oracle O/LSE mismatch 都是 0、Kernel O/LSE mismatch 都是 0，exit code 均为 0。源码、环境和完整日志见 `runs/p3_c04_sparse_main_learner/`，归档提交 `56a3fad`。
+- 最重要的复习点不是再手写整个 Kernel，而是能脱离代码重建：固定 Query Token 时 M 轴是 Query Heads；Slot→Block→Token 的索引；Load Mask 的 0 与 Score Mask 的 `-inf`；空 Head 的 `m_safe/l_safe`；`alpha[:,None]` 的广播；O 与 LSE 的不同 Shape。
+- **学习问题必须入 Git**：具体错误与成因、导师引入的混乱、R1–R8 闭卷题、复习间隔和评分口径均在 [S03 Error Review](C04_S03_LEARNER_ERROR_REVIEW.md)，不能只留在对话里。
+
+## 当前证据边界与下次入口
+
+S01/S02 设计已完成，S03 固定支持集 **correctness PASS**。但真实 C03 producer 的动态集成、`B>1`、full-support 对 Dense、Profiler/TTGIR/PTX/资源与性能均未验收；C04 Chapter Gate 未通过，S04 尚未激活。下一次先做短闭卷复习，再按 [C04 task_plan](../../course_context/courses/phase3/C04/task_plan.md) 确定 S04 最小验证顺序。
