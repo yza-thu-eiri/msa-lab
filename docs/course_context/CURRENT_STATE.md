@@ -8,9 +8,9 @@ hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
 active_chapter: P3-C04
-active_task: S03 learner-owned fixed-support Sparse Main kernel (implementation entry; no GPU run yet)
+active_task: docs/course_context/courses/phase3/C04/S03_CODEX_HANDOFF.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C03 Gate PASS；2026-11-12 C04 S02 D1–D5 learner Review 已同意并归档：单 CTA (b,q,hkv)、valid_count 循环、每轮一个 selected block、tl.dot 候选 + G row padding、FP16/FP32 online、N34 固定 support fixture；S03 实现入口已激活，但尚无 C04 Kernel/Host/GPU compile/test/性能证据
+current_checkpoint: P3-C03 Gate PASS；2026-11-12 C04 S01/S02 设计学习已完成，S03 learner-owned fixed-support Sparse Main active。接口为 Q/K/V + int64 block_ids/valid_count → O/LSE；单 CTA (b,q,hkv)、valid_count 循环、每轮完整 Selected Block、QK/PV tl.dot 候选；N34 固定 support Fixture。当前仅有设计与文档，无 C04 Kernel/Host 实现、compile/GPU parity/性能证据
 status: p3_c04_s03_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
@@ -38,9 +38,9 @@ flashattention_algorithm_bridge: complete_initial
 
 本文件是动态学习状态的唯一真源，不承担逐次实验历史。课程批准不等于 chapter 完成。
 
-2026-11-11：learner 在网页会话中明确要求正式启动 P3-C04 S01。仅激活架构学习状态；尚未选择最终 CTA 设计、写 Kernel、运行 GPU 或形成 S01 收口证据。下文截至 2026-11-10 的“尚未激活”表述保留为历史快照，以此处动态 YAML 为当前状态。
-2026-11-11 S01 后续 Review：learner 确认继续，S01 架构设计收口、S02 激活；Intra-CTA Parallelism 在 C04 S02 机制设计、S03 实现、S05 IR/资源调查中嵌入，不新增章节/Gate。当前 C04 Kernel/GPU/性能尚未执行。
-2026-11-12：C04 S02 在 learner 同意 D5 设计和两层 Fixture 后完成 Design Review，S03 learner-owned kernel 实现入口激活；真实 GPU、编译和数值 parity 尚未发生。第一版物理 Tile/精度是待验证候选，详见 C04 findings/progress。
+2026-11-11：learner 在网页会话中正式启动 P3-C04 S01。该单元聚焦 C03→C04 系统链路与 CTA ownership；未写 Kernel、未运行 GPU。
+2026-11-11 S01 Review 收口并启动 S02。Intra-CTA Parallelism 嵌入 S02 机制设计、S03 实现、S05 IR/资源调查，不新增章节/Gate。
+2026-11-12：C04 S02 D1–D5 Design Review 完成。learner 同意单 CTA (b,q,hkv)、按 valid_count 遍历 Selected Block、QK/PV tl.dot、Online m/l/acc、N34 固定支持集 Fixture；BLOCK_M=16、BLOCK_N=16、num_warps=4 与 FP16/FP32 是待验证候选。S03 active，Codex handoff 与 S01/S02 Learner Notes 已归档；尚无 Kernel/Host/GPU compile/test/parity/benchmark/profiler 证据。
 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记。
 
 ## 已确认路线与当前位置
@@ -55,14 +55,14 @@ P2 C01–C05 已完成
 → P3-C01 CS149 引导式并行计算与 GPU 执行（Gate 已通过，证据已复核）
 → P3-C02 Triton Program/Tile、Reduction 与 Dense FA2 Forward（S01–S05 与 Gate 已完成，交接冻结）
 → P3-C03 Index score→causal BlockMax→Selection 成本链（Gate 已通过，见 C03 HANDOFF）
-→ P3-C04–C06 Sparse Main、GQA 复用与 hybrid autograd（尚未启动）
+→ P3-C04 Fixed-Support Sparse Main Forward（当前进行：S01/S02 设计完成，S03 实现中）→ P3-C05 GQA 物理复用与后续 Sparse Main 深化 → P3-C06 hybrid autograd
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
 ```
 
 四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 已完成 Program/Tile 执行模型、learner-run `partial_sum` 数值核对与 TTGIR/PTX 核心路径解释，S02 已完成 learner-owned Tail Mask Kernel 与 PyTorch exact parity，S03 已完成 learner-owned 两阶段 sum 与六个边界形状回归。S01–S03 raw run 已纳入版本管理；S03 收口提交 `d50235a` 已推送并从远端核验。2026-11-03 learner 起初接受 S04-A 隔离 LSE / S04-B 完整 Forward 的拆分，看到实际接口后明确改为从 `Q/K/V` 开始实现一个完整最小 Dense FA2 Forward；隔离 LSE 脚本保留为可选诊断，不再是前置实现关卡。2026-11-04 learner 已完成核心 Dense FA2 Forward；A4000 raw run 覆盖基线、五个边界形状和 late-max 重标定稳定性，O/LSE 均与独立 PyTorch Reference 对齐，S04 correctness 因而收口。2026-11-05 S05 已取得 4/8-Warp 编译资源、受控 correctness/timing 与定向 NCU 原始证据，并完成第一次引导式机制归因；C02 Gate 于 2026-11-05 完成复盘并由 learner 确认通过。P3-C03 S03/S04/S05 工程证据与 learner Gate 复核均已完成，C03 正式关闭；C04–C06/P4/P5 尚未激活。共享双卡 A6000 登录与设备已验证；
+P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 已完成 Program/Tile 执行模型、learner-run `partial_sum` 数值核对与 TTGIR/PTX 核心路径解释，S02 已完成 learner-owned Tail Mask Kernel 与 PyTorch exact parity，S03 已完成 learner-owned 两阶段 sum 与六个边界形状回归。S01–S03 raw run 已纳入版本管理；S03 收口提交 `d50235a` 已推送并从远端核验。2026-11-03 learner 起初接受 S04-A 隔离 LSE / S04-B 完整 Forward 的拆分，看到实际接口后明确改为从 `Q/K/V` 开始实现一个完整最小 Dense FA2 Forward；隔离 LSE 脚本保留为可选诊断，不再是前置实现关卡。2026-11-04 learner 已完成核心 Dense FA2 Forward；A4000 raw run 覆盖基线、五个边界形状和 late-max 重标定稳定性，O/LSE 均与独立 PyTorch Reference 对齐，S04 correctness 因而收口。2026-11-05 S05 已取得 4/8-Warp 编译资源、受控 correctness/timing 与定向 NCU 原始证据，并完成第一次引导式机制归因；C02 Gate 于 2026-11-05 完成复盘并由 learner 确认通过。P3-C03 S03/S04/S05 工程证据与 learner Gate 复核均已完成，C03 正式关闭。该历史快照之后，C04 于 2026-11-11 启动。共享双卡 A6000 登录与设备已验证；
 每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
 
 - 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
@@ -72,7 +72,7 @@ P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learne
 - 已关闭的 P3-C01：[Gate 与章节交接](courses/phase3/C01/HANDOFF.md) · [联合章节总结](../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)
 - **已关闭的 P3-C02**：[Gate 与交接](courses/phase3/C02/HANDOFF.md) · [联合章节复习](../learning/phase3/C02_CHAPTER_REVIEW.md)
 - **已关闭 P3-C03**：[Gate 结论、证据与 C04 交接](courses/phase3/C03/HANDOFF.md) · [历史章节任务](courses/phase3/C03/TASK.md)
-- **下一章 P3-C04（仅备课、尚未激活）**：[S01 启动卡](courses/phase3/C04/S01_START_CARD.md) · [S01–S05 课程任务与 Gate](courses/phase3/C04/TASK.md) · [章内计划](courses/phase3/C04/task_plan.md)
+- **当前 P3-C04 S03**：[Codex Handoff](courses/phase3/C04/S03_CODEX_HANDOFF.md) · [章节合同与 Gate](courses/phase3/C04/TASK.md) · [章内计划](courses/phase3/C04/task_plan.md) · [S01/S02 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)
 
 ## 已有证据：不要重新从头排查
 
