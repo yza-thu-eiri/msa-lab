@@ -1,6 +1,6 @@
-# P3-C04 · Prepared Findings / Open Design Ledger
+# P3-C04 · Design Findings / Decision Ledger
 
-**2026-11-10：仅备课事实与未决问题，无 C04 learner 决策和 GPU 证据。**
+**记录范围**：保留 2026-11-10 备课快照、S01/S02 的实际设计过程与最终决定。早期“未决定”表格是当时的历史状态；后续带日期的 Review 段落优先。当前执行任务见 S03_CODEX_HANDOFF.md。截至目前无 C04 Kernel/GPU/compile/parity/performance evidence。
 
 ## 已确定的外部合同
 
@@ -105,3 +105,41 @@ O FP16，LSE FP32（P2 frozen Oracle LSE 继承 Q dtype，比较时明确转换�
 - **唯一 Host/Kernel**：S03 由 Codex 仅按授权准备机械 fixture/Host 和保留 learner 核心 TODO 的单个 Kernel 入口；输入 Q/K/V、block_ids、valid_count、必要 stride/shape/scalar，输出 O/LSE；冻结 P2 `gathered_sparse_gqa` 作为 selected-only Oracle，独立 `masked_dense_gqa` 用于同 support 语义 cross-check。比较时输出/Oracle dtype 和两条 FP16/FP32 数值路径差异显式标注；不能未经运行宣称 parity/容差已满足。首轮只验证主例，再按实际 blocker 扩展。
 - **Intra-CTA 学习边界**：learner 能解释 logical axes QK `[G,D]@[D,BK]→[G,BK]`、PV `[G,BK]@[BK,D]→[G,D]`、Score 的 key reduction、跨轮状态和 padded rows；实际 warp/lane 映射和最优配置由 S03/S05 编译资源与实测核对，不以理论 Tile 元素数推出线程的精确分工。
 - **尚未完成的事**：没有 Kernel 源码、Host fixture、GPU compile/run、真实 parity、benchmark 或 profiler；这些是 S03–S05 的正式任务。
+
+
+## 2026-11-12 · S03 Handoff 补充核对
+
+### 1. 六步 Pipeline 的章节边界
+
+learner 整理的六步工作流需要明确分成两个阶段：
+
+- C03：Index Tile/Index QK → causal BlockMax → Midx → Selection → block_ids/valid_count。
+- C04：消费 block_ids/valid_count → Main K/V Gather → Main QK → causal/tail mask → Online Softmax → PV/acc → O/LSE。
+
+C04 不接 Midx，不重新执行 Index QK、BlockMax 或 Selection。C04 内部把 Selected Block 地址生成、Main K/V Gather 与 FA2 Main Forward 融合在一个 Kernel launch 中；不 materialize 全局 selected-K/V 中间 Tensor，也不将 C03 producer 与 C04 跨阶段融合。
+
+三类索引分开记录：Program/CTA ID 标识输出 owner；block_ids 值是选中的数学 Block ID；slot 是 metadata 槽位；token_id 才是原始序列位置。
+
+### 2. 代码复用事实
+
+- C02 learner-owned Dense FA2 源码的实际位置是 runs/p3_c02_dense_fa2_learner/dense_fa2_forward_experiment.py，核心 entry 为 dense_fa2_forward_kernel。
+- C04 复用 C02 的 QK/PV tl.dot、FP32 m/l/acc、alpha rescale、概率转 FP16 与 O/LSE 写回模式；把连续 K/V traversal 替换成 block_ids 驱动的 Selected Block Gather，并增加 GQA ownership 和 causal/tail mask。
+- C02 Kernel 是独立 Program/CTA entry，不能在 C04 Kernel 中作为普通 nested kernel 调用；目前不先抽取公共 helper。
+- C02 的 VO_COLS=32 是其独立 Dv 配置，不能机械复制到 C04；本次 C04 fixture 的 Q/K/V/O head dimension 都是 64。
+- P2 gathered_sparse_gqa 与 masked_dense_gqa 是只读 Oracle；support.py 也是只读合同。
+
+### 3. Metadata dtype 核对
+
+直接检查 runs/p3_c03_selection_learner/selection_experiment.py 的 triton_select_blocks：block_ids 与 valid_count 的 Host 输出缓冲区均以 torch.int64 分配。因此 C04 Host fixture 和输入接口采用 int64，以匹配实际 C03 producer；未获明确理由不自行改为 int32。
+
+### 4. S03 固定接口与 Fixture
+
+- Host 输入：Q [B,N,Hq,D]、K/V [B,N,Hkv,D]、block_ids [B,N,Hkv,Ksel] int64、valid_count [B,N,Hkv] int64、block_size。
+- Host 输出：现有 AttentionOutput(output=O,lse=LSE)；O [B,N,Hq,D] FP16，LSE [B,N,Hq] FP32。
+- 第一版只支持 CUDA FP16 contiguous Q/K/V；不扩任意 stride/dtype，不接 backend/model。
+- 正式主 fixture：B=1,N=34,Hq=4,Hkv=2,G=2,D=64,block_size=16,Ksel=2；每个 KV group 使用 q0–15→[0,-1]/1，q16–31→[0,1]/2，q32→[0,2]/2，q33→[1,2]/2。
+- 用同一组 FP16 数值转 FP32 作为两份 P2 Oracle 的输入，使 Reference O/LSE 以 FP32 计算；GPU O 转 FP32 比较，GPU LSE 原为 FP32。首轮诊断容差继承 C02 的 2e-2，不代表最终 C04 tolerance 已通过。
+
+### 5. 状态与证据边界
+
+S02 已完成设计 Review；S03 仅激活实现任务。Codex 只准备一个实验脚本、一个 run wrapper、机械 Host/Fixture/Oracle 和一个留有核心 TODO 的 Kernel entry。Program ID mapping、Q/K/V 地址、Gather、Mask、QK、Online Softmax、PV 与 stores 仍由 learner 亲自完成。未授权前 Codex 不运行 compile、GPU、tests、benchmark 或 profiler。实际 raw run 只能由 learner 运行后记录；当前没有新实验结果。
