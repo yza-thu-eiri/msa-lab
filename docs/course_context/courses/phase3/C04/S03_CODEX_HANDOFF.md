@@ -4,6 +4,13 @@
 **目标**：在固定、由 Host 构造的 Selection metadata 上，完成一个 learner-owned Triton Sparse Main Forward；先不接真实 C03 GPU producer。  
 **重要边界**：没有 Kernel correctness、compile、GPU、benchmark 或 profiler 证据。所有 Tile/dtype 配置均为实现候选，不是实测结论。
 
+## 固定本地 Checkout（禁止自动创建 Worktree）
+
+- 本仓库默认采用**同一个既有本地工作目录**的 Codex **Local** 模式，连续学习与调试在该目录完成。Worktree/Cloud 不是默认选择；未经 learner 单次明确授权，不执行 `git worktree add`、不创建新的 worktree/clone/分支或迁移工作目录。
+- Codex App 的 Local / Worktree 是**启动会话时的环境设置**，本文件不能代替 UI 选择。若会话已在 Codex-managed worktree 中启动，应停止新文件修改，向 learner 报告；通过 App 顶部 **Hand off → Local** 安全迁移后继续，不要直接删除 worktree。
+- 修改源码前打印并核对 `pwd`、`git rev-parse --show-toplevel`、`git branch --show-current`、`git status --short --branch` 与 `git worktree list`；由 learner 核对 `--show-toplevel` 是否等于其日常使用的原始 checkout 目录。不能仅凭分支名判断工作目录正确。检测到 worktree 路径或未确认原始目录，停止并说明，不擅自改动。
+- 原工作目录如有未提交改动，先报告并等待 learner 处理；不要为了规避 dirty worktree 而自行创建隔离 checkout。
+
 ## 0. Codex 开工顺序与安全检查
 
 先读取：
