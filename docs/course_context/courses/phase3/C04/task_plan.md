@@ -1,6 +1,14 @@
-# P3-C04 · Prepared Task Plan
+# P3-C04 · Execution Plan
 
-**状态：ready_not_active（2026-11-10 备课）**。当前未执行 C04 课程单元，不包含任何编译、Kernel 或 correctness 结果。动态进度以 `CURRENT_STATE.md` 为准；任务验收以 [TASK](TASK.md) 为准。
+**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`；章节范围与 Gate 见 [TASK](TASK.md)。S01/S02 已完成设计学习，S03 fixed-support Sparse Main learner-owned implementation 当前激活。尚无 C04 Kernel、compile、GPU correctness 或性能证据。当前执行入口：[S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)。
+
+
+## 当前唯一切入点（2026-11-12）
+
+1. S01 System/Ownership：完成设计 Review；不重开。
+2. S02 GPU Dataflow/Fixture：D1–D5 已确认，设计与学习笔记见 C04 findings 与 `docs/learning/phase3/C04_LEARNER_NOTES.md`。
+3. S03 Fixed-Support Correctness：当前 active。先由 Codex 按 handoff 准备 Host/Fixture/Oracle/runner 与单 Kernel TODO 骨架；learner 完成 Program ID mapping 和核心计算。未授权前不编译、不运行 GPU。
+4. S04 才连接真实 C03 producer；S05 才做编译布局、性能与 Gate。
 
 ## 章节实施顺序
 
@@ -27,11 +35,11 @@
 4. **Physical cost**：单 Query CTA 可能浪费 MMA 与减少复用，多 Query CTA 可能引入 irregular lane/layout、重复加载与更高片上资源。先做可验证 Baseline，优化延期由实测决定。
 5. **Experiment hygiene**：沿用现有 A4000/SM86、PyTorch/Triton 环境；先检查当前版本与可用性，不擅自安装升级，不预先运行 GPU；Raw evidence 保留真实命令、环境、源码快照和失败记录。
 
-## 真正开始 S01 后才执行的步骤
+## 历史 S01 启动清单（已完成，不再执行）
 
 1. 读 [START_CARD](S01_START_CARD.md)，由 learner 无提示恢复一行 selected-token support；若需要最小提示，再补相关机制。
 2. 讨论 A/B/其他 CTA ownership，可画工作分配及 dataflow，拒绝未经设计确认的完整 Kernel。
 3. 决定一套固定 fixture 和 S02 的唯一实验范围；真实设计决策再写到 [findings](findings.md)。
 4. S01 复盘通过后更新 chapter progress，并明确 S02 给 Codex 准备什么；运行仍由 learner 发起。
 
-**此时不做：** 本地初始化、GPU 预跑、代码实现、Profiler、Benchmark、分支合并、真实 C04 Gate 确认。
+**历史边界**：上述清单记录 S01 开始前的约束；当前不再执行 S01。S03 只按 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md) 准备机械脚手架，核心 Kernel 由 learner 实现，实验由 learner 亲自运行。
