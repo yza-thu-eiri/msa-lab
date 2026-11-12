@@ -1,6 +1,6 @@
 # P3-C04 · Design Findings / Decision Ledger
 
-**记录范围**：保留 2026-11-10 备课快照、S01/S02 的实际设计过程与最终决定，以及 S03 learner-owned Kernel 的 correctness 证据。早期“未决定/未运行”段落是当时的历史状态；后续带日期的 Review 与 Checkpoint 段落优先。当前执行任务仍见 S03_CODEX_HANDOFF.md；已有固定支持集 GPU parity，但没有性能、Profiler、编译布局/资源或真实 C03 动态集成证据。
+**记录范围**：保留 2026-11-10 备课快照、S01/S02 的实际设计过程与最终决定，以及 S03 learner-owned Kernel 的 correctness 证据。早期“未决定/未运行”段落是当时的历史状态；后续带日期的 Review 与 Checkpoint 段落优先。S03 的实现前合同保留在 S03_CODEX_HANDOFF.md（历史入口）；已有固定支持集 GPU parity，但没有性能、Profiler、编译布局/资源或真实 C03 动态集成证据。下一步仍是准备 S04，当前没有激活 S04。
 
 ## 已确定的外部合同
 
@@ -168,3 +168,12 @@ S02 已完成设计 Review；S03 仅激活实现任务。Codex 只准备一个�
 - 未将真实 C03 `block_ids/valid_count` producer 接到 C04 consumer；当前 metadata 仍由 Host Fixture 构造。
 - 未做 benchmark、Profiler、TTGIR/PTX/SASS、寄存器/Shared Memory/occupancy 或 4/8-Warp 对照，不能声称当前 Tile/warp 配置性能良好。
 - 未覆盖 backward、backend/model 集成、跨阶段 fusion 或 production 泛化。S03 Correctness Checkpoint 不等于 C04 Gate PASS，也不自动激活 S04。
+
+
+## 2026-11-12 · 当日学习反馈收口与下一次复习锚点
+
+- Learner-owned S03 Kernel 的正确性结论以 `56a3fad` 的源码与两套 raw-run 为唯一 GPU 证据；`n34`/`n256` O/LSE mismatch 均为 0。没有新增 GPU 测试，不把“文档收口”当成 S04 验收或性能结论。
+- **学习中的高优先级缺口**：CTA 固定 Query Token 后 M 轴代表组内 Query Heads；`slot → block → token` 的逻辑索引与实际地址；K/V Load 的填 0 和 Score Mask 的 `-inf`；Padding Head 全 `-inf` 行的安全基准 `m_safe`、最终 `l_safe`；Online State 的 `alpha[:,None]` 广播。API 遗忘（如 `.to(tl.float16)`）单列，不等同机制不懂。
+- **教学侧需要修正**：导师应始终基于 learner 当前真实代码讲解，不提前假定下一步已实现；一次只定位最关键的错误，命名稳定，区分语义误区与 API 笔误。不把所有疏漏归因 learner。
+- 完整真实错误、根因、8 道闭卷复习题与建议复习间隔，统一链接到 [S03 Learner Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)，不在这里重复写第二套答案。
+- **下一次唯一学习入口**：[task_plan.md](task_plan.md) 的 S04 准备项。先短闭卷 R1/R3/R4，再确认固定边界 `B>1` 与真实 C03 Producer → C04 Consumer 的最窄集成合同；不重开 S03 Kernel 设计，不开始 S05 性能实验。
