@@ -1,5 +1,8 @@
 # P3-C04 S03 · Fixed-Support Sparse Main — Codex Handoff
 
+> **历史 Handoff（2026-11-12 当日收口）**：本文件的“未实现/未编译/待运行”均描述 S03 开工时的前置状态，不是当前结论。Learner 已完成 Kernel，并在 `n34` / `n256` 上通过两份 Oracle O/LSE 验收；真实证据与源码见 `runs/p3_c04_sparse_main_learner/`、[C04 progress](progress.md)、[学习复盘](../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。`CURRENT_STATE.md` 仍以本 Handoff 作为恢复上下文入口，但**不得重新执行脚手架准备步骤**；S04 未激活，C04 Gate 未通过。
+
+
 **Active task**：以 docs/course_context/CURRENT_STATE.md 中的 active_task 为准。本文件是当前 S03 的执行合同。  
 **目标**：在固定、由 Host 构造的 Selection metadata 上，完成一个 learner-owned Triton Sparse Main Forward；先不接真实 C03 GPU producer。  
 **重要边界**：没有 Kernel correctness、compile、GPU、benchmark 或 profiler 证据。所有 Tile/dtype 配置均为实现候选，不是实测结论。
