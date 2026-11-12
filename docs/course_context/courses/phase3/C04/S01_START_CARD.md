@@ -1,6 +1,6 @@
-# P3-C04 S01 · Start Card（2026-11-12 可直接使用）
+# P3-C04 S01 · Start Card（历史启动卡）
 
-**状态：ready_not_active；未开始 S01，未启动任何 C04 Kernel/GPU 实验。**
+**历史状态**：S01 已于 2026-11-11 完成架构设计 Review；S02 已于 2026-11-12 完成设计 Review。此卡仅保留当时的 S01 启动条件与手算材料，不再是当前入口。当前任务见 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)。
 
 > **本次任务**：从 C03 `block_ids` 到 Sparse Attention `O/LSE`，首先确定数据流、数学语义和 GPU Program 对输出的所有权。**不是直接开写 Triton**。
 
@@ -57,9 +57,9 @@ Query heads hq=0,1 -> hkv=0; hq=2,3 -> hkv=1
 3. 对候选实现有**可解释的第一版选择及保留假设**，明确为何不能仅凭直觉确定性能；
 4. 落下一个紧凑的 S02 设计合同（尚无代码）。这是设计验收，不是要求立刻掌握全部 Sparse GPU 设计。
 
-## 明天之后第一次开工的方式
+## 历史启动说明（S01 已完成，不要从此处重新启动）
 
-**网页会话启动句**（直接发送，不必重复解释背景）：
+以下启动句仅记录 S01 当时的启动方式；现在请使用 S03 handoff。原 S01 启动句：
 
 > 开始 MSA P3-C04 S01。按仓库 `docs/course_context/courses/phase3/C04/S01_START_CARD.md`，先做 Sparse Main 的数据流与 CTA ownership 设计；让我们由我主导推理，暂时不要写 Kernel。
 
