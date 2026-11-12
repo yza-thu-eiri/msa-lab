@@ -276,6 +276,6 @@ Q[M,D] @ Kᵀ[D,N] -> Scores[M,N] -> Score Mask(-inf)
 
 ## 8. 保存与边界
 
-推荐正式归档位置：`docs/learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md`（作为 C04 learner notes 的补充）；`progress.md` 可附一条到该文件的链接。**不要修改已正确验收的 Kernel 来“配合复习”，也不要把 S03 PASS 升级为 C04 Gate PASS。**
+正式归档路径：`docs/learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md`（作为 C04 Learner Notes 的补充）；C04 `progress.md` / `findings.md` / `task_plan.md` 已建立交叉引用。**不要修改已正确验收的 Kernel 来“配合复习”，也不要把 S03 PASS 升级为 C04 Gate PASS。**
 
 本复盘是学习资料，而不是新增的 correctness 或性能实验；归档本文档不会修改 S03 Kernel、触发本地测试、自动激活 S04 或宣布 C04 Gate PASS。
