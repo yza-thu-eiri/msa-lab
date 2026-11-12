@@ -10,7 +10,8 @@ The learner owns the central reasoning and participates meaningfully in implemen
 |---|---|
 | `main` | Stable dense GQA baseline and promoted milestones |
 | `learn/phase1` | Frozen cumulative Phase 1 correctness/performance line |
-| `learn/phase2` | Cumulative Phase 2 learned-routing/training-semantics line |
+| `learn/phase2` | Frozen cumulative Phase 2 learned-routing/training-semantics line |
+| `learn/phase3` | Current Phase 3 learning line (active chapter/task via CURRENT_STATE) |
 | `chore/*` | Temporary maintenance/refactor branches; merge back only after verification |
 
 Always verify before branch-specific work:
@@ -102,26 +103,24 @@ For a fresh machine:
 git clone git@github.com:yza-thu-eiri/msa-lab.git
 cd msa-lab
 git fetch --prune origin
-git switch --track -c learn/phase2 origin/learn/phase2
-uv python install 3.12.13
-uv sync --extra dev --locked
-.venv/bin/python -m compileall -q src
-.venv/bin/python -m pytest -q
+git switch --track -c learn/phase3 origin/learn/phase3
+# Only if the local environment is missing and you explicitly authorize setup:
+# uv python install 3.12.13
+# uv sync --extra dev --locked
 ```
 
 For an existing checkout:
 
 ```bash
-git status
-git fetch origin
-git switch learn/phase2
-git pull --ff-only origin learn/phase2
+git status --short --branch
 git branch --show-current
-.venv/bin/python -m compileall -q src
-.venv/bin/python -m pytest -q
+# Stop if not on learn/phase3 or if the worktree is dirty.
+git fetch origin
+# When confirmed clean and already on learn/phase3:
+git merge --ff-only origin/learn/phase3
 ```
 
-Do not copy `.venv` between machines. Machine-specific GPU benchmark/profiler numbers remain historical evidence rather than portable expectations.
+Do not switch branches, stash, reset, overwrite work or run setup/GPU tests automatically. If the current branch differs or fast-forward is impossible, stop and inspect. Run local setup/tests only after authorization. Do not copy `.venv` between machines. Machine-specific GPU benchmark/profiler numbers remain historical evidence rather than portable expectations.
 
 After environment verification, resume only from:
 
