@@ -244,6 +244,13 @@ gradient / state ownership（若相关）
 
 ---
 
+## 固定本地 Checkout（禁止自动创建 Worktree）
+
+- 本仓库默认采用**同一个既有本地工作目录**的 Codex **Local** 模式，连续学习与调试在该目录完成。Worktree/Cloud 不是默认选择；未经 learner 单次明确授权，不执行 `git worktree add`、不创建新的 worktree/clone/分支或迁移工作目录。
+- Codex App 的 Local / Worktree 是**启动会话时的环境设置**，本文件不能代替 UI 选择。若会话已在 Codex-managed worktree 中启动，应停止新文件修改，向 learner 报告；通过 App 顶部 **Hand off → Local** 安全迁移后继续，不要直接删除 worktree。
+- 修改源码前打印并核对 `pwd`、`git rev-parse --show-toplevel`、`git branch --show-current`、`git status --short --branch` 与 `git worktree list`；由 learner 核对 `--show-toplevel` 是否等于其日常使用的原始 checkout 目录。不能仅凭分支名判断工作目录正确。检测到 worktree 路径或未确认原始目录，停止并说明，不擅自改动。
+- 原工作目录如有未提交改动，先报告并等待 learner 处理；不要为了规避 dirty worktree 而自行创建隔离 checkout。
+
 ## 每次 branch-specific 工作前
 
 1. 运行 `git branch --show-current`。
