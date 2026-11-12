@@ -1,12 +1,12 @@
 # P3-C04 · Execution Plan
 
-**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`；章节范围与 Gate 见 [TASK](TASK.md)。S01/S02 已完成设计学习；S03 learner-owned Sparse Main 固定支持集正确性已经归档，`n34`/`n256` O/LSE 均 PASS。S04 动态集成、S05 性能与 Chapter Gate 均未开始。S03 的历史执行合同见 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)，学习问题与复习题见 [S03 Error Review](../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
+**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`；章节范围与 Gate 见 [TASK](TASK.md)。S01/S02 已完成设计学习；S03 learner-owned Sparse Main 固定支持集正确性已经归档，`n34`/`n256` O/LSE 均 PASS。S04 动态集成、S05 性能与 Chapter Gate 均未开始。S03 的历史执行合同见 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)，学习问题与复习题见 [S03 Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
 
 
 ## 下次学习的唯一切入点（2026-11-12 当日收口；S04 尚未激活）
 
 1. **已收口 S01–S03**：S01 ownership/S02 dataflow 设计已完成；S03 Kernel、Host 和 `n34`/`n256` 原始正确性证据已归档（commit `56a3fad`）。保留这份正确性基线，不重写 Kernel。
-2. **先做短复习（10–15 分钟）**：打开 [S03 Error Review](../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)，闭卷完成 R1（Head/Token/M 轴）、R3（Slot→Block→Token）与 R4（Load/Score/数值安全 Mask）；只记录真正的阻塞点，不把忘记 API 当机制错误。
+2. **先做短复习（10–15 分钟）**：打开 [S03 Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)，闭卷完成 R1（Head/Token/M 轴）、R3（Slot→Block→Token）与 R4（Load/Score/数值安全 Mask）；只记录真正的阻塞点，不把忘记 API 当机制错误。
 3. **再讨论 S04 最小验证序列**：先明确 `B>1` 等固定 Fixture 未覆盖项，再确认真实 C03 producer 输出的 `block_ids/valid_count` 与 C04 consumer 合同并接入；之后考虑 full-support 对照 Dense。先设计和诊断，不提前声称动态链路 PASS。
 4. **S05 后置**：只有 S04 正确性收口后，再做 TTGIR/PTX/资源分析、受控 Sparse Main 与 Dense GPU baseline 性能及 Index/Selection/Main 总账。
 
