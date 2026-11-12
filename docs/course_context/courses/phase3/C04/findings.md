@@ -71,3 +71,37 @@ Learner 在此前归档的 S01 Review 基础上明确要求“检查后续 Intra
 核对课程表发现：原 C04 S02/S03 已有 Tile/loop、Warp 布局和实现，但没有明确要求 learner 能将逻辑 Tensor Tile 的并行轴与 CTA 内 Warp/Lane 的执行区别对应；S05 的 resource/IR 归因亦未被作为该机制的明确消费者。现将该检查点嵌入 C04 TASK 与 task_plan；不新建单元，不提前要求 production 优化。
 
 S02 的第一项任务从 hand fixture 的 slot/block/token 地址与 mask ledger 开始，再连接 Q[G,D]、K/V Tile 和 Score[G,BLOCK_N] 并行计算轴。尚未开始 GPU 实验。
+
+## 2026-11-12 · S02 Design Review / S03 实现合同（learner 同意候选）
+
+**结论的性质**：S02 的 Tensor/Dataflow 设计与首版测试配置得到 learner 同意；以下均为**未编译、未运行的候选**，不是正确性、Tensor Core 利用率或性能证明。S03 核心计算仍由 learner 亲自实现。
+
+### D1–D4：执行/数值合同
+
+- Program/CTA owner 为 `(b,q,hkv)`；组内 `G=Hq/Hkv` 个 Q Heads 共享该 query+KV-head 的 Selected K/V，独立维护真实 head 的在线状态 `m[G]`、`l[G]`、`acc[G,D]`（acc 是跨 key 归约后的 Value 加权**向量**，不是每个 key 的存储）。
+- `slot = 0..valid_count-1` **动态循环**，每轮一个完整 selected 数学 Block；因此初版 `BLOCK_N=block_size` 只是物理/数学粒度的暂时巧合。合法的 canonical block 每轮至少含一个当前 query 可见 token；不额外实现全无效 tile 的 branch。未来改成更小 Tile 时须检查并可跳过全无效 tile，不能让全 `-inf` 更新生成 NaN。
+- 对每轮 `token_id=block_id*block_size+offset`，`valid=(slot<valid_count)&(block_id>=0)&(0<=token_id<N)&(token_id<=q)`；相同 token-valid 条件用于 masked K/V load（other=0）和 score masking（-inf），不能将 0 填充值错误计入 Softmax。
+- QK/PV 首选 `tl.dot`；Score 维度 `[G,BLOCK_N]`，在 Key 轴做 max/sum，PV 收缩 Key 轴，跨轮递推 rescaled m/l/acc，最终 O=acc/l、LSE=m+log(l)。**Q padding 行必须数值安全且不写回**。
+
+### D5-A/B：初版物理计算/精度候选
+
+```text
+GPU: A4000 / SM86（在本地当次运行前确认）
+actual G=2, D=64, block_size=16, Ksel=2
+Q real [2,64]；Q compute tile [16,64]（BLOCK_M=16，额外 head 行 padding）
+K/V tile [16,64]；QK score [16,16]；acc compute [16,64]
+num_warps=4 为初始候选；仅 real G=2 rows 对应输出 owner/store
+Q/K/V FP16；score 与 m/l/acc FP32 累加；PV 的概率输入转换 FP16
+O FP16，LSE FP32（P2 frozen Oracle LSE 继承 Q dtype，比较时明确转换与舍入差异）
+```
+
+`tl.dot` 的实际合法 shape、layout、Tensor Core 指令/资源须在 S03 编译观察，不得当作已验证。用零 Q 或其他安全方式初始化 padded query 行，避免其 score/m/l/acc 更新发生全 -inf 导致 NaN；仅前 G 行写回 O/LSE。此处只是候选数值方案，S03 前固定比较口径并在真实运行中披露精度差，不能修改冻结 Oracle 来迁就输出。
+
+### D5-C：唯一正式 GPU Fixture + 纸面恢复样例
+
+- **纸面锚点**：`N=11,q=9,block_size=4,Ksel=3,block_ids=[0,2,-1],valid_count=2`，候选 token `[0,1,2,3],[8,9,10,11],padding`，Mask `1111/1100/0000`；learner 在对话中独立给出 token IDs 和 mask。此例只做语义检查，不要求单独编译 tiny `tl.dot` kernel。
+- **真实候选主例**：`B=1,N=34,Hq=4,Hkv=2,G=2,D=64,block_size=16,Ksel=2`；`Q/B,N,Hq,D`、`K/V[B,N,Hkv,D]`；O `[1,34,4,64]`、LSE `[1,34,4]`。
+- 所有 `(q,hkv)` 都有合法 canonical metadata 的**确定性生成方案**（两组 hkv 默认采用相同规则，专门检验 head-mapping）：`q=0..15→[0,-1],count=1`；`q=16..31→[0,1],count=2`；`q=32→[0,2],count=2`；`q=33→[1,2],count=2`。这样 local block 始终强制入选，选块唯一/升序，包含 q32/q33 support 不同；末块 Block 2 对 q32 仅 token32 有效，对 q33 为 token32/33，有 causal+tail。输入 Q/K/V 固定 seed，使用可复现的非退化 FP16 数值。
+- **唯一 Host/Kernel**：S03 由 Codex 仅按授权准备机械 fixture/Host 和保留 learner 核心 TODO 的单个 Kernel 入口；输入 Q/K/V、block_ids、valid_count、必要 stride/shape/scalar，输出 O/LSE；冻结 P2 `gathered_sparse_gqa` 作为 selected-only Oracle，独立 `masked_dense_gqa` 用于同 support 语义 cross-check。比较时输出/Oracle dtype 和两条 FP16/FP32 数值路径差异显式标注；不能未经运行宣称 parity/容差已满足。首轮只验证主例，再按实际 blocker 扩展。
+- **Intra-CTA 学习边界**：learner 能解释 logical axes QK `[G,D]@[D,BK]→[G,BK]`、PV `[G,BK]@[BK,D]→[G,D]`、Score 的 key reduction、跨轮状态和 padded rows；实际 warp/lane 映射和最优配置由 S03/S05 编译资源与实测核对，不以理论 Tile 元素数推出线程的精确分工。
+- **尚未完成的事**：没有 Kernel 源码、Host fixture、GPU compile/run、真实 parity、benchmark 或 profiler；这些是 S03–S05 的正式任务。
