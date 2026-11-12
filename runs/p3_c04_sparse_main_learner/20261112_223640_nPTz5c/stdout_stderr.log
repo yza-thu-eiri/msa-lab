@@ -1,0 +1,1169 @@
+torch_version=2.11.0+cu128
+torch_cuda_version=12.8
+triton_version=3.6.0
+cuda_available=True
+kernel_ready=True
+device_name=NVIDIA RTX A4000
+device_capability=(8, 6)
+fixture_config=name=n256,B=1,N=256,Hq=32,Hkv=4,G=8,D=64,block_size=16,Ksel=2,seed=20261113
+candidate_kernel_config=BLOCK_M=16,BLOCK_N=16,BLOCK_D=64,num_warps=4
+fixture_metadata_begin
+metadata[b=0,q=0,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=0,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=0,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=0,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=1,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=1,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=1,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=1,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=2,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=2,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=2,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=2,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=3,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=3,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=3,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=3,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=4,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=4,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=4,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=4,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=5,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=5,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=5,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=5,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=6,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=6,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=6,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=6,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=7,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=7,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=7,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=7,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=8,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=8,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=8,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=8,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=9,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=9,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=9,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=9,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=10,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=10,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=10,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=10,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=11,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=11,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=11,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=11,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=12,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=12,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=12,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=12,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=13,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=13,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=13,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=13,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=14,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=14,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=14,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=14,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=15,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=15,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=15,hkv=2]=ids=[0, -1], valid_count=1
+metadata[b=0,q=15,hkv=3]=ids=[0, -1], valid_count=1
+metadata[b=0,q=16,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=16,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=16,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=16,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=17,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=17,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=17,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=17,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=18,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=18,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=18,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=18,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=19,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=19,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=19,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=19,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=20,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=20,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=20,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=20,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=21,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=21,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=21,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=21,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=22,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=22,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=22,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=22,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=23,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=23,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=23,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=23,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=24,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=24,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=24,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=24,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=25,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=25,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=25,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=25,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=26,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=26,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=26,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=26,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=27,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=27,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=27,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=27,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=28,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=28,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=28,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=28,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=29,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=29,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=29,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=29,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=30,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=30,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=30,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=30,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=31,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=31,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=31,hkv=2]=ids=[0, 1], valid_count=2
+metadata[b=0,q=31,hkv=3]=ids=[0, 1], valid_count=2
+metadata[b=0,q=32,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=32,hkv=1]=ids=[1, 2], valid_count=2
+metadata[b=0,q=32,hkv=2]=ids=[0, 2], valid_count=2
+metadata[b=0,q=32,hkv=3]=ids=[1, 2], valid_count=2
+metadata[b=0,q=33,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=33,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=33,hkv=2]=ids=[1, 2], valid_count=2
+metadata[b=0,q=33,hkv=3]=ids=[0, 2], valid_count=2
+metadata[b=0,q=34,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=34,hkv=1]=ids=[1, 2], valid_count=2
+metadata[b=0,q=34,hkv=2]=ids=[0, 2], valid_count=2
+metadata[b=0,q=34,hkv=3]=ids=[1, 2], valid_count=2
+metadata[b=0,q=35,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=35,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=35,hkv=2]=ids=[1, 2], valid_count=2
+metadata[b=0,q=35,hkv=3]=ids=[0, 2], valid_count=2
+metadata[b=0,q=36,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=36,hkv=1]=ids=[1, 2], valid_count=2
+metadata[b=0,q=36,hkv=2]=ids=[0, 2], valid_count=2
+metadata[b=0,q=36,hkv=3]=ids=[1, 2], valid_count=2
+metadata[b=0,q=37,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=37,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=37,hkv=2]=ids=[1, 2], valid_count=2
+metadata[b=0,q=37,hkv=3]=ids=[0, 2], valid_count=2
+metadata[b=0,q=38,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=38,hkv=1]=ids=[1, 2], valid_count=2
+metadata[b=0,q=38,hkv=2]=ids=[0, 2], valid_count=2
+metadata[b=0,q=38,hkv=3]=ids=[1, 2], valid_count=2
+metadata[b=0,q=39,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=39,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=39,hkv=2]=ids=[1, 2], valid_count=2
+metadata[b=0,q=39,hkv=3]=ids=[0, 2], valid_count=2
+metadata[b=0,q=40,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=40,hkv=1]=ids=[1, 2], valid_count=2
+metadata[b=0,q=40,hkv=2]=ids=[0, 2], valid_count=2
+metadata[b=0,q=40,hkv=3]=ids=[1, 2], valid_count=2
+metadata[b=0,q=41,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=41,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=41,hkv=2]=ids=[1, 2], valid_count=2
+metadata[b=0,q=41,hkv=3]=ids=[0, 2], valid_count=2
+metadata[b=0,q=42,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=42,hkv=1]=ids=[1, 2], valid_count=2
+metadata[b=0,q=42,hkv=2]=ids=[0, 2], valid_count=2
+metadata[b=0,q=42,hkv=3]=ids=[1, 2], valid_count=2
+metadata[b=0,q=43,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=43,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=43,hkv=2]=ids=[1, 2], valid_count=2
+metadata[b=0,q=43,hkv=3]=ids=[0, 2], valid_count=2
+metadata[b=0,q=44,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=44,hkv=1]=ids=[1, 2], valid_count=2
+metadata[b=0,q=44,hkv=2]=ids=[0, 2], valid_count=2
+metadata[b=0,q=44,hkv=3]=ids=[1, 2], valid_count=2
+metadata[b=0,q=45,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=45,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=45,hkv=2]=ids=[1, 2], valid_count=2
+metadata[b=0,q=45,hkv=3]=ids=[0, 2], valid_count=2
+metadata[b=0,q=46,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=46,hkv=1]=ids=[1, 2], valid_count=2
+metadata[b=0,q=46,hkv=2]=ids=[0, 2], valid_count=2
+metadata[b=0,q=46,hkv=3]=ids=[1, 2], valid_count=2
+metadata[b=0,q=47,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=47,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=47,hkv=2]=ids=[1, 2], valid_count=2
+metadata[b=0,q=47,hkv=3]=ids=[0, 2], valid_count=2
+metadata[b=0,q=48,hkv=0]=ids=[0, 3], valid_count=2
+metadata[b=0,q=48,hkv=1]=ids=[1, 3], valid_count=2
+metadata[b=0,q=48,hkv=2]=ids=[2, 3], valid_count=2
+metadata[b=0,q=48,hkv=3]=ids=[0, 3], valid_count=2
+metadata[b=0,q=49,hkv=0]=ids=[1, 3], valid_count=2
+metadata[b=0,q=49,hkv=1]=ids=[2, 3], valid_count=2
+metadata[b=0,q=49,hkv=2]=ids=[0, 3], valid_count=2
+metadata[b=0,q=49,hkv=3]=ids=[1, 3], valid_count=2
+metadata[b=0,q=50,hkv=0]=ids=[2, 3], valid_count=2
+metadata[b=0,q=50,hkv=1]=ids=[0, 3], valid_count=2
+metadata[b=0,q=50,hkv=2]=ids=[1, 3], valid_count=2
+metadata[b=0,q=50,hkv=3]=ids=[2, 3], valid_count=2
+metadata[b=0,q=51,hkv=0]=ids=[0, 3], valid_count=2
+metadata[b=0,q=51,hkv=1]=ids=[1, 3], valid_count=2
+metadata[b=0,q=51,hkv=2]=ids=[2, 3], valid_count=2
+metadata[b=0,q=51,hkv=3]=ids=[0, 3], valid_count=2
+metadata[b=0,q=52,hkv=0]=ids=[1, 3], valid_count=2
+metadata[b=0,q=52,hkv=1]=ids=[2, 3], valid_count=2
+metadata[b=0,q=52,hkv=2]=ids=[0, 3], valid_count=2
+metadata[b=0,q=52,hkv=3]=ids=[1, 3], valid_count=2
+metadata[b=0,q=53,hkv=0]=ids=[2, 3], valid_count=2
+metadata[b=0,q=53,hkv=1]=ids=[0, 3], valid_count=2
+metadata[b=0,q=53,hkv=2]=ids=[1, 3], valid_count=2
+metadata[b=0,q=53,hkv=3]=ids=[2, 3], valid_count=2
+metadata[b=0,q=54,hkv=0]=ids=[0, 3], valid_count=2
+metadata[b=0,q=54,hkv=1]=ids=[1, 3], valid_count=2
+metadata[b=0,q=54,hkv=2]=ids=[2, 3], valid_count=2
+metadata[b=0,q=54,hkv=3]=ids=[0, 3], valid_count=2
+metadata[b=0,q=55,hkv=0]=ids=[1, 3], valid_count=2
+metadata[b=0,q=55,hkv=1]=ids=[2, 3], valid_count=2
+metadata[b=0,q=55,hkv=2]=ids=[0, 3], valid_count=2
+metadata[b=0,q=55,hkv=3]=ids=[1, 3], valid_count=2
+metadata[b=0,q=56,hkv=0]=ids=[2, 3], valid_count=2
+metadata[b=0,q=56,hkv=1]=ids=[0, 3], valid_count=2
+metadata[b=0,q=56,hkv=2]=ids=[1, 3], valid_count=2
+metadata[b=0,q=56,hkv=3]=ids=[2, 3], valid_count=2
+metadata[b=0,q=57,hkv=0]=ids=[0, 3], valid_count=2
+metadata[b=0,q=57,hkv=1]=ids=[1, 3], valid_count=2
+metadata[b=0,q=57,hkv=2]=ids=[2, 3], valid_count=2
+metadata[b=0,q=57,hkv=3]=ids=[0, 3], valid_count=2
+metadata[b=0,q=58,hkv=0]=ids=[1, 3], valid_count=2
+metadata[b=0,q=58,hkv=1]=ids=[2, 3], valid_count=2
+metadata[b=0,q=58,hkv=2]=ids=[0, 3], valid_count=2
+metadata[b=0,q=58,hkv=3]=ids=[1, 3], valid_count=2
+metadata[b=0,q=59,hkv=0]=ids=[2, 3], valid_count=2
+metadata[b=0,q=59,hkv=1]=ids=[0, 3], valid_count=2
+metadata[b=0,q=59,hkv=2]=ids=[1, 3], valid_count=2
+metadata[b=0,q=59,hkv=3]=ids=[2, 3], valid_count=2
+metadata[b=0,q=60,hkv=0]=ids=[0, 3], valid_count=2
+metadata[b=0,q=60,hkv=1]=ids=[1, 3], valid_count=2
+metadata[b=0,q=60,hkv=2]=ids=[2, 3], valid_count=2
+metadata[b=0,q=60,hkv=3]=ids=[0, 3], valid_count=2
+metadata[b=0,q=61,hkv=0]=ids=[1, 3], valid_count=2
+metadata[b=0,q=61,hkv=1]=ids=[2, 3], valid_count=2
+metadata[b=0,q=61,hkv=2]=ids=[0, 3], valid_count=2
+metadata[b=0,q=61,hkv=3]=ids=[1, 3], valid_count=2
+metadata[b=0,q=62,hkv=0]=ids=[2, 3], valid_count=2
+metadata[b=0,q=62,hkv=1]=ids=[0, 3], valid_count=2
+metadata[b=0,q=62,hkv=2]=ids=[1, 3], valid_count=2
+metadata[b=0,q=62,hkv=3]=ids=[2, 3], valid_count=2
+metadata[b=0,q=63,hkv=0]=ids=[0, 3], valid_count=2
+metadata[b=0,q=63,hkv=1]=ids=[1, 3], valid_count=2
+metadata[b=0,q=63,hkv=2]=ids=[2, 3], valid_count=2
+metadata[b=0,q=63,hkv=3]=ids=[0, 3], valid_count=2
+metadata[b=0,q=64,hkv=0]=ids=[0, 4], valid_count=2
+metadata[b=0,q=64,hkv=1]=ids=[1, 4], valid_count=2
+metadata[b=0,q=64,hkv=2]=ids=[2, 4], valid_count=2
+metadata[b=0,q=64,hkv=3]=ids=[3, 4], valid_count=2
+metadata[b=0,q=65,hkv=0]=ids=[1, 4], valid_count=2
+metadata[b=0,q=65,hkv=1]=ids=[2, 4], valid_count=2
+metadata[b=0,q=65,hkv=2]=ids=[3, 4], valid_count=2
+metadata[b=0,q=65,hkv=3]=ids=[0, 4], valid_count=2
+metadata[b=0,q=66,hkv=0]=ids=[2, 4], valid_count=2
+metadata[b=0,q=66,hkv=1]=ids=[3, 4], valid_count=2
+metadata[b=0,q=66,hkv=2]=ids=[0, 4], valid_count=2
+metadata[b=0,q=66,hkv=3]=ids=[1, 4], valid_count=2
+metadata[b=0,q=67,hkv=0]=ids=[3, 4], valid_count=2
+metadata[b=0,q=67,hkv=1]=ids=[0, 4], valid_count=2
+metadata[b=0,q=67,hkv=2]=ids=[1, 4], valid_count=2
+metadata[b=0,q=67,hkv=3]=ids=[2, 4], valid_count=2
+metadata[b=0,q=68,hkv=0]=ids=[0, 4], valid_count=2
+metadata[b=0,q=68,hkv=1]=ids=[1, 4], valid_count=2
+metadata[b=0,q=68,hkv=2]=ids=[2, 4], valid_count=2
+metadata[b=0,q=68,hkv=3]=ids=[3, 4], valid_count=2
+metadata[b=0,q=69,hkv=0]=ids=[1, 4], valid_count=2
+metadata[b=0,q=69,hkv=1]=ids=[2, 4], valid_count=2
+metadata[b=0,q=69,hkv=2]=ids=[3, 4], valid_count=2
+metadata[b=0,q=69,hkv=3]=ids=[0, 4], valid_count=2
+metadata[b=0,q=70,hkv=0]=ids=[2, 4], valid_count=2
+metadata[b=0,q=70,hkv=1]=ids=[3, 4], valid_count=2
+metadata[b=0,q=70,hkv=2]=ids=[0, 4], valid_count=2
+metadata[b=0,q=70,hkv=3]=ids=[1, 4], valid_count=2
+metadata[b=0,q=71,hkv=0]=ids=[3, 4], valid_count=2
+metadata[b=0,q=71,hkv=1]=ids=[0, 4], valid_count=2
+metadata[b=0,q=71,hkv=2]=ids=[1, 4], valid_count=2
+metadata[b=0,q=71,hkv=3]=ids=[2, 4], valid_count=2
+metadata[b=0,q=72,hkv=0]=ids=[0, 4], valid_count=2
+metadata[b=0,q=72,hkv=1]=ids=[1, 4], valid_count=2
+metadata[b=0,q=72,hkv=2]=ids=[2, 4], valid_count=2
+metadata[b=0,q=72,hkv=3]=ids=[3, 4], valid_count=2
+metadata[b=0,q=73,hkv=0]=ids=[1, 4], valid_count=2
+metadata[b=0,q=73,hkv=1]=ids=[2, 4], valid_count=2
+metadata[b=0,q=73,hkv=2]=ids=[3, 4], valid_count=2
+metadata[b=0,q=73,hkv=3]=ids=[0, 4], valid_count=2
+metadata[b=0,q=74,hkv=0]=ids=[2, 4], valid_count=2
+metadata[b=0,q=74,hkv=1]=ids=[3, 4], valid_count=2
+metadata[b=0,q=74,hkv=2]=ids=[0, 4], valid_count=2
+metadata[b=0,q=74,hkv=3]=ids=[1, 4], valid_count=2
+metadata[b=0,q=75,hkv=0]=ids=[3, 4], valid_count=2
+metadata[b=0,q=75,hkv=1]=ids=[0, 4], valid_count=2
+metadata[b=0,q=75,hkv=2]=ids=[1, 4], valid_count=2
+metadata[b=0,q=75,hkv=3]=ids=[2, 4], valid_count=2
+metadata[b=0,q=76,hkv=0]=ids=[0, 4], valid_count=2
+metadata[b=0,q=76,hkv=1]=ids=[1, 4], valid_count=2
+metadata[b=0,q=76,hkv=2]=ids=[2, 4], valid_count=2
+metadata[b=0,q=76,hkv=3]=ids=[3, 4], valid_count=2
+metadata[b=0,q=77,hkv=0]=ids=[1, 4], valid_count=2
+metadata[b=0,q=77,hkv=1]=ids=[2, 4], valid_count=2
+metadata[b=0,q=77,hkv=2]=ids=[3, 4], valid_count=2
+metadata[b=0,q=77,hkv=3]=ids=[0, 4], valid_count=2
+metadata[b=0,q=78,hkv=0]=ids=[2, 4], valid_count=2
+metadata[b=0,q=78,hkv=1]=ids=[3, 4], valid_count=2
+metadata[b=0,q=78,hkv=2]=ids=[0, 4], valid_count=2
+metadata[b=0,q=78,hkv=3]=ids=[1, 4], valid_count=2
+metadata[b=0,q=79,hkv=0]=ids=[3, 4], valid_count=2
+metadata[b=0,q=79,hkv=1]=ids=[0, 4], valid_count=2
+metadata[b=0,q=79,hkv=2]=ids=[1, 4], valid_count=2
+metadata[b=0,q=79,hkv=3]=ids=[2, 4], valid_count=2
+metadata[b=0,q=80,hkv=0]=ids=[0, 5], valid_count=2
+metadata[b=0,q=80,hkv=1]=ids=[1, 5], valid_count=2
+metadata[b=0,q=80,hkv=2]=ids=[2, 5], valid_count=2
+metadata[b=0,q=80,hkv=3]=ids=[3, 5], valid_count=2
+metadata[b=0,q=81,hkv=0]=ids=[1, 5], valid_count=2
+metadata[b=0,q=81,hkv=1]=ids=[2, 5], valid_count=2
+metadata[b=0,q=81,hkv=2]=ids=[3, 5], valid_count=2
+metadata[b=0,q=81,hkv=3]=ids=[4, 5], valid_count=2
+metadata[b=0,q=82,hkv=0]=ids=[2, 5], valid_count=2
+metadata[b=0,q=82,hkv=1]=ids=[3, 5], valid_count=2
+metadata[b=0,q=82,hkv=2]=ids=[4, 5], valid_count=2
+metadata[b=0,q=82,hkv=3]=ids=[0, 5], valid_count=2
+metadata[b=0,q=83,hkv=0]=ids=[3, 5], valid_count=2
+metadata[b=0,q=83,hkv=1]=ids=[4, 5], valid_count=2
+metadata[b=0,q=83,hkv=2]=ids=[0, 5], valid_count=2
+metadata[b=0,q=83,hkv=3]=ids=[1, 5], valid_count=2
+metadata[b=0,q=84,hkv=0]=ids=[4, 5], valid_count=2
+metadata[b=0,q=84,hkv=1]=ids=[0, 5], valid_count=2
+metadata[b=0,q=84,hkv=2]=ids=[1, 5], valid_count=2
+metadata[b=0,q=84,hkv=3]=ids=[2, 5], valid_count=2
+metadata[b=0,q=85,hkv=0]=ids=[0, 5], valid_count=2
+metadata[b=0,q=85,hkv=1]=ids=[1, 5], valid_count=2
+metadata[b=0,q=85,hkv=2]=ids=[2, 5], valid_count=2
+metadata[b=0,q=85,hkv=3]=ids=[3, 5], valid_count=2
+metadata[b=0,q=86,hkv=0]=ids=[1, 5], valid_count=2
+metadata[b=0,q=86,hkv=1]=ids=[2, 5], valid_count=2
+metadata[b=0,q=86,hkv=2]=ids=[3, 5], valid_count=2
+metadata[b=0,q=86,hkv=3]=ids=[4, 5], valid_count=2
+metadata[b=0,q=87,hkv=0]=ids=[2, 5], valid_count=2
+metadata[b=0,q=87,hkv=1]=ids=[3, 5], valid_count=2
+metadata[b=0,q=87,hkv=2]=ids=[4, 5], valid_count=2
+metadata[b=0,q=87,hkv=3]=ids=[0, 5], valid_count=2
+metadata[b=0,q=88,hkv=0]=ids=[3, 5], valid_count=2
+metadata[b=0,q=88,hkv=1]=ids=[4, 5], valid_count=2
+metadata[b=0,q=88,hkv=2]=ids=[0, 5], valid_count=2
+metadata[b=0,q=88,hkv=3]=ids=[1, 5], valid_count=2
+metadata[b=0,q=89,hkv=0]=ids=[4, 5], valid_count=2
+metadata[b=0,q=89,hkv=1]=ids=[0, 5], valid_count=2
+metadata[b=0,q=89,hkv=2]=ids=[1, 5], valid_count=2
+metadata[b=0,q=89,hkv=3]=ids=[2, 5], valid_count=2
+metadata[b=0,q=90,hkv=0]=ids=[0, 5], valid_count=2
+metadata[b=0,q=90,hkv=1]=ids=[1, 5], valid_count=2
+metadata[b=0,q=90,hkv=2]=ids=[2, 5], valid_count=2
+metadata[b=0,q=90,hkv=3]=ids=[3, 5], valid_count=2
+metadata[b=0,q=91,hkv=0]=ids=[1, 5], valid_count=2
+metadata[b=0,q=91,hkv=1]=ids=[2, 5], valid_count=2
+metadata[b=0,q=91,hkv=2]=ids=[3, 5], valid_count=2
+metadata[b=0,q=91,hkv=3]=ids=[4, 5], valid_count=2
+metadata[b=0,q=92,hkv=0]=ids=[2, 5], valid_count=2
+metadata[b=0,q=92,hkv=1]=ids=[3, 5], valid_count=2
+metadata[b=0,q=92,hkv=2]=ids=[4, 5], valid_count=2
+metadata[b=0,q=92,hkv=3]=ids=[0, 5], valid_count=2
+metadata[b=0,q=93,hkv=0]=ids=[3, 5], valid_count=2
+metadata[b=0,q=93,hkv=1]=ids=[4, 5], valid_count=2
+metadata[b=0,q=93,hkv=2]=ids=[0, 5], valid_count=2
+metadata[b=0,q=93,hkv=3]=ids=[1, 5], valid_count=2
+metadata[b=0,q=94,hkv=0]=ids=[4, 5], valid_count=2
+metadata[b=0,q=94,hkv=1]=ids=[0, 5], valid_count=2
+metadata[b=0,q=94,hkv=2]=ids=[1, 5], valid_count=2
+metadata[b=0,q=94,hkv=3]=ids=[2, 5], valid_count=2
+metadata[b=0,q=95,hkv=0]=ids=[0, 5], valid_count=2
+metadata[b=0,q=95,hkv=1]=ids=[1, 5], valid_count=2
+metadata[b=0,q=95,hkv=2]=ids=[2, 5], valid_count=2
+metadata[b=0,q=95,hkv=3]=ids=[3, 5], valid_count=2
+metadata[b=0,q=96,hkv=0]=ids=[0, 6], valid_count=2
+metadata[b=0,q=96,hkv=1]=ids=[1, 6], valid_count=2
+metadata[b=0,q=96,hkv=2]=ids=[2, 6], valid_count=2
+metadata[b=0,q=96,hkv=3]=ids=[3, 6], valid_count=2
+metadata[b=0,q=97,hkv=0]=ids=[1, 6], valid_count=2
+metadata[b=0,q=97,hkv=1]=ids=[2, 6], valid_count=2
+metadata[b=0,q=97,hkv=2]=ids=[3, 6], valid_count=2
+metadata[b=0,q=97,hkv=3]=ids=[4, 6], valid_count=2
+metadata[b=0,q=98,hkv=0]=ids=[2, 6], valid_count=2
+metadata[b=0,q=98,hkv=1]=ids=[3, 6], valid_count=2
+metadata[b=0,q=98,hkv=2]=ids=[4, 6], valid_count=2
+metadata[b=0,q=98,hkv=3]=ids=[5, 6], valid_count=2
+metadata[b=0,q=99,hkv=0]=ids=[3, 6], valid_count=2
+metadata[b=0,q=99,hkv=1]=ids=[4, 6], valid_count=2
+metadata[b=0,q=99,hkv=2]=ids=[5, 6], valid_count=2
+metadata[b=0,q=99,hkv=3]=ids=[0, 6], valid_count=2
+metadata[b=0,q=100,hkv=0]=ids=[4, 6], valid_count=2
+metadata[b=0,q=100,hkv=1]=ids=[5, 6], valid_count=2
+metadata[b=0,q=100,hkv=2]=ids=[0, 6], valid_count=2
+metadata[b=0,q=100,hkv=3]=ids=[1, 6], valid_count=2
+metadata[b=0,q=101,hkv=0]=ids=[5, 6], valid_count=2
+metadata[b=0,q=101,hkv=1]=ids=[0, 6], valid_count=2
+metadata[b=0,q=101,hkv=2]=ids=[1, 6], valid_count=2
+metadata[b=0,q=101,hkv=3]=ids=[2, 6], valid_count=2
+metadata[b=0,q=102,hkv=0]=ids=[0, 6], valid_count=2
+metadata[b=0,q=102,hkv=1]=ids=[1, 6], valid_count=2
+metadata[b=0,q=102,hkv=2]=ids=[2, 6], valid_count=2
+metadata[b=0,q=102,hkv=3]=ids=[3, 6], valid_count=2
+metadata[b=0,q=103,hkv=0]=ids=[1, 6], valid_count=2
+metadata[b=0,q=103,hkv=1]=ids=[2, 6], valid_count=2
+metadata[b=0,q=103,hkv=2]=ids=[3, 6], valid_count=2
+metadata[b=0,q=103,hkv=3]=ids=[4, 6], valid_count=2
+metadata[b=0,q=104,hkv=0]=ids=[2, 6], valid_count=2
+metadata[b=0,q=104,hkv=1]=ids=[3, 6], valid_count=2
+metadata[b=0,q=104,hkv=2]=ids=[4, 6], valid_count=2
+metadata[b=0,q=104,hkv=3]=ids=[5, 6], valid_count=2
+metadata[b=0,q=105,hkv=0]=ids=[3, 6], valid_count=2
+metadata[b=0,q=105,hkv=1]=ids=[4, 6], valid_count=2
+metadata[b=0,q=105,hkv=2]=ids=[5, 6], valid_count=2
+metadata[b=0,q=105,hkv=3]=ids=[0, 6], valid_count=2
+metadata[b=0,q=106,hkv=0]=ids=[4, 6], valid_count=2
+metadata[b=0,q=106,hkv=1]=ids=[5, 6], valid_count=2
+metadata[b=0,q=106,hkv=2]=ids=[0, 6], valid_count=2
+metadata[b=0,q=106,hkv=3]=ids=[1, 6], valid_count=2
+metadata[b=0,q=107,hkv=0]=ids=[5, 6], valid_count=2
+metadata[b=0,q=107,hkv=1]=ids=[0, 6], valid_count=2
+metadata[b=0,q=107,hkv=2]=ids=[1, 6], valid_count=2
+metadata[b=0,q=107,hkv=3]=ids=[2, 6], valid_count=2
+metadata[b=0,q=108,hkv=0]=ids=[0, 6], valid_count=2
+metadata[b=0,q=108,hkv=1]=ids=[1, 6], valid_count=2
+metadata[b=0,q=108,hkv=2]=ids=[2, 6], valid_count=2
+metadata[b=0,q=108,hkv=3]=ids=[3, 6], valid_count=2
+metadata[b=0,q=109,hkv=0]=ids=[1, 6], valid_count=2
+metadata[b=0,q=109,hkv=1]=ids=[2, 6], valid_count=2
+metadata[b=0,q=109,hkv=2]=ids=[3, 6], valid_count=2
+metadata[b=0,q=109,hkv=3]=ids=[4, 6], valid_count=2
+metadata[b=0,q=110,hkv=0]=ids=[2, 6], valid_count=2
+metadata[b=0,q=110,hkv=1]=ids=[3, 6], valid_count=2
+metadata[b=0,q=110,hkv=2]=ids=[4, 6], valid_count=2
+metadata[b=0,q=110,hkv=3]=ids=[5, 6], valid_count=2
+metadata[b=0,q=111,hkv=0]=ids=[3, 6], valid_count=2
+metadata[b=0,q=111,hkv=1]=ids=[4, 6], valid_count=2
+metadata[b=0,q=111,hkv=2]=ids=[5, 6], valid_count=2
+metadata[b=0,q=111,hkv=3]=ids=[0, 6], valid_count=2
+metadata[b=0,q=112,hkv=0]=ids=[0, 7], valid_count=2
+metadata[b=0,q=112,hkv=1]=ids=[1, 7], valid_count=2
+metadata[b=0,q=112,hkv=2]=ids=[2, 7], valid_count=2
+metadata[b=0,q=112,hkv=3]=ids=[3, 7], valid_count=2
+metadata[b=0,q=113,hkv=0]=ids=[1, 7], valid_count=2
+metadata[b=0,q=113,hkv=1]=ids=[2, 7], valid_count=2
+metadata[b=0,q=113,hkv=2]=ids=[3, 7], valid_count=2
+metadata[b=0,q=113,hkv=3]=ids=[4, 7], valid_count=2
+metadata[b=0,q=114,hkv=0]=ids=[2, 7], valid_count=2
+metadata[b=0,q=114,hkv=1]=ids=[3, 7], valid_count=2
+metadata[b=0,q=114,hkv=2]=ids=[4, 7], valid_count=2
+metadata[b=0,q=114,hkv=3]=ids=[5, 7], valid_count=2
+metadata[b=0,q=115,hkv=0]=ids=[3, 7], valid_count=2
+metadata[b=0,q=115,hkv=1]=ids=[4, 7], valid_count=2
+metadata[b=0,q=115,hkv=2]=ids=[5, 7], valid_count=2
+metadata[b=0,q=115,hkv=3]=ids=[6, 7], valid_count=2
+metadata[b=0,q=116,hkv=0]=ids=[4, 7], valid_count=2
+metadata[b=0,q=116,hkv=1]=ids=[5, 7], valid_count=2
+metadata[b=0,q=116,hkv=2]=ids=[6, 7], valid_count=2
+metadata[b=0,q=116,hkv=3]=ids=[0, 7], valid_count=2
+metadata[b=0,q=117,hkv=0]=ids=[5, 7], valid_count=2
+metadata[b=0,q=117,hkv=1]=ids=[6, 7], valid_count=2
+metadata[b=0,q=117,hkv=2]=ids=[0, 7], valid_count=2
+metadata[b=0,q=117,hkv=3]=ids=[1, 7], valid_count=2
+metadata[b=0,q=118,hkv=0]=ids=[6, 7], valid_count=2
+metadata[b=0,q=118,hkv=1]=ids=[0, 7], valid_count=2
+metadata[b=0,q=118,hkv=2]=ids=[1, 7], valid_count=2
+metadata[b=0,q=118,hkv=3]=ids=[2, 7], valid_count=2
+metadata[b=0,q=119,hkv=0]=ids=[0, 7], valid_count=2
+metadata[b=0,q=119,hkv=1]=ids=[1, 7], valid_count=2
+metadata[b=0,q=119,hkv=2]=ids=[2, 7], valid_count=2
+metadata[b=0,q=119,hkv=3]=ids=[3, 7], valid_count=2
+metadata[b=0,q=120,hkv=0]=ids=[1, 7], valid_count=2
+metadata[b=0,q=120,hkv=1]=ids=[2, 7], valid_count=2
+metadata[b=0,q=120,hkv=2]=ids=[3, 7], valid_count=2
+metadata[b=0,q=120,hkv=3]=ids=[4, 7], valid_count=2
+metadata[b=0,q=121,hkv=0]=ids=[2, 7], valid_count=2
+metadata[b=0,q=121,hkv=1]=ids=[3, 7], valid_count=2
+metadata[b=0,q=121,hkv=2]=ids=[4, 7], valid_count=2
+metadata[b=0,q=121,hkv=3]=ids=[5, 7], valid_count=2
+metadata[b=0,q=122,hkv=0]=ids=[3, 7], valid_count=2
+metadata[b=0,q=122,hkv=1]=ids=[4, 7], valid_count=2
+metadata[b=0,q=122,hkv=2]=ids=[5, 7], valid_count=2
+metadata[b=0,q=122,hkv=3]=ids=[6, 7], valid_count=2
+metadata[b=0,q=123,hkv=0]=ids=[4, 7], valid_count=2
+metadata[b=0,q=123,hkv=1]=ids=[5, 7], valid_count=2
+metadata[b=0,q=123,hkv=2]=ids=[6, 7], valid_count=2
+metadata[b=0,q=123,hkv=3]=ids=[0, 7], valid_count=2
+metadata[b=0,q=124,hkv=0]=ids=[5, 7], valid_count=2
+metadata[b=0,q=124,hkv=1]=ids=[6, 7], valid_count=2
+metadata[b=0,q=124,hkv=2]=ids=[0, 7], valid_count=2
+metadata[b=0,q=124,hkv=3]=ids=[1, 7], valid_count=2
+metadata[b=0,q=125,hkv=0]=ids=[6, 7], valid_count=2
+metadata[b=0,q=125,hkv=1]=ids=[0, 7], valid_count=2
+metadata[b=0,q=125,hkv=2]=ids=[1, 7], valid_count=2
+metadata[b=0,q=125,hkv=3]=ids=[2, 7], valid_count=2
+metadata[b=0,q=126,hkv=0]=ids=[0, 7], valid_count=2
+metadata[b=0,q=126,hkv=1]=ids=[1, 7], valid_count=2
+metadata[b=0,q=126,hkv=2]=ids=[2, 7], valid_count=2
+metadata[b=0,q=126,hkv=3]=ids=[3, 7], valid_count=2
+metadata[b=0,q=127,hkv=0]=ids=[1, 7], valid_count=2
+metadata[b=0,q=127,hkv=1]=ids=[2, 7], valid_count=2
+metadata[b=0,q=127,hkv=2]=ids=[3, 7], valid_count=2
+metadata[b=0,q=127,hkv=3]=ids=[4, 7], valid_count=2
+metadata[b=0,q=128,hkv=0]=ids=[0, 8], valid_count=2
+metadata[b=0,q=128,hkv=1]=ids=[1, 8], valid_count=2
+metadata[b=0,q=128,hkv=2]=ids=[2, 8], valid_count=2
+metadata[b=0,q=128,hkv=3]=ids=[3, 8], valid_count=2
+metadata[b=0,q=129,hkv=0]=ids=[1, 8], valid_count=2
+metadata[b=0,q=129,hkv=1]=ids=[2, 8], valid_count=2
+metadata[b=0,q=129,hkv=2]=ids=[3, 8], valid_count=2
+metadata[b=0,q=129,hkv=3]=ids=[4, 8], valid_count=2
+metadata[b=0,q=130,hkv=0]=ids=[2, 8], valid_count=2
+metadata[b=0,q=130,hkv=1]=ids=[3, 8], valid_count=2
+metadata[b=0,q=130,hkv=2]=ids=[4, 8], valid_count=2
+metadata[b=0,q=130,hkv=3]=ids=[5, 8], valid_count=2
+metadata[b=0,q=131,hkv=0]=ids=[3, 8], valid_count=2
+metadata[b=0,q=131,hkv=1]=ids=[4, 8], valid_count=2
+metadata[b=0,q=131,hkv=2]=ids=[5, 8], valid_count=2
+metadata[b=0,q=131,hkv=3]=ids=[6, 8], valid_count=2
+metadata[b=0,q=132,hkv=0]=ids=[4, 8], valid_count=2
+metadata[b=0,q=132,hkv=1]=ids=[5, 8], valid_count=2
+metadata[b=0,q=132,hkv=2]=ids=[6, 8], valid_count=2
+metadata[b=0,q=132,hkv=3]=ids=[7, 8], valid_count=2
+metadata[b=0,q=133,hkv=0]=ids=[5, 8], valid_count=2
+metadata[b=0,q=133,hkv=1]=ids=[6, 8], valid_count=2
+metadata[b=0,q=133,hkv=2]=ids=[7, 8], valid_count=2
+metadata[b=0,q=133,hkv=3]=ids=[0, 8], valid_count=2
+metadata[b=0,q=134,hkv=0]=ids=[6, 8], valid_count=2
+metadata[b=0,q=134,hkv=1]=ids=[7, 8], valid_count=2
+metadata[b=0,q=134,hkv=2]=ids=[0, 8], valid_count=2
+metadata[b=0,q=134,hkv=3]=ids=[1, 8], valid_count=2
+metadata[b=0,q=135,hkv=0]=ids=[7, 8], valid_count=2
+metadata[b=0,q=135,hkv=1]=ids=[0, 8], valid_count=2
+metadata[b=0,q=135,hkv=2]=ids=[1, 8], valid_count=2
+metadata[b=0,q=135,hkv=3]=ids=[2, 8], valid_count=2
+metadata[b=0,q=136,hkv=0]=ids=[0, 8], valid_count=2
+metadata[b=0,q=136,hkv=1]=ids=[1, 8], valid_count=2
+metadata[b=0,q=136,hkv=2]=ids=[2, 8], valid_count=2
+metadata[b=0,q=136,hkv=3]=ids=[3, 8], valid_count=2
+metadata[b=0,q=137,hkv=0]=ids=[1, 8], valid_count=2
+metadata[b=0,q=137,hkv=1]=ids=[2, 8], valid_count=2
+metadata[b=0,q=137,hkv=2]=ids=[3, 8], valid_count=2
+metadata[b=0,q=137,hkv=3]=ids=[4, 8], valid_count=2
+metadata[b=0,q=138,hkv=0]=ids=[2, 8], valid_count=2
+metadata[b=0,q=138,hkv=1]=ids=[3, 8], valid_count=2
+metadata[b=0,q=138,hkv=2]=ids=[4, 8], valid_count=2
+metadata[b=0,q=138,hkv=3]=ids=[5, 8], valid_count=2
+metadata[b=0,q=139,hkv=0]=ids=[3, 8], valid_count=2
+metadata[b=0,q=139,hkv=1]=ids=[4, 8], valid_count=2
+metadata[b=0,q=139,hkv=2]=ids=[5, 8], valid_count=2
+metadata[b=0,q=139,hkv=3]=ids=[6, 8], valid_count=2
+metadata[b=0,q=140,hkv=0]=ids=[4, 8], valid_count=2
+metadata[b=0,q=140,hkv=1]=ids=[5, 8], valid_count=2
+metadata[b=0,q=140,hkv=2]=ids=[6, 8], valid_count=2
+metadata[b=0,q=140,hkv=3]=ids=[7, 8], valid_count=2
+metadata[b=0,q=141,hkv=0]=ids=[5, 8], valid_count=2
+metadata[b=0,q=141,hkv=1]=ids=[6, 8], valid_count=2
+metadata[b=0,q=141,hkv=2]=ids=[7, 8], valid_count=2
+metadata[b=0,q=141,hkv=3]=ids=[0, 8], valid_count=2
+metadata[b=0,q=142,hkv=0]=ids=[6, 8], valid_count=2
+metadata[b=0,q=142,hkv=1]=ids=[7, 8], valid_count=2
+metadata[b=0,q=142,hkv=2]=ids=[0, 8], valid_count=2
+metadata[b=0,q=142,hkv=3]=ids=[1, 8], valid_count=2
+metadata[b=0,q=143,hkv=0]=ids=[7, 8], valid_count=2
+metadata[b=0,q=143,hkv=1]=ids=[0, 8], valid_count=2
+metadata[b=0,q=143,hkv=2]=ids=[1, 8], valid_count=2
+metadata[b=0,q=143,hkv=3]=ids=[2, 8], valid_count=2
+metadata[b=0,q=144,hkv=0]=ids=[0, 9], valid_count=2
+metadata[b=0,q=144,hkv=1]=ids=[1, 9], valid_count=2
+metadata[b=0,q=144,hkv=2]=ids=[2, 9], valid_count=2
+metadata[b=0,q=144,hkv=3]=ids=[3, 9], valid_count=2
+metadata[b=0,q=145,hkv=0]=ids=[1, 9], valid_count=2
+metadata[b=0,q=145,hkv=1]=ids=[2, 9], valid_count=2
+metadata[b=0,q=145,hkv=2]=ids=[3, 9], valid_count=2
+metadata[b=0,q=145,hkv=3]=ids=[4, 9], valid_count=2
+metadata[b=0,q=146,hkv=0]=ids=[2, 9], valid_count=2
+metadata[b=0,q=146,hkv=1]=ids=[3, 9], valid_count=2
+metadata[b=0,q=146,hkv=2]=ids=[4, 9], valid_count=2
+metadata[b=0,q=146,hkv=3]=ids=[5, 9], valid_count=2
+metadata[b=0,q=147,hkv=0]=ids=[3, 9], valid_count=2
+metadata[b=0,q=147,hkv=1]=ids=[4, 9], valid_count=2
+metadata[b=0,q=147,hkv=2]=ids=[5, 9], valid_count=2
+metadata[b=0,q=147,hkv=3]=ids=[6, 9], valid_count=2
+metadata[b=0,q=148,hkv=0]=ids=[4, 9], valid_count=2
+metadata[b=0,q=148,hkv=1]=ids=[5, 9], valid_count=2
+metadata[b=0,q=148,hkv=2]=ids=[6, 9], valid_count=2
+metadata[b=0,q=148,hkv=3]=ids=[7, 9], valid_count=2
+metadata[b=0,q=149,hkv=0]=ids=[5, 9], valid_count=2
+metadata[b=0,q=149,hkv=1]=ids=[6, 9], valid_count=2
+metadata[b=0,q=149,hkv=2]=ids=[7, 9], valid_count=2
+metadata[b=0,q=149,hkv=3]=ids=[8, 9], valid_count=2
+metadata[b=0,q=150,hkv=0]=ids=[6, 9], valid_count=2
+metadata[b=0,q=150,hkv=1]=ids=[7, 9], valid_count=2
+metadata[b=0,q=150,hkv=2]=ids=[8, 9], valid_count=2
+metadata[b=0,q=150,hkv=3]=ids=[0, 9], valid_count=2
+metadata[b=0,q=151,hkv=0]=ids=[7, 9], valid_count=2
+metadata[b=0,q=151,hkv=1]=ids=[8, 9], valid_count=2
+metadata[b=0,q=151,hkv=2]=ids=[0, 9], valid_count=2
+metadata[b=0,q=151,hkv=3]=ids=[1, 9], valid_count=2
+metadata[b=0,q=152,hkv=0]=ids=[8, 9], valid_count=2
+metadata[b=0,q=152,hkv=1]=ids=[0, 9], valid_count=2
+metadata[b=0,q=152,hkv=2]=ids=[1, 9], valid_count=2
+metadata[b=0,q=152,hkv=3]=ids=[2, 9], valid_count=2
+metadata[b=0,q=153,hkv=0]=ids=[0, 9], valid_count=2
+metadata[b=0,q=153,hkv=1]=ids=[1, 9], valid_count=2
+metadata[b=0,q=153,hkv=2]=ids=[2, 9], valid_count=2
+metadata[b=0,q=153,hkv=3]=ids=[3, 9], valid_count=2
+metadata[b=0,q=154,hkv=0]=ids=[1, 9], valid_count=2
+metadata[b=0,q=154,hkv=1]=ids=[2, 9], valid_count=2
+metadata[b=0,q=154,hkv=2]=ids=[3, 9], valid_count=2
+metadata[b=0,q=154,hkv=3]=ids=[4, 9], valid_count=2
+metadata[b=0,q=155,hkv=0]=ids=[2, 9], valid_count=2
+metadata[b=0,q=155,hkv=1]=ids=[3, 9], valid_count=2
+metadata[b=0,q=155,hkv=2]=ids=[4, 9], valid_count=2
+metadata[b=0,q=155,hkv=3]=ids=[5, 9], valid_count=2
+metadata[b=0,q=156,hkv=0]=ids=[3, 9], valid_count=2
+metadata[b=0,q=156,hkv=1]=ids=[4, 9], valid_count=2
+metadata[b=0,q=156,hkv=2]=ids=[5, 9], valid_count=2
+metadata[b=0,q=156,hkv=3]=ids=[6, 9], valid_count=2
+metadata[b=0,q=157,hkv=0]=ids=[4, 9], valid_count=2
+metadata[b=0,q=157,hkv=1]=ids=[5, 9], valid_count=2
+metadata[b=0,q=157,hkv=2]=ids=[6, 9], valid_count=2
+metadata[b=0,q=157,hkv=3]=ids=[7, 9], valid_count=2
+metadata[b=0,q=158,hkv=0]=ids=[5, 9], valid_count=2
+metadata[b=0,q=158,hkv=1]=ids=[6, 9], valid_count=2
+metadata[b=0,q=158,hkv=2]=ids=[7, 9], valid_count=2
+metadata[b=0,q=158,hkv=3]=ids=[8, 9], valid_count=2
+metadata[b=0,q=159,hkv=0]=ids=[6, 9], valid_count=2
+metadata[b=0,q=159,hkv=1]=ids=[7, 9], valid_count=2
+metadata[b=0,q=159,hkv=2]=ids=[8, 9], valid_count=2
+metadata[b=0,q=159,hkv=3]=ids=[0, 9], valid_count=2
+metadata[b=0,q=160,hkv=0]=ids=[0, 10], valid_count=2
+metadata[b=0,q=160,hkv=1]=ids=[1, 10], valid_count=2
+metadata[b=0,q=160,hkv=2]=ids=[2, 10], valid_count=2
+metadata[b=0,q=160,hkv=3]=ids=[3, 10], valid_count=2
+metadata[b=0,q=161,hkv=0]=ids=[1, 10], valid_count=2
+metadata[b=0,q=161,hkv=1]=ids=[2, 10], valid_count=2
+metadata[b=0,q=161,hkv=2]=ids=[3, 10], valid_count=2
+metadata[b=0,q=161,hkv=3]=ids=[4, 10], valid_count=2
+metadata[b=0,q=162,hkv=0]=ids=[2, 10], valid_count=2
+metadata[b=0,q=162,hkv=1]=ids=[3, 10], valid_count=2
+metadata[b=0,q=162,hkv=2]=ids=[4, 10], valid_count=2
+metadata[b=0,q=162,hkv=3]=ids=[5, 10], valid_count=2
+metadata[b=0,q=163,hkv=0]=ids=[3, 10], valid_count=2
+metadata[b=0,q=163,hkv=1]=ids=[4, 10], valid_count=2
+metadata[b=0,q=163,hkv=2]=ids=[5, 10], valid_count=2
+metadata[b=0,q=163,hkv=3]=ids=[6, 10], valid_count=2
+metadata[b=0,q=164,hkv=0]=ids=[4, 10], valid_count=2
+metadata[b=0,q=164,hkv=1]=ids=[5, 10], valid_count=2
+metadata[b=0,q=164,hkv=2]=ids=[6, 10], valid_count=2
+metadata[b=0,q=164,hkv=3]=ids=[7, 10], valid_count=2
+metadata[b=0,q=165,hkv=0]=ids=[5, 10], valid_count=2
+metadata[b=0,q=165,hkv=1]=ids=[6, 10], valid_count=2
+metadata[b=0,q=165,hkv=2]=ids=[7, 10], valid_count=2
+metadata[b=0,q=165,hkv=3]=ids=[8, 10], valid_count=2
+metadata[b=0,q=166,hkv=0]=ids=[6, 10], valid_count=2
+metadata[b=0,q=166,hkv=1]=ids=[7, 10], valid_count=2
+metadata[b=0,q=166,hkv=2]=ids=[8, 10], valid_count=2
+metadata[b=0,q=166,hkv=3]=ids=[9, 10], valid_count=2
+metadata[b=0,q=167,hkv=0]=ids=[7, 10], valid_count=2
+metadata[b=0,q=167,hkv=1]=ids=[8, 10], valid_count=2
+metadata[b=0,q=167,hkv=2]=ids=[9, 10], valid_count=2
+metadata[b=0,q=167,hkv=3]=ids=[0, 10], valid_count=2
+metadata[b=0,q=168,hkv=0]=ids=[8, 10], valid_count=2
+metadata[b=0,q=168,hkv=1]=ids=[9, 10], valid_count=2
+metadata[b=0,q=168,hkv=2]=ids=[0, 10], valid_count=2
+metadata[b=0,q=168,hkv=3]=ids=[1, 10], valid_count=2
+metadata[b=0,q=169,hkv=0]=ids=[9, 10], valid_count=2
+metadata[b=0,q=169,hkv=1]=ids=[0, 10], valid_count=2
+metadata[b=0,q=169,hkv=2]=ids=[1, 10], valid_count=2
+metadata[b=0,q=169,hkv=3]=ids=[2, 10], valid_count=2
+metadata[b=0,q=170,hkv=0]=ids=[0, 10], valid_count=2
+metadata[b=0,q=170,hkv=1]=ids=[1, 10], valid_count=2
+metadata[b=0,q=170,hkv=2]=ids=[2, 10], valid_count=2
+metadata[b=0,q=170,hkv=3]=ids=[3, 10], valid_count=2
+metadata[b=0,q=171,hkv=0]=ids=[1, 10], valid_count=2
+metadata[b=0,q=171,hkv=1]=ids=[2, 10], valid_count=2
+metadata[b=0,q=171,hkv=2]=ids=[3, 10], valid_count=2
+metadata[b=0,q=171,hkv=3]=ids=[4, 10], valid_count=2
+metadata[b=0,q=172,hkv=0]=ids=[2, 10], valid_count=2
+metadata[b=0,q=172,hkv=1]=ids=[3, 10], valid_count=2
+metadata[b=0,q=172,hkv=2]=ids=[4, 10], valid_count=2
+metadata[b=0,q=172,hkv=3]=ids=[5, 10], valid_count=2
+metadata[b=0,q=173,hkv=0]=ids=[3, 10], valid_count=2
+metadata[b=0,q=173,hkv=1]=ids=[4, 10], valid_count=2
+metadata[b=0,q=173,hkv=2]=ids=[5, 10], valid_count=2
+metadata[b=0,q=173,hkv=3]=ids=[6, 10], valid_count=2
+metadata[b=0,q=174,hkv=0]=ids=[4, 10], valid_count=2
+metadata[b=0,q=174,hkv=1]=ids=[5, 10], valid_count=2
+metadata[b=0,q=174,hkv=2]=ids=[6, 10], valid_count=2
+metadata[b=0,q=174,hkv=3]=ids=[7, 10], valid_count=2
+metadata[b=0,q=175,hkv=0]=ids=[5, 10], valid_count=2
+metadata[b=0,q=175,hkv=1]=ids=[6, 10], valid_count=2
+metadata[b=0,q=175,hkv=2]=ids=[7, 10], valid_count=2
+metadata[b=0,q=175,hkv=3]=ids=[8, 10], valid_count=2
+metadata[b=0,q=176,hkv=0]=ids=[0, 11], valid_count=2
+metadata[b=0,q=176,hkv=1]=ids=[1, 11], valid_count=2
+metadata[b=0,q=176,hkv=2]=ids=[2, 11], valid_count=2
+metadata[b=0,q=176,hkv=3]=ids=[3, 11], valid_count=2
+metadata[b=0,q=177,hkv=0]=ids=[1, 11], valid_count=2
+metadata[b=0,q=177,hkv=1]=ids=[2, 11], valid_count=2
+metadata[b=0,q=177,hkv=2]=ids=[3, 11], valid_count=2
+metadata[b=0,q=177,hkv=3]=ids=[4, 11], valid_count=2
+metadata[b=0,q=178,hkv=0]=ids=[2, 11], valid_count=2
+metadata[b=0,q=178,hkv=1]=ids=[3, 11], valid_count=2
+metadata[b=0,q=178,hkv=2]=ids=[4, 11], valid_count=2
+metadata[b=0,q=178,hkv=3]=ids=[5, 11], valid_count=2
+metadata[b=0,q=179,hkv=0]=ids=[3, 11], valid_count=2
+metadata[b=0,q=179,hkv=1]=ids=[4, 11], valid_count=2
+metadata[b=0,q=179,hkv=2]=ids=[5, 11], valid_count=2
+metadata[b=0,q=179,hkv=3]=ids=[6, 11], valid_count=2
+metadata[b=0,q=180,hkv=0]=ids=[4, 11], valid_count=2
+metadata[b=0,q=180,hkv=1]=ids=[5, 11], valid_count=2
+metadata[b=0,q=180,hkv=2]=ids=[6, 11], valid_count=2
+metadata[b=0,q=180,hkv=3]=ids=[7, 11], valid_count=2
+metadata[b=0,q=181,hkv=0]=ids=[5, 11], valid_count=2
+metadata[b=0,q=181,hkv=1]=ids=[6, 11], valid_count=2
+metadata[b=0,q=181,hkv=2]=ids=[7, 11], valid_count=2
+metadata[b=0,q=181,hkv=3]=ids=[8, 11], valid_count=2
+metadata[b=0,q=182,hkv=0]=ids=[6, 11], valid_count=2
+metadata[b=0,q=182,hkv=1]=ids=[7, 11], valid_count=2
+metadata[b=0,q=182,hkv=2]=ids=[8, 11], valid_count=2
+metadata[b=0,q=182,hkv=3]=ids=[9, 11], valid_count=2
+metadata[b=0,q=183,hkv=0]=ids=[7, 11], valid_count=2
+metadata[b=0,q=183,hkv=1]=ids=[8, 11], valid_count=2
+metadata[b=0,q=183,hkv=2]=ids=[9, 11], valid_count=2
+metadata[b=0,q=183,hkv=3]=ids=[10, 11], valid_count=2
+metadata[b=0,q=184,hkv=0]=ids=[8, 11], valid_count=2
+metadata[b=0,q=184,hkv=1]=ids=[9, 11], valid_count=2
+metadata[b=0,q=184,hkv=2]=ids=[10, 11], valid_count=2
+metadata[b=0,q=184,hkv=3]=ids=[0, 11], valid_count=2
+metadata[b=0,q=185,hkv=0]=ids=[9, 11], valid_count=2
+metadata[b=0,q=185,hkv=1]=ids=[10, 11], valid_count=2
+metadata[b=0,q=185,hkv=2]=ids=[0, 11], valid_count=2
+metadata[b=0,q=185,hkv=3]=ids=[1, 11], valid_count=2
+metadata[b=0,q=186,hkv=0]=ids=[10, 11], valid_count=2
+metadata[b=0,q=186,hkv=1]=ids=[0, 11], valid_count=2
+metadata[b=0,q=186,hkv=2]=ids=[1, 11], valid_count=2
+metadata[b=0,q=186,hkv=3]=ids=[2, 11], valid_count=2
+metadata[b=0,q=187,hkv=0]=ids=[0, 11], valid_count=2
+metadata[b=0,q=187,hkv=1]=ids=[1, 11], valid_count=2
+metadata[b=0,q=187,hkv=2]=ids=[2, 11], valid_count=2
+metadata[b=0,q=187,hkv=3]=ids=[3, 11], valid_count=2
+metadata[b=0,q=188,hkv=0]=ids=[1, 11], valid_count=2
+metadata[b=0,q=188,hkv=1]=ids=[2, 11], valid_count=2
+metadata[b=0,q=188,hkv=2]=ids=[3, 11], valid_count=2
+metadata[b=0,q=188,hkv=3]=ids=[4, 11], valid_count=2
+metadata[b=0,q=189,hkv=0]=ids=[2, 11], valid_count=2
+metadata[b=0,q=189,hkv=1]=ids=[3, 11], valid_count=2
+metadata[b=0,q=189,hkv=2]=ids=[4, 11], valid_count=2
+metadata[b=0,q=189,hkv=3]=ids=[5, 11], valid_count=2
+metadata[b=0,q=190,hkv=0]=ids=[3, 11], valid_count=2
+metadata[b=0,q=190,hkv=1]=ids=[4, 11], valid_count=2
+metadata[b=0,q=190,hkv=2]=ids=[5, 11], valid_count=2
+metadata[b=0,q=190,hkv=3]=ids=[6, 11], valid_count=2
+metadata[b=0,q=191,hkv=0]=ids=[4, 11], valid_count=2
+metadata[b=0,q=191,hkv=1]=ids=[5, 11], valid_count=2
+metadata[b=0,q=191,hkv=2]=ids=[6, 11], valid_count=2
+metadata[b=0,q=191,hkv=3]=ids=[7, 11], valid_count=2
+metadata[b=0,q=192,hkv=0]=ids=[0, 12], valid_count=2
+metadata[b=0,q=192,hkv=1]=ids=[1, 12], valid_count=2
+metadata[b=0,q=192,hkv=2]=ids=[2, 12], valid_count=2
+metadata[b=0,q=192,hkv=3]=ids=[3, 12], valid_count=2
+metadata[b=0,q=193,hkv=0]=ids=[1, 12], valid_count=2
+metadata[b=0,q=193,hkv=1]=ids=[2, 12], valid_count=2
+metadata[b=0,q=193,hkv=2]=ids=[3, 12], valid_count=2
+metadata[b=0,q=193,hkv=3]=ids=[4, 12], valid_count=2
+metadata[b=0,q=194,hkv=0]=ids=[2, 12], valid_count=2
+metadata[b=0,q=194,hkv=1]=ids=[3, 12], valid_count=2
+metadata[b=0,q=194,hkv=2]=ids=[4, 12], valid_count=2
+metadata[b=0,q=194,hkv=3]=ids=[5, 12], valid_count=2
+metadata[b=0,q=195,hkv=0]=ids=[3, 12], valid_count=2
+metadata[b=0,q=195,hkv=1]=ids=[4, 12], valid_count=2
+metadata[b=0,q=195,hkv=2]=ids=[5, 12], valid_count=2
+metadata[b=0,q=195,hkv=3]=ids=[6, 12], valid_count=2
+metadata[b=0,q=196,hkv=0]=ids=[4, 12], valid_count=2
+metadata[b=0,q=196,hkv=1]=ids=[5, 12], valid_count=2
+metadata[b=0,q=196,hkv=2]=ids=[6, 12], valid_count=2
+metadata[b=0,q=196,hkv=3]=ids=[7, 12], valid_count=2
+metadata[b=0,q=197,hkv=0]=ids=[5, 12], valid_count=2
+metadata[b=0,q=197,hkv=1]=ids=[6, 12], valid_count=2
+metadata[b=0,q=197,hkv=2]=ids=[7, 12], valid_count=2
+metadata[b=0,q=197,hkv=3]=ids=[8, 12], valid_count=2
+metadata[b=0,q=198,hkv=0]=ids=[6, 12], valid_count=2
+metadata[b=0,q=198,hkv=1]=ids=[7, 12], valid_count=2
+metadata[b=0,q=198,hkv=2]=ids=[8, 12], valid_count=2
+metadata[b=0,q=198,hkv=3]=ids=[9, 12], valid_count=2
+metadata[b=0,q=199,hkv=0]=ids=[7, 12], valid_count=2
+metadata[b=0,q=199,hkv=1]=ids=[8, 12], valid_count=2
+metadata[b=0,q=199,hkv=2]=ids=[9, 12], valid_count=2
+metadata[b=0,q=199,hkv=3]=ids=[10, 12], valid_count=2
+metadata[b=0,q=200,hkv=0]=ids=[8, 12], valid_count=2
+metadata[b=0,q=200,hkv=1]=ids=[9, 12], valid_count=2
+metadata[b=0,q=200,hkv=2]=ids=[10, 12], valid_count=2
+metadata[b=0,q=200,hkv=3]=ids=[11, 12], valid_count=2
+metadata[b=0,q=201,hkv=0]=ids=[9, 12], valid_count=2
+metadata[b=0,q=201,hkv=1]=ids=[10, 12], valid_count=2
+metadata[b=0,q=201,hkv=2]=ids=[11, 12], valid_count=2
+metadata[b=0,q=201,hkv=3]=ids=[0, 12], valid_count=2
+metadata[b=0,q=202,hkv=0]=ids=[10, 12], valid_count=2
+metadata[b=0,q=202,hkv=1]=ids=[11, 12], valid_count=2
+metadata[b=0,q=202,hkv=2]=ids=[0, 12], valid_count=2
+metadata[b=0,q=202,hkv=3]=ids=[1, 12], valid_count=2
+metadata[b=0,q=203,hkv=0]=ids=[11, 12], valid_count=2
+metadata[b=0,q=203,hkv=1]=ids=[0, 12], valid_count=2
+metadata[b=0,q=203,hkv=2]=ids=[1, 12], valid_count=2
+metadata[b=0,q=203,hkv=3]=ids=[2, 12], valid_count=2
+metadata[b=0,q=204,hkv=0]=ids=[0, 12], valid_count=2
+metadata[b=0,q=204,hkv=1]=ids=[1, 12], valid_count=2
+metadata[b=0,q=204,hkv=2]=ids=[2, 12], valid_count=2
+metadata[b=0,q=204,hkv=3]=ids=[3, 12], valid_count=2
+metadata[b=0,q=205,hkv=0]=ids=[1, 12], valid_count=2
+metadata[b=0,q=205,hkv=1]=ids=[2, 12], valid_count=2
+metadata[b=0,q=205,hkv=2]=ids=[3, 12], valid_count=2
+metadata[b=0,q=205,hkv=3]=ids=[4, 12], valid_count=2
+metadata[b=0,q=206,hkv=0]=ids=[2, 12], valid_count=2
+metadata[b=0,q=206,hkv=1]=ids=[3, 12], valid_count=2
+metadata[b=0,q=206,hkv=2]=ids=[4, 12], valid_count=2
+metadata[b=0,q=206,hkv=3]=ids=[5, 12], valid_count=2
+metadata[b=0,q=207,hkv=0]=ids=[3, 12], valid_count=2
+metadata[b=0,q=207,hkv=1]=ids=[4, 12], valid_count=2
+metadata[b=0,q=207,hkv=2]=ids=[5, 12], valid_count=2
+metadata[b=0,q=207,hkv=3]=ids=[6, 12], valid_count=2
+metadata[b=0,q=208,hkv=0]=ids=[0, 13], valid_count=2
+metadata[b=0,q=208,hkv=1]=ids=[1, 13], valid_count=2
+metadata[b=0,q=208,hkv=2]=ids=[2, 13], valid_count=2
+metadata[b=0,q=208,hkv=3]=ids=[3, 13], valid_count=2
+metadata[b=0,q=209,hkv=0]=ids=[1, 13], valid_count=2
+metadata[b=0,q=209,hkv=1]=ids=[2, 13], valid_count=2
+metadata[b=0,q=209,hkv=2]=ids=[3, 13], valid_count=2
+metadata[b=0,q=209,hkv=3]=ids=[4, 13], valid_count=2
+metadata[b=0,q=210,hkv=0]=ids=[2, 13], valid_count=2
+metadata[b=0,q=210,hkv=1]=ids=[3, 13], valid_count=2
+metadata[b=0,q=210,hkv=2]=ids=[4, 13], valid_count=2
+metadata[b=0,q=210,hkv=3]=ids=[5, 13], valid_count=2
+metadata[b=0,q=211,hkv=0]=ids=[3, 13], valid_count=2
+metadata[b=0,q=211,hkv=1]=ids=[4, 13], valid_count=2
+metadata[b=0,q=211,hkv=2]=ids=[5, 13], valid_count=2
+metadata[b=0,q=211,hkv=3]=ids=[6, 13], valid_count=2
+metadata[b=0,q=212,hkv=0]=ids=[4, 13], valid_count=2
+metadata[b=0,q=212,hkv=1]=ids=[5, 13], valid_count=2
+metadata[b=0,q=212,hkv=2]=ids=[6, 13], valid_count=2
+metadata[b=0,q=212,hkv=3]=ids=[7, 13], valid_count=2
+metadata[b=0,q=213,hkv=0]=ids=[5, 13], valid_count=2
+metadata[b=0,q=213,hkv=1]=ids=[6, 13], valid_count=2
+metadata[b=0,q=213,hkv=2]=ids=[7, 13], valid_count=2
+metadata[b=0,q=213,hkv=3]=ids=[8, 13], valid_count=2
+metadata[b=0,q=214,hkv=0]=ids=[6, 13], valid_count=2
+metadata[b=0,q=214,hkv=1]=ids=[7, 13], valid_count=2
+metadata[b=0,q=214,hkv=2]=ids=[8, 13], valid_count=2
+metadata[b=0,q=214,hkv=3]=ids=[9, 13], valid_count=2
+metadata[b=0,q=215,hkv=0]=ids=[7, 13], valid_count=2
+metadata[b=0,q=215,hkv=1]=ids=[8, 13], valid_count=2
+metadata[b=0,q=215,hkv=2]=ids=[9, 13], valid_count=2
+metadata[b=0,q=215,hkv=3]=ids=[10, 13], valid_count=2
+metadata[b=0,q=216,hkv=0]=ids=[8, 13], valid_count=2
+metadata[b=0,q=216,hkv=1]=ids=[9, 13], valid_count=2
+metadata[b=0,q=216,hkv=2]=ids=[10, 13], valid_count=2
+metadata[b=0,q=216,hkv=3]=ids=[11, 13], valid_count=2
+metadata[b=0,q=217,hkv=0]=ids=[9, 13], valid_count=2
+metadata[b=0,q=217,hkv=1]=ids=[10, 13], valid_count=2
+metadata[b=0,q=217,hkv=2]=ids=[11, 13], valid_count=2
+metadata[b=0,q=217,hkv=3]=ids=[12, 13], valid_count=2
+metadata[b=0,q=218,hkv=0]=ids=[10, 13], valid_count=2
+metadata[b=0,q=218,hkv=1]=ids=[11, 13], valid_count=2
+metadata[b=0,q=218,hkv=2]=ids=[12, 13], valid_count=2
+metadata[b=0,q=218,hkv=3]=ids=[0, 13], valid_count=2
+metadata[b=0,q=219,hkv=0]=ids=[11, 13], valid_count=2
+metadata[b=0,q=219,hkv=1]=ids=[12, 13], valid_count=2
+metadata[b=0,q=219,hkv=2]=ids=[0, 13], valid_count=2
+metadata[b=0,q=219,hkv=3]=ids=[1, 13], valid_count=2
+metadata[b=0,q=220,hkv=0]=ids=[12, 13], valid_count=2
+metadata[b=0,q=220,hkv=1]=ids=[0, 13], valid_count=2
+metadata[b=0,q=220,hkv=2]=ids=[1, 13], valid_count=2
+metadata[b=0,q=220,hkv=3]=ids=[2, 13], valid_count=2
+metadata[b=0,q=221,hkv=0]=ids=[0, 13], valid_count=2
+metadata[b=0,q=221,hkv=1]=ids=[1, 13], valid_count=2
+metadata[b=0,q=221,hkv=2]=ids=[2, 13], valid_count=2
+metadata[b=0,q=221,hkv=3]=ids=[3, 13], valid_count=2
+metadata[b=0,q=222,hkv=0]=ids=[1, 13], valid_count=2
+metadata[b=0,q=222,hkv=1]=ids=[2, 13], valid_count=2
+metadata[b=0,q=222,hkv=2]=ids=[3, 13], valid_count=2
+metadata[b=0,q=222,hkv=3]=ids=[4, 13], valid_count=2
+metadata[b=0,q=223,hkv=0]=ids=[2, 13], valid_count=2
+metadata[b=0,q=223,hkv=1]=ids=[3, 13], valid_count=2
+metadata[b=0,q=223,hkv=2]=ids=[4, 13], valid_count=2
+metadata[b=0,q=223,hkv=3]=ids=[5, 13], valid_count=2
+metadata[b=0,q=224,hkv=0]=ids=[0, 14], valid_count=2
+metadata[b=0,q=224,hkv=1]=ids=[1, 14], valid_count=2
+metadata[b=0,q=224,hkv=2]=ids=[2, 14], valid_count=2
+metadata[b=0,q=224,hkv=3]=ids=[3, 14], valid_count=2
+metadata[b=0,q=225,hkv=0]=ids=[1, 14], valid_count=2
+metadata[b=0,q=225,hkv=1]=ids=[2, 14], valid_count=2
+metadata[b=0,q=225,hkv=2]=ids=[3, 14], valid_count=2
+metadata[b=0,q=225,hkv=3]=ids=[4, 14], valid_count=2
+metadata[b=0,q=226,hkv=0]=ids=[2, 14], valid_count=2
+metadata[b=0,q=226,hkv=1]=ids=[3, 14], valid_count=2
+metadata[b=0,q=226,hkv=2]=ids=[4, 14], valid_count=2
+metadata[b=0,q=226,hkv=3]=ids=[5, 14], valid_count=2
+metadata[b=0,q=227,hkv=0]=ids=[3, 14], valid_count=2
+metadata[b=0,q=227,hkv=1]=ids=[4, 14], valid_count=2
+metadata[b=0,q=227,hkv=2]=ids=[5, 14], valid_count=2
+metadata[b=0,q=227,hkv=3]=ids=[6, 14], valid_count=2
+metadata[b=0,q=228,hkv=0]=ids=[4, 14], valid_count=2
+metadata[b=0,q=228,hkv=1]=ids=[5, 14], valid_count=2
+metadata[b=0,q=228,hkv=2]=ids=[6, 14], valid_count=2
+metadata[b=0,q=228,hkv=3]=ids=[7, 14], valid_count=2
+metadata[b=0,q=229,hkv=0]=ids=[5, 14], valid_count=2
+metadata[b=0,q=229,hkv=1]=ids=[6, 14], valid_count=2
+metadata[b=0,q=229,hkv=2]=ids=[7, 14], valid_count=2
+metadata[b=0,q=229,hkv=3]=ids=[8, 14], valid_count=2
+metadata[b=0,q=230,hkv=0]=ids=[6, 14], valid_count=2
+metadata[b=0,q=230,hkv=1]=ids=[7, 14], valid_count=2
+metadata[b=0,q=230,hkv=2]=ids=[8, 14], valid_count=2
+metadata[b=0,q=230,hkv=3]=ids=[9, 14], valid_count=2
+metadata[b=0,q=231,hkv=0]=ids=[7, 14], valid_count=2
+metadata[b=0,q=231,hkv=1]=ids=[8, 14], valid_count=2
+metadata[b=0,q=231,hkv=2]=ids=[9, 14], valid_count=2
+metadata[b=0,q=231,hkv=3]=ids=[10, 14], valid_count=2
+metadata[b=0,q=232,hkv=0]=ids=[8, 14], valid_count=2
+metadata[b=0,q=232,hkv=1]=ids=[9, 14], valid_count=2
+metadata[b=0,q=232,hkv=2]=ids=[10, 14], valid_count=2
+metadata[b=0,q=232,hkv=3]=ids=[11, 14], valid_count=2
+metadata[b=0,q=233,hkv=0]=ids=[9, 14], valid_count=2
+metadata[b=0,q=233,hkv=1]=ids=[10, 14], valid_count=2
+metadata[b=0,q=233,hkv=2]=ids=[11, 14], valid_count=2
+metadata[b=0,q=233,hkv=3]=ids=[12, 14], valid_count=2
+metadata[b=0,q=234,hkv=0]=ids=[10, 14], valid_count=2
+metadata[b=0,q=234,hkv=1]=ids=[11, 14], valid_count=2
+metadata[b=0,q=234,hkv=2]=ids=[12, 14], valid_count=2
+metadata[b=0,q=234,hkv=3]=ids=[13, 14], valid_count=2
+metadata[b=0,q=235,hkv=0]=ids=[11, 14], valid_count=2
+metadata[b=0,q=235,hkv=1]=ids=[12, 14], valid_count=2
+metadata[b=0,q=235,hkv=2]=ids=[13, 14], valid_count=2
+metadata[b=0,q=235,hkv=3]=ids=[0, 14], valid_count=2
+metadata[b=0,q=236,hkv=0]=ids=[12, 14], valid_count=2
+metadata[b=0,q=236,hkv=1]=ids=[13, 14], valid_count=2
+metadata[b=0,q=236,hkv=2]=ids=[0, 14], valid_count=2
+metadata[b=0,q=236,hkv=3]=ids=[1, 14], valid_count=2
+metadata[b=0,q=237,hkv=0]=ids=[13, 14], valid_count=2
+metadata[b=0,q=237,hkv=1]=ids=[0, 14], valid_count=2
+metadata[b=0,q=237,hkv=2]=ids=[1, 14], valid_count=2
+metadata[b=0,q=237,hkv=3]=ids=[2, 14], valid_count=2
+metadata[b=0,q=238,hkv=0]=ids=[0, 14], valid_count=2
+metadata[b=0,q=238,hkv=1]=ids=[1, 14], valid_count=2
+metadata[b=0,q=238,hkv=2]=ids=[2, 14], valid_count=2
+metadata[b=0,q=238,hkv=3]=ids=[3, 14], valid_count=2
+metadata[b=0,q=239,hkv=0]=ids=[1, 14], valid_count=2
+metadata[b=0,q=239,hkv=1]=ids=[2, 14], valid_count=2
+metadata[b=0,q=239,hkv=2]=ids=[3, 14], valid_count=2
+metadata[b=0,q=239,hkv=3]=ids=[4, 14], valid_count=2
+metadata[b=0,q=240,hkv=0]=ids=[0, 15], valid_count=2
+metadata[b=0,q=240,hkv=1]=ids=[1, 15], valid_count=2
+metadata[b=0,q=240,hkv=2]=ids=[2, 15], valid_count=2
+metadata[b=0,q=240,hkv=3]=ids=[3, 15], valid_count=2
+metadata[b=0,q=241,hkv=0]=ids=[1, 15], valid_count=2
+metadata[b=0,q=241,hkv=1]=ids=[2, 15], valid_count=2
+metadata[b=0,q=241,hkv=2]=ids=[3, 15], valid_count=2
+metadata[b=0,q=241,hkv=3]=ids=[4, 15], valid_count=2
+metadata[b=0,q=242,hkv=0]=ids=[2, 15], valid_count=2
+metadata[b=0,q=242,hkv=1]=ids=[3, 15], valid_count=2
+metadata[b=0,q=242,hkv=2]=ids=[4, 15], valid_count=2
+metadata[b=0,q=242,hkv=3]=ids=[5, 15], valid_count=2
+metadata[b=0,q=243,hkv=0]=ids=[3, 15], valid_count=2
+metadata[b=0,q=243,hkv=1]=ids=[4, 15], valid_count=2
+metadata[b=0,q=243,hkv=2]=ids=[5, 15], valid_count=2
+metadata[b=0,q=243,hkv=3]=ids=[6, 15], valid_count=2
+metadata[b=0,q=244,hkv=0]=ids=[4, 15], valid_count=2
+metadata[b=0,q=244,hkv=1]=ids=[5, 15], valid_count=2
+metadata[b=0,q=244,hkv=2]=ids=[6, 15], valid_count=2
+metadata[b=0,q=244,hkv=3]=ids=[7, 15], valid_count=2
+metadata[b=0,q=245,hkv=0]=ids=[5, 15], valid_count=2
+metadata[b=0,q=245,hkv=1]=ids=[6, 15], valid_count=2
+metadata[b=0,q=245,hkv=2]=ids=[7, 15], valid_count=2
+metadata[b=0,q=245,hkv=3]=ids=[8, 15], valid_count=2
+metadata[b=0,q=246,hkv=0]=ids=[6, 15], valid_count=2
+metadata[b=0,q=246,hkv=1]=ids=[7, 15], valid_count=2
+metadata[b=0,q=246,hkv=2]=ids=[8, 15], valid_count=2
+metadata[b=0,q=246,hkv=3]=ids=[9, 15], valid_count=2
+metadata[b=0,q=247,hkv=0]=ids=[7, 15], valid_count=2
+metadata[b=0,q=247,hkv=1]=ids=[8, 15], valid_count=2
+metadata[b=0,q=247,hkv=2]=ids=[9, 15], valid_count=2
+metadata[b=0,q=247,hkv=3]=ids=[10, 15], valid_count=2
+metadata[b=0,q=248,hkv=0]=ids=[8, 15], valid_count=2
+metadata[b=0,q=248,hkv=1]=ids=[9, 15], valid_count=2
+metadata[b=0,q=248,hkv=2]=ids=[10, 15], valid_count=2
+metadata[b=0,q=248,hkv=3]=ids=[11, 15], valid_count=2
+metadata[b=0,q=249,hkv=0]=ids=[9, 15], valid_count=2
+metadata[b=0,q=249,hkv=1]=ids=[10, 15], valid_count=2
+metadata[b=0,q=249,hkv=2]=ids=[11, 15], valid_count=2
+metadata[b=0,q=249,hkv=3]=ids=[12, 15], valid_count=2
+metadata[b=0,q=250,hkv=0]=ids=[10, 15], valid_count=2
+metadata[b=0,q=250,hkv=1]=ids=[11, 15], valid_count=2
+metadata[b=0,q=250,hkv=2]=ids=[12, 15], valid_count=2
+metadata[b=0,q=250,hkv=3]=ids=[13, 15], valid_count=2
+metadata[b=0,q=251,hkv=0]=ids=[11, 15], valid_count=2
+metadata[b=0,q=251,hkv=1]=ids=[12, 15], valid_count=2
+metadata[b=0,q=251,hkv=2]=ids=[13, 15], valid_count=2
+metadata[b=0,q=251,hkv=3]=ids=[14, 15], valid_count=2
+metadata[b=0,q=252,hkv=0]=ids=[12, 15], valid_count=2
+metadata[b=0,q=252,hkv=1]=ids=[13, 15], valid_count=2
+metadata[b=0,q=252,hkv=2]=ids=[14, 15], valid_count=2
+metadata[b=0,q=252,hkv=3]=ids=[0, 15], valid_count=2
+metadata[b=0,q=253,hkv=0]=ids=[13, 15], valid_count=2
+metadata[b=0,q=253,hkv=1]=ids=[14, 15], valid_count=2
+metadata[b=0,q=253,hkv=2]=ids=[0, 15], valid_count=2
+metadata[b=0,q=253,hkv=3]=ids=[1, 15], valid_count=2
+metadata[b=0,q=254,hkv=0]=ids=[14, 15], valid_count=2
+metadata[b=0,q=254,hkv=1]=ids=[0, 15], valid_count=2
+metadata[b=0,q=254,hkv=2]=ids=[1, 15], valid_count=2
+metadata[b=0,q=254,hkv=3]=ids=[2, 15], valid_count=2
+metadata[b=0,q=255,hkv=0]=ids=[0, 15], valid_count=2
+metadata[b=0,q=255,hkv=1]=ids=[1, 15], valid_count=2
+metadata[b=0,q=255,hkv=2]=ids=[2, 15], valid_count=2
+metadata[b=0,q=255,hkv=3]=ids=[3, 15], valid_count=2
+fixture_metadata_end
+oracle_output_rtol=1e-05, oracle_output_atol=1e-06
+oracle_output_mismatch_count=0
+oracle_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracle_output_max_abs_error=1.78813934e-07
+oracle_output_max_rel_error=8.06261003e-02
+oracle_lse_rtol=1e-05, oracle_lse_atol=1e-06
+oracle_lse_mismatch_count=0
+oracle_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracle_lse_max_abs_error=4.76837158e-07
+oracle_lse_max_rel_error=1.66946438e-06
+sample_queries=(0, 15, 16, 31, 32, 33, 254, 255)
+kernel_output_samples=tensor([[[-2.33154297e-01,  8.73535156e-01, -2.07641602e-01, -2.42675781e-01],
+         [-2.33154297e-01,  8.73535156e-01, -2.07641602e-01, -2.42675781e-01],
+         [-2.33154297e-01,  8.73535156e-01, -2.07641602e-01, -2.42675781e-01],
+         ...,
+         [-3.21533203e-01,  7.29980469e-02, -3.11523438e-01, -1.00683594e+00],
+         [-3.21533203e-01,  7.29980469e-02, -3.11523438e-01, -1.00683594e+00],
+         [-3.21533203e-01,  7.29980469e-02, -3.11523438e-01, -1.00683594e+00]],
+
+        [[-2.72827148e-02,  2.08251953e-01, -5.63049316e-02,  9.88159180e-02],
+         [ 5.45120239e-03,  1.71386719e-01, -5.70068359e-02,  7.89794922e-02],
+         [-8.74996185e-04,  2.18505859e-01, -4.98352051e-02,  1.19262695e-01],
+         ...,
+         [-5.90515137e-02, -3.38439941e-02,  8.97216797e-02,  3.87878418e-02],
+         [-4.91638184e-02, -6.64062500e-02,  3.52172852e-02, -1.03988647e-02],
+         [ 2.85148621e-03, -7.28759766e-02, -5.51605225e-03, -4.05883789e-02]],
+
+        [[-1.49841309e-02,  2.52685547e-01, -1.19201660e-01,  5.37414551e-02],
+         [-3.61938477e-02,  2.13134766e-01, -1.61254883e-01,  8.42895508e-02],
+         [-9.20410156e-02,  3.07861328e-01, -1.80053711e-01,  1.72882080e-02],
+         ...,
+         [ 4.06646729e-03, -4.79431152e-02,  3.85437012e-02, -4.72717285e-02],
+         [-5.92956543e-02,  1.10626221e-03, -2.88581848e-03, -2.75573730e-02],
+         [ 1.04598999e-02, -2.77557373e-02,  8.59985352e-02, -6.71386719e-02]],
+
+        ...,
+
+        [[-7.28149414e-02,  5.89599609e-02, -2.10815430e-01, -8.13598633e-02],
+         [-1.12243652e-01,  4.99877930e-02, -1.92382812e-01, -2.15148926e-02],
+         [-1.04919434e-01,  3.18603516e-02, -2.39379883e-01, -6.10351562e-02],
+         ...,
+         [-7.12280273e-02,  3.83377075e-03,  2.45208740e-02, -6.90917969e-02],
+         [-9.77172852e-02,  1.61895752e-02,  1.18331909e-02, -6.54907227e-02],
+         [-6.58569336e-02, -3.79028320e-02,  8.43505859e-02, -1.60217285e-02]],
+
+        [[-3.51562500e-02,  6.74438477e-02, -1.14593506e-02,  6.09741211e-02],
+         [-3.85131836e-02,  6.03637695e-02, -1.06811523e-02,  8.69140625e-02],
+         [ 2.96974182e-03,  1.31530762e-02, -8.30650330e-04,  9.50317383e-02],
+         ...,
+         [-1.61132812e-02,  3.59191895e-02, -1.18835449e-01,  1.18637085e-02],
+         [-1.63574219e-02,  4.14123535e-02, -1.51489258e-01, -6.81152344e-02],
+         [-3.66516113e-02,  3.96423340e-02, -1.53076172e-01, -2.45361328e-02]],
+
+        [[-4.93164062e-02,  1.90795898e-01,  1.29394531e-02,  6.48193359e-02],
+         [-5.38024902e-02,  1.89575195e-01, -3.98559570e-02,  2.21252441e-02],
+         [-7.09838867e-02,  2.12280273e-01, -6.26831055e-02,  3.34167480e-02],
+         ...,
+         [ 6.66503906e-02, -5.87463379e-02, -6.29272461e-02, -1.75903320e-01],
+         [ 8.07189941e-03,  8.52966309e-03, -8.33740234e-02, -1.66992188e-01],
+         [ 3.84216309e-02, -3.40881348e-02, -6.26831055e-02, -2.02270508e-01]]], device='cuda:0', dtype=torch.float16)
+oracle_output_fp32_samples=tensor([[[-2.33154297e-01,  8.73535156e-01, -2.07641602e-01, -2.42675781e-01],
+         [-2.33154297e-01,  8.73535156e-01, -2.07641602e-01, -2.42675781e-01],
+         [-2.33154297e-01,  8.73535156e-01, -2.07641602e-01, -2.42675781e-01],
+         ...,
+         [-3.21533203e-01,  7.29980469e-02, -3.11523438e-01, -1.00683594e+00],
+         [-3.21533203e-01,  7.29980469e-02, -3.11523438e-01, -1.00683594e+00],
+         [-3.21533203e-01,  7.29980469e-02, -3.11523438e-01, -1.00683594e+00]],
+
+        [[-2.72590443e-02,  2.08221108e-01, -5.62749840e-02,  9.88464504e-02],
+         [ 5.44827152e-03,  1.71407610e-01, -5.70115857e-02,  7.89975077e-02],
+         [-9.02662054e-04,  2.18543023e-01, -4.98294011e-02,  1.19263798e-01],
+         ...,
+         [-5.91035187e-02, -3.38045210e-02,  8.97233337e-02,  3.87986153e-02],
+         [-4.91267517e-02, -6.63758665e-02,  3.52050476e-02, -1.04149580e-02],
+         [ 2.84243748e-03, -7.28723928e-02, -5.54153696e-03, -4.06213328e-02]],
+
+        [[-1.49975084e-02,  2.52568930e-01, -1.19207628e-01,  5.37424162e-02],
+         [-3.61814313e-02,  2.13085666e-01, -1.61276877e-01,  8.42758268e-02],
+         [-9.20234919e-02,  3.07850480e-01, -1.80088714e-01,  1.72856003e-02],
+         ...,
+         [ 4.05802950e-03, -4.79235128e-02,  3.85522917e-02, -4.72648628e-02],
+         [-5.92881441e-02,  1.11711584e-03, -2.89103389e-03, -2.75764018e-02],
+         [ 1.04420967e-02, -2.77592428e-02,  8.59879330e-02, -6.71135485e-02]],
+
+        ...,
+
+        [[-7.28548169e-02,  5.89343309e-02, -2.10744753e-01, -8.13287199e-02],
+         [-1.12260953e-01,  4.99335453e-02, -1.92432359e-01, -2.15055645e-02],
+         [-1.04948044e-01,  3.18489298e-02, -2.39433080e-01, -6.10350259e-02],
+         ...,
+         [-7.12609962e-02,  3.84234544e-03,  2.45196819e-02, -6.90889210e-02],
+         [-9.76919085e-02,  1.61982179e-02,  1.18165202e-02, -6.54732957e-02],
+         [-6.58650547e-02, -3.79129462e-02,  8.43693987e-02, -1.60255432e-02]],
+
+        [[-3.51799875e-02,  6.74885958e-02, -1.14613362e-02,  6.09872118e-02],
+         [-3.85146439e-02,  6.03526533e-02, -1.07122622e-02,  8.69289935e-02],
+         [ 2.99596041e-03,  1.31642669e-02, -8.30754638e-04,  9.50568840e-02],
+         ...,
+         [-1.61172003e-02,  3.59205119e-02, -1.18829012e-01,  1.18517466e-02],
+         [-1.63325612e-02,  4.14263606e-02, -1.51499152e-01, -6.80920705e-02],
+         [-3.66589800e-02,  3.96273062e-02, -1.53119117e-01, -2.45256051e-02]],
+
+        [[-4.93405908e-02,  1.90802544e-01,  1.29270218e-02,  6.48290738e-02],
+         [-5.38066700e-02,  1.89580709e-01, -3.98618132e-02,  2.21159272e-02],
+         [-7.10102543e-02,  2.12291926e-01, -6.26542941e-02,  3.34314741e-02],
+         ...,
+         [ 6.66343123e-02, -5.87529726e-02, -6.29453957e-02, -1.75968587e-01],
+         [ 8.05692933e-03,  8.52648728e-03, -8.33954364e-02, -1.67012587e-01],
+         [ 3.84107567e-02, -3.41126248e-02, -6.27293885e-02, -2.02255443e-01]]], device='cuda:0')
+kernel_lse_samples=tensor([[ 0.15319002, -0.34086663,  0.18689327,  ..., -0.06159272, -0.12555215, -0.09849870],
+        [ 2.84303093,  2.95093489,  2.81383991,  ...,  2.79302096,  2.79750800,  2.79760599],
+        [ 2.99374151,  2.82834268,  2.83481884,  ...,  2.83097506,  2.87598586,  2.85346603],
+        ...,
+        [ 2.93656039,  2.90646243,  2.94518185,  ...,  2.87711525,  2.99059272,  2.89143753],
+        [ 3.49780965,  3.48254299,  3.50077295,  ...,  3.42310047,  3.42547154,  3.45972800],
+        [ 3.58481789,  3.52863264,  3.47414589,  ...,  3.53932357,  3.41799784,  3.43644071]], device='cuda:0')
+oracle_lse_fp32_samples=tensor([[ 0.15319002, -0.34086668,  0.18689330,  ..., -0.06159271, -0.12555215, -0.09849871],
+        [ 2.84303093,  2.95093489,  2.81383991,  ...,  2.79302073,  2.79750776,  2.79760599],
+        [ 2.99374151,  2.82834268,  2.83481932,  ...,  2.83097506,  2.87598586,  2.85346603],
+        ...,
+        [ 2.93656039,  2.90646267,  2.94518185,  ...,  2.87711525,  2.99059248,  2.89143753],
+        [ 3.49780989,  3.48254299,  3.50077295,  ...,  3.42310071,  3.42547154,  3.45972800],
+        [ 3.58481789,  3.52863264,  3.47414589,  ...,  3.53932381,  3.41799784,  3.43644071]], device='cuda:0')
+kernel_output_rtol=0.02, kernel_output_atol=0.02
+kernel_output_mismatch_count=0
+kernel_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kernel_output_max_abs_error=3.31938267e-04
+kernel_output_max_rel_error=7.23846130e+01
+kernel_lse_rtol=0.02, kernel_lse_atol=0.02
+kernel_lse_mismatch_count=0
+kernel_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kernel_lse_max_abs_error=4.76837158e-07
+kernel_lse_max_rel_error=2.14459965e-06
+fixed_support_sparse_main_status=PASS

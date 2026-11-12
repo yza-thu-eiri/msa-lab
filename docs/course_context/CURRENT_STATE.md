@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S03_CODEX_HANDOFF.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C03 Gate PASS；2026-11-12 C04 S01/S02 设计学习已完成，S03 learner-owned fixed-support Sparse Main active。接口为 Q/K/V + int64 block_ids/valid_count → O/LSE；单 CTA (b,q,hkv)、valid_count 循环、每轮完整 Selected Block、QK/PV tl.dot 候选；N34 固定 support Fixture。当前仅有设计与文档，无 C04 Kernel/Host 实现、compile/GPU parity/性能证据
-status: p3_c04_s03_active
+current_checkpoint: P3-C03 Gate PASS；2026-11-12 C04 S03 learner-owned fixed-support Sparse Main Correctness Checkpoint 已归档。n34（G2）与 n256（G8、per-row varying support）在 RTX A4000/SM86 上均与两份冻结 Oracle 对齐，O/LSE mismatch=0、exit code=0；raw-run 可回查。当前只证明固定 Host metadata correctness，尚无性能/Profiler/IR 资源结论或真实 C03 Selection 动态集成；C04 Gate 未通过，S04 未激活
+status: p3_c04_s03_correctness_checkpoint_archived
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -41,6 +41,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-11：learner 在网页会话中正式启动 P3-C04 S01。该单元聚焦 C03→C04 系统链路与 CTA ownership；未写 Kernel、未运行 GPU。
 2026-11-11 S01 Review 收口并启动 S02。Intra-CTA Parallelism 嵌入 S02 机制设计、S03 实现、S05 IR/资源调查，不新增章节/Gate。
 2026-11-12：C04 S02 D1–D5 Design Review 完成。learner 同意单 CTA (b,q,hkv)、按 valid_count 遍历 Selected Block、QK/PV tl.dot、Online m/l/acc、N34 固定支持集 Fixture；BLOCK_M=16、BLOCK_N=16、num_warps=4 与 FP16/FP32 是待验证候选。S03 active，Codex handoff 与 S01/S02 Learner Notes 已归档；尚无 Kernel/Host/GPU compile/test/parity/benchmark/profiler 证据。
+2026-11-12：learner 完成 S03 Sparse Main Forward 核心实现并亲自运行 n34/n256；两套 Case 的冻结 Oracle 交叉核对和 Kernel O/LSE mismatch 均为 0，exit code 均为 0，raw-run 已归档。S03 Correctness Checkpoint 成立；性能、编译布局/资源和真实 C03 producer 集成仍未验证，active task 不变，不自动进入 S04。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
@@ -55,7 +56,7 @@ P2 C01–C05 已完成
 → P3-C01 CS149 引导式并行计算与 GPU 执行（Gate 已通过，证据已复核）
 → P3-C02 Triton Program/Tile、Reduction 与 Dense FA2 Forward（S01–S05 与 Gate 已完成，交接冻结）
 → P3-C03 Index score→causal BlockMax→Selection 成本链（Gate 已通过，见 C03 HANDOFF）
-→ P3-C04 Fixed-Support Sparse Main Forward（当前进行：S01/S02 设计完成，S03 实现中）→ P3-C05 GQA 物理复用与后续 Sparse Main 深化 → P3-C06 hybrid autograd
+→ P3-C04 Fixed-Support Sparse Main Forward（当前进行：S03 fixed-support correctness 已归档，尚未激活 S04 动态集成）→ P3-C05 GQA 物理复用与后续 Sparse Main 深化 → P3-C06 hybrid autograd
 → P4 sparse metadata/backward/task graph/受限 runtime
 → P5 推理系统与双卡
 ```
@@ -79,6 +80,7 @@ P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learne
 | 范围 | 已有结果 / 边界 |
 |---|---|
 | P1 | support、masked/gathered Main、fixed-selection backward 已冻结；透明 Reference 非性能目标 |
+| P3-C04 S03 | learner-owned Sparse Main 在 n34/G2 与 n256/G8 varying-support Fixture 上 O/LSE parity PASS；仅 fixed Host metadata correctness，性能与真实 C03 集成未验证 |
 | C01–C05 | Index/Selection、routing KL detach/ownership、FULL/SPARSE mode、one-layer exact resume 已闭环 |
 | C06-A/B1 | 固定语料与划分、Dense baseline、共同 Main anchor、可选单层替换和 optimizer ownership |
 | B2/B2.5 | FULL-only 训练及 frozen-Main、LR、seed、FP32 replay、fixed batch、rotating microbatch 调查收束 |

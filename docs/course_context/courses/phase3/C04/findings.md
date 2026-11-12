@@ -1,6 +1,6 @@
 # P3-C04 · Design Findings / Decision Ledger
 
-**记录范围**：保留 2026-11-10 备课快照、S01/S02 的实际设计过程与最终决定。早期“未决定”表格是当时的历史状态；后续带日期的 Review 段落优先。当前执行任务见 S03_CODEX_HANDOFF.md。截至目前无 C04 Kernel/GPU/compile/parity/performance evidence。
+**记录范围**：保留 2026-11-10 备课快照、S01/S02 的实际设计过程与最终决定，以及 S03 learner-owned Kernel 的 correctness 证据。早期“未决定/未运行”段落是当时的历史状态；后续带日期的 Review 与 Checkpoint 段落优先。当前执行任务仍见 S03_CODEX_HANDOFF.md；已有固定支持集 GPU parity，但没有性能、Profiler、编译布局/资源或真实 C03 动态集成证据。
 
 ## 已确定的外部合同
 
@@ -143,3 +143,28 @@ C04 不接 Midx，不重新执行 Index QK、BlockMax 或 Selection。C04 内部
 ### 5. 状态与证据边界
 
 S02 已完成设计 Review；S03 仅激活实现任务。Codex 只准备一个实验脚本、一个 run wrapper、机械 Host/Fixture/Oracle 和一个留有核心 TODO 的 Kernel entry。Program ID mapping、Q/K/V 地址、Gather、Mask、QK、Online Softmax、PV 与 stores 仍由 learner 亲自完成。未授权前 Codex 不运行 compile、GPU、tests、benchmark 或 profiler。实际 raw run 只能由 learner 运行后记录；当前没有新实验结果。
+
+## 2026-11-12 · S03 Correctness Checkpoint
+
+### 实现与数据流结论
+
+- learner 在单 `(b,q,hkv)` CTA ownership 下完成 Program ID mapping、GQA group mapping、Q/K/V 地址、按 `valid_count` 的 Selected Block traversal、causal/tail mask、QK、Online Softmax、PV 以及 O/LSE 写回；归档时保留 Kernel 原样。
+- Host 从实际 Tensor 推导 B/N/Hq/Hkv/D，按元素 stride 启动 `B*N*Hkv` 个 Program；当前候选仍是 `BLOCK_M=16`、`BLOCK_N=16`、`BLOCK_D=64`、`num_warps=4`。这些配置已能正确编译运行，但其布局、Tensor Core 指令、资源占用和性能仍未分析。
+- `n256` Fixture 的 remote block 随 query、KV head（及可扩展 batch）变化；例如 q=36 的不同 hkv 会得到 `[0,2]` 或 `[1,2]`，q=255 的四个 hkv 分别得到 `[0,15]`、`[1,15]`、`[2,15]`、`[3,15]`。因此 PASS 不依赖不同 Query/KV group 共享 support。
+
+### 原始验收证据
+
+| Case / raw-run | 配置 | Oracle O/LSE mismatch | Kernel O/LSE mismatch | Kernel max abs error O/LSE | Exit / status |
+|---|---|---:|---:|---:|---|
+| `n34` / `20261112_223457_IImccs` | B1 N34 Hq4 Hkv2 G2 D64 | 0 / 0 | 0 / 0 | `3.25202942e-04` / `4.76837158e-07` | 0 / PASS |
+| `n256` / `20261112_223640_nPTz5c` | B1 N256 Hq32 Hkv4 G8 D64 | 0 / 0 | 0 / 0 | `3.31938267e-04` / `4.76837158e-07` | 0 / PASS |
+
+- 两次运行均来自 RTX A4000 / SM86，使用 PyTorch 2.11.0+cu128、Triton 3.6.0、CUDA runtime 12.8；raw-run 保存了实际命令、环境、GPU 快照、源码快照、stdout/stderr 与退出码。
+- 较大的 max relative error 来自接近零的参考值；两套 Case 的 max absolute error 均小于 `3.4e-4`，且按预先固定的 `rtol=atol=2e-2` 逐元素 mismatch 为 0。这里记录原始统计，不据此宣称容差最优。
+- Triton launcher 编译时出现 `_POSIX_C_SOURCE` 重定义 warning，但没有 CompilationError、CUDA error、Traceback 或 AssertionError；两次退出码均为 0。
+
+### 尚未证明
+
+- 未将真实 C03 `block_ids/valid_count` producer 接到 C04 consumer；当前 metadata 仍由 Host Fixture 构造。
+- 未做 benchmark、Profiler、TTGIR/PTX/SASS、寄存器/Shared Memory/occupancy 或 4/8-Warp 对照，不能声称当前 Tile/warp 配置性能良好。
+- 未覆盖 backward、backend/model 集成、跨阶段 fusion 或 production 泛化。S03 Correctness Checkpoint 不等于 C04 Gate PASS，也不自动激活 S04。

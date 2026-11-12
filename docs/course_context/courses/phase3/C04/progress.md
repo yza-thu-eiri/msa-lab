@@ -41,3 +41,36 @@
 - 更新 CURRENT_STATE active_task 指向 S03 handoff；更新 TASK、task_plan 与历史 S01_START_CARD，避免旧的 ready_not_active/S01 未开始说明误导 Codex。
 - **本轮只整理 Git 文档；没有新增/修改 Kernel 或 Host 源码，没有编译、测试、GPU 运行、benchmark、profiler，也没有生成 raw-run evidence。**
 - 下一步：本地 Codex 在确认 learn/phase3 和工作区安全后，只准备机械 Fixture/Host/Oracle/runner 与单 Kernel TODO 骨架；learner 亲自完成核心 Kernel 并运行实验。
+
+## 2026-11-12 · S03 机械脚手架已准备，等待 learner 实现核心 Kernel
+
+- 开工时原 checkout 位于旧实验分支，且有未提交的 `.vscode` 用户配置；未 stash、reset 或覆盖这些文件。远端 fetch 后确认 `origin/learn/phase3@c582315` 已激活 C04 S03，随后将脚手架直接保存在原仓库目录的 `learn/phase3` 分支中。
+- 新增 `runs/p3_c04_sparse_main_learner/sparse_main_experiment.py`：固定 N34 Fixture、Host 窄合同检查、两份冻结 Oracle、O/LSE 误差报告、输出分配与一个 `KERNEL_READY=False` 的单 Triton Kernel 入口。
+- 新增 `runs/p3_c04_sparse_main_learner/run_experiment.sh`：为 learner 后续真实运行保留唯一 raw-run 目录、命令、环境、源码快照、`nvidia-smi`、完整 stdout/stderr 与退出码。
+- Kernel 中 Program ID mapping、Q/K/V 地址、Selected Block Gather、causal/tail Mask、QK、Online Softmax、PV 与 O/LSE stores 全部保留为 learner TODO；未修改 C02/C03 Kernel、冻结 Reference 或 backend/model 集成。
+- 一次只读 worktree 状态检查曾把外部 worktree 路径误作当前仓库 pathspec，Git 返回 `outside repository`；随后改为以该 worktree 自身作为工作目录检查，未产生文件修改。
+- 静态分段查看时因 `sed` 窗口首尾重叠，误以为两行内容重复；最小删除补丁被 `apply_patch` 上下文校验拒绝。随后用带行号的非重叠窗口确认源码没有重复，未对实验逻辑作修改。
+- **本轮没有运行 Python、GPU、Triton compile/warmup、测试、benchmark 或 profiler；没有 raw-run、correctness 或性能证据。S03 尚未完成。**
+
+## 2026-11-12 · S03 Host/Fixture 最小参数化
+
+- `sparse_main_forward` 原本已从输入 Tensor 推导 B/N/Hq/Hkv/D；本轮只把写死在 Fixture、metadata 日志和 sample query 中的 shape 提取为 `FixtureConfig`，不改变单 `(b,q,hkv)` CTA ownership。
+- 默认 `--case n34` 保留原 N34 metadata；新增可选 `--case n256`：B1/N256/Hq32/Hkv4/G8/D64/block16/Ksel2，共享候选 BLOCK_M16/BLOCK_N16/4-Warp。
+- N256 metadata 每行包含 local block；local>0 时再选择一个随 query/hkv/batch 变化且严格更早的 remote block，因此有效前缀升序、无重复、非空，并且不假设不同 Query 共用 support。
+- Kernel 入口与 learner TODO 区段修改前后 SHA-256 均为 `0706e5dd70048401d56a6565c0650a99d9c3faf82cfb1bfa501e4e1707b1001e`；没有新增 Kernel 或实现任何核心计算。
+- **本轮未运行 Python、GPU、编译或测试；两套 Fixture 目前只有静态合同检查，没有 correctness/performance evidence。**
+
+## 2026-11-12 · S03 learner 首版 Kernel 完成后的 Host 适配
+
+- learner 已在既有单 Query × GQA Head Group CTA ownership 下完成首版 Sparse Main Kernel；本轮只核对 Kernel 签名与 Host launch 的 shape、scale、stride 和 grid 参数顺序。
+- 将脚手架门闩改为 `KERNEL_READY=True`，并更新 Host grid 注释，使其与 learner 已实现的 `(b,qtoken,hkv)` Program ID 展开一致。
+- 适配前后 Kernel 区域 SHA-256 均为 `2ca23ad969eace60f8044cceb36ffad8307cfa0a1b288fe58cc9e67d768ed60f`；未修改 learner Kernel 函数体、CTA ownership、冻结 Reference 或 C02/C03 Kernel。
+- **本轮仍未运行 Python、GPU、Triton compile/warmup、测试、benchmark 或 profiler；正确性尚待 learner 首次运行产生 raw evidence。**
+
+## 2026-11-12 · S03 Correctness Checkpoint 归档
+
+- learner 在 RTX A4000 / SM86 上亲自运行同一个 learner-owned Sparse Main Forward；环境为 Python 3.12.13、PyTorch 2.11.0+cu128、Triton 3.6.0、CUDA runtime 12.8。两次运行均保留 command、environment、`nvidia-smi`、源码快照、完整 stdout/stderr 与 exit code。
+- `n34` raw-run `20261112_223457_IImccs`：`B1/N34/Hq4/Hkv2/G2/D64/block16/Ksel2`；两份冻结 Oracle 的 O/LSE mismatch 均为 0，Kernel O/LSE mismatch 均为 0，O max abs error `3.25202942e-04`，LSE max abs error `4.76837158e-07`，exit code 0，最终状态 PASS。
+- `n256` raw-run `20261112_223640_nPTz5c`：`B1/N256/Hq32/Hkv4/G8/D64/block16/Ksel2`；不同 `(q,hkv)` 使用不同 canonical support，两份冻结 Oracle 的 O/LSE mismatch 均为 0，Kernel O/LSE mismatch 均为 0，O max abs error `3.31938267e-04`，LSE max abs error `4.76837158e-07`，exit code 0，最终状态 PASS。
+- 当前实验源码及两份运行快照 SHA-256 均为 `aad973cfd30f3ea459c01730a89c7ec9e57c8e997ea6573db52f1c1dc86f7ad0`；其中 learner-owned Kernel 区域 SHA-256 均为 `2ca23ad969eace60f8044cceb36ffad8307cfa0a1b288fe58cc9e67d768ed60f`。归档过程未改写核心算法。
+- **证据边界**：本 Checkpoint 只确认固定 Host metadata 下两套 Fixture 的 O/LSE correctness；尚未 benchmark、Profiler、TTGIR/PTX/资源分析，也未接入真实 C03 Selection producer。C04 Gate 未通过，S04 未激活，active task 仍保留在 S03。

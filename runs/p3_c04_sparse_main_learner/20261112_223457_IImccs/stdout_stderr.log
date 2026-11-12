@@ -1,0 +1,183 @@
+torch_version=2.11.0+cu128
+torch_cuda_version=12.8
+triton_version=3.6.0
+cuda_available=True
+kernel_ready=True
+device_name=NVIDIA RTX A4000
+device_capability=(8, 6)
+fixture_config=name=n34,B=1,N=34,Hq=4,Hkv=2,G=2,D=64,block_size=16,Ksel=2,seed=20261112
+candidate_kernel_config=BLOCK_M=16,BLOCK_N=16,BLOCK_D=64,num_warps=4
+fixture_metadata_begin
+metadata[b=0,q=0,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=0,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=1,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=1,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=2,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=2,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=3,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=3,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=4,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=4,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=5,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=5,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=6,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=6,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=7,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=7,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=8,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=8,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=9,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=9,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=10,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=10,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=11,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=11,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=12,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=12,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=13,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=13,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=14,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=14,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=15,hkv=0]=ids=[0, -1], valid_count=1
+metadata[b=0,q=15,hkv=1]=ids=[0, -1], valid_count=1
+metadata[b=0,q=16,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=16,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=17,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=17,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=18,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=18,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=19,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=19,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=20,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=20,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=21,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=21,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=22,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=22,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=23,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=23,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=24,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=24,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=25,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=25,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=26,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=26,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=27,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=27,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=28,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=28,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=29,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=29,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=30,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=30,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=31,hkv=0]=ids=[0, 1], valid_count=2
+metadata[b=0,q=31,hkv=1]=ids=[0, 1], valid_count=2
+metadata[b=0,q=32,hkv=0]=ids=[0, 2], valid_count=2
+metadata[b=0,q=32,hkv=1]=ids=[0, 2], valid_count=2
+metadata[b=0,q=33,hkv=0]=ids=[1, 2], valid_count=2
+metadata[b=0,q=33,hkv=1]=ids=[1, 2], valid_count=2
+fixture_metadata_end
+oracle_output_rtol=1e-05, oracle_output_atol=1e-06
+oracle_output_mismatch_count=0
+oracle_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracle_output_max_abs_error=1.19209290e-07
+oracle_output_max_rel_error=1.06472799e-04
+oracle_lse_rtol=1e-05, oracle_lse_atol=1e-06
+oracle_lse_mismatch_count=0
+oracle_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracle_lse_max_abs_error=2.38418579e-07
+oracle_lse_max_rel_error=2.22033236e-07
+In file included from /home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12/Python.h:12,
+                 from /tmp/tmplhvirpze/__triton_launcher.c:7:
+/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/include/python3.12/pyconfig.h:1877:9: warning: ‘_POSIX_C_SOURCE’ redefined
+ 1877 | #define _POSIX_C_SOURCE 200809L
+      |         ^~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/bits/libc-header-start.h:33,
+                 from /usr/include/stdlib.h:26,
+                 from /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/backends/nvidia/include/cuda.h:56,
+                 from /tmp/tmplhvirpze/__triton_launcher.c:2:
+/usr/include/features.h:319:10: note: this is the location of the previous definition
+  319 | # define _POSIX_C_SOURCE        202405L
+      |          ^~~~~~~~~~~~~~~
+sample_queries=(0, 15, 16, 31, 32, 33)
+kernel_output_samples=tensor([[[-3.71093750e-01, -8.60351562e-01,  7.13378906e-01,  1.74194336e-01],
+         [-3.71093750e-01, -8.60351562e-01,  7.13378906e-01,  1.74194336e-01],
+         [ 3.26904297e-01,  6.11328125e-01,  1.11022949e-01,  3.31298828e-01],
+         [ 3.26904297e-01,  6.11328125e-01,  1.11022949e-01,  3.31298828e-01]],
+
+        [[ 7.79418945e-02, -3.56689453e-01,  1.58569336e-01, -3.13720703e-02],
+         [ 1.27075195e-01, -3.39843750e-01,  1.60156250e-01, -7.87353516e-02],
+         [-7.80029297e-02, -8.17108154e-03, -1.72607422e-01,  1.94458008e-01],
+         [-6.12182617e-02, -6.64062500e-02, -1.16943359e-01,  1.74560547e-01]],
+
+        [[ 5.87768555e-02, -3.22753906e-01,  1.35620117e-01, -3.75976562e-02],
+         [ 7.48291016e-02, -3.29589844e-01,  1.02478027e-01, -7.83081055e-02],
+         [-5.13000488e-02, -4.60205078e-02, -1.71386719e-01,  1.28662109e-01],
+         [-3.98559570e-02, -1.72729492e-02, -1.12304688e-01,  1.43188477e-01]],
+
+        [[ 1.52282715e-02, -1.24877930e-01,  4.95910645e-02,  1.18957520e-01],
+         [-1.14593506e-02, -1.68701172e-01,  8.39233398e-02,  1.21826172e-01],
+         [ 1.59912109e-01, -3.35083008e-02, -8.16040039e-02, -1.61743164e-02],
+         [ 1.79443359e-01,  5.82218170e-04, -7.98339844e-02, -2.60009766e-02]],
+
+        [[ 9.10034180e-02, -3.21777344e-01,  9.31396484e-02, -4.65698242e-02],
+         [ 9.75952148e-02, -3.33740234e-01,  7.39746094e-02, -3.17077637e-02],
+         [-1.08398438e-01, -9.78393555e-02, -9.14916992e-02,  1.83715820e-01],
+         [-9.24072266e-02, -9.87548828e-02, -1.30737305e-01,  1.80786133e-01]],
+
+        [[-1.17797852e-01,  9.20410156e-02,  1.84173584e-02,  2.61718750e-01],
+         [-1.29638672e-01,  9.85717773e-02, -8.91685486e-04,  2.67333984e-01],
+         [ 3.80126953e-01, -1.20666504e-01, -2.28118896e-02, -8.57543945e-02],
+         [ 3.50097656e-01, -8.03222656e-02, -3.02124023e-02, -1.76025391e-01]]], device='cuda:0', dtype=torch.float16)
+oracle_output_fp32_samples=tensor([[[-3.71093750e-01, -8.60351562e-01,  7.13378906e-01,  1.74194336e-01],
+         [-3.71093750e-01, -8.60351562e-01,  7.13378906e-01,  1.74194336e-01],
+         [ 3.26904297e-01,  6.11328125e-01,  1.11022949e-01,  3.31298828e-01],
+         [ 3.26904297e-01,  6.11328125e-01,  1.11022949e-01,  3.31298828e-01]],
+
+        [[ 7.79580995e-02, -3.56722176e-01,  1.58573419e-01, -3.13835628e-02],
+         [ 1.27072603e-01, -3.39822441e-01,  1.60135582e-01, -7.87335783e-02],
+         [-7.80027807e-02, -8.16299487e-03, -1.72544912e-01,  1.94537625e-01],
+         [-6.12063520e-02, -6.64237440e-02, -1.16954051e-01,  1.74560353e-01]],
+
+        [[ 5.87785766e-02, -3.22714150e-01,  1.35667741e-01, -3.75818610e-02],
+         [ 7.48292804e-02, -3.29672098e-01,  1.02428481e-01, -7.82893151e-02],
+         [-5.13317063e-02, -4.60445136e-02, -1.71339005e-01,  1.28707618e-01],
+         [-3.98538411e-02, -1.73012912e-02, -1.12306371e-01,  1.43144235e-01]],
+
+        [[ 1.52558591e-02, -1.24902457e-01,  4.95991744e-02,  1.18973032e-01],
+         [-1.14302374e-02, -1.68741256e-01,  8.39573890e-02,  1.21829592e-01],
+         [ 1.59952611e-01, -3.35164070e-02, -8.15842971e-02, -1.61668882e-02],
+         [ 1.79441273e-01,  5.91504388e-04, -7.98496008e-02, -2.60072649e-02]],
+
+        [[ 9.10300612e-02, -3.21852475e-01,  9.31420773e-02, -4.65584770e-02],
+         [ 9.75899771e-02, -3.33723456e-01,  7.40121752e-02, -3.17127965e-02],
+         [-1.08388655e-01, -9.77910534e-02, -9.15100574e-02,  1.83761001e-01],
+         [-9.24233049e-02, -9.87870097e-02, -1.30681634e-01,  1.80786088e-01]],
+
+        [[-1.17798798e-01,  9.20781270e-02,  1.84358954e-02,  2.61771441e-01],
+         [-1.29605338e-01,  9.85930115e-02, -8.55754130e-04,  2.67246455e-01],
+         [ 3.80035877e-01, -1.20693162e-01, -2.28450485e-02, -8.57594311e-02],
+         [ 3.50155413e-01, -8.02956149e-02, -3.01932134e-02, -1.75988659e-01]]], device='cuda:0')
+kernel_lse_samples=tensor([[ 0.36142001, -0.23363240, -0.16232567,  0.20133686],
+        [ 2.95315647,  2.85285425,  2.76655078,  2.72811103],
+        [ 2.76880836,  2.83195901,  2.87682796,  2.86131048],
+        [ 3.44597697,  3.48948765,  3.43150806,  3.49320626],
+        [ 2.92701197,  2.84381390,  2.87471962,  2.88793278],
+        [ 3.01233482,  3.02570271,  2.88924408,  2.90673447]], device='cuda:0')
+oracle_lse_fp32_samples=tensor([[ 0.36142001, -0.23363240, -0.16232565,  0.20133695],
+        [ 2.95315647,  2.85285449,  2.76655078,  2.72811103],
+        [ 2.76880813,  2.83195877,  2.87682796,  2.86131048],
+        [ 3.44597697,  3.48948765,  3.43150806,  3.49320626],
+        [ 2.92701221,  2.84381390,  2.87471986,  2.88793302],
+        [ 3.01233482,  3.02570295,  2.88924408,  2.90673447]], device='cuda:0')
+kernel_output_rtol=0.02, kernel_output_atol=0.02
+kernel_output_mismatch_count=0
+kernel_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kernel_output_max_abs_error=3.25202942e-04
+kernel_output_max_rel_error=7.49015570e-01
+kernel_lse_rtol=0.02, kernel_lse_atol=0.02
+kernel_lse_mismatch_count=0
+kernel_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kernel_lse_max_abs_error=4.76837158e-07
+kernel_lse_max_rel_error=4.44066359e-07
+fixed_support_sparse_main_status=PASS
