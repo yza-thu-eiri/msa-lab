@@ -1,8 +1,8 @@
 # P3-C04 · Fixed-Support Sparse Main Forward（章节合同）
 
-**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`。本文件只定义章节范围、Study Units 与 Chapter Gate，不作为当前进度表。S01/S02 的实际学习记录见 C04 findings 与 Learner Notes；当前 S03 执行入口见 [S03 CODEX HANDOFF](S03_CODEX_HANDOFF.md)。
+**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`。本文件只定义章节范围、Study Units 与 Chapter Gate，不作为当前进度表。S01/S02 的实际学习记录见 C04 findings 与 Learner Notes；S03 的历史执行合同见 [S03 CODEX HANDOFF](S03_CODEX_HANDOFF.md)；下次恢复入口见 [task_plan](task_plan.md)。
 
-前置：[C03 Gate/HANDOFF](../C03/HANDOFF.md)、[C02 Dense FA2/HANDOFF](../C02/HANDOFF.md)。固定语义 Oracle：`src/msa_lab/reference/gathered_sparse.py`（selected-only）；独立语义核查：`src/msa_lab/reference/masked_dense.py`；metadata 合同：`src/msa_lab/contracts/support.py`。历史 S01 启动卡：[S01 START CARD](S01_START_CARD.md)；当前 S03 实现入口：[S03 CODEX HANDOFF](S03_CODEX_HANDOFF.md)。
+前置：[C03 Gate/HANDOFF](../C03/HANDOFF.md)、[C02 Dense FA2/HANDOFF](../C02/HANDOFF.md)。固定语义 Oracle：`src/msa_lab/reference/gathered_sparse.py`（selected-only）；独立语义核查：`src/msa_lab/reference/masked_dense.py`；metadata 合同：`src/msa_lab/contracts/support.py`。历史 S01 启动卡：[S01 START CARD](S01_START_CARD.md)；S03 历史实现合同：[S03 CODEX HANDOFF](S03_CODEX_HANDOFF.md)；S04 尚未激活，见 [task_plan](task_plan.md)。
 
 ## Chapter Question
 
@@ -72,4 +72,4 @@ S01–S05 是课程单元，不是五套独立实现。S02/S03 只准备**一个
 
 ## 当前入口
 
-当前 Study Unit、active task 与动态进度只以 [CURRENT_STATE.md](../../../CURRENT_STATE.md) 为准。S01_START_CARD 是已完成单元的历史启动材料，不要重新启动 S01。当前从 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md) 开始：Codex 只准备机械 Fixture/Host/Oracle 与单 Kernel TODO 骨架，learner 亲自完成核心 Kernel。
+当前 Study Unit、active task 与动态进度只以 [CURRENT_STATE.md](../../../CURRENT_STATE.md) 为准。S01/S02 已收口，S03 learner-owned Kernel 已在 `n34`/`n256` fixed-support GPU correctness 验收并归档，原始证据见 `runs/p3_c04_sparse_main_learner/`；不要重新执行 S01 Start Card 或 S03 脚手架准备。**下一次从 [task_plan](task_plan.md) 的 S04 准备入口开始**，先短闭卷复习再确定最窄集成诊断；S04 尚未激活，C04 Gate 未通过。学习错误与复习题见 [S03 Learner Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
