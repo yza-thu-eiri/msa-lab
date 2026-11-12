@@ -41,7 +41,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-11：learner 在网页会话中正式启动 P3-C04 S01。该单元聚焦 C03→C04 系统链路与 CTA ownership；未写 Kernel、未运行 GPU。
 2026-11-11 S01 Review 收口并启动 S02。Intra-CTA Parallelism 嵌入 S02 机制设计、S03 实现、S05 IR/资源调查，不新增章节/Gate。
 2026-11-12：C04 S02 D1–D5 Design Review 完成。learner 同意单 CTA (b,q,hkv)、按 valid_count 遍历 Selected Block、QK/PV tl.dot、Online m/l/acc、N34 固定支持集 Fixture；BLOCK_M=16、BLOCK_N=16、num_warps=4 与 FP16/FP32 是待验证候选。S03 active，Codex handoff 与 S01/S02 Learner Notes 已归档；尚无 Kernel/Host/GPU compile/test/parity/benchmark/profiler 证据。
-历史动作与证据留在 C06 progress/findings 和 Router 调查笔记。
+Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
 
@@ -162,7 +162,7 @@ active task → 必要消费者；复杂工作再读取 active planning 三文�
 历史单层交接入口：`docs/course_context/courses/phase2/C06/HANDOFF.md`；Phase 2 总交接入口为
 `docs/course_context/courses/phase2/GATE_P2/HANDOFF.md`。C06/C07 planning workspaces 已冻结。
 长期偏好按需读取 learner profile，不预加载未来 task/acceptance。
-只有真实 evidence 与 learner 确认后才关闭/激活章节。P3-C01/C02 已完成 Gate，见 [C02 HANDOFF](courses/phase3/C02/HANDOFF.md)；**P3-C03 已于 2026-11-10 learner Review 后 PASS**：S03 learner-owned Index、S04 Selection 正确性、S05 正式复测与 NCU 性能证据及其归因边界均有原始文件可回查，见 [C03 HANDOFF](courses/phase3/C03/HANDOFF.md)。此前 S04、S05、复测的独立工作分支由本次 PR 整合至 `learn/phase3`；当前仍在章间，尚不自动启动 C04。原 [S02→S03 交接](courses/phase3/C03/S02_S03_LOCAL_EXPERIMENT_HANDOFF.md) 只是历史脚手架记录，实际 Tile/Block 以 C03 findings 和 HANDOFF 为准。
+只有真实 evidence 与 learner 确认后才关闭/激活章节。P3-C01/C02 已完成 Gate，见 [C02 HANDOFF](courses/phase3/C02/HANDOFF.md)；**P3-C03 已于 2026-11-10 learner Review 后 PASS**：S03 learner-owned Index、S04 Selection 正确性、S05 正式复测与 NCU 性能证据及其归因边界均有原始文件可回查，见 [C03 HANDOFF](courses/phase3/C03/HANDOFF.md)。此前 S04、S05、复测的独立工作分支由本次 PR 整合至 `learn/phase3`；**当时**仍在章间、尚未自动启动 C04。2026-11-11 C04 S01 已正式启动，2026-11-12 转入 S03；以本文件顶部 YAML 为当前状态。原 [S02→S03 交接](courses/phase3/C03/S02_S03_LOCAL_EXPERIMENT_HANDOFF.md) 只是历史脚手架记录，实际 Tile/Block 以 C03 findings 和 HANDOFF 为准。
 
 ## 已冻结 P3-C02 的历史细节（迁回原归档）
 
