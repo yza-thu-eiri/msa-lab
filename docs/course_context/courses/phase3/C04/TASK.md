@@ -1,8 +1,8 @@
-# P3-C04 · Fixed-Support Sparse Main Forward（章节合同｜已备课、未激活）
+# P3-C04 · Fixed-Support Sparse Main Forward（章节合同）
 
-**课程状态**：2026-11-10 已完成前期备课；`CURRENT_STATE.md` 仍是唯一动态进度真源，`P3-C04 ready_not_active`。**不得把文档准备当作 S01 已开始，也不得提前实现或测试 Kernel。**
+**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`。本文件只定义章节范围、Study Units 与 Chapter Gate，不作为当前进度表。S01/S02 的实际学习记录见 C04 findings 与 Learner Notes；当前 S03 执行入口见 [S03 CODEX HANDOFF](S03_CODEX_HANDOFF.md)。
 
-前置：[C03 Gate/HANDOFF](../C03/HANDOFF.md)、[C02 Dense FA2/HANDOFF](../C02/HANDOFF.md)。固定语义 Oracle：`src/msa_lab/reference/gathered_sparse.py`（selected-only）；独立语义核查：`src/msa_lab/reference/masked_dense.py`；metadata 合同：`src/msa_lab/contracts/support.py`。当前章内第一入口：[S01 START CARD](S01_START_CARD.md)。
+前置：[C03 Gate/HANDOFF](../C03/HANDOFF.md)、[C02 Dense FA2/HANDOFF](../C02/HANDOFF.md)。固定语义 Oracle：`src/msa_lab/reference/gathered_sparse.py`（selected-only）；独立语义核查：`src/msa_lab/reference/masked_dense.py`；metadata 合同：`src/msa_lab/contracts/support.py`。历史 S01 启动卡：[S01 START CARD](S01_START_CARD.md)；当前 S03 实现入口：[S03 CODEX HANDOFF](S03_CODEX_HANDOFF.md)。
 
 ## Chapter Question
 
@@ -69,6 +69,6 @@ S01–S05 是课程单元，不是五套独立实现。S02/S03 只准备**一个
 - 原始 A4000 数据由 learner 亲自运行并先观察，除非该次明确授权 Codex 代跑；命令、环境、stdout/stderr、exit code、源码快照保存在唯一实验目录。
 - 动态课程进度只写 `docs/course_context/CURRENT_STATE.md`，本章 `task_plan/progress/findings` 是准备及历史记录。
 
-## 下一次动作
+## 当前入口
 
-从 [S01_START_CARD.md](S01_START_CARD.md) 开始 S01。第一回合由 learner 画一条 Query→K/V→O/LSE 的语义路径，再讨论 CTA ownership。**完成 S01 设计并确认后**才允许 Codex 开始 S02 Host/fixture 脚手架。
+当前 Study Unit、active task 与动态进度只以 [CURRENT_STATE.md](../../../CURRENT_STATE.md) 为准。S01_START_CARD 是已完成单元的历史启动材料，不要重新启动 S01。当前从 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md) 开始：Codex 只准备机械 Fixture/Host/Oracle 与单 Kernel TODO 骨架，learner 亲自完成核心 Kernel。
