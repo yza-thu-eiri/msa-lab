@@ -74,3 +74,12 @@
 - `n256` raw-run `20261112_223640_nPTz5c`：`B1/N256/Hq32/Hkv4/G8/D64/block16/Ksel2`；不同 `(q,hkv)` 使用不同 canonical support，两份冻结 Oracle 的 O/LSE mismatch 均为 0，Kernel O/LSE mismatch 均为 0，O max abs error `3.31938267e-04`，LSE max abs error `4.76837158e-07`，exit code 0，最终状态 PASS。
 - 当前实验源码及两份运行快照 SHA-256 均为 `aad973cfd30f3ea459c01730a89c7ec9e57c8e997ea6573db52f1c1dc86f7ad0`；其中 learner-owned Kernel 区域 SHA-256 均为 `2ca23ad969eace60f8044cceb36ffad8307cfa0a1b288fe58cc9e67d768ed60f`。归档过程未改写核心算法。
 - **证据边界**：本 Checkpoint 只确认固定 Host metadata 下两套 Fixture 的 O/LSE correctness；尚未 benchmark、Profiler、TTGIR/PTX/资源分析，也未接入真实 C03 Selection producer。C04 Gate 未通过，S04 未激活，active task 仍保留在 S03。
+
+
+## 2026-11-12 · 当日文档总结、复习归档与下次入口同步
+
+- **Correctness 基线保持不变**：S03 实现与 `n34`/`n256` 的两份 Oracle + Kernel O/LSE mismatch=0、exit=0、源码快照均已在 `56a3fad` 归档，今日无新 GPU 运行，也未重新修改核心 Kernel。
+- **及时反馈正式归档**：[S03 Learner Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md) 保存真实错误、能力缺口、教学改进、R1–R8 复习题和间隔计划（先前已提交 `03bd194`）。`AGENTS.md` 新增的长期规则（`a66187c`）要求学习反馈必须入 Git 并做远端回读，不能只留聊天或本地附件。
+- **文档一致性清理**：更新 [task_plan](task_plan.md) 的下次入口、[S03 Handoff](S03_CODEX_HANDOFF.md) 的历史标识、[Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md) 的实际 S03 证据边界，并在 [findings](findings.md) 提取核心教训。历史阶段原文保留，不用当前结果覆盖历史记录。
+- **明天恢复顺序**：先 10–15 分钟闭卷 R1/R3/R4，再以最小范围规划 S04：补 `B>1` 等固定 Case 盲点、接真实 C03 metadata Producer、观察 O/LSE parity；full-support Dense 对照之后再做。S05 Profiler/性能/IR 不前置。
+- **状态与权限**：只做仓库远端文档整理，不在本地 checkout 操作、不改 `.vscode` 用户文件、不新增 GPU 运行。保持 `status=p3_c04_s03_correctness_checkpoint_archived`、`active_task=S03_CODEX_HANDOFF.md`（历史恢复入口），S04 未激活、C04 Gate 未通过。
