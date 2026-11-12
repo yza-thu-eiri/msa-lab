@@ -1,14 +1,16 @@
 # P3-C04 · Execution Plan
 
-**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`；章节范围与 Gate 见 [TASK](TASK.md)。S01/S02 已完成设计学习，S03 fixed-support Sparse Main learner-owned implementation 当前激活。尚无 C04 Kernel、compile、GPU correctness 或性能证据。当前执行入口：[S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)。
+**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`；章节范围与 Gate 见 [TASK](TASK.md)。S01/S02 已完成设计学习；S03 learner-owned Sparse Main 固定支持集正确性已经归档，`n34`/`n256` O/LSE 均 PASS。S04 动态集成、S05 性能与 Chapter Gate 均未开始。S03 的历史执行合同见 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)，学习问题与复习题见 [S03 Error Review](../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
 
 
-## 当前唯一切入点（2026-11-12）
+## 下次学习的唯一切入点（2026-11-12 当日收口；S04 尚未激活）
 
-1. S01 System/Ownership：完成设计 Review；不重开。
-2. S02 GPU Dataflow/Fixture：D1–D5 已确认，设计与学习笔记见 C04 findings 与 `docs/learning/phase3/C04_LEARNER_NOTES.md`。
-3. S03 Fixed-Support Correctness：当前 active。先由 Codex 按 handoff 准备 Host/Fixture/Oracle/runner 与单 Kernel TODO 骨架；learner 完成 Program ID mapping 和核心计算。未授权前不编译、不运行 GPU。
-4. S04 才连接真实 C03 producer；S05 才做编译布局、性能与 Gate。
+1. **已收口 S01–S03**：S01 ownership/S02 dataflow 设计已完成；S03 Kernel、Host 和 `n34`/`n256` 原始正确性证据已归档（commit `56a3fad`）。保留这份正确性基线，不重写 Kernel。
+2. **先做短复习（10–15 分钟）**：打开 [S03 Error Review](../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)，闭卷完成 R1（Head/Token/M 轴）、R3（Slot→Block→Token）与 R4（Load/Score/数值安全 Mask）；只记录真正的阻塞点，不把忘记 API 当机制错误。
+3. **再讨论 S04 最小验证序列**：先明确 `B>1` 等固定 Fixture 未覆盖项，再确认真实 C03 producer 输出的 `block_ids/valid_count` 与 C04 consumer 合同并接入；之后考虑 full-support 对照 Dense。先设计和诊断，不提前声称动态链路 PASS。
+4. **S05 后置**：只有 S04 正确性收口后，再做 TTGIR/PTX/资源分析、受控 Sparse Main 与 Dense GPU baseline 性能及 Index/Selection/Main 总账。
+
+**停止位置**：今天仅收口文档；`CURRENT_STATE.status` 保持 `p3_c04_s03_correctness_checkpoint_archived`，`active_task` 仍指向 S03 历史 Handoff 以便恢复上下文；不自动激活 S04，不推进 C04 Gate。
 
 ## 章节实施顺序
 
@@ -42,4 +44,4 @@
 3. 决定一套固定 fixture 和 S02 的唯一实验范围；真实设计决策再写到 [findings](findings.md)。
 4. S01 复盘通过后更新 chapter progress，并明确 S02 给 Codex 准备什么；运行仍由 learner 发起。
 
-**历史边界**：上述清单记录 S01 开始前的约束；当前不再执行 S01。S03 只按 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md) 准备机械脚手架，核心 Kernel 由 learner 实现，实验由 learner 亲自运行。
+**历史边界**：上述清单是 S01 启动时的记录，S03 Handoff 也是实现前的历史合同；S03 实际 Kernel 与两套 GPU correctness 已在 2026-11-12 归档。下一次从上方的 S04 准备入口继续，不重新运行脚手架准备任务。
