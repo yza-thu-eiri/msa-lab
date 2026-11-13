@@ -270,3 +270,12 @@
 - 在原有 `runs/p3_c04_s05_performance/run_stage_a_and_push.sh` 基础加固：默认 n4096_paired；运行前 pull、保护测量相关 dirty source，运行后 pull、单独 git commit --only 本次新 run dir、push+fetch 校验；允许 `.vscode` 与旧 S04 untracked 原状；GPU 失败保留证据并原码返回，不自动重试。Runner `run_stage_a.sh` 新增 n4096_paired 分发与 13 份源码 snapshot/hash（含 wrapper/new benchmark）。
 - 新增 `benchmark_paired.py` 复用现有 C03/C04 Kernel、冻结 Reference、Flash SDPA、Graph Capture+sentinel：固定 N4096/Ksel8，先正确性验证，Main 10s GPU prewarm；只对 Dense/Full Joint **Single-Call Graph** 在 ABBA / BAAB 交替对象次序下做8 cycles×4 blocks×12 samples，每样本10次 Graph Replay 的 GPU Event 摊销平均；每块计时外独立 warmup，并逐 Cycle 记录 GPU 状态和配对 speedup。结果为 `paired_summary.json` + 完整 raw samples、manifest/Graph/correctness；**这是重复回放摊销吞吐口径而非单请求时延，也不是 Cold-L2 或等计算语义比较**。
 - 新增 [ONE_CLICK_AND_PAIRED_PROTOCOL.md](../../../../runs/p3_c04_s05_performance/ONE_CLICK_AND_PAIRED_PROTOCOL.md) 详细说明用法与判据。源代码已提交至 Git，可供本地拉取和静态检查；**尚未在本地 A4000 执行/编译/验证**，不能提前宣称本新测试/Stage B/Chapter Gate PASS。默认入口：`bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`，首次运行前需从远端 pull 到本地。
+
+
+### S05 · 默认测量协议改为三进程单对象基准（2026-11-13）
+
+- Learner 再次明确指出：之前将多个对象、缓存状态、计时模式集中在同一 Python GPU 进程里，无法先建立干净的单对象基线；要求**先正确整理实验代码，再审计后续 Stage B/C 执行任务**。因此不再以 ABBA/BAAB 为默认入口，不再重复 Stage A 18-unit 混合测量。
+- 新增 `benchmark_isolated.py` + `benchmark_isolated_suite.py`：固定 N4096/Ksel8，Main、Dense、Joint **顺序派生独立 Python 进程**；每个进程独立 CUDA context、Input/Graph、自己的 10s Graph prewarm、3轮×20条单对象 Hot CUDA Graph 样本。每个 Event 样本 10 次单逻辑调用 Graph replay 后摊销除10。Main 所需 C03 Metadata 生成、所有 Frozen/Spot 正确性检查均在正式预热与计时外。父进程不初始化 CUDA，不在任一测量进程间混放其他对象。
+- 加固既有 `run_stage_a.sh`、`run_stage_a_and_push.sh`：默认 `n4096_isolated`，shell 内自动 bash -n/Python py_compile、运行前后 pull、测量源码 clean check、仅本轮 run dir 自动 git commit --only/push/fetch、错误码及 raw evidence 留存。明确允许现有 `.vscode` 和 S04 untracked 不被提交；ABBA 与旧 Stage A 仍可显式调用，但不自动执行。完整合同在 `runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md`。
+- 审计了 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md)：Stage B 的 N1024/4096/8192×Ksel8/32 **尚未参数化实现，更未启动 GPU**；N8192 Index Midx=64MiB、262144 CTA，Selection BLOCK_NB=512，须先 GPU 资源/编译/少量正确性 Smoke；Stage C 为定向 TTGIR/PTX/NCU + learner-led 归因，不能跳过。
+- 当前教学入口 [S05_ISOLATED_START_CARD.md](S05_ISOLATED_START_CARD.md)；**GPU 编译/执行未在本轮发生，所有新脚本仅已写入并推送 Git，性能 Gate/Stage B/Chapter Gate pending**。首次本地 learner-run 后先 Review 三进程的 raw evidence，不直接把跨进程 pooled median 比值宣称为稳态收益。
