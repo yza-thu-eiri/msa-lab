@@ -1,0 +1,1 @@
+.venv/bin/python -u runs/p3_c04_s05_performance/benchmark_isolated_suite.py --case isolated --output-dir runs/p3_c04_s05_performance/stage_a_20261113_223740_isolated_rfcHWj/results --n 4096 --k-sel 8 --objects index\,selection

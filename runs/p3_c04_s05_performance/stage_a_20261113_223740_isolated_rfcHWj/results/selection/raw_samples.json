@@ -1,0 +1,1082 @@
+[
+  {
+    "amortized_gpu_us": 123.36000204086304,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 0
+  },
+  {
+    "amortized_gpu_us": 123.16479682922363,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 1
+  },
+  {
+    "amortized_gpu_us": 123.18719625473022,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 2
+  },
+  {
+    "amortized_gpu_us": 123.09759855270386,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 3
+  },
+  {
+    "amortized_gpu_us": 123.26079607009888,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 4
+  },
+  {
+    "amortized_gpu_us": 123.24800491333008,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 5
+  },
+  {
+    "amortized_gpu_us": 123.26719760894775,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 6
+  },
+  {
+    "amortized_gpu_us": 123.18719625473022,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 7
+  },
+  {
+    "amortized_gpu_us": 123.25760126113892,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 8
+  },
+  {
+    "amortized_gpu_us": 123.27359914779663,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 9
+  },
+  {
+    "amortized_gpu_us": 122.58239984512329,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 10
+  },
+  {
+    "amortized_gpu_us": 121.343994140625,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 11
+  },
+  {
+    "amortized_gpu_us": 121.343994140625,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 12
+  },
+  {
+    "amortized_gpu_us": 121.65759801864624,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 13
+  },
+  {
+    "amortized_gpu_us": 121.24160528182983,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 14
+  },
+  {
+    "amortized_gpu_us": 121.24160528182983,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 15
+  },
+  {
+    "amortized_gpu_us": 121.75359725952148,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 16
+  },
+  {
+    "amortized_gpu_us": 121.24160528182983,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 17
+  },
+  {
+    "amortized_gpu_us": 121.343994140625,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 18
+  },
+  {
+    "amortized_gpu_us": 121.343994140625,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1875",
+      "memory.used": "931",
+      "power.draw": "139.40",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 0,
+    "sample": 19
+  },
+  {
+    "amortized_gpu_us": 131.48159980773926,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 0
+  },
+  {
+    "amortized_gpu_us": 131.37919902801514,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 1
+  },
+  {
+    "amortized_gpu_us": 131.37919902801514,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 2
+  },
+  {
+    "amortized_gpu_us": 131.48159980773926,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 3
+  },
+  {
+    "amortized_gpu_us": 125.62880516052246,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 4
+  },
+  {
+    "amortized_gpu_us": 125.23519992828369,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 5
+  },
+  {
+    "amortized_gpu_us": 125.13279914855957,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 6
+  },
+  {
+    "amortized_gpu_us": 125.71200132369995,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 7
+  },
+  {
+    "amortized_gpu_us": 125.4207968711853,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 8
+  },
+  {
+    "amortized_gpu_us": 125.44000148773193,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 9
+  },
+  {
+    "amortized_gpu_us": 125.4207968711853,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 10
+  },
+  {
+    "amortized_gpu_us": 125.44000148773193,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 11
+  },
+  {
+    "amortized_gpu_us": 125.4304051399231,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 12
+  },
+  {
+    "amortized_gpu_us": 125.5295991897583,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 13
+  },
+  {
+    "amortized_gpu_us": 125.41120052337646,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 14
+  },
+  {
+    "amortized_gpu_us": 125.42400360107422,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 15
+  },
+  {
+    "amortized_gpu_us": 125.41439533233643,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 16
+  },
+  {
+    "amortized_gpu_us": 125.44000148773193,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 17
+  },
+  {
+    "amortized_gpu_us": 125.42719841003418,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 18
+  },
+  {
+    "amortized_gpu_us": 128.7168025970459,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1755",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 1,
+    "sample": 19
+  },
+  {
+    "amortized_gpu_us": 126.9760012626648,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 0
+  },
+  {
+    "amortized_gpu_us": 126.9760012626648,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 1
+  },
+  {
+    "amortized_gpu_us": 167.62880086898804,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 2
+  },
+  {
+    "amortized_gpu_us": 126.87360048294067,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 3
+  },
+  {
+    "amortized_gpu_us": 126.94400548934937,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 4
+  },
+  {
+    "amortized_gpu_us": 126.93760395050049,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 5
+  },
+  {
+    "amortized_gpu_us": 126.9760012626648,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 6
+  },
+  {
+    "amortized_gpu_us": 126.87360048294067,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 7
+  },
+  {
+    "amortized_gpu_us": 126.94400548934937,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 8
+  },
+  {
+    "amortized_gpu_us": 126.95039510726929,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 9
+  },
+  {
+    "amortized_gpu_us": 126.85120105743408,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 10
+  },
+  {
+    "amortized_gpu_us": 126.94720029830933,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 11
+  },
+  {
+    "amortized_gpu_us": 125.62880516052246,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 12
+  },
+  {
+    "amortized_gpu_us": 125.44000148773193,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 13
+  },
+  {
+    "amortized_gpu_us": 125.42400360107422,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 14
+  },
+  {
+    "amortized_gpu_us": 125.44000148773193,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 15
+  },
+  {
+    "amortized_gpu_us": 125.41760206222534,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 16
+  },
+  {
+    "amortized_gpu_us": 125.44000148773193,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 17
+  },
+  {
+    "amortized_gpu_us": 125.44000148773193,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 18
+  },
+  {
+    "amortized_gpu_us": 125.44000148773193,
+    "gpu_state_round_start": {
+      "clocks.current.memory": "6500",
+      "clocks.current.sm": "1710",
+      "memory.used": "931",
+      "power.draw": "137.10",
+      "pstate": "P2",
+      "temperature.gpu": "59",
+      "utilization.gpu": "98"
+    },
+    "k_sel": 8,
+    "n": 4096,
+    "object": "selection",
+    "replays_per_sample": 10,
+    "round": 2,
+    "sample": 19
+  }
+]
