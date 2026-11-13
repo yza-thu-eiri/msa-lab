@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
 # P3-C04 S05 Stage A：保存完整 raw evidence，失败也不覆盖或丢失现场。
-set -u -o pipefail
+set -euo pipefail
+
+run_dir=""
+exit_code_written=0
+
+record_exit_on_failure() {
+  local status=$?
+  if [[ -n "$run_dir" && "$exit_code_written" -eq 0 ]]; then
+    printf '%s\n' "$status" > "$run_dir/exit_code.txt" || true
+  fi
+}
+trap record_exit_on_failure EXIT
+
+record_environment_warning() {
+  local message="$1"
+  printf 'WARNING: %s\n' "$message" | tee -a "$run_dir/evidence_warnings.txt" >&2
+}
 
 usage() {
   printf 'usage: %s {n1024_preflight|n4096_stage_a} [benchmark args...]\n' "$0" >&2
@@ -86,23 +102,41 @@ print(f"triton={triton.__version__}")
 print(f"cuda_runtime={torch.version.cuda}")
 PY
   printf '\n[nvidia-smi before]\n'
-  nvidia-smi
+  if ! nvidia-smi; then
+    record_environment_warning "nvidia-smi before snapshot failed; environment evidence is partial"
+  fi
   printf '\n[nvidia-smi query before]\n'
-  nvidia-smi --query-gpu=name,compute_cap,memory.total,memory.used,utilization.gpu,clocks.current.sm,clocks.current.memory,temperature.gpu,power.draw,pstate,driver_version --format=csv
+  if ! nvidia-smi --query-gpu=name,compute_cap,memory.total,memory.used,utilization.gpu,clocks.current.sm,clocks.current.memory,temperature.gpu,power.draw,pstate,driver_version --format=csv; then
+    record_environment_warning "nvidia-smi query before failed; environment evidence is partial"
+  fi
 } > "$run_dir/environment_before.txt" 2>&1
 
 printf 'RUN_DIR=%s\n' "$run_dir"
 set +e
 "${command[@]}" 2>&1 | tee "$run_dir/stdout_stderr.log"
-run_status=${PIPESTATUS[0]}
+pipeline_status=("${PIPESTATUS[@]}")
+run_status=${pipeline_status[0]}
+tee_status=${pipeline_status[1]}
 set -e
+
+if [[ "$tee_status" -ne 0 ]]; then
+  record_environment_warning "tee failed with exit $tee_status; stdout/stderr evidence may be incomplete"
+  if [[ "$run_status" -eq 0 ]]; then
+    run_status=$tee_status
+  fi
+fi
 
 printf '%s\n' "$run_status" > "$run_dir/exit_code.txt"
 {
   printf '[nvidia-smi after]\n'
-  nvidia-smi
+  if ! nvidia-smi; then
+    record_environment_warning "nvidia-smi after snapshot failed; environment evidence is partial"
+  fi
   printf '\n[nvidia-smi query after]\n'
-  nvidia-smi --query-gpu=name,compute_cap,memory.total,memory.used,utilization.gpu,clocks.current.sm,clocks.current.memory,temperature.gpu,power.draw,pstate,driver_version --format=csv
+  if ! nvidia-smi --query-gpu=name,compute_cap,memory.total,memory.used,utilization.gpu,clocks.current.sm,clocks.current.memory,temperature.gpu,power.draw,pstate,driver_version --format=csv; then
+    record_environment_warning "nvidia-smi query after failed; environment evidence is partial"
+  fi
 } > "$run_dir/environment_after.txt" 2>&1
+exit_code_written=1
 
 exit "$run_status"

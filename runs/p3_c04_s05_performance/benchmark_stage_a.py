@@ -854,20 +854,25 @@ def collect_samples(
     eviction_bytes: int,
     pool_bytes_by_object: dict[str, int],
 ) -> list[RawSample]:
-    for unit in units:
-        for warmup_id in range(warmup):
-            if unit.prepare is not None:
-                unit.prepare(warmup_id)
-            unit.fn()
-    torch.cuda.synchronize()
-
     raw: list[RawSample] = []
     order_id = 0
     for round_id in range(rounds):
         gpu_state = query_gpu_state()
-        for sample_id in range(samples):
-            rotated = units[sample_id % len(units) :] + units[: sample_id % len(units)]
-            for unit in rotated:
+        # 每轮按 unit 整组执行，避免 Hot、Eviction、Rotating 在相邻样本间
+        # 相互改变缓存前置条件。奇偶轮反转组顺序，减小固定顺序与设备状态
+        # 漂移的耦合；raw sample_order 保留真实执行次序。
+        grouped_units = units if round_id % 2 == 0 else list(reversed(units))
+        for unit in grouped_units:
+            # 组前 warmup 不计时。Hot 使用同一地址/路径连续预热；Eviction
+            # 仍通过 prepare 在每次 warmup 前驱逐；Rotating 的 prepare 会轮换
+            # slot，不额外制造同地址 targeted priming。
+            for warmup_id in range(warmup):
+                if unit.prepare is not None:
+                    unit.prepare(warmup_id)
+                unit.fn()
+            torch.cuda.synchronize()
+
+            for sample_id in range(samples):
                 value = event_sample_us(unit, sample_id)
                 raw.append(
                     RawSample(
@@ -897,7 +902,7 @@ def collect_samples(
                     )
                 )
                 order_id += 1
-            for unit in rotated:
+            for sample_id in range(samples):
                 value = host_sample_us(unit, sample_id)
                 raw.append(
                     RawSample(
