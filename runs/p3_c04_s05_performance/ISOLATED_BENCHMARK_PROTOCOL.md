@@ -69,6 +69,6 @@ N8192 当前 `Midx [1,8192,4,512]` 为 64MiB FP32；Index Grid 约 262144 CTAs�
 
 ## 5. Git 归档边界
 
-一条 Shell 做运行前 pull、protected source clean check、static syntax check、启动 one-config Suite、记录环境/命令/raw evidence/失败现场、运行后 pull，`git commit --only` 本次 run 目录，push/fetch 核验。不会自动提交本地 `.vscode`、S04 untracked 或 Kernel/Reference 修改。Git/权限错误时停止上传，现场留在本地。
+一条 Shell 做运行前 pull、protected source clean check、static syntax check、**CPU-only `--plan-only` 验证 CLI/配置/N8192 放行条件（不产生 CUDA Context 或 run dir）**、启动 one-config Suite、记录环境/命令/raw evidence/失败现场、运行后 pull，`git commit --only` 本次 run 目录，push/fetch 核验。不会自动提交本地 `.vscode`、S04 untracked 或 Kernel/Reference 修改。Git/权限错误时停止上传，现场留在本地。
 
 **Stage B 是逐配置执行同一个 harness，不是六组自动循环；Stage C 的 NCU/PTX 独立于正式 Benchmark。**
