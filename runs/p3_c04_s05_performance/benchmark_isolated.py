@@ -23,6 +23,7 @@ from benchmark_stage_a import (
     launch_index,
     launch_selection,
     make_state,
+    percentile,
     query_gpu_state,
     validate_route_and_main,
     write_csv,
@@ -142,9 +143,9 @@ def run(args: argparse.Namespace) -> None:
             round_summaries.append({
                 "round": round_id,
                 "count": len(values),
-                "p10_us": sorted(values)[max(0, math.floor((len(values) - 1) * 0.1))],
+                "p10_us": percentile(values, 0.10),
                 "median_us": statistics.median(values),
-                "p90_us": sorted(values)[math.ceil((len(values) - 1) * 0.9)],
+                "p90_us": percentile(values, 0.90),
                 "gpu_state_round_start": device_state,
             })
             print(f"isolated_round_complete={round_id + 1}/{args.rounds},"
