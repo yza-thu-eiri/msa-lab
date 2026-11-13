@@ -844,6 +844,24 @@ def query_gpu_state() -> dict[str, str]:
     return dict(zip(names, values, strict=True))
 
 
+def steady_state_warmup(fn: Callable[[], None], *, duration_s: float = 2.5) -> None:
+    """在正式采样前持续执行既有 Kernel，使 GPU 先离开启动低频状态。"""
+
+    deadline = time.perf_counter() + duration_s
+    launches = 0
+    while time.perf_counter() < deadline:
+        fn()
+        launches += 1
+        # 分批等待 GPU 实际完成工作，避免 Host 在 2.5 秒内无限堆积异步 launch。
+        if launches % 32 == 0:
+            torch.cuda.synchronize()
+    torch.cuda.synchronize()
+    print(
+        f"steady_state_warmup_complete=1,duration_s={duration_s},launches={launches}",
+        flush=True,
+    )
+
+
 def collect_samples(
     case: StageACase,
     units: list[MeasureUnit],
@@ -932,6 +950,7 @@ def collect_samples(
                     )
                 )
                 order_id += 1
+        print(f"benchmark_round_complete={round_id + 1}/{rounds}", flush=True)
     return raw
 
 
@@ -1085,6 +1104,7 @@ def run(args: argparse.Namespace) -> None:
         correctness["route_main"] = validate_route_and_main(states[0])
         correctness["dense"] = validate_dense_preflight(states[0])
         write_json(output_dir / "correctness.json", correctness)
+        print(f"correctness_complete=1,case={case.name}", flush=True)
         manifest = environment_manifest(case, states)
 
         if args.preflight_only:
@@ -1111,6 +1131,7 @@ def run(args: argparse.Namespace) -> None:
             batched_graph_calls=args.batched_graph_calls,
             capture_warmup=args.capture_warmup,
         )
+        print(f"graph_capture_complete=1,graphs={len(graph_manifest)}", flush=True)
         pool_bytes_by_object = {
             name: rotating_pool_bytes(name, states) for name in ("main", "dense")
         }
@@ -1120,6 +1141,7 @@ def run(args: argparse.Namespace) -> None:
                     f"{name} rotating active input pool ({active_bytes} bytes) "
                     f"没有超过设备 L2 ({eviction.l2_bytes} bytes)"
                 )
+        steady_state_warmup(object_launcher("main", states[0]))
         raw = collect_samples(
             case,
             units,
@@ -1133,6 +1155,7 @@ def run(args: argparse.Namespace) -> None:
         cross_checks = run_triton_cross_checks(
             states[0], warmup_ms=args.triton_warmup_ms, rep_ms=args.triton_rep_ms
         )
+        print("triton_cross_checks_complete=1", flush=True)
 
     raw_rows = []
     for sample in raw:
