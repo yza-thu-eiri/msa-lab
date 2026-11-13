@@ -67,6 +67,13 @@ bash -n "$runs_root/run_stage_a_and_push.sh"
   "$runs_root/benchmark_paired.py" \
   "$runs_root/benchmark_isolated.py" \
   "$runs_root/benchmark_isolated_suite.py"
+# CPU-only CLI plan validation; reject invalid geometry, object list and
+# unapproved N8192 timing before making any CUDA context or run directory.
+if [[ "$case_name" == "isolated" || "$case_name" == "n4096_isolated" ]]; then
+  .venv/bin/python -u "$runs_root/benchmark_isolated_suite.py" \
+    --case "$case_name" --output-dir /tmp/msa_stage_a_plan_only \
+    --plan-only "$@"
+fi
 run_git_sha="$(git rev-parse HEAD)"
 echo "EXECUTION_GIT_SHA=$run_git_sha"
 
