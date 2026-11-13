@@ -105,3 +105,11 @@
 
 - Learner 否定“B2 静态映射正确后立刻添加 Fixture/运行”的顺序，要求**先把全部 Corner Cases 一个个分析当前代码适配性，最后统一修改与测试**。已采纳，不改 Kernel 或 Host，不新增 GPU evidence。
 - 审查总表与 C1 Batch>1 静态结论、C2 GQA 边界初步分析归档到 [S04 Corner Case Audit](S04_CORNER_CASE_AUDIT.md)；C3–C9 状态只是初步判断，须继续逐案复核。所有 PASS 结论必须等待最终真实 raw-run。
+
+
+### S04 · 原课程 Case 收敛（learner 要求纠偏）
+
+- 用户明确指出：此前自行扩张 C1–C9/G1/G16/Ksel 多组合不是原课程的 Corner Case 范围；应回读 `C04/TASK.md` 与 Chapter Gate，仅对实际要求的 Case 逐项共同分析，全部讨论完成后才统一设计与运行。
+- 已重新建立课程内分类：既有 n34/n256 覆盖 Query-specific support、GQA、`valid_count/-1`、causal/local/tail；S04 剩余核心证据为真实 C03 Index→Selection→Main 和 Full Support→Dense。B>1 作为可选多 Shape 变形，不单列为必做 Gate。
+- 静态发现 **重要接口风险**：C03 Index/Selection 的默认 main 配置是 block_size=64，而 C04 Kernel `ktoken_ids=n_slots+BLOCK_N*blk_id`、`BLOCK_N=16`，直接将 C03 main 的 metadata 交给当前 C04 会错误解释数学 Block。解决方式须先讨论共同配置/映射，不能先做测试或擅自修改 learner Kernel。
+- 更正后的范围/代码适配账本：[S04 Course Case Audit](S04_CORNER_CASE_AUDIT.md)。本轮仅文档与静态审查，无新增 GPU 测试/源码 Patch，S04 未完成。
