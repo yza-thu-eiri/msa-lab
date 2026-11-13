@@ -320,3 +320,11 @@
 - N1024/K32全部样本中位（µs）：Index **20.275**、Selection **15.667**、Main **618.035**、Joint **672.307**、Dense **105.574**；三轮中位max/min依次1.151/1.006/1.013/1.022/1.033。Index第三轮存在20→23–26µs plateau，Main/Joint的轮首数据系统性偏快但中位较稳定；保留波动与未知机制，不静默剔除。
 - N1024 Ksel8→32 的 Main耗时188.550→618.035µs(3.278×)，Joint229.069→672.307µs(2.935×)，Selection11.162→15.667µs(1.404×)；有效causal支持密度**22.15%→74.24%**，K32在N1024下极不稀疏，Joint耗时约为Dense 6.368×。Index/Dense在不同独立运行中出现的小幅变快不可当作Ksel导致真实提速。
 - 完整Review见 [S05_B3_N1024_K32_REVIEW.md](S05_B3_N1024_K32_REVIEW.md)。**下一轮只运行 N4096/Ksel32 五对象**，以后再进入N8192 Smoke。仍不强制跨运行重复，不自动放行Stage C或C04 Chapter Gate。
+
+
+### S05 · Stage B N4096/K32 五对象原始证据 Review（2026-11-13）
+
+- Learner 一键执行 `--n 4096 --k-sel 32 --objects index,selection,main,joint,dense`，本轮归档 `runs/p3_c04_s05_performance/stage_a_20261113_230137_isolated_hTyJQb/`；执行源码 `4ebb531`。五对象独立Python/CUDA进程exit0、10s自身Graph预热、Graph nodes1/1/1/3/1 + sentinel PASS、Index独立6row、Selection全16384行Frozen parity、Main和Dense9row正确性PASS；300 Event raw样本完整归档。
+- N4096/K32全部样本中位 µs：Index327.614、Selection440.829、Main3053.347、Joint3903.219、Dense1435.074；三轮median max/min分别1.049/1.004/1.003/1.007/1.019。Index和Selection仍有短时组内阶跃、个别尖峰，保留原样，仅作探索性成本曲线。
+- 与N4096/K8比较：Index≈1.005×、Selection≈3.515×、Main≈3.543×、Joint≈2.877×、Dense≈1.040×；有效支持密度5.80%→23.11%，K32时Joint耗时是Dense约2.720×，当前未优化K32配置不具备端到端性能优势。四组N1024/4096×Ksel8/32的五对象数据现已齐备。
+- 详细 Review：[S05_B4_N4096_K32_REVIEW.md](S05_B4_N4096_K32_REVIEW.md)。**下一次只做N8192/Ksel8五对象 `--smoke-only`（正确性/编译/Graph/资源，不计时）**，review后learner明确ack才允许正式采样。K32的N8192需单独Smoke；Stage C/Chapter Gate尚未PASS。
