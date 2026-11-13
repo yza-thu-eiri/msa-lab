@@ -92,3 +92,10 @@
 - R4：非法 K 的 Score=0 会将 `exp(0)=1` 计入分母；Padding Head Score 全 `-inf` 时 `-inf-(-inf)` 导致 NaN。两题独立解释正确，**R4 绿/PASS**。详细可追踪记录见 [S03 Learner Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
 - Learner 明确要求继续，开始 S04 **设计阶段**；新增 [S04 Start Card](S04_START_CARD.md)。首个学习动作先恢复 `B>1` 的 Program ID 与 Batch Offset 映射，随后才是 Host Fixture 扩展、真实 C03 producer 集成。
 - 今日这一更新仅为远端文档与学习状态；没有新增 GPU 测试、没有修改 S03 Kernel，不把 S04 设计开始记作 S04 correctness 或 C04 Gate PASS。
+
+
+### S04 · B>1 映射的首轮 learner 判断与静态代码核对
+
+- Learner 主动指出：`program_id → b_id/qtoken_id/hkv_id` 的解码已按 `N*Hkv` 通用分组，理论上 B>1 不应要求修改 Kernel；因此不必把已做对的映射当作新的实现题。**这一判断成立**。
+- 逐段只读核对 `runs/p3_c04_sparse_main_learner/sparse_main_experiment.py`：Q、K、V、`block_ids`、`valid_count`、O、LSE 的地址表达式均包含对应 `b_id * *_stride_b`；Host Grid 已为 `(B*N*Hkv,)`。现有 `make_canonical_metadata` 的非 n34 分支已使用 batch 产生不同 remote block。这是**静态代码核对，不是 B2 正确性证明**。
+- 下一个最小动作是仅扩展 Host Fixture（例如 `n256_b2`：B2/N256/Hq32/Hkv4/D64/block16/Ksel2）并以原两份冻结 Oracle 验证**全部 batch** 的 O/LSE；现有误差计算覆盖整个 Tensor，但样例打印仅 `b=0`，B2 诊断最好加一个 `b=1` 样例。不改 learner-owned Kernel，不把 B2 预先标记 PASS。
