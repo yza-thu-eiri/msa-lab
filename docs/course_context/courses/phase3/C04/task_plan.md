@@ -22,7 +22,7 @@
 
 ## 2026-11-13 更新：Corner Cases 先审查、后统一测试
 
-Learner 明确要求**不按每个 Case 临时修改/运行**。先逐项只读核对现有 Kernel/Host 的支持边界，再确定需合并覆盖的最小测试矩阵，最后一次性补 Host Fixture 并由 learner 运行。审查总表与逐案判断见 [S04 Corner Case Audit](S04_CORNER_CASE_AUDIT.md)。C1(B>1) 已静态确认，C2(GQA Head 上下限) 正在 Review；C3–C9 待继续分析。绝不把静态核对冒充 GPU PASS，S05 不提前。
+Learner 明确要求**先回到原始课程 TASK 的 S04/Chapter Gate，而非自行扩写 Corner Case 检查清单**。现按课程原定 Case（Query-specific support、canonical metadata、causal/tail、GQA 多 shape、真实 C03 Index→Selection→Main、Full Support→Dense、数值误差）审查：前四项已有 S03 固定 Fixture 的实际证据，后两项仍需设计/验证；B>1 只是可选的最小额外边界，不是原始 Gate 单列必做要求。静态已发现 C03 main 使用 block_size=64、C04 Kernel 的选块展开固定用 BLOCK_N=16 的接口风险。审查记录见 [S04 Course Case Audit](S04_CORNER_CASE_AUDIT.md)。**所有 Case 先由 learner 参与分析并达成方案，最后统一修改 Host 和测试；此时绝不启动 GPU 或宣称 PASS。**
 
 ## 章节实施顺序
 
