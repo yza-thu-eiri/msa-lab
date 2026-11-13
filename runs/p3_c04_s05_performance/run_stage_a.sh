@@ -19,7 +19,7 @@ record_environment_warning() {
 }
 
 usage() {
-  printf 'usage: %s {n1024_preflight|n4096_stage_a} [benchmark args...]\n' "$0" >&2
+  printf 'usage: %s {n1024_preflight|n4096_stage_a|n4096_paired} [benchmark args...]\n' "$0" >&2
 }
 
 if [[ $# -lt 1 ]]; then
@@ -30,7 +30,7 @@ fi
 case_name="$1"
 shift
 case "$case_name" in
-  n1024_preflight|n4096_stage_a) ;;
+  n1024_preflight|n4096_stage_a|n4096_paired) ;;
   *)
     usage
     exit 2
@@ -44,9 +44,13 @@ export PYTHONPATH="$repo_root/src${PYTHONPATH:+:$PYTHONPATH}"
 run_stamp="$(date +%Y%m%d_%H%M%S)"
 run_dir="$(mktemp -d "runs/p3_c04_s05_performance/stage_a_${run_stamp}_${case_name}_XXXXXX")" || exit 1
 
+benchmark_py="runs/p3_c04_s05_performance/benchmark_stage_a.py"
+if [[ "$case_name" == "n4096_paired" ]]; then
+  benchmark_py="runs/p3_c04_s05_performance/benchmark_paired.py"
+fi
 command=(
   .venv/bin/python -u
-  runs/p3_c04_s05_performance/benchmark_stage_a.py
+  "$benchmark_py"
   --case "$case_name"
   --output-dir "$run_dir/results"
 )
@@ -63,8 +67,10 @@ printf '\n' >> "$run_dir/command.txt"
 
 snapshot_files=(
   runs/p3_c04_s05_performance/benchmark_stage_a.py
+  runs/p3_c04_s05_performance/benchmark_paired.py
   runs/p3_c04_s05_performance/cache_control.py
   runs/p3_c04_s05_performance/run_stage_a.sh
+  runs/p3_c04_s05_performance/run_stage_a_and_push.sh
   runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py
   runs/p3_c03_selection_learner/selection_experiment.py
   runs/p3_c04_sparse_main_learner/sparse_main_experiment.py
