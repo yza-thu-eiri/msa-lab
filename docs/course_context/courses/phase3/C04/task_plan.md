@@ -1,7 +1,18 @@
 # P3-C04 · Execution Plan
 
-**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`；章节范围与 Gate 见 [TASK](TASK.md)。S01/S02 已完成设计学习；S03 learner-owned Sparse Main 固定支持集正确性已经归档，`n34`/`n256` O/LSE 均 PASS。S04 已启动设计阶段，尚无 B>1/dynamic GPU 证据；S05 性能与 Chapter Gate 均未开始。S03 的历史执行合同见 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)，学习问题与复习题见 [S03 Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
+**动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`；章节范围与 Gate 见 [TASK](TASK.md)。S01/S02 已完成设计学习；S03 learner-owned Sparse Main 固定支持集正确性已经归档，`n34`/`n256` O/LSE 均 PASS。S04 Case E/F 的 A4000 GPU stdout 正确性已 Review 通过（见 progress）；S04 新增 raw-run 目录和退出码/源码快照仍待核验。Learner 已允许进入 S05 Stage A **设计与 Codex 脚手架准备**，S05 GPU Benchmark 尚未启动、C04 Chapter Gate 尚未通过。S03 的历史执行合同见 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)，学习问题与复习题见 [S03 Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
 
+
+## 2026-11-13 · 当前唯一切入点：S05 Stage A Codex 准备（已获 learner 同意）
+
+**先读 [S05_BENCHMARK_DESIGN.md](S05_BENCHMARK_DESIGN.md)，再按 [S05_CODEX_HANDOFF.md](S05_CODEX_HANDOFF.md) 在原本地 Codex Local checkout 准备脚手架。** 本轮不跑 GPU、不过早归因、不改 learner-owned Kernel、不擅自提交/推送本地源码。
+
+- Stage A：N1024 CUDA/backend/资源预检 → N4096/Ksel8，比较高效 SDPA Dense、Sparse Main 和真实 C03→C04 Joint；三种主要计时边界（Normal、Single Graph、Batched Graph）与 Triton benchmarking 交叉核对；
+- Hot L2、计时外 read-only eviction attempt、Rotating inputs 分开记录；**cache eviction 未经证据验证不得宣称完全 Cold**，更不得在 Joint 内部清理 L2。
+- S04 两组本地 raw-run 目录、exit_code/source_snapshot 的只读 inventory 与 S05 脚手架并行进行；已有 stdout correctness Review 不等于远端 raw evidence 完整归档。
+- Stage B（N1024/4096/8192、Ksel8/32、有效 density）与 C（代表性 TTGIR/PTX/NCU）仅保留后续合同；等 Stage A 真实 Review 后另行解锁。Chapter Gate 仍 pending。
+
+以下原 S04 历史计划仅留作可追溯记录，**不要从旧的 B>1 首题重新执行**。
 
 ## 2026-11-12 关闭时的恢复清单（历史快照）
 
