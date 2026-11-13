@@ -32,8 +32,9 @@ if [[ ! -x ".venv/bin/python" ]]; then
 fi
 
 # 必须先把要执行的版本同步、冻结，避免运行后才 pull 造成 Git SHA 与源码不同。
-echo "[1/5] Pull before run"
-git pull --ff-only origin "$branch"
+echo "[1/5] Fetch and fast-forward before run"
+git fetch origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
+git merge --ff-only "refs/remotes/origin/${branch}"
 
 # 允许用户已有的 .vscode 修改、未归档 S04 raw-run；拒绝与本次测量相关的源码脏改动。
 protected_sources=(
@@ -141,8 +142,9 @@ elif [[ "$scan_exit" -ne 1 ]]; then
 fi
 
 # 运行后再 pull 一次；远端有其他文档提交时仍可 FF，同步后只提交本次目录。
-echo "[4/5] Pull, commit only this run, push"
-git pull --ff-only origin "$branch"
+echo "[4/5] Fetch/fast-forward, commit only this run, push"
+git fetch origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
+git merge --ff-only "refs/remotes/origin/${branch}"
 if ! git diff --quiet -- "${protected_sources[@]}" \
    || ! git diff --cached --quiet -- "${protected_sources[@]}"; then
   echo "ERROR: 运行后测量源码出现本地未提交修改；保留 run 目录，拒绝归档。" >&2
