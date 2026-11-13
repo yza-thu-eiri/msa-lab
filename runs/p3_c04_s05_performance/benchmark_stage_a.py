@@ -879,7 +879,7 @@ def collect_samples(
         # 每轮按 unit 整组执行，避免 Hot、Eviction、Rotating 在相邻样本间
         # 相互改变缓存前置条件。奇偶轮反转组顺序，减小固定顺序与设备状态
         # 漂移的耦合；raw sample_order 保留真实执行次序。
-        grouped_units = units if round_id % 2 == 0 else list(reversed(units))
+        grouped_units = units
         for unit in grouped_units:
             # 组前 warmup 不计时。Hot 使用同一地址/路径连续预热；Eviction
             # 仍通过 prepare 在每次 warmup 前驱逐；Rotating 的 prepare 会轮换

@@ -1,0 +1,49 @@
+git_sha=94a4c9126a8dc13675b7b25ff9632f03e513b523
+branch=learn/phase3
+cwd=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2
+PYTHONPATH=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/src
+CUDA_VISIBLE_DEVICES=<unset>
+uname=Linux admin 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux
+wsl=unknown
+
+[git status]
+## learn/phase3...origin/learn/phase3 [behind 3]
+ M .vscode/settings.json
+ M runs/p3_c04_s05_performance/benchmark_stage_a.py
+?? .vscode/settings.json.backup-20261104-104707
+?? .vscode/settings.json.backup-20261104-111800
+?? runs/p3_c04_s05_performance/stage_a_20261113_202336_n4096_stage_a_MwHiAp/
+?? runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/
+?? runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/
+
+[python packages]
+python=3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]
+torch=2.11.0+cu128
+triton=3.6.0
+cuda_runtime=12.8
+
+[nvidia-smi before]
+Fri Nov 13 20:23:55 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 570.86.16              Driver Version: 572.16         CUDA Version: 12.8     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX A4000               On  |   00000000:01:00.0 Off |                  Off |
+| 41%   28C    P8             11W /  140W |     647MiB /  16376MiB |      4%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+[nvidia-smi query before]
+name, compute_cap, memory.total [MiB], memory.used [MiB], utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, power.draw [W], pstate, driver_version
+NVIDIA RTX A4000, 8.6, 16376 MiB, 647 MiB, 4 %, 210 MHz, 405 MHz, 28, 13.40 W, P8, 572.16
