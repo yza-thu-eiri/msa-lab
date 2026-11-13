@@ -1,6 +1,6 @@
-# P3-C04 S05 · 后续 Stage B/C 实施审计（2026-11-13）
+# P3-C04 S05 · Stage B 执行审计与 Stage C 机制候选（2026-11-13）
 
-> **本文件是执行计划与风险审计，不是已执行的 GPU Benchmark，也不自动授权 Stage B 全量扫描或关闭 C04 Gate。**
+> **状态更新（2026-11-13）：Stage B六配置五对象GPU Benchmark均已完成Review，原B0/Stage B逐级放行清单是历史执行计划、不要重复。** 结果以 [B8六配置Review](S05_B8_N8192_K32_BENCHMARK_REVIEW.md) 为准；当前只推进Stage C的理论FLOPs解释和定向IR/资源证据。C04 Chapter Gate仍未关闭。
 >
 > 来源：本章 `TASK.md` Chapter Gate、`task_plan.md`、`S05_BENCHMARK_DESIGN.md` 和真实 `benchmark_stage_a.py`、Index/Selection/Sparse Main kernel 的张量与 Grid 合同。Stage A 原始诊断在 `S05_STAGE_A_*_REVIEW.md`。唯一新入口参见 [ISOLATED_BENCHMARK_PROTOCOL](../../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md)。
 
@@ -12,7 +12,7 @@ Stage A 18-unit 混合采样已验证正确性和 Graph 实际执行，但出现
 
 此前 ABBA/BAAB 是比较实验而非基础基线，保留为可选后续对照，**不自动执行**。
 
-### Current next step：S05-B0
+### 历史 S05-B0 放行清单（已执行，不再作为当前任务）
 
 - [ ] 本地先 `git pull --ff-only origin learn/phase3`，`bash -n` 检查两份 Shell，`python -m py_compile` 检查新 Python 脚本；静态失败不跑 GPU。远端只完成源代码准备，尚未 GPU 复核。
 - [ ] 首次用 **一条命令** `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`，默认 N4096/Ksel8 的 Main、Dense、Joint 独立进程；自动只归档本轮 run。
@@ -21,7 +21,7 @@ Stage A 18-unit 混合采样已验证正确性和 Graph 实际执行，但出现
 
 ## 2. Stage B 规模扫描：逐级放行而非一口气跑完
 
-原课程合同：`N = {1024,4096,8192}` × `Ksel = {8,32}`，B1/Hq32/Hkv4/G8/Dmain64/Didx32/FP16/block_size16；每组记录 Main、Dense、Joint、Index、Selection，真实 support density 与计时边界。**参数化 Host 已实现**：`run_stage_a_and_push.sh [--n N --k-sel K --objects index,selection,main,joint,dense]`，每次只运行一个配置，不自动跨 N/Ksel 循环。默认 n4096/k8 的 Main/Dense/Joint；选定 Stage B 配置时可显式增加 Index/Selection 独立进程。新 Host 尚未通过 GPU 实测，**B0 Review 仍是允许放行后续配置的前提**。N8192 计时强制先以 `--smoke-only` 独立验证并人工审查，再显式给出 `--acknowledge-large-n`；不能自动全配置运行。
+原课程合同：`N = {1024,4096,8192}` × `Ksel = {8,32}`，B1/Hq32/Hkv4/G8/Dmain64/Didx32/FP16/block_size16；每组记录 Main、Dense、Joint、Index、Selection，真实 support density 与计时边界。**参数化 Host 已实现**：`run_stage_a_and_push.sh [--n N --k-sel K --objects index,selection,main,joint,dense]`，每次只运行一个配置，不自动跨 N/Ksel 循环。默认 n4096/k8 的 Main/Dense/Joint；选定 Stage B 配置时可显式增加 Index/Selection 独立进程。此参数化 Host **已完成六配置 GPU 实测并Review**；原 B0 Review 是当时的逐级放行条件，现已经履行。N8192 计时强制先以 `--smoke-only` 独立验证并人工审查，再显式给出 `--acknowledge-large-n`；不能自动全配置运行。
 
 | 拟执行顺序 | 配置 | 主问题 | 放行条件 |
 |---|---|---|---|
@@ -62,4 +62,4 @@ Stage A 18-unit 混合采样已验证正确性和 Graph 实际执行，但出现
 - **机制学习**：补 S05 TTGIR/PTX/资源和至少一个 learner-led 解释；独立 GPU Stage B/C 的数据不能替代这一项。
 - **稳定性风险**：历史 N1024 首次 exit139 原因未明，若新独立进程再次出现 SIGSEGV 则停止盲目重试并保留日志/原始失败现场。
 
-**下一次仅运行 B0（默认 N4096/K8）并 Review 新 Harness 的实测正确性和稳定性；Stage B 已有统一参数化代码但尚未执行，后续由 learner 按配置逐级启动。Stage C 及 C04 Chapter Gate 尚未通过。**
+**当前结论：Stage B 六配置原始证据已完成并Review；不再重跑B0或扩大Scaling。下一步先将理论Dense/Main/Joint算量与实测对应，再选少量代表性IR/资源/必要NCU进行Stage C机制归因。Stage C ready_not_active；S05/C04 Chapter Gate尚未通过。**
