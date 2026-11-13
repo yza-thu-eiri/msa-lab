@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S05_CODEX_HANDOFF.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C04 S05 N1024 正确性和四轮 N4096 Stage A raw evidence 已归档；固定顺序+10s prewarm 的 N4096 结果 exit0、Correctness/Graph PASS。Main Normal Hot 分轮 758/747/789us（最大/最小1.057），Joint Normal 1270/1302/1296us（1.025）；Main/Dense/Joint Single Graph 三轮约2–3%波动。但 Dense Normal 第一轮内部发生1.1→1.37ms阶跃，不能以 pooled Normal 宣称精准加速；来源未归因。固定顺序诊断完成，建议 learner 决定是否启动 Stage B 探索；C04 Chapter Gate 和稳定性能结论 pending。
-status: p3_c04_s05_stage_a_fixed_order_reviewed_stage_b_learner_decision_pending
+current_checkpoint: C04 S05 Stage A 的 N1024 parity 与四轮 N4096 实验证据归档；固定顺序测量 Main/Joint 趋稳，但 Dense Normal 内部存在阶跃，不能宣称完整链路确定加速。当前 learner 选择先做高可信受控对照，不直接启动 Stage B：新增 1-command pull/run/archive/push shell 与 N4096 Dense/Joint 交替 ABBA/BAAB paired Graph 基准（10s GPU warmup、配对循环、循环内 GPU Event 摊销），均已入 Git 但尚未在 A4000 执行。首次拉取后 learner 运行 run_stage_a_and_push.sh，待证据 Review。Chapter Gate pending。
+status: p3_c04_s05_paired_graph_experiment_prepared_not_yet_run
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -48,6 +48,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-13：N4096 Stage A 原始证据 已在 Git commit `3ca58344` 归档：exit0、2160 raw samples、Correctness/Graph Smoke PASS。性能 Review 对原始样本重算发现 Main 跨轮显著漂移且首轮 GPU P5/SM960MHz，Dense/Joint 差距约3.3% 尚不足宣称稳态端到端加速；暂停 Stage B，最小修复为全局 GPU steady-state warmup 后复测 N4096 一次。详见 [S05 Stage A Performance Review](courses/phase3/C04/S05_STAGE_A_PERFORMANCE_REVIEW.md)。
 2026-11-13 10s 复测 Review：新增 2.5s/10s prewarm 证据已归档；10s 使首轮脱离 P5，但 Main Normal Hot 轮间 793/877/741us，且 Joint Single Graph 第二轮内部样本有突发时延阶跃。下一步仅作固定组顺序对照一次；不再继续堆预热时长，性能 Gate、Stage B、Chapter Gate 均 pending。详见 [10s Review](courses/phase3/C04/S05_STAGE_A_10S_PREWARM_REVIEW.md)。
 2026-11-13 固定顺序对照 Review：run commit `f359117` 归档，代码将 18 unit 三轮顺序固定，Main Normal Hot 的三轮中位数收敛至 758/747/789us；Joint Graph 中位数稳定在约 1.30–1.33ms，但 Dense Normal 第一轮发生组内时延阶跃。停止预热/反序诊断的重复复测，建议由 learner 确认后转入 Stage B 探索性规模扫描（Single Graph 优先对照、Normal 保留诊断），不宣布 C04 Gate；细节见 [Fixed-order Review](courses/phase3/C04/S05_STAGE_A_FIXED_ORDER_REVIEW.md)。
+2026-11-13 一键实验入口与聚焦配对基准：根据 learner 要求，将原 `run_stage_a_and_push.sh` 完善为运行前后 pull、仅本次 raw evidence 自动 commit/push、失败也保留现场的入口，默认调用新 `benchmark_paired.py`。该程序以相同 N4096/Ksel8 数据、Flash GQA 与真实 Full Joint 做交替 ABBA/BAAB 的 Single-Call Graph 重复回放配对测量；不改变 learner-owned Kernel/Reference。新增工作仅完成源码/文档提交，尚无本新实验 GPU 结果；当前不授权自动关闭 S05/Chapter Gate 或启动 Stage B。详见 [一键与配对协议](../../runs/p3_c04_s05_performance/ONE_CLICK_AND_PAIRED_PROTOCOL.md)。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
