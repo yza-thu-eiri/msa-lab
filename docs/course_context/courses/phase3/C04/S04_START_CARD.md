@@ -32,6 +32,10 @@ S04 回答三个尚未验证的问题：
 - 第一批建议以现有 `n256` 参数仅提高 B 为 2，保留 `D=64,block_size=BLOCK_N=16,G=8,Ksel=2`；Host Fixture 的 remote block 生成逻辑已经把 batch 纳入模式，能检验跨 Batch 访问。测试前检查可用 GPU 与用户本地工作区。
 - 仅在该测试有真实 raw-run/parity 后，才称 B2 Correctness PASS；任何静态核对不得代替实际结果。
 
+## 当前执行入口 · Step 5
+
+Step 1–4 的机制/正确性证据边界练习已完成（Step 4 learner 指出假 Full Support 未验证 Selection）。按 [S04_CODEX_HANDOFF.md](S04_CODEX_HANDOFF.md) 交给**原本地 checkout 的 Codex Local**，由 Codex 先完成 Host/Fixture/Runner 的准备和差异报告，并在任何 GPU 运行前停止。后续真实原始测试由 learner 执行；导师负责技术核查、审查及 Git 学习归档。不再追加新的 Corner Case 练习矩阵。
+
 ## 后续步骤（依次进行，不一次铺开）
 
 - **C03 动态链路**：复用只读 Host API `triton_index_blockmax(q_idx,k_idx,block_size,block_k)` → `triton_select_blocks(midx,block_size,k_sel)` → `sparse_main_forward(q_main,k_main,v_main,ids,count,block_size)`。注意 C03 Qidx/Kidx 与 C04 Qmain/Kmain/Vmain 是不同语义输入；`ids/count` 的 Shape、int64、连续性和 support 前缀合同需检查。对**同一个 ids/count** 构建 P2 两份 Oracle，比较 O/LSE。不要求 C03 的 FP16/FP32 Midx 路径产生与 P2 Index bitwise 相同的选块。
