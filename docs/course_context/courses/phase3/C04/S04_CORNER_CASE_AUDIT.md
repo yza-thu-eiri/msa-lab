@@ -1,6 +1,6 @@
 # P3-C04 S04 · 课程原定 Case 与现有代码适配审查
 
-> **状态：仅分析、未新增测试或改写 Kernel。** 2026-11-13 learner 明确纠正先前“自拟九类 Corner Cases”的范围膨胀：以原有 [C04 TASK](TASK.md) 的 S04 Unit、Chapter Gate 与原有 [task_plan](task_plan.md) 为唯一 Case 范围依据。**先共同分析现有代码是否支持、哪些已在 S03 验证、哪些是实际缺口，最后统一设计/运行最小必要测试。** 本文件替换了前一版扩展清单，Git history 保留原误判记录。
+> **状态：仅分析、未新增测试或改写 Kernel。** 2026-11-13 learner 明确纠正先前“自拟九类 Corner Cases”的范围膨胀：以原有 [C04 TASK](TASK.md) 的 S04 Unit、Chapter Gate 与原有 [task_plan](task_plan.md) 为唯一 Case 范围依据。**由导师负责静态审查与接口适配方案，learner 只复核重要语义/实验含义；最后统一准备 Host 并由 learner 运行最小必要测试。** 本文件替换了前一版扩展清单，Git history 保留原误判记录。
 
 ## 1. 原课程 S04 到底规定什么？
 
@@ -38,7 +38,7 @@ S04 正式目标：**Correctness Scope & C03 Integration**。
 - C03 Index `CASES['main']` 使用 `N=1024, Hkv=4, block_size=64, k_sel=8, block_k=128`；Selection 主案例也是 `block_size=64`。
 - C04 S03 Kernel 当前令 `ktoken_ids = n_slots + BLOCK_N * blk_id`，且 `BLOCK_N=16`；`block_size` 参数并**未用于 Token Block 起始地址**。当真实 metadata 的数学 `block_size=64` 时，若仍以 16 展开会**静默选错 Token**。
 - 虽然 C04 Fixture 函数有 `block_size == BLOCK_N` 的检查，直接对 `sparse_main_forward` 的 Host 输入校验没有这个限制。因此不能把“C03/C04 Tensor Shape、dtype 都匹配”误写成“可直接接入原 C03 main case”。
-- 最小路径候选：**复用现有 C03 的 Host API，但为 S04 动态集成选择 block_size=16 的合法共同配置**，避免修改 learner-owned Kernel；或者若确有课程理由必须用 C03 block64 主案例，则须先由 learner 设计 C04 的数学 Block→物理 Tile 映射，不可未经授权改核心代码。
+- 最小路径候选：**复用现有 C03 的 Host API，但为 S04 动态集成选择 block_size=16 的合法共同配置**，避免修改 learner-owned Kernel；或者若确有课程理由必须用 C03 block64 主案例，则先由导师说明改动必要性及数学 Block→物理 Tile 合同，只有确需改写 learner-owned 核心 Kernel 时再征得明确授权；不能把接口适配决策甩给 learner。
 - 此处先讨论**语义/接口**，不开始编码或运行。
 
 ### F：Full Support 与 `Ksel` 的关系
@@ -55,11 +55,11 @@ S04 正式目标：**Correctness Scope & C03 Integration**。
 
 ## 4. 我们如何逐项分析（现在不执行测试）
 
-1. 先确认 A–D 的既有 S03 证据是否足够，明确哪些已满足、不需要再碰。
-2. 重点一起分析 **E 动态 C03→C04：数学 block_size、metadata、Kernel 与 Host 的真实接口合同**。
-3. 再分析 **F Full Support：怎样保证被选集合真的覆盖所有 causal Token，及其与 Dense Oracle 的关系**。
-4. 最后决定是否需要额外 B2 一例，以及 E/F 是否能复用同一 Input/Fixture，避免重复跑。
-5. 上述审查达成共识后，**一次性**准备最小 Host Patch/实验计划，learner 自己执行；S05 之后再讨论性能。
+1. 导师确认 A–D 的已有 S03 证据，避免重复出题。
+2. 导师负责 E 的真实 C03→C04 Host 集成方案、block_size 适配和同一 metadata Oracle 校验；优先选择现有 Kernel 支持的 block_size=16，先不改核心。
+3. 导师负责 F 的 Full Support Fixture 与 Dense 对照设计；learner 只需理解覆盖全部 causal Token 的判据和为何数值应一致。
+4. 导师决定 B2 是否能被 E 的实际运行自然覆盖，避免额外测试矩阵。
+5. 统一准备最小 Host Patch/实验计划，由 learner 执行并解释关键证据；只有出现真实语义阻塞时再针对性教学，S05 后置。
 
 ## 5. 证据与权限
 
