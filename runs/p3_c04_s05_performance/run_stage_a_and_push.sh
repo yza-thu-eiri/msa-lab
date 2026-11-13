@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 一键运行 Stage A、保留成功/失败现场、同步并仅推送本次 run 目录。
-# 默认执行聚焦 ABBA 配对测试；也可以指定既有 N4096 Stage A / N1024 Preflight。
+# 默认执行 Main/Dense/Joint 独立进程测量；ABBA 仅保留为可选研究实验。
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,15 +9,15 @@ cd "$repo_root"
 
 branch="learn/phase3"
 runs_root="runs/p3_c04_s05_performance"
-case_name="n4096_paired"
+case_name="n4096_isolated"
 if [[ $# -gt 0 && "$1" != --* ]]; then
   case_name="$1"
   shift
 fi
 case "$case_name" in
-  n1024_preflight|n4096_stage_a|n4096_paired) ;;
+  n1024_preflight|n4096_stage_a|n4096_paired|n4096_isolated) ;;
   *)
-    printf 'usage: bash %s [n4096_paired|n4096_stage_a|n1024_preflight] [benchmark args...]\n' "$0" >&2
+    printf 'usage: bash %s [n4096_isolated|n4096_stage_a|n4096_paired|n1024_preflight] [benchmark args...]\n' "$0" >&2
     exit 2
     ;;
 esac
@@ -39,6 +39,8 @@ git pull --ff-only origin "$branch"
 protected_sources=(
   "$runs_root/benchmark_stage_a.py"
   "$runs_root/benchmark_paired.py"
+  "$runs_root/benchmark_isolated.py"
+  "$runs_root/benchmark_isolated_suite.py"
   "$runs_root/cache_control.py"
   "$runs_root/run_stage_a.sh"
   "$runs_root/run_stage_a_and_push.sh"
