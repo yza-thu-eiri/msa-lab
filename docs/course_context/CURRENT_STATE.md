@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S05_CODEX_HANDOFF.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C03 Gate PASS；P3-C04 S03 fixed-support n34/G2、n256/G8 原始 correctness 已归档；S04 Case E（B2 真实 C03→C04）和 F（合法 Full Support→Dense）已从 A4000 stdout 审查 O/LSE/Selection/Mask mismatch=0，但两份新增本地 raw-run exit_code/source_snapshot 尚待核验。Learner 已同意 S05 Stage A 计时方法、L2 eviction 和大规模测量方案固化；当前仅允许 Codex Local 准备 Host/Runner 并停在 Review，S05 尚无 GPU 性能证据，C04 Chapter Gate 未通过
-status: p3_c04_s05_stage_a_preparation_pending_s04_raw_archive
+current_checkpoint: P3-C03 Gate PASS；C04 S03/S04 correctness 已有 GPU PASS 证据（S04 E/F 仍是本地仅清点未入 Git）；S05 Stage A Host 已完成二轮静态审查。N1024 preflight 两次 raw-run 已推送：首次 exit139 / stdout 空 / 原因未明，第二次 exit0、Index/Selection/Main frozen 对照与 Dense Flash GQA PASS，effective support density=22.146%；当前允许 learner 尝试一次 N4096 Stage A，若再次 native crash 需先定位，S05 性能与 Chapter Gate 尚未通过。
+status: p3_c04_s05_n1024_preflight_reviewed_n4096_stage_a_next
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -44,7 +44,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-12：learner 完成 S03 Sparse Main Forward 核心实现并亲自运行 n34/n256；两套 Case 的冻结 Oracle 交叉核对和 Kernel O/LSE mismatch 均为 0，exit code 均为 0，raw-run 已归档。S03 Correctness Checkpoint 成立；性能、编译布局/资源和真实 C03 producer 集成仍未验证，active task 不变，不自动进入 S04。
 2026-11-12 当日收口：S03 错误复盘及 R1–R8 复习题已入 Git；C04 task_plan、Learner Notes、findings、progress 和 S03 历史 Handoff 已同步。下次先短闭卷复习，再讨论 S04 的 B>1 / 真实 C03 producer 最小验证；**今日不激活 S04**。旧 S03 Handoff 仅供恢复实现合同，不得重做脚手架。
 2026-11-13：learner 完成间隔复习 R1/R3/R4：R1 语义正确，R3 首答看错后自我确认理解并要求放行，R4 关于非法 Token Score=0 和全 -inf Padding 行 NaN 的解释无提示正确。按用户“开始”要求正式进入 S04 设计，active task 更新为 S04_START_CARD；尚未新增 Kernel/Host 修改或 GPU 运行。
-2026-11-13：S04 Case E/F GPU correctness stdout 审查通过，但未直接核验本地 raw-run 归档；learner 同意开始 S05 Stage A 方法设计及本地 Codex 脚手架准备。仅允许静态源码工作，不授权 GPU Benchmark、Stage B 大规模扫描或自动关闭 Chapter Gate。当前唯一入口 S05_CODEX_HANDOFF.md。
+2026-11-13：S04 Case E/F correctness stdout 通过，Codex Local 已只读核验原始 raw-run 完备但尚未推送；learner 授权并完成 S05 Stage A Benchmark Host 工程准备和最小修复，静态审查 PASS。N1024 Preflight 两次 raw-run 已推送，首次 exit139/native crash 根因未知，第二次 exit0，Index/Selection/Main frozen parity 和 Dense Flash GQA 正确性通过；允许尝试一次 N4096 Stage A，若再次 native crash 停止重试。不能从 N1024 Preflight 推断 Graph/Cache/性能已通过；Stage B 和 C04 Chapter Gate pending。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
