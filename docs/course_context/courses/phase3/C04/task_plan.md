@@ -1,12 +1,12 @@
 # P3-C04 · Execution Plan
 
-## 2026-11-13 · 最新有效入口（覆盖下方历史 S04/S05 准备文本）
+## 2026-11-13 · 当前执行位置（覆盖下方历史动作）
 
-**当前任务：[S05_ISOLATED_START_CARD.md](S05_ISOLATED_START_CARD.md)**。历史 N1024 Preflight 和四轮 N4096 混合 Stage A 已实际运行并 Review； learner 明确要求先建立干净的单对象 GPU 基线，不直接执行 Stage B 全矩阵。
+**Stage B 的 N1024/4096/8192 × Ksel8/32 六配置、五对象独立 CUDA 进程探索性 Hot GPU Benchmark 已全部执行、Review和归档。** 最新 [S05_B8_N8192_K32_BENCHMARK_REVIEW.md](S05_B8_N8192_K32_BENCHMARK_REVIEW.md) 含六配置完整结果；[CURRENT_STATE.md](../../../CURRENT_STATE.md) 是动态进度唯一真源；当前继续入口 [S05_ISOLATED_START_CARD.md](S05_ISOLATED_START_CARD.md)。
 
-本地拉取最新 `learn/phase3` 后，运行 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`；默认 Main / Dense / Joint 各起**独立 Python/CUDA 进程**、自身 Graph 预热、单对象 Hot Event 测量；Shell 自动运行前/后 pull、仅当次 run 目录 commit/push/远端核验。**新方案仅完成源码准备，尚未 GPU 执行/验证**。
+**当前下一步：Stage C ready_not_active，先完成 Dense / Sparse Main / Joint 理论算量推导与实测对照**，讨论与选择一个最重要的因果机制，再准备少量TTGIR/PTX/register/shared/CTA/必要NCU证据，最后由learner做归因并复盘Chapter Gate。**不再跑 Stage B 全矩阵，不默认跨运行重复，不自动优化learner-owned Kernels；S05/C04 Gate未关闭。**
 
-Review 单对象每轮结果后，按 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md) 逐级执行 N/Ksel Scaling。**同一参数化 Harness 已覆盖 N1024/4096/8192 × Ksel8/32，但尚未做过新版本 GPU 实跑**；每次只测一个配置，不强制跨运行重复。N8192 正式计时前必须先单独 `--smoke-only` 并经 learner Review，再显式 `--acknowledge-large-n`；Stage C 的 TTGIR/PTX/NCU 独立于正式计时。C04 Chapter Gate pending。
+**Git与执行边界：** 自动一键Harness已真实通过多轮GPU执行并正确归档；如网络SSH在已完成GPU实验后的第4/5步断开，保留当次唯一run目录手动归档，不能为了Push重复执行GPU。历史本地S04 staged raw-run及`.vscode`修改不得隐式提交。
 
 ---
 
