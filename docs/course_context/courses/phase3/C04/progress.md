@@ -246,3 +246,11 @@
 - Codex Local commit `f126e6d59d7f9a5e0baf1b7dff674de2b86f8ce2`（仅 `benchmark_stage_a.py` +23 行）已远端核对：在 collect_samples 之前，调用现有 Sparse Main 做 2.5 s 持续 GPU workload，每 32 launches CUDA synchronize 一次，末尾同步；不进入 Event/Host Wall/raw sample。不改变 C03/C04 kernel、frozen reference、Hot/Eviction/Rotating/Graph 样本语义。
 - 在 correctness、graph capture、steady-state warmup、每个 benchmark round、Triton cross-check 结束后增加 `flush=True` 简单进度输出，均发生在正式 Event/Host Wall 时窗外。
 - **静态 Review PASS，允许 learner 重新执行一次 `bash runs/p3_c04_s05_performance/run_stage_a.sh n4096_stage_a`**。预热 2.5 s 不等于频率稳定已证明；本次以 Main/Dense/Joint 三轮 latency 与 SM/MEM clocks 是否显著收敛为验收依据。S05 Stage B 和 C04 Gate 仍 pending。
+
+
+### S05 · 10 秒 Prewarm 原始数据 Review（2026-11-13）
+
+- learner 已将 10 秒 prewarm 的 N4096 Stage A 原始证据作为 commit `94a4c9126a8dc13675b7b25ff9632f03e513b523` 归档。执行源码 `b877be43`，exit=0、2160 条 raw samples、11 snapshot hash、Correctness、7 Graph sentinel/node 检查通过；prewarm 11310 launches。
+- 三轮起始均为 P2、显存频率 6500 MHz；Main Normal Hot Event 793.408 / 876.544 / 741.376 µs，跨轮 max/min 1.182；Dense 1330.688 / 1339.872 / 1322.496，Joint 1294.336 / 1329.152 / 1305.984。10 秒不比 2.5 秒根本改善第二轮 Main 更慢的问题。Round 2 实施反序、Main normal hot 排最后；Round 1/3 正序排第一。测试顺序为可疑混杂因素，不证明直接因果。
+- 更重要的新 raw 证据：Joint Single Graph Hot round2 前 15 个样本约 1.10 ms，第 16 个骤升 1.622 ms，后 4 个约 1.34 ms；Graph 也有单组内相变，不能笼统标记为稳定。
+- **S05 Stage A correctness / evidence PASS，性能稳态仍 pending；暂不解锁 Stage B。** 下一步只建议执行**一次**固定组顺序（取消奇数轮反转）的 N4096 对照，保留其余测量条件，不再机械增加 10s 预热。完整审查见 [S05_STAGE_A_10S_PREWARM_REVIEW.md](S05_STAGE_A_10S_PREWARM_REVIEW.md)，需要 learner Review 后再决定 Gate/Stage B。
