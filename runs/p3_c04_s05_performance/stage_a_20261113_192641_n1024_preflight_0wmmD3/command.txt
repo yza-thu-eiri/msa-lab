@@ -1,0 +1,1 @@
+.venv/bin/python -u runs/p3_c04_s05_performance/benchmark_stage_a.py --case n1024_preflight --output-dir runs/p3_c04_s05_performance/stage_a_20261113_192641_n1024_preflight_0wmmD3/results --preflight-only

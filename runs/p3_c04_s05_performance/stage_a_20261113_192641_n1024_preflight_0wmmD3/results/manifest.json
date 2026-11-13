@@ -1,0 +1,55 @@
+{
+  "case": {
+    "batch_size": 1,
+    "block_k": 64,
+    "block_m": 16,
+    "block_size": 16,
+    "head_dim": 64,
+    "index_dim": 32,
+    "k_sel": 8,
+    "name": "n1024_preflight",
+    "num_kv_heads": 4,
+    "num_query_heads": 32,
+    "seed": 20261113,
+    "sequence_length": 1024
+  },
+  "cuda_runtime": "12.8",
+  "cuda_visible_devices": null,
+  "dense": {
+    "backend_requested": "FLASH_ATTENTION only",
+    "dropout_p": 0.0,
+    "enable_gqa": true,
+    "is_causal": true,
+    "layout_input": "BNHD",
+    "layout_sdpa": "BHND permute view",
+    "public_api_allocates_output": true,
+    "public_api_returns_lse": false
+  },
+  "git_sha": "b30fd48f30cbce10e845814c209d8cbc502b5dba",
+  "gpu": {
+    "capability": [
+      8,
+      6
+    ],
+    "name": "NVIDIA RTX A4000",
+    "total_memory_bytes": 17170956288
+  },
+  "input_pool_addresses": {
+    "0": {
+      "k_idx": 73196109824,
+      "k_main": 73194799104,
+      "q_idx": 73195847680,
+      "q_main": 73173827584,
+      "slot": 0,
+      "v_main": 73195323392
+    }
+  },
+  "preflight_only": true,
+  "python": "3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]",
+  "state_tensor_bytes": [
+    11239424
+  ],
+  "status": "PASS",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0"
+}

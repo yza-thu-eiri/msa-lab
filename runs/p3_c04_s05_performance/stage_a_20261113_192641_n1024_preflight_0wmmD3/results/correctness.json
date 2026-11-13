@@ -1,0 +1,32 @@
+{
+  "dense": {
+    "dense_backend_requested": "FLASH_ATTENTION only",
+    "dense_flash_gqa_passed": true,
+    "dense_output_nan_count": 0,
+    "dense_output_shape_bhnd": [
+      1,
+      32,
+      1024,
+      64
+    ],
+    "dense_public_api_returns_lse": false
+  },
+  "route_main": {
+    "causal_denominator_tokens_sum": 2099200,
+    "effective_support_density": 0.2214634120464325,
+    "effective_support_tokens_sum": 464896,
+    "main_check": {
+      "atol": 0.02,
+      "mode": "full_frozen_gathered_sparse_reference",
+      "rtol": 0.02
+    },
+    "main_lse_nan_count": 0,
+    "main_output_nan_count": 0,
+    "max_effective_tokens": 128,
+    "midx_nan_count": 0,
+    "min_effective_tokens": 1,
+    "per_row_density_mean": 0.3691571354866028,
+    "route_main_passed": true,
+    "selection_mismatch_rows": 0
+  }
+}
