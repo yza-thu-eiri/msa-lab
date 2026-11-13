@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 一键运行 Stage A、保留成功/失败现场、同步并仅推送本次 run 目录。
-# 默认 N4096；亦可传 n1024_preflight，或将其余参数透传给 run_stage_a.sh。
+# 默认执行聚焦 ABBA 配对测试；也可以指定既有 N4096 Stage A / N1024 Preflight。
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,15 +9,15 @@ cd "$repo_root"
 
 branch="learn/phase3"
 runs_root="runs/p3_c04_s05_performance"
-case_name="n4096_stage_a"
+case_name="n4096_paired"
 if [[ $# -gt 0 && "$1" != --* ]]; then
   case_name="$1"
   shift
 fi
 case "$case_name" in
-  n1024_preflight|n4096_stage_a) ;;
+  n1024_preflight|n4096_stage_a|n4096_paired) ;;
   *)
-    printf 'usage: bash %s [n1024_preflight|n4096_stage_a] [benchmark args...]\n' "$0" >&2
+    printf 'usage: bash %s [n4096_paired|n4096_stage_a|n1024_preflight] [benchmark args...]\n' "$0" >&2
     exit 2
     ;;
 esac
@@ -38,6 +38,7 @@ git pull --ff-only origin "$branch"
 # 允许用户已有的 .vscode 修改、未归档 S04 raw-run；拒绝与本次测量相关的源码脏改动。
 protected_sources=(
   "$runs_root/benchmark_stage_a.py"
+  "$runs_root/benchmark_paired.py"
   "$runs_root/cache_control.py"
   "$runs_root/run_stage_a.sh"
   "$runs_root/run_stage_a_and_push.sh"
