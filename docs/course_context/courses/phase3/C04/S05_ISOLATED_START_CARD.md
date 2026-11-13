@@ -1,27 +1,37 @@
-# P3-C04 S05 · 独立进程 GPU Benchmark Start Card
+# P3-C04 S05 · 参数化单对象 Benchmark Start Card
 
-**本轮目标（唯一问题）：** 在 N4096/Ksel8 的同输入几何下，分别建立 Main-only、Dense Flash GQA、Full Joint 三个对象的独立进程、同对象预热、热缓存 CUDA Graph GPU Event 基线，检查每个对象自身的轮内/轮间稳定性。**本轮不证明端到端稀疏加速，不启动 Stage B 全矩阵。**
+**本轮唯一目标：验证统一 Harness 的首次 GPU 执行。** 默认只测 N4096/Ksel8 的 Main/Dense/Joint，三者分别独立 Python/CUDA Context，各自正确性/Graph/sentinel、自身10秒预热、3轮×20样本。**不设置 B0-R 必须跨运行重复；不在当前命令里自动启动 Stage B 六配置。**
 
-## 本地 Learner 唯一入口
+## 本地唯一入口
+
+首次同步：
 
 ```bash
 git pull --ff-only origin learn/phase3
+```
+
+以后每次只需运行（脚本会先 pull、静态检查，再测试，自动归档本次目录并 push）：
+
+```bash
 bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh
 ```
 
-以后可只执行第二行（脚本运行前后自动 pull、只归档本次新 raw-run、push 并核验）。脚本本身自动做 Bash/Python 语法静态检查，且会拒绝带着未提交的 Kernel/Benchmark/Reference 启动。保留已有 `.vscode` 及 S04 untracked 原始现场，不执行任何清理。**这批新脚本还没有在本地 GPU 上跑过；第一次运行即为真实 Smoke，不能先声称通过。**
+默认 `isolated --n 4096 --k-sel 8 --objects main,dense,joint`。**新参数化代码尚未在 A4000 实际编译/测试；首次运行相当于 Host/GPU Smoke。** 任何失败请直接保留日志，不自动重跑；尤其是原生 exit139 复现时须停下定位。
 
-该入口默认 `n4096_isolated`，由一个不 import CUDA 的父进程依次派生三个 Python 子进程：Main、Dense、Joint。每个子进程单独创建 CUDA context，准备数据/必要 metadata，运行自己的 correctness/Graph sentinel，使用自己的 Graph 预热 10s，采样 3轮×20条；每条 Event 包含10次 Graph Replay 并除以10，**只测 Hot 的重复回放摊销 GPU 时间**。打印三个进程/每轮进度；不混入 Eviction/Rotating/ABBA/Index 单项/Selection 单项。
+## Review 与放行
 
-## Review 需要带回的证据
+核对独立进程 Exit、源码快照和实际 SHA、各对象 Correctness/Graph、3×20 原始 GPU Event 样本、各 Round median/P10/P90、GPU 状态、有无阶跃。每条样本是10次单逻辑调用 Graph Replay 的摊销时间，Hot 同地址，**不是独立请求 latency，也不证明全链路显著加速**。
 
-新 `RUN_DIR` 下：
+如果每个对象的本次三轮有可解释的稳定性，**直接认可这一个配置并准备下一个 N/Ksel**；不设常规跨运行重复 Gate。异常只针对有问题的对象定位，结论接近噪声时明说不可分辨。
 
-- 外层 `exit_code.txt`、`environment_before/after.txt`、`source_snapshot/`、`source_sha256.txt`、`stdout_stderr.log`；
-- `results/child_exit_codes.json` 三个进程返回码；
-- `results/main`、`results/dense`、`results/joint` 各有 `raw_samples.csv/json`、`summary.json`、`manifest.json`、`correctness.json`；
-- `results/summary.json` 的两个跨进程比值只作描述性参考；Review 优先逐对象核查三轮、时钟和异常样本。
+Stage B 仍使用**同一 Harness、每次一个配置**：
 
-**停止条件：** 若再次出现原生 exit139、Graph 不执行、独立正确性失败或新的编译/资源错误，保留原始数据并停止（不自动反复重试）。只有 learner 看到并理解证据后，才决定是否进一步做重复性检查及 Stage B。
+```bash
+# 示例：N1024/K8，另外纳入 Index/Selection 两个独立对象
+bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh \
+  --n 1024 --k-sel 8 --objects index,selection,main,joint,dense
+```
 
-后续实施顺序、N8192/Selection 风险与 Chapter Gate 见 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md)。详细一键入口说明见 [ISOLATED_BENCHMARK_PROTOCOL.md](../../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md)。
+N8192 必须先 `--smoke-only`，分析成功后再用 `--acknowledge-large-n` 显式放行正式计时；不允许直接一键跑六配置。
+
+完整设计见 [ISOLATED_BENCHMARK_PROTOCOL.md](../../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md) 与 [Stage B/C Audit](S05_STAGE_B_C_EXECUTION_AUDIT.md)。C04 Chapter Gate 仍 pending。
