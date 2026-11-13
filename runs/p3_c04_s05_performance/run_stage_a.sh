@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P3-C04 S05 Stage A：保存完整 raw evidence，失败也不覆盖或丢失现场。
+# P3-C04 S05：独立 Bench 与历史 Stage A 共享证据归档 Runner。
 set -euo pipefail
 
 run_dir=""
@@ -19,7 +19,7 @@ record_environment_warning() {
 }
 
 usage() {
-  printf 'usage: %s {n1024_preflight|n4096_stage_a|n4096_paired|n4096_isolated} [benchmark args...]\n' "$0" >&2
+  printf 'usage: %s {isolated|n4096_isolated|n1024_preflight|n4096_stage_a|n4096_paired} [benchmark args...]\n' "$0" >&2
 }
 
 if [[ $# -lt 1 ]]; then
@@ -30,7 +30,7 @@ fi
 case_name="$1"
 shift
 case "$case_name" in
-  n1024_preflight|n4096_stage_a|n4096_paired|n4096_isolated) ;;
+  isolated|n4096_isolated|n1024_preflight|n4096_stage_a|n4096_paired) ;;
   *)
     usage
     exit 2
@@ -47,7 +47,7 @@ run_dir="$(mktemp -d "runs/p3_c04_s05_performance/stage_a_${run_stamp}_${case_na
 benchmark_py="runs/p3_c04_s05_performance/benchmark_stage_a.py"
 if [[ "$case_name" == "n4096_paired" ]]; then
   benchmark_py="runs/p3_c04_s05_performance/benchmark_paired.py"
-elif [[ "$case_name" == "n4096_isolated" ]]; then
+elif [[ "$case_name" == "isolated" || "$case_name" == "n4096_isolated" ]]; then
   benchmark_py="runs/p3_c04_s05_performance/benchmark_isolated_suite.py"
 fi
 command=(
