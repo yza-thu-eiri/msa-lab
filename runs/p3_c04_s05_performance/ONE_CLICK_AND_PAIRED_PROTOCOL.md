@@ -45,9 +45,9 @@ Stage A 已发现 GPU P-state 升频、18 MeasureUnit 的交错与正/反序偏�
 - 固定 B1/N4096/Hq32/Hkv4/D64/Didx32/block16/Ksel8，两个对象使用同一 Qmain/Kmain/Vmain。Sparse 与 Dense 的支持集不同，输出语义不相等；只比较计算工作量，Dense 只输出 O，Main 额外输出 LSE。
 - 仍执行 N4096 Index/Selection/Main selected-row correctness + Dense Flash-only 检查；Graph capture + node/sentinel checks 先于计时。
 - 全局预热 Main **10 秒**；之后只测 `dense_single_graph` 和 `joint_single_graph`，不混入 Eviction、Rotating、Host Wall、Index/Selection 独立计时或 Triton cross-check。
-- 一个配对 Cycle 的 4 个连续测量块按 **Dense → Joint → Joint → Dense（ABBA）** 执行。每块单独 replay warmup 10 次（计时外）；每块默认 12 个样本；每样本用 1 对 CUDA Event 计时 **10 次 Single-Call Graph Replay 总耗时，并除以 10**。
+- 配对 Cycle 交替按 **Dense → Joint → Joint → Dense（ABBA）** 和 **Joint → Dense → Dense → Joint（BAAB）** 执行；对称顺序减少时间线性漂移，交替还能平衡对象总在开头/末尾的系统偏差。每块单独 replay warmup 10 次（计时外）；每块默认 12 个样本；每样本用 1 对 CUDA Event 计时 **10 次 Single-Call Graph Replay 总耗时，并除以 10**。
 - 默认 **8 cycles × 4 blocks × 12 samples = 384 个 GPU Event 样本**，每样本 10 次 Graph replay。时间单位为 `amortized_gpu_us`，这是**持续回放摊销延迟/吞吐口径**，不是“单次独立请求 Latency”。
-- 在每个 Cycle 开始时记录一次 GPU P-state/Clock（不在 Event 区间内）；严格在每个 block 前重新 warmup；每个 cycle 取首尾 Dense 块 median 的平均，和中间两块 Joint median 的平均，计算 **成对 speedup = Dense / Joint**。
+- 在每个 Cycle 开始时记录一次 GPU P-state/Clock（不在 Event 区间内）；严格在每个 block 前重新 warmup；每个 cycle 各取两块 Dense median 的平均、两块 Joint median 的平均（对应 ABBA/BAAB 次序），计算 **成对 speedup = Dense / Joint**。
 - 输出 `paired_summary.json`（8 对结果、median/min/max、是否每对 Joint 都快）、`paired_cycles.csv`、`raw_samples.csv/json`、`correctness.json`、`manifest.json`，不做自动性能 Gate PASS。
 
 ## Review 时怎样判定
