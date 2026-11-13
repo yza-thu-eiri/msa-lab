@@ -288,3 +288,11 @@
 - `benchmark_isolated_suite.py` 每次只处理一个配置，显式 `--objects` 子集且每对象独立子进程，失败停止/保存原始状态，不自动跑下一配置、不自动做跨运行重复。N8192 先 `--smoke-only`（编译/正确性/Graph/资源记录、无计时），必须人工 Review 后再使用 `--acknowledge-large-n` 放行正式 GPU 采样。普通 N1024/4096 配置保持同一 Host 路径。
 - 本地 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh` 默认 `isolated --n 4096 --k-sel 8 --objects main,dense,joint`；源代码/CLI/快照/证据上传继续复用原来的安全 Runner（pre/post pull、源码 clean、静态检查、仅本轮 run commit/push）。历史 ABBA 和 18-unit Stage A 保留但不默认运行。新 Host 仅远端静态设计/合同审阅，**尚未在 A4000 实际编译/执行**。
 - 详见 [ISOLATED_BENCHMARK_PROTOCOL.md](../../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md) 与 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md)。下一步 B0 一次 GPU 执行与原始数据 Review；Stage B 逐配置单次运行等待 B0 放行，Stage C/Chapter Gate 仍 pending。
+
+
+### S05 · N4096/Ksel8 独立进程 B0 原始证据 Review（2026-11-13）
+
+- 首次参数化 Harness 本地实跑已由 learner 自动提交至 `runs/p3_c04_s05_performance/stage_a_20261113_220228_isolated_9yzrZM/`；执行源码 `4b97fce92a6efd59b65911e4470532a904378508`。三个子进程 Main/Dense/Joint 全部 exit0，180 raw GPU Event 样本 + command/environment/source snapshot 完整归档；Correctness、Graph node/sentinel（1/1/3）均 PASS，Main/Joint `effective_support_density=0.0579692461`。
+- 每对象10s 同对象 Graph Prewarm（Main 11392、Dense 7168、Joint 7296次），3轮×20条 Event 样本、每条10次 Graph Replay 摊销。Main 三轮中位 `875.059 / 862.106 / 853.811 µs`、Dense `1384.397 / 1377.536 / 1381.774 µs`、Joint `1346.538 / 1356.427 / 1370.931 µs`；round max/min 1.0249/1.0050/1.0181；所有轮起始 P2、Mem Clock6500MHz，SM Clock 仍变化。
+- **可接受单对象探索性性能基线**，较旧18-unit混测清晰，不强制 B0-R 跨运行重复。但三个对象**每轮首样本系统性偏快**（例如 Main首轮704µs vs median875µs；Dense三轮首样本约1.14–1.19ms vs median1.38ms；Joint约1.12–1.15ms vs median1.35ms），原因未知，不可静默删除。Dense/Main=1.6003与Dense/Joint=1.0169仅为不同进程描述性值，不能宣布微小端到端加速确定成立。
+- 本轮 Review 详见 [S05_B0_ISOLATED_REVIEW.md](S05_B0_ISOLATED_REVIEW.md)。下一轮建议明确只跑 **N1024/K8** 配置的 `--objects index,selection,main,joint,dense`；Stage B 尚未实跑，Chapter Gate 保持 pending。运行前 Git 中已 stage 的 S04 原始目录未被本次自动提交，`.vscode` 也未触碰。
