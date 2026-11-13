@@ -216,3 +216,11 @@
 - 对 Codex Local commit `b30fd48f30cbce10e845814c209d8cbc502b5dba` 的两文件实际 Diff 进行二轮静态复审：`collect_samples()` 每 round 以 unit 为组、奇偶轮反转、逐组 warmup，Hot 同地址连续计时，Eviction 仍在每条 Event/Wall 前触发、Rotating 分组继续换槽；未引入新测量模式/复杂 priming。
 - `run_stage_a.sh` 已使用 `set -euo pipefail`、EXIT trap、立即保存 PIPESTATUS、tee 失败隔离与可观察环境采集 warning。源码快照/hash 等关键采证错误会非零退出；两个修改文件都不在保护的 learner kernel / P2 reference 边界之内。
 - **静态 Review PASS：允许 learner 在本地 A4000 运行 `bash runs/p3_c04_s05_performance/run_stage_a.sh n1024_preflight`。** 该阶段只验证 Index/Selection/Main 与参考正确性和 Flash GQA 正常路径，不验证 Graph/Cache 性能。N4096 仍须在 N1024 raw evidence Review 后运行。暂无 GPU/性能结果，不宣称 S05 或 Chapter Gate PASS。
+
+
+### S05 · N1024 GPU Preflight 实际证据 Review（2026-11-13）
+
+- Learner 已把 **两次真实 N1024 raw-run** 和 `runs/p3_c04_s05_performance/N1024_PREFLIGHT_EVIDENCE.md` 提交推送到 `learn/phase3`；两次执行代码 SHA 均为 `b30fd48f30cbce10e845814c209d8cbc502b5dba`。
+- 首次 `stage_a_20261113_191907_n1024_preflight_VdeuTb`：`exit_code=139`（一般对应 SIGSEGV），`stdout_stderr.log` 为空，无结果 JSON，环境快照未体现持久显存增长。**根因未知**，不可认定 Kernel、CUDA、WSL 或代码某一步是元凶；不可丢弃此失败样本或把重试成功表述为稳定性已证明。
+- 第二次 `stage_a_20261113_192641_n1024_preflight_0wmmD3`：`exit_code=0`，`preflight_status=PASS`；`correctness.json` 确认 Index vs frozen、Selection vs frozen (`selection_mismatch_rows=0`)、Sparse Main O/LSE vs full frozen gathered-sparse (rtol=atol=0.02)、Dense Flash GQA vs frozen Dense 均通过；Midx/O/LSE NaN=0。B1/N1024/Hq32/Hkv4/D64/Ksel8/block16，有效 token support density=0.2214634120464325。
+- **Review 结论**：N1024 correctness/preflight **有效 PASS（一次成功运行）**，但存在一次尚未解释的早期 native `139` 异常，状态标注 `intermittent_crash_unresolved`，不宣称系统完全稳定。为符合 learner 最小成本原则，允许尝试**一次** N4096 Stage A：`bash runs/p3_c04_s05_performance/run_stage_a.sh n4096_stage_a`。先保障 GPU 无其他重负载、可用 VRAM；如 L2 属性读取不到，提供机器实际 `--l2-bytes`；若再次发生 139/native crash，应**停止盲目重试**，先收集进程退出阶段/core/dmesg 可得信息和日志，定位后才继续。S05 无性能证据，Graph/Cache 均待验证；Stage B 和 C04 Chapter Gate 仍 pending。
