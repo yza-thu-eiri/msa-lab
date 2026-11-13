@@ -121,3 +121,11 @@
 - **修正规则**：导师负责实际技术方案、接口兼容、Host/Fixture/Oracle/Runner 的准备与 Codex 授权边界；Codex 在允许范围内做机械实现；learner 仅负责掌握 C03→C04 support 语义、Full Support→Dense 等价性、真实证据解释与必要的排障第一判断，不承担 glue code 或逐一审批接口技术细节。
 - **S04 目标不变**：复用 S03 已通过的固定支持边界，完成真实 Index→Selection→Sparse Main 的同一 metadata O/LSE parity，以及 Full Support→Dense 对照；只有必要时补一个多 Shape。性能实验归 S05。
 - 只同步文档，没有改 Kernel/Host 或运行 GPU。修订后的入口是 [S04 Start Card](S04_START_CARD.md) 与 [Course Case Audit](S04_CORNER_CASE_AUDIT.md)。
+
+
+### S04 · Step 1 学习检查：独立 Oracle 与联合链路的证明范围（2026-11-13）
+
+- 学习题：假设 Selection 预期 `block_ids=[0,3]`，却输出仍合法但错误的 `[1,3]`，并且 C04 Main 与冻结 Sparse Oracle 都消费相同错误 metadata，O/LSE 完全匹配。Learner 回答：“不能证明啊，s_id错了，这个是要验证的。”
+- 判定：**独立判断正确**：不能以共同错误的 selection 支持集合下 O/LSE 对齐，推断整条 Index→Selection→Main 语义正确；应另外验证 producer 的评分和离散选块。术语微修正：`s_id`（Slot 索引 0/1）本身未错，错误的是各 Slot 中的 `blk_id` 值（Selection 的离散输出）。
+- 证据链：在同一真实 `Midx` 下检查 C03 Selection vs 冻结 Selection Reference；Index 另有其独立 Reference/原始证据；C04 在相同 `block_ids/valid_count` 下检查 O/LSE vs 两份冻结 Oracle。既有 C03 Gate 证据可复用，S04 不重做它。
+- **Step 1 核心学习点 PASS**（验证对象与 Oracle 依赖关系）；不等于 S04 GPU tests 或 Gate PASS。下一个学习步骤 Step 2：C03→C04 数学 Block/metadata 接口合同。仍未新增 Host/Kernel Patch 或 GPU run。
