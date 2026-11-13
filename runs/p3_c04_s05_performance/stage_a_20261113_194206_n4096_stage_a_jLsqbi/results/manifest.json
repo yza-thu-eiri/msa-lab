@@ -1,0 +1,187 @@
+{
+  "cache": {
+    "cold_claim": false,
+    "eviction_buffer_bytes": 16777216,
+    "eviction_label": "eviction_attempt",
+    "eviction_multiplier": 4.0,
+    "eviction_timing": "outside target Event and Host Wall",
+    "hot_definition": "same addresses repeatedly submitted",
+    "l2_bytes": 4194304,
+    "rotating_active_input_bytes": {
+      "dense": 83886080,
+      "main": 88604672
+    },
+    "rotating_graph_supported": false
+  },
+  "case": {
+    "batch_size": 1,
+    "block_k": 64,
+    "block_m": 16,
+    "block_size": 16,
+    "head_dim": 64,
+    "index_dim": 32,
+    "k_sel": 8,
+    "name": "n4096_stage_a",
+    "num_kv_heads": 4,
+    "num_query_heads": 32,
+    "seed": 20261113,
+    "sequence_length": 4096
+  },
+  "cuda_runtime": "12.8",
+  "cuda_visible_devices": null,
+  "dense": {
+    "backend_requested": "FLASH_ATTENTION only",
+    "dropout_p": 0.0,
+    "enable_gqa": true,
+    "is_causal": true,
+    "layout_input": "BNHD",
+    "layout_sdpa": "BHND permute view",
+    "public_api_allocates_output": true,
+    "public_api_returns_lse": false
+  },
+  "git_sha": "c72ae33ed68c81dd351694f422aa403fdf27609b",
+  "gpu": {
+    "capability": [
+      8,
+      6
+    ],
+    "name": "NVIDIA RTX A4000",
+    "total_memory_bytes": 17170956288
+  },
+  "graphs": {
+    "dense_1": {
+      "logical_calls": 1,
+      "node_count": 1,
+      "output_addresses": [
+        73089941504
+      ],
+      "output_reuse": "same_address",
+      "sentinel_check": "passed"
+    },
+    "dense_10": {
+      "logical_calls": 10,
+      "node_count": 10,
+      "output_addresses": [
+        73073164288,
+        73123495936,
+        73073164288,
+        73123495936,
+        73073164288,
+        73123495936,
+        73073164288,
+        73123495936,
+        73073164288,
+        73123495936
+      ],
+      "output_reuse": "multiple_addresses",
+      "sentinel_check": "passed"
+    },
+    "index_1": {
+      "logical_calls": 1,
+      "node_count": 1,
+      "output_addresses": [
+        73194799104
+      ],
+      "output_reuse": "same_address",
+      "sentinel_check": "passed"
+    },
+    "joint_1": {
+      "logical_calls": 1,
+      "node_count": 3,
+      "output_addresses": [
+        73215770624
+      ],
+      "output_reuse": "same_address",
+      "sentinel_check": "passed"
+    },
+    "main_1": {
+      "logical_calls": 1,
+      "node_count": 1,
+      "output_addresses": [
+        73215770624
+      ],
+      "output_reuse": "same_address",
+      "sentinel_check": "passed"
+    },
+    "main_10": {
+      "logical_calls": 10,
+      "node_count": 10,
+      "output_addresses": [
+        73215770624,
+        73215770624,
+        73215770624,
+        73215770624,
+        73215770624,
+        73215770624,
+        73215770624,
+        73215770624,
+        73215770624,
+        73215770624
+      ],
+      "output_reuse": "same_address",
+      "sentinel_check": "passed"
+    },
+    "selection_1": {
+      "logical_calls": 1,
+      "node_count": 1,
+      "output_addresses": [
+        73213673472
+      ],
+      "output_reuse": "same_address",
+      "sentinel_check": "passed"
+    }
+  },
+  "input_pool_addresses": {
+    "0": {
+      "k_idx": 73212624896,
+      "k_main": 73190604800,
+      "q_idx": 73211576320,
+      "q_main": 73173827584,
+      "slot": 0,
+      "v_main": 73192701952
+    },
+    "1": {
+      "k_idx": 73270296576,
+      "k_main": 73249325056,
+      "q_idx": 73214722048,
+      "q_main": 73232547840,
+      "slot": 1,
+      "v_main": 73251422208
+    },
+    "2": {
+      "k_idx": 73272131584,
+      "k_main": 73305948160,
+      "q_idx": 73326919680,
+      "q_main": 73289170944,
+      "slot": 2,
+      "v_main": 73308045312
+    },
+    "3": {
+      "k_idx": 73330720768,
+      "k_main": 73364668416,
+      "q_idx": 73329672192,
+      "q_main": 73347891200,
+      "slot": 3,
+      "v_main": 73366765568
+    }
+  },
+  "measurement": {
+    "batched_graph_calls": 10,
+    "include_copy": false,
+    "rounds": 3,
+    "samples": 20,
+    "unit": "us",
+    "warmup": 10
+  },
+  "preflight_only": false,
+  "python": "3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]",
+  "state_tensor_bytes": [
+    57540608,
+    57540608,
+    57540608,
+    57540608
+  ],
+  "status": "PASS",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0"
+}
