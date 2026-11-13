@@ -77,6 +77,24 @@ def check_index(state) -> dict[str, object]:
 
 def check_selection(state) -> dict[str, object]:
     c = state.case
+    # Cheap full-tensor contract checks even for N8192, where the expensive
+    # frozen full ranking is deliberately replaced by independent row checks.
+    ids, counts = state.block_ids, state.valid_count
+    slots = torch.arange(c.k_sel, device=ids.device)
+    valid = slots[None, None, None, :] < counts[..., None]
+    local = (torch.arange(c.sequence_length, device=ids.device)
+             // c.block_size)[None, :, None, None]
+    if not bool(((counts >= 1) & (counts <= c.k_sel)).all().item()):
+        raise AssertionError("Selection valid_count out of bounds")
+    valid_ids = (ids >= 0) & (ids <= local) & (ids < c.num_blocks)
+    if not bool(torch.where(valid, valid_ids, ids == -1).all().item()):
+        raise AssertionError("Selection invalid slot, future block or padding")
+    if not bool(((ids == local) & valid).any(dim=-1).all().item()):
+        raise AssertionError("Selection omitted mandatory local block")
+    if c.k_sel > 1 and not bool(
+        torch.where(valid[..., 1:], ids[..., 1:] > ids[..., :-1], True).all().item()
+    ):
+        raise AssertionError("Selection prefix is not strictly ascending")
     if c.sequence_length <= 4096:
         # Bounded full canonical Reference for smaller configurations.
         ids, counts = select_topk_blocks(
