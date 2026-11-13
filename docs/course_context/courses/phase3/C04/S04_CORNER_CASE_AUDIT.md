@@ -1,41 +1,68 @@
-# P3-C04 S04 · Corner Case 适配性审查账本
+# P3-C04 S04 · 课程原定 Case 与现有代码适配审查
 
-> **状态：进行中 / 静态审查**。2026-11-13 learner 明确要求先逐个分析当前 Kernel/Host 对 Corner Cases 的适配程度，确认后**统一改 Host、集中运行测试**。这不是 GPU 验收结果；没有修改 learner-owned Kernel，也没有新 raw-run。当前动态任务仍以 `CURRENT_STATE.md` 和 `S04_START_CARD.md` 为准。
+> **状态：仅分析、未新增测试或改写 Kernel。** 2026-11-13 learner 明确纠正先前“自拟九类 Corner Cases”的范围膨胀：以原有 [C04 TASK](TASK.md) 的 S04 Unit、Chapter Gate 与原有 [task_plan](task_plan.md) 为唯一 Case 范围依据。**先共同分析现有代码是否支持、哪些已在 S03 验证、哪些是实际缺口，最后统一设计/运行最小必要测试。** 本文件替换了前一版扩展清单，Git history 保留原误判记录。
 
-## 审查依据和边界
+## 1. 原课程 S04 到底规定什么？
 
-- Source: `runs/p3_c04_sparse_main_learner/sparse_main_experiment.py`，Kernel / Host / Fixture；`src/msa_lab/contracts/support.py`；冻结 `gathered_sparse_gqa` / `masked_dense_gqa`；C03 的 `triton_index_blockmax` 和 `triton_select_blocks`。
-- S03 已确认：B1/N34/G2 和 B1/N256/G8 两套 Host-fixed support 的 O/LSE mismatch=0；没有任何 B2、G16、Ksel3、dynamic producer、full-support 新实验的 PASS。
-- 按 C04 Gate 缩范围：正确的 selected-only O/LSE，合法 canonical support，GQA/tail/causal、动态 Producer→Consumer，必要的 full-support Dense 语义对照。非连续/任意 dtype/任意 block_size/生产级参数泛化不是当前必做目标。必须显式拒绝会静默写错的未支持组合。
-- 每个条目先给 **适配判断→理由→最小测试/Host 改动→是否纳入最终测试**。只记录真实审查结论；未经 learner 同意不预写完整 patch/测试结果。
+S04 正式目标：**Correctness Scope & C03 Integration**。
 
-## Corner Case 总表（初步分类，待逐项审查）
+原 TASK 要求：
+- 解释并验证 **不同 Query support**；
+- 验证 **local / future / tail**、`-1` 与 `valid_count`、GQA head 映射，及少量必要边界；
+- 让真实 C03 **Index → Selection** 产生的 `block_ids/valid_count` 接入 C04 Main，同一 metadata 与冻结 Oracle 比对 O/LSE；
+- 验证 **Full Support 时与 Dense Attention 的语义等价**；
+- 报告 FP16/FP32 数值误差边界；
+- 不改写 S03 Kernel，不提前做 S05 性能、Profiler、融合或生产化参数泛化。
 
-| ID | 情况 | 静态判断 | 现有证据 | 待决定 |
-|---|---|---|---|---|
-| C1 | B>1，Batch 地址/输出所有权 | Kernel 所有七类指针均含 `b_id * stride_b`；Grid 含 B | B1 正确性；B2 无 GPU 证据 | 用 B2 统一测试 |
-| C2 | GQA 组大小 G=1/8/16/>16 | G≤BLOCK_M=16 逻辑可覆盖；G>16 不会处理所有 Head | G2/G8 GPU PASS | G=1/16 是否各测一次；G>16 在 Host 明确拒绝 |
-| C3 | Ksel=1、2、3+；valid_count 和 -1 尾部 | Kernel 运行时遍历 `valid_count`，未硬编码 Ksel2；当前 Fixture Builder 限制 Ksel2 | Ksel2、count1/2 已 PASS | 增加 Ksel1 与 Ksel3 或 Full Support 复用 |
-| C4 | N<16、N%16!=0、q在 Block 边界及序列尾部 | `k<N` 与 `k<=q` 分别 mask；N34 已覆盖 tail | N34 GPU PASS；N<16 未测 | 最多一组短序列变形，不重复 N34 |
-| C5 | Query/KV Head/Batch 使用不同选块 | Kernel metadata 地址按 (b,q,hkv)，N256 随 q/hkv；B2 可触发 batch 差异 | N256 q/hkv 差异 PASS | B2 合并验证 |
-| C6 | Full Support 退化 Dense | 理论上可使用 `Ksel=Nb`，每 q 选全部过去及当前 block；需新 Host metadata | 未测 | 用小 N（如 N34, Ksel3）核对 Dense 与两份 Oracle |
-| C7 | C03 Index→Selection→C04 Main 真实元数据 | C03 `ids/count` int64 且 Shape 符合 C04 Host，直接接口可连；输出仍需实际检查 | C03、C04 分别有各自证据 | 统一跑真正的 producer→consumer GPU 路径 |
-| C8 | 非法 metadata / 空 row / -1 padding | Host 校验正整数 count、有效前缀、单调 IDs、包含 local、-1尾部、合法 ID 范围；不应让非法状态进入 Kernel | 已有校验源码；本次无负测 | 选一两个 Host reject 测试即可，禁止扩大为防御矩阵 |
-| C9 | block_size!=BLOCK_N、D>BLOCK_D、G>BLOCK_M | `ktoken_ids = blk_id*BLOCK_N+n_slots` 不使用 `block_size`，D 与 M 物理宽固定；直接 Host 没有全部上限 guard | 当前 D64/block16/G≤8 PASS | 当前窄合同明确 guard；若需拓展则单独设计，不能假装可直接 PASS |
+原合同**没有明确要求** G=1/16/17、Ksel 各种长度组合、任意 D、任意 block_size、任意 stride/dtype、非法 metadata 防御矩阵。它们不是新的必做 Gate。
 
-## C1 · Batch>1（已完成静态分析；待 GPU）
+## 2. 已有证据和当前缺口（按课程，而非自创 Case 列项）
 
-- Learner 判断：`program_id` 已通用解码 `b/q/hkv`，所以 B>1 不应改 Kernel。只读代码复核该结论。
-- `b_id=program_id//(N*Hkv)`，`qtoken_id=(program_id//Hkv)%N`，`hkv_id=program_id%Hkv`；Q、K、V、block_ids、valid_count、O、LSE 的地址表达式都包含各自 Batch Stride；Host Grid 是 B*N*Hkv。
-- **状态：理论支持 / 未实测。** 推荐与 C5 合并：仅在 `n256` 的既有 G8、block16、Ksel2 配置把 B1→B2，检查全 Tensor O/LSE 两份冻结 Oracle，并在输出样例补 batch 1。原 Kernel 不改。
+| 课程 Case | S03 已存在证据 | 适配判断 / 需要讨论 |
+|---|---|---|
+| A. Query / KV Head 的 Selected Support 不同 | n256 B1/N256/G8，在不同 q/hkv 下生成不同 remote block；GPU 两份 Oracle O/LSE 均 0 mismatch | **已覆盖该合同**，不必重复单独出题 |
+| B. canonical metadata：`valid_count`、尾部 `-1`、Local Block | n34 在不同 q 有 count1/count2、末尾 `-1`，并包含 local；Host 检查有效前缀、升序、非重复、local | **已覆盖核心合同**；非法输入不是 S04 必做测试矩阵 |
+| C. Causal / future-only token / incomplete sequence tail | n34 N34/block16、q0–15、q32–33 均覆盖，Score Mask 是 `k<N && k<=qtoken` | **已覆盖核心合同**；Padding Query Head 安全性也已随 G2/G8 PASS |
+| D. GQA mapping / 多 Shape | n34 G2、n256 G8 两个 Shape 和多个 Hkv Group 均已有原始 O/LSE parity | **已覆盖 GQA 核心合同**；B>1 是额外有价值的单一变形，不是原 Gate 明确要求。是否补 B2 一例，由 learner 结合剩余风险裁决 |
+| E. 实际 C03 Index→Selection→Main | C03 Index/Selection 与 C04 Main 分别通过各自阶段验证，**未在同一真实 metadata 下联合测试** | **S04 必做**；先检查 Producer/Consumer 的数学 Block、Shape、dtype、非空、local、写回路径，再设计最小完整链路 |
+| F. Full Support 退化 Dense | 课程明确要求，S03 的 Ksel2 不构成全支持（除很早 Query） | **S04 必做**；选定合法 Ksel/metadata，使所有因果可见 Block 均入选，再与 Dense 语义核对；无需先扩展 GPU Kernel |
+| G. 数值语义和 O/LSE 误差 | S03 两个 Case 已报告 O 最大绝对误差约 3.3e-4、LSE 4.77e-7，比较使用 FP16 GPU O、FP32 GPU LSE 和 FP32 版冻结 Oracle | **已有基础**；E/F 仍须按相同输入数值与相同 support 比较，保留容差/误差统计 |
 
-## C2 · GQA 边界（审查中）
+**未跑新 GPU，不能写 E/F/B2 PASS。** 本表中的“已覆盖”仅指既有 n34/n256、原先确认的精度和 shape，不代表普遍参数化证明。
 
-- `num_heads_per_group=Hq//Hkv`，`hq_ids=hkv*G+m_slots`，`hq_valid=m_slots<G`；M 轴固定 `BLOCK_M=16` 行。故 `1<=G<=16` 在逻辑 Head ownership、Load/Score/Store mask 上可覆盖；G<16 会有 Padding Head，但已有 `m_safe/l_safe`。
-- **G=1 或 16** 尚无 GPU 证据；现有 G2/G8 均已 PASS。静态不能保证新 G 的编译性能或数值误差。
-- **G>16** 超出当前物理 M Tile：第 17 个以上真实 Head 既不加载也不写回；现有 `validate_sparse_main_inputs` 只检查 Hq%Hkv==0，未检查 G≤BLOCK_M（Fixture 构造有该检查，但直接调用 `sparse_main_forward` 可绕过）。应视为**静默错误风险**，若不计划扩大 Tile，则在 Host 入口明确拒绝。
-- **讨论待定**：将 G1/G16 是否作为最终矩阵的两端变形，以及对 G>16 只验 Host Reject、不扩大 Kernel 设计。
+## 3. 真正需要在写 Patch 前讨论的设计风险
 
-## 当前停止位置
+### E：C03 原主案例与 C04 Block 约束不一致（优先）
 
-仅建立审查总表并完成 C1 静态分析、C2 首轮静态判断；尚未开展 C3–C9 的 learner 逐项 Review（表格为待审案），未修改 Host/Kernel、未跑 GPU。后续按 learner 反馈逐条更新，全部确认后统一执行测试。
+静态代码证据：
+- C03 Index `CASES['main']` 使用 `N=1024, Hkv=4, block_size=64, k_sel=8, block_k=128`；Selection 主案例也是 `block_size=64`。
+- C04 S03 Kernel 当前令 `ktoken_ids = n_slots + BLOCK_N * blk_id`，且 `BLOCK_N=16`；`block_size` 参数并**未用于 Token Block 起始地址**。当真实 metadata 的数学 `block_size=64` 时，若仍以 16 展开会**静默选错 Token**。
+- 虽然 C04 Fixture 函数有 `block_size == BLOCK_N` 的检查，直接对 `sparse_main_forward` 的 Host 输入校验没有这个限制。因此不能把“C03/C04 Tensor Shape、dtype 都匹配”误写成“可直接接入原 C03 main case”。
+- 最小路径候选：**复用现有 C03 的 Host API，但为 S04 动态集成选择 block_size=16 的合法共同配置**，避免修改 learner-owned Kernel；或者若确有课程理由必须用 C03 block64 主案例，则须先由 learner 设计 C04 的数学 Block→物理 Tile 映射，不可未经授权改核心代码。
+- 此处先讨论**语义/接口**，不开始编码或运行。
+
+### F：Full Support 与 `Ksel` 的关系
+
+- C04 Kernel 循环上限由实际 `valid_count` 决定，且 block IDs 逐 Slot 读取；并不要求 Ksel 恒为 2。
+- 现有 `make_canonical_metadata` Fixture Builder 将 `k_sel != 2` 明确拒绝。这是 **Fixture 构造限制**，不能误判为 Kernel 只能支持 2 个 Selected Blocks。
+- 若 Full Support 指全部因果可见的 Block，则应当对每个 Query 包含 `0..floor(q/block_size)` 的 Block，剩余 Slot 用 `-1` Padding；`valid_count=floor(q/block_size)+1`。不要求选 future-only Block。测试输入可设计较小 N，避免产生无必要的大量输出或矩阵化测试。
+- 在此情况下有效 Token Union 等于全部 causal Key 0..q，Sparse 与普通 Dense Causal Attention 语义等价；比较应使用**相同的 Q/K/V 数值**，并披露 FP16/FP32 舍入。
+
+### D：B>1 的地位
+
+- C04 Grid 是 `(B*N*Hkv,)`，已静态回读 7 类读写地址的 batch stride，理论适配 B>1。
+- 原 TASK 的 S04 Gate 没有将 B>1 或 G1/G16 单独设成必过行项。为防意外 Batch 混读可加入一个 B2 多 Shape；如果 E 的真实集成已经自然使用 B2，则**不用再增加另一套单独 B2 测试**。
+
+## 4. 我们如何逐项分析（现在不执行测试）
+
+1. 先确认 A–D 的既有 S03 证据是否足够，明确哪些已满足、不需要再碰。
+2. 重点一起分析 **E 动态 C03→C04：数学 block_size、metadata、Kernel 与 Host 的真实接口合同**。
+3. 再分析 **F Full Support：怎样保证被选集合真的覆盖所有 causal Token，及其与 Dense Oracle 的关系**。
+4. 最后决定是否需要额外 B2 一例，以及 E/F 是否能复用同一 Input/Fixture，避免重复跑。
+5. 上述审查达成共识后，**一次性**准备最小 Host Patch/实验计划，learner 自己执行；S05 之后再讨论性能。
+
+## 5. 证据与权限
+
+- **只读审查**：上述判断基于当前 Git 版本，未运行 GPU、未改 Kernel、未改 Host Fixture。
+- **冻结 Oracle 与 C03** 不改；learner-owned C04 Kernel 未经明确许可不修改。
+- 不把静态支持等同 correctness PASS，不因文档归档自动通过 S04 或 Chapter Gate。
