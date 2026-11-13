@@ -345,3 +345,11 @@
 - 三轮中位数波动的max/min Index1.0052、Selection1.0069、Main1.0088、Joint1.00155、Dense1.0109；全部60样本仍能看到Index首样本偏快、Joint个别首样本偏慢和Dense偶发尖峰，原样归档不滤。每轮GPU P2/mem6500但SM Clock未锁，故认定探索性Scaling而非正式稳态微差加速证明。
 - N4096→8192（K8）N×2时Index成本×4.125、Selection×4.391、Main×2.134、Joint×2.827、Dense×3.962，验证当前Kernel计算结构中长序列Main优势抵过部分动态路由成本的趋势；Index+Selection独立中位数合计约1895µs与Main约1839µs同量级，二者不可强行相加当作Joint的严格分解。完整Review：[S05_B6_N8192_K8_BENCHMARK_REVIEW.md](S05_B6_N8192_K8_BENCHMARK_REVIEW.md)。
 - **下一步只有N8192/K32 Smoke-only五对象**，审查Graph/编译/资源/Correctness后才显式放行正式计时；不重复K8、不修改Kernel、不提前开启Stage C或C04 Chapter Gate。
+
+
+### S05 · Stage B N8192/K32 Smoke-only 手动归档 Review（2026-11-13）
+
+- learner 执行N8192/K32五对象 `--smoke-only`，一键Runner先已完成第1/2/3步，Git第4步SSH连接到198.18.0.59:443中断，**Smoke未失败，仅未自动Push**；后手动恢复Git同步/本轮目录Commit与Push，远端新增唯一证据目录 `runs/p3_c04_s05_performance/stage_a_20261113_232714_isolated_n3REWA/`，运行Git `bcce238`，新增36文件全部属于该run，7个关键Host/Kernel源码快照与运行Git完全匹配。
+- 五独立子进程、外层exit0，Index/Selection/Main/Joint/Dense有限Correctness与Graph nodes1/1/1/3/1、Sentinel均PASS。PyTorch peak reserved分别184/230/226/226/286MiB，Graph后GPU free约14.59–14.67GiB。N8192 Selection采用全张量metadata invariants+6 independent row，而非Frozen full parity；Main/Joint 9 row O/LSE，Dense 9 row。**本次无任何GPU Event性能样本**（manifest smoke-only true, rounds=0）。
+- N8192/K32有效支持密度 `0.1193701923`（11.937%，K8为2.920%），Ksel预算4倍导致支持位置约4.09倍；尚不能判断K32实际速度。完整Review见 [S05_B7_N8192_K32_SMOKE_REVIEW.md](S05_B7_N8192_K32_SMOKE_REVIEW.md)。
+- 审查后**放行下一轮N8192/K32五独立对象正式计时**：`bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh --n 8192 --k-sel 32 --objects index,selection,main,joint,dense --acknowledge-large-n`，不加`--smoke-only`；如果再次在第4步Git SSH失败，手动恢复归档，不重新做GPU实验。Stage C/S05及C04 Gate pending。
