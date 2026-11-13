@@ -844,7 +844,7 @@ def query_gpu_state() -> dict[str, str]:
     return dict(zip(names, values, strict=True))
 
 
-def steady_state_warmup(fn: Callable[[], None], *, duration_s: float = 2.5) -> None:
+def steady_state_warmup(fn: Callable[[], None], *, duration_s: float = 10.0) -> None:
     """在正式采样前持续执行既有 Kernel，使 GPU 先离开启动低频状态。"""
 
     deadline = time.perf_counter() + duration_s
