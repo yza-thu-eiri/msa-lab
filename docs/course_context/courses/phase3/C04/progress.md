@@ -224,3 +224,10 @@
 - 首次 `stage_a_20261113_191907_n1024_preflight_VdeuTb`：`exit_code=139`（一般对应 SIGSEGV），`stdout_stderr.log` 为空，无结果 JSON，环境快照未体现持久显存增长。**根因未知**，不可认定 Kernel、CUDA、WSL 或代码某一步是元凶；不可丢弃此失败样本或把重试成功表述为稳定性已证明。
 - 第二次 `stage_a_20261113_192641_n1024_preflight_0wmmD3`：`exit_code=0`，`preflight_status=PASS`；`correctness.json` 确认 Index vs frozen、Selection vs frozen (`selection_mismatch_rows=0`)、Sparse Main O/LSE vs full frozen gathered-sparse (rtol=atol=0.02)、Dense Flash GQA vs frozen Dense 均通过；Midx/O/LSE NaN=0。B1/N1024/Hq32/Hkv4/D64/Ksel8/block16，有效 token support density=0.2214634120464325。
 - **Review 结论**：N1024 correctness/preflight **有效 PASS（一次成功运行）**，但存在一次尚未解释的早期 native `139` 异常，状态标注 `intermittent_crash_unresolved`，不宣称系统完全稳定。为符合 learner 最小成本原则，允许尝试**一次** N4096 Stage A：`bash runs/p3_c04_s05_performance/run_stage_a.sh n4096_stage_a`。先保障 GPU 无其他重负载、可用 VRAM；如 L2 属性读取不到，提供机器实际 `--l2-bytes`；若再次发生 139/native crash，应**停止盲目重试**，先收集进程退出阶段/core/dmesg 可得信息和日志，定位后才继续。S05 无性能证据，Graph/Cache 均待验证；Stage B 和 C04 Chapter Gate 仍 pending。
+
+
+### S05 · Stage A 可观测性反馈（2026-11-13）
+
+- Learner 反馈：N4096 Stage A 长流程中除了开头 RUN_DIR 和最终 PASS 几乎没有中间输出，不清楚实际执行阶段和剩余工作；希望明确测试耗时预算与可见进度。现有 N1024 第二次成功执行由环境 before/after 约 19:26:48–19:31:38，耗时约 4m50s，但主要含完整 frozen Gathered Sparse Reference，不能按 N² 外推 Stage A。
+- N4096 默认 18 MeasureUnit × 3 rounds × 20 samples × 2 timers = 2160 条核心原始计时样本（不含 warmup/graph capture/Triton）。首次运行 **3–10 分钟只是粗略预估**，不构成稳定计时或性能结果；超过 15 分钟先检查进程和 GPU 而非直接判定卡死。
+- 当前程序已经在 correctness 阶段结束时提前写入 results/correctness.json；summary.csv、manifest.json 接近结束才写。最小后续改良：增加 4 类无同步进度输出（正确性完成、Graph capture 完成、每轮 benchmark 完成、Triton cross-check 完成），Python 已 -u，打印 flush 即可。不增状态机、不改采样时序/正式 Event/Wall 时间窗口；本轮正在执行的 Python 进程不能通过修改源码追溯加打印，待下轮准备时处理。
