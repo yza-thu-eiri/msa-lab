@@ -1,0 +1,103 @@
+{
+  "child_processes": [
+    {
+      "command": [
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+        "-u",
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/benchmark_isolated.py",
+        "--object",
+        "main",
+        "--n",
+        "4096",
+        "--k-sel",
+        "8",
+        "--output-dir",
+        "runs/p3_c04_s05_performance/stage_a_20261113_220228_isolated_9yzrZM/results/main",
+        "--prewarm-seconds",
+        "10.0",
+        "--rounds",
+        "3",
+        "--samples",
+        "20",
+        "--replays-per-sample",
+        "10",
+        "--round-warmup",
+        "10",
+        "--capture-warmup",
+        "5"
+      ],
+      "object": "main",
+      "returncode": 0,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+        "-u",
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/benchmark_isolated.py",
+        "--object",
+        "dense",
+        "--n",
+        "4096",
+        "--k-sel",
+        "8",
+        "--output-dir",
+        "runs/p3_c04_s05_performance/stage_a_20261113_220228_isolated_9yzrZM/results/dense",
+        "--prewarm-seconds",
+        "10.0",
+        "--rounds",
+        "3",
+        "--samples",
+        "20",
+        "--replays-per-sample",
+        "10",
+        "--round-warmup",
+        "10",
+        "--capture-warmup",
+        "5"
+      ],
+      "object": "dense",
+      "returncode": 0,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+        "-u",
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/benchmark_isolated.py",
+        "--object",
+        "joint",
+        "--n",
+        "4096",
+        "--k-sel",
+        "8",
+        "--output-dir",
+        "runs/p3_c04_s05_performance/stage_a_20261113_220228_isolated_9yzrZM/results/joint",
+        "--prewarm-seconds",
+        "10.0",
+        "--rounds",
+        "3",
+        "--samples",
+        "20",
+        "--replays-per-sample",
+        "10",
+        "--round-warmup",
+        "10",
+        "--capture-warmup",
+        "5"
+      ],
+      "object": "joint",
+      "returncode": 0,
+      "status": "PASS"
+    }
+  ],
+  "k_sel": 8,
+  "n": 4096,
+  "objects": [
+    "main",
+    "dense",
+    "joint"
+  ],
+  "smoke_only": false,
+  "status": "EXECUTION_PASS_PERFORMANCE_UNREVIEWED"
+}
