@@ -83,3 +83,12 @@
 - **文档一致性清理**：更新 [task_plan](task_plan.md) 的下次入口、[S03 Handoff](S03_CODEX_HANDOFF.md) 的历史标识、[Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md) 的实际 S03 证据边界，并在 [findings](findings.md) 提取核心教训。历史阶段原文保留，不用当前结果覆盖历史记录。
 - **明天恢复顺序**：先 10–15 分钟闭卷 R1/R3/R4，再以最小范围规划 S04：补 `B>1` 等固定 Case 盲点、接真实 C03 metadata Producer、观察 O/LSE parity；full-support Dense 对照之后再做。S05 Profiler/性能/IR 不前置。
 - **状态与权限**：只做仓库远端文档整理，不在本地 checkout 操作、不改 `.vscode` 用户文件、不新增 GPU 运行。保持 `status=p3_c04_s03_correctness_checkpoint_archived`、`active_task=S03_CODEX_HANDOFF.md`（历史恢复入口），S04 未激活、C04 Gate 未通过。
+
+
+## 2026-11-13 · R1/R3/R4 间隔复习收口，S04 设计正式启动
+
+- R1：Head 2/3、真实 Q `[2,64]` 与 Head-M 轴独立正确；“计算 Tile”术语经澄清后明确物理 `[16,64]`。
+- R3：原回答混淆了 Slot/Block 和 Tail/Causal；learner 明确表示看错题、已理解并要求放行；按用户要求收口，不冒称重新独立作答成功。
+- R4：非法 K 的 Score=0 会将 `exp(0)=1` 计入分母；Padding Head Score 全 `-inf` 时 `-inf-(-inf)` 导致 NaN。两题独立解释正确，**R4 绿/PASS**。详细可追踪记录见 [S03 Learner Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
+- Learner 明确要求继续，开始 S04 **设计阶段**；新增 [S04 Start Card](S04_START_CARD.md)。首个学习动作先恢复 `B>1` 的 Program ID 与 Batch Offset 映射，随后才是 Host Fixture 扩展、真实 C03 producer 集成。
+- 今日这一更新仅为远端文档与学习状态；没有新增 GPU 测试、没有修改 S03 Kernel，不把 S04 设计开始记作 S04 correctness 或 C04 Gate PASS。
