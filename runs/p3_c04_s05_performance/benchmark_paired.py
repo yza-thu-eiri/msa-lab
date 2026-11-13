@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
-import time
 from pathlib import Path
 
 import torch
@@ -83,8 +82,14 @@ def run(args: argparse.Namespace) -> None:
         print("paired_graph_capture_complete=1,graphs=2", flush=True)
 
         steady_state_warmup(object_launcher("main", state), duration_s=10.0)
-        order = ("dense", "joint", "joint", "dense")
         for cycle in range(args.cycles):
+            # ABBA / BAAB counterbalance endpoint-vs-middle position effects.
+            order = (
+                ("dense", "joint", "joint", "dense")
+                if cycle % 2 == 0
+                else ("joint", "dense", "dense", "joint")
+            )
+            order_label = "-".join(order)
             # Observe device only once before the cycle; no nvidia-smi in timed blocks.
             device_state = query_gpu_state()
             block_medians: list[float] = []
@@ -106,7 +111,7 @@ def run(args: argparse.Namespace) -> None:
                             "sample": sample,
                             "replays_per_sample": args.replays_per_sample,
                             "amortized_gpu_us": us,
-                            "order": "dense-joint-joint-dense",
+                            "order": order_label,
                             "gpu_state_cycle_start": device_state,
                         }
                     )
@@ -122,12 +127,18 @@ def run(args: argparse.Namespace) -> None:
                     }
                 )
 
-            # ABBA balances approximately linear drift within a short cycle.
-            dense_us = (block_medians[0] + block_medians[3]) / 2
-            joint_us = (block_medians[1] + block_medians[2]) / 2
+            # Counterbalanced symmetric order helps limit linear time drift and
+            # persistent first/last-position bias between Dense and Joint.
+            dense_us = statistics.mean(
+                block_medians[i] for i, name in enumerate(order) if name == "dense"
+            )
+            joint_us = statistics.mean(
+                block_medians[i] for i, name in enumerate(order) if name == "joint"
+            )
             cycles.append(
                 {
                     "cycle": cycle,
+                    "order": order_label,
                     "dense_amortized_gpu_us": dense_us,
                     "joint_amortized_gpu_us": joint_us,
                     "dense_over_joint": dense_us / joint_us,
@@ -179,7 +190,7 @@ def run(args: argparse.Namespace) -> None:
             "status": "EXECUTION_PASS_PERFORMANCE_UNREVIEWED",
             "graph_checks": graph_details,
             "measurement": {
-                "design": "Dense-Joint-Joint-Dense ABBA; per-block warmup",
+                "design": "alternate Dense-Joint-Joint-Dense and Joint-Dense-Dense-Joint; per-block warmup",
                 "comparison": "dense / full index-selection-main joint",
                 "mode": "repeated SINGLE-CALL CUDA Graph replay",
                 "metric": "amortized GPU Event us per replay",
