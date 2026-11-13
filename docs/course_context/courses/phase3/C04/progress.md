@@ -328,3 +328,11 @@
 - N4096/K32全部样本中位 µs：Index327.614、Selection440.829、Main3053.347、Joint3903.219、Dense1435.074；三轮median max/min分别1.049/1.004/1.003/1.007/1.019。Index和Selection仍有短时组内阶跃、个别尖峰，保留原样，仅作探索性成本曲线。
 - 与N4096/K8比较：Index≈1.005×、Selection≈3.515×、Main≈3.543×、Joint≈2.877×、Dense≈1.040×；有效支持密度5.80%→23.11%，K32时Joint耗时是Dense约2.720×，当前未优化K32配置不具备端到端性能优势。四组N1024/4096×Ksel8/32的五对象数据现已齐备。
 - 详细 Review：[S05_B4_N4096_K32_REVIEW.md](S05_B4_N4096_K32_REVIEW.md)。**下一次只做N8192/Ksel8五对象 `--smoke-only`（正确性/编译/Graph/资源，不计时）**，review后learner明确ack才允许正式采样。K32的N8192需单独Smoke；Stage C/Chapter Gate尚未PASS。
+
+
+### S05 · Stage B N8192/K8 Smoke-only 资源与正确性 Review（2026-11-13）
+
+- learner 执行并自动推送 `runs/p3_c04_s05_performance/stage_a_20261113_230843_isolated_EiBYHg/`，实际运行Git `32763a3066c47134587540b88dafcfb9eb3c6abb`，命令 `--n 8192 --k-sel 8 --objects index,selection,main,joint,dense --smoke-only`。5个独立子进程及外层 exit0；所有Correctness（Index6rows、Selection全张量合同+6rows、Main/Joint9rows O/LSE、Dense9rows）/Graph Sentinel及node 1/1/1/3/1 PASS，命令、源码快照/sha和环境记录齐备。
+- 每个子进程在Graph Capture后的PyTorch peak reserved：Index184MiB、Selection170MiB、Main186MiB、Joint186MiB、Dense286MiB；每次记录的GPU剩余可用显存约14.59–14.67GiB。无编译/OOM/原生崩溃；不把reserved误当整卡峰值，也不把独立进程显存求和。
+- N8192/K8 `effective_support_density=0.02920175716`（2.92% causal denominator）；N8192的Selection不跑完整Frozen parity，仅全张量metadata invariants+selected row检查，因而本次仅有界Smoke正确性结论。**Smoke没有正式预热/性能样本，rounds=0、prewarm_seconds=0，不宣称N8192加速或稳定性**。
+- 详见 [S05_B5_N8192_K8_SMOKE_REVIEW.md](S05_B5_N8192_K8_SMOKE_REVIEW.md)。**经Reviewer审查，放行且仅放行N8192/K8的单配置正式计时**，下一命令 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh --n 8192 --k-sel 8 --objects index,selection,main,joint,dense --acknowledge-large-n`；K32的N8192须另行Smoke+Review。Stage C、S05/C04 Gate仍pending。
