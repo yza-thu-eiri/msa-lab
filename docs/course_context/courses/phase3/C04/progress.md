@@ -99,3 +99,9 @@
 - Learner 主动指出：`program_id → b_id/qtoken_id/hkv_id` 的解码已按 `N*Hkv` 通用分组，理论上 B>1 不应要求修改 Kernel；因此不必把已做对的映射当作新的实现题。**这一判断成立**。
 - 逐段只读核对 `runs/p3_c04_sparse_main_learner/sparse_main_experiment.py`：Q、K、V、`block_ids`、`valid_count`、O、LSE 的地址表达式均包含对应 `b_id * *_stride_b`；Host Grid 已为 `(B*N*Hkv,)`。现有 `make_canonical_metadata` 的非 n34 分支已使用 batch 产生不同 remote block。这是**静态代码核对，不是 B2 正确性证明**。
 - 下一个最小动作是仅扩展 Host Fixture（例如 `n256_b2`：B2/N256/Hq32/Hkv4/D64/block16/Ksel2）并以原两份冻结 Oracle 验证**全部 batch** 的 O/LSE；现有误差计算覆盖整个 Tensor，但样例打印仅 `b=0`，B2 诊断最好加一个 `b=1` 样例。不改 learner-owned Kernel，不把 B2 预先标记 PASS。
+
+
+### S04 · Corner Case Review 工作顺序调整（learner 指定）
+
+- Learner 否定“B2 静态映射正确后立刻添加 Fixture/运行”的顺序，要求**先把全部 Corner Cases 一个个分析当前代码适配性，最后统一修改与测试**。已采纳，不改 Kernel 或 Host，不新增 GPU evidence。
+- 审查总表与 C1 Batch>1 静态结论、C2 GQA 边界初步分析归档到 [S04 Corner Case Audit](S04_CORNER_CASE_AUDIT.md)；C3–C9 状态只是初步判断，须继续逐案复核。所有 PASS 结论必须等待最终真实 raw-run。
