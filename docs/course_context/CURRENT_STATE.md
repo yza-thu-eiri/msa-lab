@@ -8,10 +8,10 @@ hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
 active_chapter: P3-C04
-active_task: docs/course_context/courses/phase3/C04/S03_CODEX_HANDOFF.md
+active_task: docs/course_context/courses/phase3/C04/S04_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C03 Gate PASS；2026-11-12 C04 S03 learner-owned fixed-support Sparse Main Correctness Checkpoint 已归档。n34（G2）与 n256（G8、per-row varying support）在 RTX A4000/SM86 上均与两份冻结 Oracle 对齐，O/LSE mismatch=0、exit code=0；raw-run 可回查。当前只证明固定 Host metadata correctness，尚无性能/Profiler/IR 资源结论或真实 C03 Selection 动态集成；C04 Gate 未通过，S04 未激活
-status: p3_c04_s03_correctness_checkpoint_archived
+current_checkpoint: P3-C03 Gate PASS；C04 S03 learner-owned fixed-support Sparse Main Correctness Checkpoint 已归档（n34 G2、n256 G8 皆 O/LSE mismatch=0，raw-run 可回查）。2026-11-13 learner 完成 R1/R3/R4 复习并要求继续，S04 已启动：当前仅为 B>1 generality 与 C03→C04 dynamic integration 的设计入口；没有新增 GPU correctness、Profiler、IR、性能或动态集成证据；C04 Gate 未通过
+status: p3_c04_s04_active_generality_design
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -43,6 +43,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-12：C04 S02 D1–D5 Design Review 完成。learner 同意单 CTA (b,q,hkv)、按 valid_count 遍历 Selected Block、QK/PV tl.dot、Online m/l/acc、N34 固定支持集 Fixture；BLOCK_M=16、BLOCK_N=16、num_warps=4 与 FP16/FP32 是待验证候选。S03 active，Codex handoff 与 S01/S02 Learner Notes 已归档；尚无 Kernel/Host/GPU compile/test/parity/benchmark/profiler 证据。
 2026-11-12：learner 完成 S03 Sparse Main Forward 核心实现并亲自运行 n34/n256；两套 Case 的冻结 Oracle 交叉核对和 Kernel O/LSE mismatch 均为 0，exit code 均为 0，raw-run 已归档。S03 Correctness Checkpoint 成立；性能、编译布局/资源和真实 C03 producer 集成仍未验证，active task 不变，不自动进入 S04。
 2026-11-12 当日收口：S03 错误复盘及 R1–R8 复习题已入 Git；C04 task_plan、Learner Notes、findings、progress 和 S03 历史 Handoff 已同步。下次先短闭卷复习，再讨论 S04 的 B>1 / 真实 C03 producer 最小验证；**今日不激活 S04**。旧 S03 Handoff 仅供恢复实现合同，不得重做脚手架。
+2026-11-13：learner 完成间隔复习 R1/R3/R4：R1 语义正确，R3 首答看错后自我确认理解并要求放行，R4 关于非法 Token Score=0 和全 -inf Padding 行 NaN 的解释无提示正确。按用户“开始”要求正式进入 S04 设计，active task 更新为 S04_START_CARD；尚未新增 Kernel/Host 修改或 GPU 运行。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
@@ -74,7 +75,7 @@ P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learne
 - 已关闭的 P3-C01：[Gate 与章节交接](courses/phase3/C01/HANDOFF.md) · [联合章节总结](../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)
 - **已关闭的 P3-C02**：[Gate 与交接](courses/phase3/C02/HANDOFF.md) · [联合章节复习](../learning/phase3/C02_CHAPTER_REVIEW.md)
 - **已关闭 P3-C03**：[Gate 结论、证据与 C04 交接](courses/phase3/C03/HANDOFF.md) · [历史章节任务](courses/phase3/C03/TASK.md)
-- **当前 P3-C04 · S03 已归档，S04 待激活**：[S03 历史 Handoff](courses/phase3/C04/S03_CODEX_HANDOFF.md) · [章节合同与 Gate](courses/phase3/C04/TASK.md) · [下次学习入口](courses/phase3/C04/task_plan.md) · [S01–S03 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md) · [S03 错误复盘与复习卡](../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)
+- **当前 P3-C04 · S04 设计已启动（S03 已归档）**：[S04 Start Card](courses/phase3/C04/S04_START_CARD.md) · [S03 历史 Handoff](courses/phase3/C04/S03_CODEX_HANDOFF.md) · [章节合同与 Gate](courses/phase3/C04/TASK.md) · [下次学习入口](courses/phase3/C04/task_plan.md) · [S01–S03 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md) · [S03 错误复盘与复习卡](../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)
 
 ## 已有证据：不要重新从头排查
 
