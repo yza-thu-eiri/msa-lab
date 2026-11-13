@@ -1,0 +1,42 @@
+# P3-C04 S04 · Generality / C03 Integration — Start Card
+
+> **正式启动：2026-11-13（learner 完成 R1/R3/R4 后明确要求继续）。** 当前任务是 S04 设计与最窄正确性验证，不是 S04 PASS，也不是 Chapter Gate PASS。动态状态只认 [CURRENT_STATE](../../../CURRENT_STATE.md)。
+
+## 目的与已有证据
+
+S03 已有一个 learner-owned Triton Sparse Main Kernel 与两份可回查的固定支持集原始证据：`n34`（B1/G2）和 `n256`（B1/G8、按 Query/KV-group 变化的 support）O/LSE 均与两份冻结 Oracle 对齐，exit code=0，源码与 raw-run 在 `runs/p3_c04_sparse_main_learner/`。不再重复实现 Kernel，不改变冻结 P2 Oracle、C02/C03 learner-owned Kernel。
+
+S04 回答三个尚未验证的问题：
+
+1. **Generality**：当 `B>1`（及至少一个有信息增益的其他边界配置）时，CTA 到 batch/query/head、Stride、metadata 和输出是否仍然一一对应？
+2. **Dynamic producer**：真实 C03 Index→Selection 生成的 `block_ids/valid_count` 能否作为 C04 Consumer 输入，且在**同一批真实 metadata** 上与冻结 Oracle 对齐？
+3. **Full-support 对照**：选中全部因果可见 Block 时，Sparse Main 能否与 Dense 数学语义一致？禁止拿慢 Python Reference 当性能基线。
+
+## 首轮唯一动作：先做 B>1 的设计核对
+
+本轮先不写代码，也不启动 GPU：
+
+- 复用 `runs/p3_c04_sparse_main_learner/sparse_main_experiment.py` 中单一 `sparse_main_forward`；它的 Grid 已是 `(B*N*Hkv,)`，Host/Fixture 目前只有 `n34` 与 `n256`、均为 B1。
+- 先由 learner 说明 `B>1` 时一个 CTA 的 Program ID 应如何还原成 `(b,qtoken,hkv)`，以及哪些 Q/K/V/metadata/O/LSE 访问必须包含 Batch Offset。再由 Codex 提议**最小 Host Fixture 扩展**，不能借此重写核心 Kernel。
+- 第一批建议以现有 `n256` 参数仅提高 B 为 2，保留 `D=64,block_size=BLOCK_N=16,G=8,Ksel=2`；Host Fixture 的 remote block 生成逻辑已经把 batch 纳入模式，能检验跨 Batch 访问。测试前检查可用 GPU 与用户本地工作区。
+- 仅在该测试有真实 raw-run/parity 后，才称 B2 Correctness PASS；任何静态核对不得代替实际结果。
+
+## 后续步骤（依次进行，不一次铺开）
+
+- **C03 动态链路**：复用只读 Host API `triton_index_blockmax(q_idx,k_idx,block_size,block_k)` → `triton_select_blocks(midx,block_size,k_sel)` → `sparse_main_forward(q_main,k_main,v_main,ids,count,block_size)`。注意 C03 Qidx/Kidx 与 C04 Qmain/Kmain/Vmain 是不同语义输入；`ids/count` 的 Shape、int64、连续性和 support 前缀合同需检查。对**同一个 ids/count** 构建 P2 两份 Oracle，比较 O/LSE。不要求 C03 的 FP16/FP32 Midx 路径产生与 P2 Index bitwise 相同的选块。
+- **Full-support 边界**：选择单个合法小配置，将 `Ksel` 覆盖所有有效 Block，核对 Sparse 输出对 Dense；只在必要时扩展 Host 支持，不擅自变更 Kernel 的 `BLOCK_N=block_size` 窄合同。
+- **S05 后置**：不在本单元跑 benchmark、Profiler、TTGIR/PTX、NCU、性能调参、Backward 或模型集成。
+
+## 学习与权限
+
+- 先由 learner 给出设计/第一判断，导师审查第一个真正的 blocker，随后才确定最小 Patch。
+- Core Kernel 由 learner 所有，未经单轮明确授权不可改写；机械 Host Fixture、文档与 runner 可按授权处理。
+- Test/Profiler 默认由 learner 亲自运行，保留真实 command、environment、源码快照、stdout/stderr、exit code；没有原始证据绝不记 PASS。
+- 每次出现重要错误、复习反馈或教学问题，及时写入 `docs/learning/phase3/` 或章内 findings/progress，提交、推送与远端回读。已有复习记录：[S03 error review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
+
+## S04 完成条件（仍需 learner review）
+
+- 固定 Fixture 的最小必要一般性测试真实 PASS；
+- 真实 C03 Producer → C04 Consumer 的 O/LSE 对两份冻结 Oracle 的真实正确性结果可回查；
+- Full-support/边界语义已核对；
+- 明确仍未经验证的性能与实现边界，才可讨论 S05。
