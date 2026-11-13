@@ -353,3 +353,11 @@
 - 五独立子进程、外层exit0，Index/Selection/Main/Joint/Dense有限Correctness与Graph nodes1/1/1/3/1、Sentinel均PASS。PyTorch peak reserved分别184/230/226/226/286MiB，Graph后GPU free约14.59–14.67GiB。N8192 Selection采用全张量metadata invariants+6 independent row，而非Frozen full parity；Main/Joint 9 row O/LSE，Dense 9 row。**本次无任何GPU Event性能样本**（manifest smoke-only true, rounds=0）。
 - N8192/K32有效支持密度 `0.1193701923`（11.937%，K8为2.920%），Ksel预算4倍导致支持位置约4.09倍；尚不能判断K32实际速度。完整Review见 [S05_B7_N8192_K32_SMOKE_REVIEW.md](S05_B7_N8192_K32_SMOKE_REVIEW.md)。
 - 审查后**放行下一轮N8192/K32五独立对象正式计时**：`bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh --n 8192 --k-sel 32 --objects index,selection,main,joint,dense --acknowledge-large-n`，不加`--smoke-only`；如果再次在第4步Git SSH失败，手动恢复归档，不重新做GPU实验。Stage C/S05及C04 Gate pending。
+
+
+### S05 · Stage B N8192/K32 正式Benchmark六配置收口 Review（2026-11-13）
+
+- N8192/K32正式计时原始运行 `runs/p3_c04_s05_performance/stage_a_20261113_233716_isolated_2PWfcN/`，GPU执行SHA `c469bdc5`，五对象 Index/Selection/Main/Joint/Dense各独立CUDA进程exit0、自身10s预热、Graph nodes1/1/1/3/1 + sentinel、有限正确性全PASS；300条raw Event样本已Review。七份Host/learner Kernel源码快照与执行Git一致。
+- 本次五对象Hot Graph Event all60中位(µs)：Index **1340.672**、Selection **1931.469**、Main **6609.753**、Joint **10078.259**、Dense **5480.243**；有效causal支持密度**11.937%**。Joint/Dense耗时比**1.839×**（Joint更慢），Main-only自身比Dense慢20.6%。三轮median max/min依次1.0085/1.0270/1.0102/1.0059/1.0050，带真实轮首瞬态与未锁频限定，但足以判断当前K32配置的巨大劣势。
+- 与N8192/K8的Index1344.717/Selection550.704/Main1839.309/Joint3834.862/Dense5464.269µs相比较，K32/K8的Selection3.507×、Main3.594×、Joint2.628×，Index/Dense近似不变，支持密度2.920%→11.937%。K8的完整Joint相对Dense有1.425×描述性加速，而K32显著慢于Dense；不同支持集不证明同语义性能或模型效果。
+- **Stage B原计划N1024/4096/8192×Ksel8/32六配置全部完成**，各配置均已运行、Review、归档；详见 [S05_B8_N8192_K32_BENCHMARK_REVIEW.md](S05_B8_N8192_K32_BENCHMARK_REVIEW.md)。下一步**不跑更多Scaling、不重复旧配置**，首先由learner和导师推导Dense/稀疏Main/完整Joint理论FLOPs上限并对比实测，再按课程合同启动Stage C代表性TTGIR/PTX/资源、必要时NCU根因分析。Stage C和S05/C04 Gate尚未关闭。本地S04 staged raw-run、`.vscode`仍独立。
