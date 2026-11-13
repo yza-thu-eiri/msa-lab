@@ -12,9 +12,11 @@ S04 回答三个尚未验证的问题：
 2. **Dynamic producer**：真实 C03 Index→Selection 生成的 `block_ids/valid_count` 能否作为 C04 Consumer 输入，且在**同一批真实 metadata** 上与冻结 Oracle 对齐？
 3. **Full-support 对照**：选中全部因果可见 Block 时，Sparse Main 能否与 Dense 数学语义一致？禁止拿慢 Python Reference 当性能基线。
 
-## 首轮唯一动作：先做 B>1 的设计核对
+## 当前执行说明：按原始课程 Case 先分析，最后统一测试
 
-本轮先不写代码，也不启动 GPU：
+**2026-11-13 learner 修正执行顺序**：此前将 B>1 作为首个独立实验，并延伸 G1/G16/Ksel 多组合，偏离了原 C04 TASK。以下 B>1 设计题属于历史准备方案，**不再是当前必须先完成的动作**。现统一以 [S04 Course Case Audit](S04_CORNER_CASE_AUDIT.md) 的课程原定 Case 为准；已有 n34/n256 的支持集/Mask/GQA 证据先审查是否足够，真正未完成的是 C03 动态生产者集成与 Full Support→Dense，B>1 可根据是否提供新信息合并进同一批最终测试。当前只讨论设计，不写代码或运行 GPU。
+
+历史 B>1 准备步骤（供对照，不作为执行顺序）：
 
 - 复用 `runs/p3_c04_sparse_main_learner/sparse_main_experiment.py` 中单一 `sparse_main_forward`；它的 Grid 已是 `(B*N*Hkv,)`，Host/Fixture 目前只有 `n34` 与 `n256`、均为 B1。
 - 先由 learner 说明 `B>1` 时一个 CTA 的 Program ID 应如何还原成 `(b,qtoken,hkv)`，以及哪些 Q/K/V/metadata/O/LSE 访问必须包含 Batch Offset。再由 Codex 提议**最小 Host Fixture 扩展**，不能借此重写核心 Kernel。
