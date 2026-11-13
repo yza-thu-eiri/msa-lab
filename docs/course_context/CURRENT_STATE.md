@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S05_ISOLATED_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C04 S05 Stage B已完成N1024/4096×Ksel8/32四组五对象及N8192/Ksel8五对象正式GPU性能实验。N8192/K8在Smoke/人工Review放行后成功实测，五独立进程correctness/Graph与300 raw Event PASS；all60中位Index1344.717/Selection550.704/Main1839.309/Joint3834.862/Dense5464.269us，稀疏真实causal支持密度2.920%，当前未融合优化的动态稀疏完整Joint相对于Dense Flash有约1.4249×描述性Hot Graph GPU耗时优势，减时约29.82%；Joint三轮中位3832.003/3832.960/3837.943us，round max/min1.00155，但仍有个别瞬态与未锁频限制。N8192只执行有限row数值检查和全metadata invariants，不是全量parity/同支持集Dense对照，也不是在线请求延迟或模型质量证据。下一步只做N8192/Ksel32五对象smoke-only（资源/编译/正确性/Graph），审核后才可正式计时；Stage C和C04 Chapter Gate pending。
-status: p3_c04_s05_n8192k8_timing_reviewed_n8192k32_smoke_next
+current_checkpoint: P3-C04 S05 Stage B的N1024/4096×Ksel8/32、N8192/K8五对象GPU独立计时已完成。N8192/K32已成功Smoke-only并由learner手动归档至stage_a_20261113_232714_isolated_n3REWA（实际运行git bcce238），五独立进程exit0，Index/Selection/Main/Joint/Dense有限Correctness与Graph node1/1/1/3/1及Sentinel PASS；Graph后剩余GPU显存约14.59–14.67GiB，各进程PyTorch peak reserved 184/230/226/226/286MiB；有效支持密度11.937%，但Smoke没有任何GPU Event/性能结论且N8192仅少量independent row及全metadata invariants。此前第4步Git SSH代理断开导致自动Push未执行，已人工仅提交本次运行目录并经远端核实，不需重跑Smoke。经人工Review放行下一次N8192/K32正式独立计时，命令带--acknowledge-large-n且不带--smoke-only；Stage C/S05及Chapter Gate pending。
+status: p3_c04_s05_n8192k32_smoke_pass_timing_authorized
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -58,6 +58,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-13 Stage B四配置Scaling完成：N4096/K32新增 `stage_a_20261113_230137_isolated_hTyJQb` 五独立进程正确性/Graph和300 raw GPU Event PASS，Index/Selection/Main/Joint/Dense中位约328/441/3053/3903/1435us，因果支持密度23.11%，Ksel32下Joint耗时约Dense2.72倍；Index仍有组内变化。结合已审查的N1024/4096×K8/32四配置与五段成本，下一步N8192/K8 `--smoke-only`，人工审查后方可正式计时；[Review](courses/phase3/C04/S05_B4_N4096_K32_REVIEW.md)。
 2026-11-13 N8192/K8 Smoke Review：新run `stage_a_20261113_230843_isolated_EiBYHg`（执行Git32763a3）五独立进程Smoke-only、正确性/Graph与资源PASS，PyTorch peak reserved最高286MiB、Graph后剩余GPU显存至少约14.59GiB、稀疏有效支持密度2.920%；无性能样本。经Review仅放行N8192/K8正式Hot Graph计时，下一命令 `run_stage_a_and_push.sh --n 8192 --k-sel 8 --objects index,selection,main,joint,dense --acknowledge-large-n`；N8192/K32另需Smoke。详见 [Smoke Review](courses/phase3/C04/S05_B5_N8192_K8_SMOKE_REVIEW.md)。
 2026-11-13 N8192/K8 正式 Hot GPU Benchmark：用户正式运行 `stage_a_20261113_231843_isolated_zsMGin`（执行sha9b53378），五进程correctness/Graph PASS、300 raw Event，Index/Selection/Main/Joint/Dense中位1344.7/550.7/1839.3/3834.9/5464.3us。Joint/Dense GPU时长比约0.702、Dense/Joint≈1.425×，N8192/K8首次显著受益；仅当前不同Support路径Hot Graph摊销成本对比，未锁频。Stage B下一项N8192/K32 Smoke-only，Stage C/Chapter Gate仍pending。详见 [N8192/K8 Benchmark Review](courses/phase3/C04/S05_B6_N8192_K8_BENCHMARK_REVIEW.md)。
+2026-11-13 N8192/K32 Smoke-only Review：新run `stage_a_20261113_232714_isolated_n3REWA`（执行git bcce238）五进程Correctness/Graph/资源Smoke PASS，Index/Selection/Main/Joint/Dense PyTorch peak reserved=184/230/226/226/286MiB，支持密度11.94%，无性能样本；Git第4步SSH代理断开后learner已手动提交本轮目录。经Review放行N8192/K32正式性能测量，不加smoke-only，带acknowledge-large-n；[Smoke Review](courses/phase3/C04/S05_B7_N8192_K32_SMOKE_REVIEW.md)。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
