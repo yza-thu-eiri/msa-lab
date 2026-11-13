@@ -10,23 +10,27 @@
 - C03 Index BLOCK_K64 可以映射数学 block_size16；本版 C04 Main BLOCK_N16。N1024 与 N4096 的数学 shape 约束静态一致，实际编译资源仍未知。
 - S04 raw-run Case E/F 本地完整性已经由 Codex Local 只读清点、退出码为0、九份 snapshot Hash 匹配；**原始运行目录目前仍是本地 untracked，不等于远端证据已归档**。
 
-## P0 · Hot Cache 样本可能是 Cold/Warm 混合，必须先修
+## P0 · 最小改动修正 Hot / Eviction 混排（learner 2026-11-13 决策覆盖旧建议）
 
-`benchmark_stage_a.py:847-930` 的 `collect_samples` 将所有 `hot`、`eviction_attempt`、`rotating` 测量单元交错执行：每个 unit 仅调用 `event_sample_us` 或 `host_sample_us`。当前 `event_sample_us` (`795-804`)、`host_sample_us` (`807-815`) 只对 `eviction_attempt` 执行 prepare、对 `rotating` 切槽；**`hot` 没有在对应样本前紧邻事件的 targeted cache priming**。
+Learner 指出：没必要对每个 Hot 样本实现逐次 targeted priming，只要**按条件分组测量**即可。此前“每个 Hot 样本都单独 priming + 新增 prepare_order/多余控制实验”的要求**已废止**。
 
-因此前一个 unit 可能刚刚以 4×L2 只读 eviction，或轮换读入另一批大数据，而下一个标签为 `hot` 的 Main/Dense 刚好测在目标输入尚未重新驻留 L2 的状态。程序开始时顺序 warmup 所有 unit 不足以保证此后交错测量的 Hot 前置条件。该错误会污染“Hot vs Eviction”结论，属于测量协议问题，不是 Kernel 功能错误。
+当前问题：`benchmark_stage_a.py:collect_samples()` 在每个 sample 内把所有 Hot、Eviction、Rotating unit 交错；Hot 结果因此不一定在 Hot 前置条件下获得。
 
-**要求 Codex**：每个被标记为 Hot 的目标 measurement，在 GPU Event START/Host Wall 起点之前，使用**同样对象、同一状态/地址、同一 Graph/Normal 路径**执行一个可复现的 targeted priming；严格置于计时区间之外并确保目标操作在同一 stream 有序完成。每个 Eviction Attempt 紧贴实际计时对象之前，保持 eviction 在计时外。Rotating 保留切换地址并记录每次实际 slot；不要把对单个 input 的 warming 意外应用到 Rotating。增加 raw 标注和可审计执行顺序（至少 mode/cache/priming_calls/prepare_order），必要时简化交错采样而不能仅改标签。
+**Codex 最小 Patch：只改 `collect_samples()` 的执行顺序和组前 warmup，不改 Event/Host Wall 原计时实现。**
 
-建议增加受控小测试：按 `Hot → Eviction → Hot` 顺序执行相同目标输入，检查后一个 Hot 的 priming 确实发生在 Eviction 之后。没有 L2 hit/DRAM 佐证仍不能称 Hot 100% 命中或 Eviction 100% Cold。
+1. 每个 round 将现有 MeasureUnit **整组执行**：按照 `unit` 分组，一个 unit 先做自己的 warmup（在计时外），然后连续采集它的 Event 样本与 Host Wall 样本；组内不插入其他对象、Rotating 或 Eviction 单元。充分复用现有 `unit.fn()` 与 `prepare`；可按轮次反转 unit 组的顺序，以减小“Hot 总在前/Cold 总在后”的设备时钟/温度顺序偏差。保留样本 round、order、slot 的可追溯记录。
+2. **Hot**：在当前 unit 的整组正式计时开始前，用同一地址、同一执行路径跑已有 `warmup` 次；组内连续测，不在每条 Hot 样本前再执行额外 priming。其含义是“同地址连续运行的热缓存倾向”，不是“证明全部数据都命中 L2”。
+3. **Eviction Attempt**：保持原有 `prepare=eviction.launch()`，在**每条** GPU Event / Host Wall 样本前执行并位于计时外，不只做组前一次；不在 Joint 三个内部 Kernel 之间清理缓存。
+4. **Rotating**：独立成组，继续按样本切换不同地址；不为它增加同地址热预热，也不伪称每条完全 Cold。
+5. 无需增加新的对象/模式/原始日志字段、专门 Cache 状态机或复杂调度器。已有 `cache`、`mode`、`round`、`sample_order` 足以追踪组的执行顺序；如有简短 group-order 记录可选，不是阻断项。
 
-## P1 · N1024 Preflight 不覆盖 Graph 的验证
+这能以最少 Host 改动得到**可解释的 Hot / Eviction 对照**。L2 实际命中率仍需针对性分析，不把 eviction_attempt 称严格 Cold。
 
-`benchmark_stage_a.py:1085-1090` 在 `--preflight-only` 下 **直接 return**；实际 `capture_graph()` 只在之后的 `make_measure_units()` 创建（`1103-1108`）。因此 `preflight_status=PASS` 证明的是 N1024 C03→C04/两类 Reference 和 Dense Flash API 的普通路径，而**不能证明 CUDA Graph Capture、SDPA Graph Pool、sentinel overwrite/node count 曾验证**。
+## P1 · N1024 只做 Correctness，不强求重复 Graph Smoke（最小化变更）
 
-两种可接受修正：
-1. 推荐：N1024 preflight 最小化捕获+重放 Main/Dense/Joint 各一张 Single Graph，检查 node_count、sentinel 和 replay spot correctness（其 capture/JIT 均不得计入任何性能测量）；之后输出独立 `graph_preflight` 字段；
-2. 或保留 N1024 的纯 correctness 名称，N4096 Stage A 开始前单独设 `graph_smoke` 子阶段并在 PASS 前停止。**不能把当前 N1024 PASS 宣称为 Graph 后端已验证**。
+现有 `n1024_preflight --preflight-only` 在普通前向 correctness / Flash Backend 验证后 return，**没有测试 Graph**，这一事实必须在日志与报告中如实表述，不能把 `preflight_status=PASS` 写成 Graph PASS。
+
+但 `n4096_stage_a` 中 `make_measure_units()` 已在**正式测时之前**逐一调用 `capture_graph()`，并检查 Graph node count、sentinel overwrite 和 Replay。只要这些验证失败会非零退出且不会写 Stage A 性能 PASS，**就没有必要为 N1024 再单独实现 Main/Dense/Joint Graph Smoke**。保持现有 Graph 检验位置即可；GPU 实测后核查其真实结果。
 
 ## P1 · Runner 的 source snapshot 采集失败不会阻断 GPU
 
@@ -45,7 +49,7 @@
 
 ## 后续执行顺序
 
-1. 先给 Codex Local 发本 Review，**只修 P0 + P1 Host/Runner**。不修改 C03/C04 Kernel/P2 Reference，不运行 GPU；新增日志字段要有 raw manifest/summary 对应定义。Codex 完成静态检查并提交/推送后由 GPT 审查改动。
+1. 先给 Codex Local 发本 Review，**仅修 P0 的 collect_samples 分组顺序/组前 warmup，以及 P1 Runner 的严格失败处理**。N1024 不加新的 Graph Smoke，维持 N4096 在正式测时前已有的 Graph 验证。禁止扩张测试矩阵/日志字段，不修改 C03/C04 Kernel/P2 Reference，不运行 GPU。静态检查后提交推送，由 GPT Review。
 2. 审查通过后，由 learner 亲自在 A4000 运行 `bash runs/p3_c04_s05_performance/run_stage_a.sh n1024_preflight`；检查真实 exit_code、correctness、dense backend、graph smoke 状态。
 3. N1024 的 raw evidence Review PASS 后，再执行 `bash runs/p3_c04_s05_performance/run_stage_a.sh n4096_stage_a`。如无法读取 L2 容量，按本机实际值提供 `--l2-bytes`；不能默默猜。
 4. Stage B N8192/Ksel32 仍未授权；Stage A 本身也尚无 GPU 性能结果，C04 Chapter Gate 未关闭。
