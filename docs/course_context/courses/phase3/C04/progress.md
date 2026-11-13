@@ -209,3 +209,10 @@
 - Learner 纠正“Hot 每样本 targeted priming”方案，提出更低成本的**同条件分组连续计时**；导师接受并撤销复杂 priming/prepare_order/额外 graph_smoke 设计。见最新 [S05_STAGE_A_STATIC_REVIEW.md](S05_STAGE_A_STATIC_REVIEW.md)。
 - 实施合同：每轮按 unit 分组，组前相同地址/路径 warmup；Hot 组连续测 Event 和 Wall，不与 Eviction/Rotating 样本交错；Eviction 组仍须**每一条样本前驱逐**（不计时）；Rotating 单独成组；轮次交替组顺序防止热状态/时钟单向偏差；保留既有 raw sample 字段即可。
 - N1024 只称普通 Correctness/Flash SDPA 预检；Graph 的 capture/node/sentinel 验证已置于 N4096 Stage A 真正测时前，无需重复实现 N1024 Graph Smoke。Runner 增加严格采证失败检查仍需执行。未运行 GPU，不能宣称数据缓存已经命中或 P3-C04 Gate PASS。
+
+
+### S05 · Stage A 最小修复后静态复审（2026-11-13）
+
+- 对 Codex Local commit `b30fd48f30cbce10e845814c209d8cbc502b5dba` 的两文件实际 Diff 进行二轮静态复审：`collect_samples()` 每 round 以 unit 为组、奇偶轮反转、逐组 warmup，Hot 同地址连续计时，Eviction 仍在每条 Event/Wall 前触发、Rotating 分组继续换槽；未引入新测量模式/复杂 priming。
+- `run_stage_a.sh` 已使用 `set -euo pipefail`、EXIT trap、立即保存 PIPESTATUS、tee 失败隔离与可观察环境采集 warning。源码快照/hash 等关键采证错误会非零退出；两个修改文件都不在保护的 learner kernel / P2 reference 边界之内。
+- **静态 Review PASS：允许 learner 在本地 A4000 运行 `bash runs/p3_c04_s05_performance/run_stage_a.sh n1024_preflight`。** 该阶段只验证 Index/Selection/Main 与参考正确性和 Flash GQA 正常路径，不验证 Graph/Cache 性能。N4096 仍须在 N1024 raw evidence Review 后运行。暂无 GPU/性能结果，不宣称 S05 或 Chapter Gate PASS。
