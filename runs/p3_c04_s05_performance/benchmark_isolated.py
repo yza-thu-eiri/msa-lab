@@ -10,7 +10,6 @@ import argparse
 import math
 import statistics
 import time
-from dataclasses import asdict
 from pathlib import Path
 
 import torch
@@ -25,7 +24,6 @@ from benchmark_stage_a import (
     launch_selection,
     make_state,
     query_gpu_state,
-    validate_main_spot,
     validate_route_and_main,
     write_csv,
     write_json,
