@@ -1,69 +1,74 @@
-# P3-C04 S05 · 独立进程基准（取代 ABBA 默认入口）
+# P3-C04 S05 · 单配置、单对象进程、可复用 Benchmark Harness
 
-> **当前状态：Host + Shell 已推送，尚未经本地 A4000 GPU 运行证明。只有先运行、审查真实 raw evidence 后，才能作任何稳态/Gate 结论。**
->
-> 历史 Stage A 18-unit 混合测量与 ABBA 跨对象配对脚本保留作参考，**不再作为默认 Benchmark**。
+> **当前状态：已写入 Git，未经过本轮 A4000 GPU 执行验收。** 不把脚本运行成功等同于性能 Gate PASS；不自动重复整个 Suite，也不自动执行六组配置。历史 18-unit Stage A 和 ABBA 脚本仍保留但不再是默认入口。
 
-## 0. 一条命令
+## 1. 本地唯一入口
 
-在原 WSL checkout 的 `learn/phase3`：
+首次 `git pull --ff-only origin learn/phase3` 后，每次只运行**一个显式配置**：
 
 ```bash
-git pull --ff-only origin learn/phase3
-bash -n runs/p3_c04_s05_performance/run_stage_a.sh
-bash -n runs/p3_c04_s05_performance/run_stage_a_and_push.sh
-.venv/bin/python -m py_compile \
-  runs/p3_c04_s05_performance/benchmark_stage_a.py \
-  runs/p3_c04_s05_performance/benchmark_isolated.py \
-  runs/p3_c04_s05_performance/benchmark_isolated_suite.py
+# 默认 B0，N4096/K8，测 Main/Dense/Joint
 bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh
+
+# Stage B：指定 N/Ksel，并额外独立测 Index/Selection
+bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh \
+  --n 1024 --k-sel 8 --objects index,selection,main,joint,dense
+
+# Ksel32 也是相同代码、相同计时协议
+bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh \
+  --n 4096 --k-sel 32 --objects index,selection,main,joint,dense
+
+# N8192 必须先单独 smoke；此命令只做正确性、编译、Graph、资源记录，不计时
+bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh \
+  --n 8192 --k-sel 8 --objects index,selection,main,joint,dense --smoke-only
+
+# 只有 learner 人工审查 Smoke 后，显式授权 N8192 正式计时
+bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh \
+  --n 8192 --k-sel 8 --objects index,selection,main,joint,dense --acknowledge-large-n
 ```
 
-完成首次同步/CPU 静态检查后，每次仅执行最后一行。该脚本默认 `n4096_isolated`，无需额外参数。不可把本次自动提交的 `EXECUTION_PASS_PERFORMANCE_UNREVIEWED` 当作性能 Gate PASS。
+Shell 接口默认 case 为 `isolated`，也兼容历史显式 `n4096_isolated` 作为旧别名。实际 N/Ksel 在命令、`manifest.json`、原始数据中记录，实验目录以唯一本次 run id 隔离。
 
-## 1. 进程边界及测量对象
+## 2. 统一实验合同——每个对象的完整生命周期
 
-```text
-run_stage_a_and_push.sh
-  ├─ pre-pull + 测量源码 clean check
-  ├─ run_stage_a.sh （唯一独立 raw-run 根目录）
-  │    └─ benchmark_isolated_suite.py （只调度子进程，不 import torch/CUDA）
-  │         ├─ Python 子进程 1: Main
-  │         │    初始化固定输入，生成合法 C03 metadata（计时前）
-  │         │    正确性 + capture Main Graph + Main-only 10s prewarm
-  │         │    Main-only 3轮×20个GPU Event样本，退出
-  │         ├─ Python 子进程 2: Dense
-  │         │    同 seed 输入，Dense Flash GQA 独立 spot correctness
-  │         │    capture Dense Graph + Dense-only 10s prewarm
-  │         │    Dense-only 3轮×20个GPU Event样本，退出
-  │         └─ Python 子进程 3: Joint
-  │              同 seed 输入，Index/Selection/Main correctness
-  │              capture Joint Graph + Joint-only 10s prewarm
-  │              Joint-only 3轮×20个GPU Event样本，退出
-  └─ 校验 → post-pull → 仅本次 raw-run commit → push → fetch 核验
-```
+父进程仅负责调度，不 import torch 或初始化 CUDA。每个对象独立启动自己的 Python/CUDA Context，进程退出后下一个对象才启动。
 
-每个子进程都有**自己的 CUDA context、State、Graph、计时 Event**，正式计时阶段只重复自己的对象。Main 生成 Metadata 以及 Main/Joint 的透明 Reference 检查发生在该进程 **正式预热前**；没有与其它对象在时间窗口内混测。不借用前一进程的 Graph、对象预热、Python 状态或 allocator。
+| 阶段 | 做什么 | 不做什么 |
+|---|---|---|
+| Code gate | pre-pull、固定 `learn/phase3`、检查关键源码 clean、`bash -n`/`py_compile` | 不自动改源码、不清理 `.vscode` 和旧 S04 |
+| Fixture | 同一 seed、FP16 Q/K/V、合法 Index 输入；根据 N/Ksel 参数化 Midx/metadata | 不从另一个进程复制 Graph 或状态 |
+| Correctness | Index 独立 selected-row BlockMax；Selection 小 N 全 Frozen canonical，大 N selected-row；Main O/LSE 9-row；Dense causal GQA 9-row | **N8192 不跑全量 N×N Python Reference**，也不放宽容差 |
+| Graph capture | 只捕获本对象：Index / Selection / Main / Joint(3 kernels) / Dense；检查实际节点数与 sentinel overwrite | 不在 Event 内 capture/compile |
+| Warmup | 只对该对象的 Graph 连续执行默认 10s，每 32 launch 同步；每轮另有10次 Graph warmup | 不做其他对象预热，不混入 Cache Eviction、Rotating |
+| Timing | 3轮×20个 Event 样本，每样本10次 **single-call Graph Replay**，耗时除以10 | 不把摊销时间说成单次独立请求时延 |
+| Archive | Raw CSV/JSON、P10/Median/P90、Round 中位数、每轮 GPU 状态、源码快照/hash、实际退出码 | 不用全样本 pooled 比值自动宣布加速 |
 
-## 2. 唯一基础测量口径
+五个对象的严格计时边界：
+- `index`：仅 Index，Midx 预分配。
+- `selection`：Index 在**计时前**生成 Midx；仅 Selection Graph 计时。
+- `main`：Index/Selection 在**计时前**生成合法 Metadata；仅 Sparse Main Graph 计时。
+- `joint`：Graph 内部真实连续 Index→Selection→Sparse Main，**端到端主指标**。
+- `dense`：Flash-only GQA SDPA Graph；Dense API 只输出 O，Sparse 还写 LSE；两者数学 Support 不同，仅作相同几何的计算成本比较。
 
-- 固定 B1、N4096、Hq32/Hkv4/G8、D64、Didx32、block16、Ksel8、FP16、seed20261113，与 Stage A 对齐。
-- 三个进程默认都测**单逻辑调用 CUDA Graph** 的重复回放：每个 Event 样本包含 10 次 `graph.replay()`，记录的 `amortized_gpu_us = elapsed_us / 10`。这是连续重复回放的摊销时间，**不是随机到达的单请求端到端 latency**。
-- 每个进程正式采样前**对同一对象自身的 Graph**预热10s；每轮计时前仍回放10次。每对象3轮×20样本、总60 Event样本，每次进程只有一种对象与一种缓存条件（同地址 Hot），不做 Eviction、Rotating、ABBA、Triton cross-check。
-- 每轮前记录 GPU P-state/SM Clock/Mem Clock；保留全部原始样本及 round median/spread，不在计时 Event 里面进行 nvidia-smi。没有锁定 GPU 时钟，没有 NCU 证明的 Cold Cache。
-- Dense 仍通过 Flash-only SDPA GQA（Public API返回O并有自身输出分配）；Main/Joint 额外写 LSE。Dense 与稀疏 selected support **数学语义不同**，这是计算代价对比不是完全等价算子对比。
+**不要将 Index、Selection、Main 三个分离进程的中位数机械相加作为 Joint。** 也不要把 Graph repeated-replay 摊销计时冒充在线请求延迟。
 
-## 3. 原始证据与一键归档
+## 3. 单次配置完成的判定
 
-同一次命令生成一个 `stage_a_*_n4096_isolated_*/`，其中 `results/main/`、`results/dense/`、`results/joint/` 各含 `correctness.json`、`manifest.json`、`raw_samples.json/csv`、`summary.json`；顶层 `results/summary.json` 和 `manifest.json` 只做描述性聚合，并有 `child_exit_codes.json` 逐进程真实状态。
+- 代码/Correctness/Graph/输出和 Exit 全部 PASS，三轮内部不出现大幅异常跳变、设备状态没有不可解释漂移：**本配置可接受为探索性基线，继续下一个配置**；不强制 B0-R 跨运行重复。
+- 某个对象异常：只定位该对象；不自动重复整套 B0，也不强制重新做其他对象。
+- Dense 与 Joint 只有 1–3% 差异且接近实验波动：写“本次无法可靠区分”；除非要对外证明这个小差别才另做独立复核/交叉比较。
+- 意外大幅优势、异常的 GPU resource/compile、首次 exit139 重现：保存完整证据，人工审查后再决定下一步，禁止自动重试。
 
-Shell 在运行前 pull；自动拒绝测量源码 dirty，但允许本地既有 `.vscode`/S04 未提交数据保留。运行后再 pull，`git commit --only` 仅提交本次 run dir，push 后验证远端分支及 exit_code 证据。GPU 失败也保留证据/错误码，禁止自动重试、自动打性能 Gate。若 Git 网络或源码状态异常，**停止上传但本地 raw-run 保留**。
+状态字段 `EXECUTION_PASS_PERFORMANCE_UNREVIEWED` 仅证明程序结束和记录写出，不代表性能稳定已获审查。
 
-## 4. 是否“干净”，如何判定？
+## 4. N8192 Smoke-only 的意义
 
-1. 先核对三份 child process exit=0、correctness（Main selected 9 rows/Index+Selection；Dense selected 9 rows；Joint Index+Selection+Main），Graph 节点与 sentinel、三个 CUDA contexts 的独立进程分界及源码 snapshot/hash。
-2. 三对象**分别**看60个样本、3个 round 中位数、P10/P90、P-state/SM/MEM Clock、outlier；不能因为 pooled median 漂亮就忽略组内阶跃。
-3. 若某一对象跨轮有明显跳变，优先只调查该对象，不重跑三个对象混合的18-unit矩阵；必要时定位 Host idle/频率/显存/Graph 再选择单变量对照。
-4. 分别有可重复的对象基线之后，才比较 Main/Dense 与 Joint/Dense。即使单对象稳定，三个进程是顺序执行，**仍可能存在跨进程设备状态/顺序效应**；小于噪声的端到端收益应如实标为不可分辨。后续需要时再进行多个独立套次或有理据的配对对照，而非现在优先 ABBA。
+N8192 当前 `Midx [1,8192,4,512]` 为 64MiB FP32；Index Grid 约 262144 CTAs、Selection BLOCK_NB=512，Ksel32 还需要验证编译与执行资源。
 
-**先验测量目标是获得可复查的单对象基线，不是“必须证明稀疏更快”。**
+`--smoke-only` 会逐对象运行 Fixture、Correctness（有限 row 检查）、Graph Capture 与实际节点/sentinel 检查，记录分配后的显存资源，**不执行 10s prewarm 或正式 GPU Event 计时**。运行结束状态为 `SMOKE_PASS_PERFORMANCE_UNREVIEWED`，由 learner 审查后，再用 `--acknowledge-large-n` 明确运行计时版本。此开关不是自动检测“以前有过 PASS”。
+
+## 5. Git 归档边界
+
+一条 Shell 做运行前 pull、protected source clean check、static syntax check、启动 one-config Suite、记录环境/命令/raw evidence/失败现场、运行后 pull，`git commit --only` 本次 run 目录，push/fetch 核验。不会自动提交本地 `.vscode`、S04 untracked 或 Kernel/Reference 修改。Git/权限错误时停止上传，现场留在本地。
+
+**Stage B 是逐配置执行同一个 harness，不是六组自动循环；Stage C 的 NCU/PTX 独立于正式 Benchmark。**
