@@ -202,3 +202,10 @@
 - Codex Local Stage A Harness 已在 commit `bed286f` 提交：新增 benchmark_stage_a.py、cache_control.py、run_stage_a.sh、PREPARATION_NOTES.md；不涉及 learner-owned Kernel / frozen Reference。S04 Case E/F raw-run 已在原机目录由 Codex 只读校验完备、exit=0 且 9 份源码快照 hash 一致，但 raw-run 本身尚未纳入 Git 归档。
 - GPT 静态审查在 `S05_STAGE_A_STATIC_REVIEW.md` 记录：**P0 Hot L2 样本会与 Eviction/Rotating 混排，但 Hot 在每条计时前不显式 prime 同输入**，因此 Hot/Cold 标签不能反映被控制的前置缓存条件；需修复后才能进行 N4096 性能比较。**P1** N1024 preflight `return` 早于 Graph capture，不能宣称 Graph Smoke PASS；shell source snapshot/hash 复制错误未设严格中止，可能有 raw evidence 不完整却 exit0 的风险。附带 SDPA Allocation、Triton benchmark 和 N4096 Reference Scope 解释边界。
 - 实际 Host 配置是 18 个 MeasureUnit × Event/Wall 两类 timer，另有 4 个 Triton cross-check；旧口头统计“17 个单元”不准确。**当前状态：S05 Stage A Host 静态 Review 尚未通过，等待 Codex 修 P0/P1；未启动 GPU，Stage B/Chapter Gate 均 pending。**
+
+
+### S05 · Learner 决定最小化缓存测量修复（2026-11-13）
+
+- Learner 纠正“Hot 每样本 targeted priming”方案，提出更低成本的**同条件分组连续计时**；导师接受并撤销复杂 priming/prepare_order/额外 graph_smoke 设计。见最新 [S05_STAGE_A_STATIC_REVIEW.md](S05_STAGE_A_STATIC_REVIEW.md)。
+- 实施合同：每轮按 unit 分组，组前相同地址/路径 warmup；Hot 组连续测 Event 和 Wall，不与 Eviction/Rotating 样本交错；Eviction 组仍须**每一条样本前驱逐**（不计时）；Rotating 单独成组；轮次交替组顺序防止热状态/时钟单向偏差；保留既有 raw sample 字段即可。
+- N1024 只称普通 Correctness/Flash SDPA 预检；Graph 的 capture/node/sentinel 验证已置于 N4096 Stage A 真正测时前，无需重复实现 N1024 Graph Smoke。Runner 增加严格采证失败检查仍需执行。未运行 GPU，不能宣称数据缓存已经命中或 P3-C04 Gate PASS。
