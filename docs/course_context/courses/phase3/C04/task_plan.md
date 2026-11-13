@@ -20,6 +20,10 @@
 
 当前入口：[S04_START_CARD.md](S04_START_CARD.md)。回访记录：[S03 Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
 
+## 2026-11-13 更新：Corner Cases 先审查、后统一测试
+
+Learner 明确要求**不按每个 Case 临时修改/运行**。先逐项只读核对现有 Kernel/Host 的支持边界，再确定需合并覆盖的最小测试矩阵，最后一次性补 Host Fixture 并由 learner 运行。审查总表与逐案判断见 [S04 Corner Case Audit](S04_CORNER_CASE_AUDIT.md)。C1(B>1) 已静态确认，C2(GQA Head 上下限) 正在 Review；C3–C9 待继续分析。绝不把静态核对冒充 GPU PASS，S05 不提前。
+
 ## 章节实施顺序
 
 | Unit | 前置条件 | 完成本单元的实际产物 | 下一单元的唯一切入点 |
