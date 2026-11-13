@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S05_ISOLATED_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C04 S05 Stage B独立对象参数化Harness已完成N1024/4096×Ksel8/32四组配置共五对象的原始GPU性能数据。最新N4096/K32五对象全部exit0、正确性/Graph PASS、300条Event原始样本：Index327.61/Selection440.83/Main3053.35/Joint3903.22/Dense1435.07us，因果支持密度23.11%，Joint耗时约Dense2.72倍；各轮中位相对集中但Index/Selection组内仍有短时阶跃。K8同N配置Main861.90/Joint1356.43/Dense1379.33us，短N和大Ksel显示动态稀疏成本敏感性。当前不得宣称数学支持集相同或K8的约1–2%性能收益确定成立。下一轮仅N8192/K8五对象smoke-only核对资源/正确性/Graph；需人工审查后才能用acknowledge-large-n正式计时。Stage C/Chapter Gate pending。
-status: p3_c04_s05_stage_b_four_case_scaling_reviewed_n8192_k8_smoke_next
+current_checkpoint: P3-C04 S05 Stage B N1024/4096×Ksel8/32四配置的五对象GPU探索性Scaling已Review；N8192/K8于2026-11-13完成五个独立Python/CUDA进程Smoke-only，exit0、Correctness（Index6行、Selection全张量合同与6行、Main/Joint9行、Dense9行）及Graph节点1/1/1/3/1与Sentinel全部PASS。GPU Smoke时每进程PyTorch peak reserved 170–286MiB、Graph Capture后GPU剩余约14.59–14.67GiB；有效支持密度2.920%。该Smoke不含10s Graph预热和任何性能计时，且N8192正确性仅selected-row/metadata invariants，并非完整Frozen全量验收。经人工Review现仅放行N8192/Ksel8五对象正式计时（必须显式--acknowledge-large-n，不加--smoke-only）；N8192/K32仍需要独立Smoke+Review；Stage C/S05及C04 Gate pending。
+status: p3_c04_s05_n8192_k8_smoke_pass_timing_authorized
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -56,6 +56,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-13 Stage B K8 Scaling 五对象补齐：N4096/K8 新归档 `stage_a_20261113_223740_isolated_rfcHWj` 完成独立Index+Selection，correctness/Graph以及120 raw Event PASS，中位分别326/125µs；与N1024/K8的Index24/Selection11µs对照，Index增长13.40×，Selection11.24×，明显快于Main的4.57×增长，而Dense增长12.70×。数据有时钟波动/Index组内阶跃，保留探索性限定。按learner规则不再重复K8，下一轮N1024/K32五对象；[Review](courses/phase3/C04/S05_B2_N4096_K8_INDEX_SELECTION_REVIEW.md)。
 2026-11-13 Stage B N1024/Ksel32 五对象 Review：已归档 `stage_a_20261113_225207_isolated_VxSQhB`，五进程正确性/Graph和300 raw GPU Event PASS。N1024支持密度因Ksel8→32 从22.15%升至74.24%，Main中位188.55→618.04us，Joint229.07→672.31us，Dense约105.57us；Index第三轮波动保留。数据只用于探索性趋势，不声明等语义或精确加速；下一轮N4096/K32五对象。详见 [K32 N1024 Review](courses/phase3/C04/S05_B3_N1024_K32_REVIEW.md)。
 2026-11-13 Stage B四配置Scaling完成：N4096/K32新增 `stage_a_20261113_230137_isolated_hTyJQb` 五独立进程正确性/Graph和300 raw GPU Event PASS，Index/Selection/Main/Joint/Dense中位约328/441/3053/3903/1435us，因果支持密度23.11%，Ksel32下Joint耗时约Dense2.72倍；Index仍有组内变化。结合已审查的N1024/4096×K8/32四配置与五段成本，下一步N8192/K8 `--smoke-only`，人工审查后方可正式计时；[Review](courses/phase3/C04/S05_B4_N4096_K32_REVIEW.md)。
+2026-11-13 N8192/K8 Smoke Review：新run `stage_a_20261113_230843_isolated_EiBYHg`（执行Git32763a3）五独立进程Smoke-only、正确性/Graph与资源PASS，PyTorch peak reserved最高286MiB、Graph后剩余GPU显存至少约14.59GiB、稀疏有效支持密度2.920%；无性能样本。经Review仅放行N8192/K8正式Hot Graph计时，下一命令 `run_stage_a_and_push.sh --n 8192 --k-sel 8 --objects index,selection,main,joint,dense --acknowledge-large-n`；N8192/K32另需Smoke。详见 [Smoke Review](courses/phase3/C04/S05_B5_N8192_K8_SMOKE_REVIEW.md)。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
