@@ -19,7 +19,7 @@ record_environment_warning() {
 }
 
 usage() {
-  printf 'usage: %s {n1024_preflight|n4096_stage_a|n4096_paired} [benchmark args...]\n' "$0" >&2
+  printf 'usage: %s {n1024_preflight|n4096_stage_a|n4096_paired|n4096_isolated} [benchmark args...]\n' "$0" >&2
 }
 
 if [[ $# -lt 1 ]]; then
@@ -30,7 +30,7 @@ fi
 case_name="$1"
 shift
 case "$case_name" in
-  n1024_preflight|n4096_stage_a|n4096_paired) ;;
+  n1024_preflight|n4096_stage_a|n4096_paired|n4096_isolated) ;;
   *)
     usage
     exit 2
@@ -47,6 +47,8 @@ run_dir="$(mktemp -d "runs/p3_c04_s05_performance/stage_a_${run_stamp}_${case_na
 benchmark_py="runs/p3_c04_s05_performance/benchmark_stage_a.py"
 if [[ "$case_name" == "n4096_paired" ]]; then
   benchmark_py="runs/p3_c04_s05_performance/benchmark_paired.py"
+elif [[ "$case_name" == "n4096_isolated" ]]; then
+  benchmark_py="runs/p3_c04_s05_performance/benchmark_isolated_suite.py"
 fi
 command=(
   .venv/bin/python -u
@@ -68,6 +70,8 @@ printf '\n' >> "$run_dir/command.txt"
 snapshot_files=(
   runs/p3_c04_s05_performance/benchmark_stage_a.py
   runs/p3_c04_s05_performance/benchmark_paired.py
+  runs/p3_c04_s05_performance/benchmark_isolated.py
+  runs/p3_c04_s05_performance/benchmark_isolated_suite.py
   runs/p3_c04_s05_performance/cache_control.py
   runs/p3_c04_s05_performance/run_stage_a.sh
   runs/p3_c04_s05_performance/run_stage_a_and_push.sh
