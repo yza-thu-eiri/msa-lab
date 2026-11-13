@@ -282,21 +282,21 @@ Q[M,D] @ Kᵀ[D,N] -> Scores[M,N] -> Score Mask(-inf)
 
 ---
 
-## 2026-11-13 · 间隔复习：R1/R3 实际表现（进行中）
+## 2026-11-13 · 间隔复习：R1/R3 实际表现（本轮已收口）
 
-> 这是当次对话的真实学习反馈，不是新的 GPU correctness 证据。记录当时的原始回答和针对性判断；R3 尚待 learner 二次修正，R4 尚未开始。
+> 这是当次对话的真实学习反馈，不是新的 GPU correctness 证据。记录当时的原始回答和针对性判断；R3 首答有误，learner 随后表示系看错题、理解修正后要求放行；本轮不再加题。R4 尚未开始。
 
 ### R1 · CTA Ownership / Shape
 
-- 输入 \`Q=[1,34,4,64]\`、\`Hkv=2\`、CTA \`(b,qtoken,hkv)=(0,33,1)\`、\`BLOCK_M=16\`：learner 独立回答 Head 2/3、真实 Q \`[2,64]\`，M 轴是 Query Head，均正确。
-- 被问“放进计算 Tile 后 Shape”时 learner 表示不理解“计算 Tile”的说法。辅导方补充说明物理 \`[16,64]\`，其中两行真实 Head、14 行 Padding。**不把题面术语不明确计为 learner 的算法错误**。R1 语义通过，物理 Tile Shape 在给出解释后已说明，独立回忆尚未测。
+- 输入 `Q=[1,34,4,64]`、`Hkv=2`、CTA `(b,qtoken,hkv)=(0,33,1)`、`BLOCK_M=16`：learner 独立回答 Head 2/3、真实 Q `[2,64]`，M 轴是 Query Head，均正确。
+- 被问“放进计算 Tile 后 Shape”时 learner 表示不理解“计算 Tile”的说法。辅导方补充说明物理 `[16,64]`，其中两行真实 Head、14 行 Padding。**不把题面术语不明确计为 learner 的算法错误**。R1 语义通过，物理 Tile Shape 在给出解释后已说明，独立回忆尚未测。
 
 ### R3 · Sparse Metadata / Causal Tail
 
-- 给定 \`N=34,qtoken=32,block_size=16,block_ids=[0,2],valid_count=2\`。learner 原答：“2次，\`s_id=0/2\`，\`blk_id=0/2\`；Block 展开 \`0..15\`、\`32..47\`；合法 Token \`0..15\`、\`32..33\`。”
+- 给定 `N=34,qtoken=32,block_size=16,block_ids=[0,2],valid_count=2`。learner 原答：“2次，`s_id=0/2`，`blk_id=0/2`；Block 展开 `0..15`、`32..47`；合法 Token `0..15`、`32..33`。”
 - **正确**：循环两次；Block IDs 0、2；Block → Token 展开两段正确。
-- **待修正的两处**：\`s_id\` 应为元数据前缀的 **Slot 0、1**，不能直接套用 Block ID 0、2；Token 33 满足 \`k<N\` 但违反 \`k<=qtoken=32\`，最终只保留 \`0..15\` 和 \`32\`。
-- **缺口归类**：Slot 索引与 Block 内容混淆（metadata 层级）；sequence tail 与 causal 两个条件没有逐一判断（Mask 逻辑）。属于此前错误复盘中 A/B 类的实际复现，不能被“整体代码已 PASS”掩盖。此时记为 **R3 未通过，待 learner 二次回答**。
-- **后续动作**：先让 learner 分别给出第二个选中 Block 中 Token 32–47 的 tail mask 与 causal mask，不先进入 R4。复习结果后续追加，不能预记通过。
+- **待修正的两处**：`s_id` 应为元数据前缀的 **Slot 0、1**，不能直接套用 Block ID 0、2；Token 33 满足 `k<N` 但违反 `k<=qtoken=32`，最终只保留 `0..15` 和 `32`。
+- **缺口归类**：Slot 索引与 Block 内容混淆（metadata 层级）；sequence tail 与 causal 两个条件没有逐一判断（Mask 逻辑）。属于此前错误复盘中 A/B 类的实际复现，不能被“整体代码已 PASS”掩盖。初次回答记录为两处错误，但后续 learner 主动表示是**看错题而非概念不懂**；不将此单次表现直接判定为持续性的机制缺口。
+- **本轮收口（learner 明确要求）**：接受解释并将 **R3 放行 / PASS（自我确认理解，非二次独立作答验证）**，取消追加纠错题。保留原始回答与正确答案作回访资料，不因一次看错题强制重复验收。下一步按课程节奏进入 R4 或 S04。
 
 **归档纪律**：这类实时学习反馈在会话中形成后及时写入 Git；不修改已通过的 Kernel，也不擅自更新 S04 的激活状态。
