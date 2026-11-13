@@ -1,5 +1,16 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-13 · 最新有效入口（覆盖下方历史 S04/S05 准备文本）
+
+**当前任务：[S05_ISOLATED_START_CARD.md](S05_ISOLATED_START_CARD.md)**。历史 N1024 Preflight 和四轮 N4096 混合 Stage A 已实际运行并 Review； learner 明确要求先建立干净的单对象 GPU 基线，不直接执行 Stage B 全矩阵。
+
+本地拉取最新 `learn/phase3` 后，运行 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`；默认 Main / Dense / Joint 各起**独立 Python/CUDA 进程**、自身 Graph 预热、单对象 Hot Event 测量；Shell 自动运行前/后 pull、仅当次 run 目录 commit/push/远端核验。**新方案仅完成源码准备，尚未 GPU 执行/验证**。
+
+Review 单对象每轮结果后，按 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md) 逐级决定 N/Ksel Scaling 和定向 TTGIR/PTX/NCU。N8192 及 Ksel32 不得直接套用当前仅支持 N4096/Ksel8 的脚本。C04 Chapter Gate pending。
+
+---
+
+
 **动态状态唯一真源**：`docs/course_context/CURRENT_STATE.md`；章节范围与 Gate 见 [TASK](TASK.md)。S01/S02 已完成设计学习；S03 learner-owned Sparse Main 固定支持集正确性已经归档，`n34`/`n256` O/LSE 均 PASS。S04 Case E/F 的 A4000 GPU stdout 正确性已 Review 通过（见 progress）；S04 新增 raw-run 目录和退出码/源码快照仍待核验。Learner 已允许进入 S05 Stage A **设计与 Codex 脚手架准备**，S05 GPU Benchmark 尚未启动、C04 Chapter Gate 尚未通过。S03 的历史执行合同见 [S03_CODEX_HANDOFF.md](S03_CODEX_HANDOFF.md)，学习问题与复习题见 [S03 Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)。
 
 
