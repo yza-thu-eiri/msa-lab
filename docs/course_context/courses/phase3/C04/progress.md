@@ -262,3 +262,11 @@
 - Main Normal Hot GPU Event `757.7/746.9/789.5 µs`，三轮 max/min 1.057（原反序 1.182）；Joint Normal `1269.7/1302.0/1296.4 µs`（max/min 1.025）。Main/Dense/Joint Single Graph Hot `866/883/858`、`1351/1376/1393`、`1300/1307/1326 µs`，分别 max/min 1.029/1.031/1.020。
 - 尚存 Dense Normal 第1轮前16条约1.09–1.17ms，后4条约1.36–1.40ms 的**组内时延阶跃**，所以不能用全样本 pooled Normal 加速比声称严格稳态。Main 反序问题基本定位为顺序相关混杂而非仅预热不足，底层原因尚未证明。
 - **Review**：Stage A 功能/正确性/实验采集及固定顺序诊断完成；停止盲目重跑。建议 learner 明确同意后准备 Stage B 的 N/Ksel 探索扫描，Single Graph 为优先对照，Normal 保留诊断，C04 Chapter Gate 仍 pending。运行时 benchmark dirty，manifest 记录旧 SHA；source snapshot 与最终代码仅差一个尾随空格，下次先提交代码再运行。附加的 `run_stage_a_and_push.sh` 不应自动作为已 Review 的运行入口。
+
+
+### S05 · 一键执行/归档与 ABBA/BAAB 聚焦测量准备（2026-11-13）
+
+- learner 要求未来只用本地一条 shell 命令完成实验、运行前/后 pull、自动归档 commit/push、仅提交本次 raw evidence；同时要求解释此前多次“测不干净”的原因并设计受控高可信对照，不能再盲目增加 prewarm。
+- 在原有 `runs/p3_c04_s05_performance/run_stage_a_and_push.sh` 基础加固：默认 n4096_paired；运行前 pull、保护测量相关 dirty source，运行后 pull、单独 git commit --only 本次新 run dir、push+fetch 校验；允许 `.vscode` 与旧 S04 untracked 原状；GPU 失败保留证据并原码返回，不自动重试。Runner `run_stage_a.sh` 新增 n4096_paired 分发与 13 份源码 snapshot/hash（含 wrapper/new benchmark）。
+- 新增 `benchmark_paired.py` 复用现有 C03/C04 Kernel、冻结 Reference、Flash SDPA、Graph Capture+sentinel：固定 N4096/Ksel8，先正确性验证，Main 10s GPU prewarm；只对 Dense/Full Joint **Single-Call Graph** 在 ABBA / BAAB 交替对象次序下做8 cycles×4 blocks×12 samples，每样本10次 Graph Replay 的 GPU Event 摊销平均；每块计时外独立 warmup，并逐 Cycle 记录 GPU 状态和配对 speedup。结果为 `paired_summary.json` + 完整 raw samples、manifest/Graph/correctness；**这是重复回放摊销吞吐口径而非单请求时延，也不是 Cold-L2 或等计算语义比较**。
+- 新增 [ONE_CLICK_AND_PAIRED_PROTOCOL.md](../../../../runs/p3_c04_s05_performance/ONE_CLICK_AND_PAIRED_PROTOCOL.md) 详细说明用法与判据。源代码已提交至 Git，可供本地拉取和静态检查；**尚未在本地 A4000 执行/编译/验证**，不能提前宣称本新测试/Stage B/Chapter Gate PASS。默认入口：`bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`，首次运行前需从远端 pull 到本地。
