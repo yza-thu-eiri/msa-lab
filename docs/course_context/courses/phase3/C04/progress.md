@@ -187,3 +187,11 @@
 - **S04 计算正确性 Review 已通过（在已观察到的两个 GPU stdout 和既有 S03 两组 raw-run 范围内）**：Case E Selection=0 mismatch、两份 frozen Oracle O/LSE=0 mismatch、Kernel O/LSE=0 mismatch、nonfinite=0；Case F full_support_mask=0 mismatch、两份 Oracle 与 Kernel O/LSE 均 0 mismatch。不同 Batch、Query、Hkv 的真实动态支持集已观察；Full Support canonical 支持集覆盖所有因果可见 token。
 - **数值边界**：O 最大绝对误差 Case E `4.878e-4`、F `4.563e-4`，LSE E `4.768e-7`、F `2.384e-7`；`max_relative_error` 在 near-zero reference 上可能被放大，当前尚未逐坐标确认峰值来源，不可宣称“已经证实仅 FP16 舍入导致”。原 Kernel O/LSE rtol=atol=0.02，不宣称更严格误差保证。
 - **归档未闭环**：两次 S04 runner 的实际 `run_dir`、`exit_code.txt`、`source_snapshot/` 和环境快照仍未直接核验/提交；这属于本地运行证据归档，不再重复 GPU 测试，也不自动标为“完整 raw evidence 已归档”。保持 CURRENT_STATE 的 S04 active，待检查证据并进行 learner 最终 unit review，再激活 S05。S05 关注总成本/合理 Dense GPU baseline，不做本次计算精度溯源。
+
+
+### S05 · 计时/缓存/规模合同固化 + Codex Handoff（2026-11-13）
+
+- Learner 明确要求复用 C03 已验证的 Normal/Graph/专门 Benchmark 方法，但指出之前重复输入的 GPU 性能被缓存驻留夸大，强调 **L2 未 flush / eviction** 的影响，并要求 N 足够大以显现 Sparse Main 对 Dense 的收益与完整 Index 成本。本轮确认只准备 Stage A 脚手架，不提前跑 GPU。
+- 对 C03 S05_TIMING_ROUND2 真实证据复核：Normal 连续 200 / Single Graph / 200-Joint Graph 是不同提交摊销边界，Static vs Updated 曾混入额外 D2D copy，不能把差值解读为纯 L2；旧 C03 数学 block_size=64 结果不能直接搬到当前 C04=16。
+- 已新增 [S05_BENCHMARK_DESIGN.md](S05_BENCHMARK_DESIGN.md) 与 [S05_CODEX_HANDOFF.md](S05_CODEX_HANDOFF.md)：Stage A 目标 N4096/Ksel8，A4000 B1/Hq32/Hkv4/G8/D64/Didx32/block16；先 N1024 编译/Backend/数值预检。Hot、只读驱逐尝试（计时外）、Rotating、Normal/Single Graph/Batched Graph、Triton do_bench 比较；严禁把 Eviction 直接称作经证实 Cold，Dense 必须使用核验后的高效 GPU SDPA/GQA 后端。
+- Stage B N1024/4096/8192 × Ksel8/32 与有效 support density、Stage C 代表性编译资源/NCU 是**后续计划，不在本轮执行**。S05/C04 Gate 没有新 GPU 性能证据；S04 两个本地 raw-run 的退出码/源码快照尚未直接核验，Codex 只需 inventory，未经授权不提交本地源码。
