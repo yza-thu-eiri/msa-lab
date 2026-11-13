@@ -153,3 +153,11 @@
 - 教学澄清：当前课程实现中 `Qidx[B,N,Hkv,didx]`、`Kidx[B,N,1,didx]` 作为显式输入，由 C03 Index 做 QK^T / causal / blockwise max 得 `Midx[B,N,Hkv,Nb]`，再经 local 强制入选和 Top-k canonical Selection 得每个 `(b,q,hkv)` 的 `block_ids/valid_count`。在**同一组 Qidx/Kidx 和相同路由配置/位置**下，它是确定的；不同 token、batch、KV group 通常可选不同支持集，而不是一个 group 的永远固定路由。
 - 真实模型可把路由向量与 main Q/K/V 作为同一 upstream hidden X 的不同投影。输入 X 或 Qidx/Kidx、训练权重、query 位置、block_size/Ksel 等变化可改变 Index Score 或候选/预算；**评分变化不必然改变离散 Selected Block**。独立只改变 Qmain（固定 Qidx/Kidx）在当前接口下不影响选块，但不能据此推断现实中输入 Query 激活与路由完全无关。
 - 重要机制：区分 (a) 固定路由输入下的一次前向选块结果，(b) 不同 token/输入下的动态路由，(c) `Midx` 连续分数变化与 `block_ids` 离散集合变化。此轮仍为 Step 3 概念澄清，**不额外记独立 PASS 或 GPU correctness**。下一轮可用一个不改变 Top-k 排序的微小 Qidx 扰动例验证其理解，避免陷入新实现任务。
+
+
+### S04 · Step 3 进一步纠正：真实共同上游与人工独立 Tensor 干预（2026-11-13）
+
+- Learner 追问：“Qmain 指的就是 main 路径上的 Q 矩阵？X 不变时怎么可能单独变？如果输入变化不是应该一起变？”此质疑**成立**，暴露导师把独立模块的人工干预测试和真实共同上游 Forward 混同的教学失误。
+- **正确机制（条件化）**：在假设 Qidx/Kidx、Qmain/Kmain/Vmain 由同一 X 经各自参数确定性投影的模型中，X 和参数都固定则两路激活都固定；X 改变通常改变两路激活，Midx 评分可能变化，但 Top-k 离散选块不一定变化。参数更新、其他随机机制或人为单独替换一个 Tensor 才可能在固定 X 时改变部分输入；**不应把独立 Qmain 变化当作正常模型输入变化的例子**。
+- **已实现范围**：P3-C03 Index/Selection 当前消费显式 Qidx/Kidx；P3-C04 Main 消费显式 Qmain/Kmain/Vmain 和 block_ids/valid_count。课程尚未实现它们共享 X 的投影模块，因此单独改 Qmain 只是用于数据依赖隔离的**实验性 intervention**，并不能说明真实路由和输入 Query 激活无关。
+- **学习纠偏**：尊重 learner 对模型端到端因果结构的判断。将“同一个 X 的模型前向”与“跨模块张量级测试”明确分层，避免以反常实验前提解释常规运行机制。Step 3 依赖已澄清，尚无新增 GPU/Host 源码或测试证据；保持 S04 active。
