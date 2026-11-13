@@ -296,3 +296,11 @@
 - 每对象10s 同对象 Graph Prewarm（Main 11392、Dense 7168、Joint 7296次），3轮×20条 Event 样本、每条10次 Graph Replay 摊销。Main 三轮中位 `875.059 / 862.106 / 853.811 µs`、Dense `1384.397 / 1377.536 / 1381.774 µs`、Joint `1346.538 / 1356.427 / 1370.931 µs`；round max/min 1.0249/1.0050/1.0181；所有轮起始 P2、Mem Clock6500MHz，SM Clock 仍变化。
 - **可接受单对象探索性性能基线**，较旧18-unit混测清晰，不强制 B0-R 跨运行重复。但三个对象**每轮首样本系统性偏快**（例如 Main首轮704µs vs median875µs；Dense三轮首样本约1.14–1.19ms vs median1.38ms；Joint约1.12–1.15ms vs median1.35ms），原因未知，不可静默删除。Dense/Main=1.6003与Dense/Joint=1.0169仅为不同进程描述性值，不能宣布微小端到端加速确定成立。
 - 本轮 Review 详见 [S05_B0_ISOLATED_REVIEW.md](S05_B0_ISOLATED_REVIEW.md)。下一轮建议明确只跑 **N1024/K8** 配置的 `--objects index,selection,main,joint,dense`；Stage B 尚未实跑，Chapter Gate 保持 pending。运行前 Git 中已 stage 的 S04 原始目录未被本次自动提交，`.vscode` 也未触碰。
+
+
+### S05 · Stage B N1024/K8 五对象原始样本 Review（2026-11-13）
+
+- learner 已运行 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh --n 1024 --k-sel 8 --objects index,selection,main,joint,dense`，自动归档目录 `runs/p3_c04_s05_performance/stage_a_20261113_222720_isolated_EOSO5r/`。执行代码 `272c345`（明确 fetch+ff 修复已生效）；五个独立进程退出码0、各10s自身Graph预热、Correctness/Graph sentinel PASS，300条原始 GPU Event 样本完整。
+- N1024/K8 的全部样本中位数：Index **24.339µs**、Selection **11.162µs**、Main **188.550µs**、Joint **229.069µs**、Dense **108.632µs**；有效稀疏 density=0.2214634。N1024 下 Joint 耗时约 Dense 的2.109倍，Main 自身就比 Dense 慢约1.736倍；与已测 N4096 的 Main862/Joint1356/Dense1379µs 对比，观察到短→长序列稀疏路径相对成本改善的趋势；不支持宣称严格数学等价或确定的1–2%长序列优势。
+- **Timing caveat**：Index三轮20.17/24.34/25.09µs（max/min1.244），Joint205.00/244.74/244.79µs（1.194），Main177.66/193.64/193.74µs（1.091）。原始数据存在明显组内分段阶跃，不得宣称所有对象都已经稳态，亦不事后剔除样本。短序列大幅劣于Dense的结论幅度远大于波动，按learner原则保留探索性证据、无需机械重跑。
+- 详细 Review：[S05_B1_N1024_K8_REVIEW.md](S05_B1_N1024_K8_REVIEW.md)。**下一次只补 N4096/K8 的 Index/Selection 两个独立进程**：`bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh --n 4096 --k-sel 8 --objects index,selection`；已有 N4096/K8 Main/Dense/Joint B0证据不必强制重跑。之后分别测 N1024/N4096 K32；N8192 先 Smoke/Review。Chapter Gate pending。
