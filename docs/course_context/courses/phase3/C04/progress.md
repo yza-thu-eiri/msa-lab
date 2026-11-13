@@ -254,3 +254,11 @@
 - 三轮起始均为 P2、显存频率 6500 MHz；Main Normal Hot Event 793.408 / 876.544 / 741.376 µs，跨轮 max/min 1.182；Dense 1330.688 / 1339.872 / 1322.496，Joint 1294.336 / 1329.152 / 1305.984。10 秒不比 2.5 秒根本改善第二轮 Main 更慢的问题。Round 2 实施反序、Main normal hot 排最后；Round 1/3 正序排第一。测试顺序为可疑混杂因素，不证明直接因果。
 - 更重要的新 raw 证据：Joint Single Graph Hot round2 前 15 个样本约 1.10 ms，第 16 个骤升 1.622 ms，后 4 个约 1.34 ms；Graph 也有单组内相变，不能笼统标记为稳定。
 - **S05 Stage A correctness / evidence PASS，性能稳态仍 pending；暂不解锁 Stage B。** 下一步只建议执行**一次**固定组顺序（取消奇数轮反转）的 N4096 对照，保留其余测量条件，不再机械增加 10s 预热。完整审查见 [S05_STAGE_A_10S_PREWARM_REVIEW.md](S05_STAGE_A_10S_PREWARM_REVIEW.md)，需要 learner Review 后再决定 Gate/Stage B。
+
+
+### S05 · N4096 固定顺序诊断 Review（2026-11-13）
+
+- 远端 commit `f359117fa5b29484b5cd05ceaff4054be41b824a` 证明三轮 18 unit 顺序一致，10s prewarm 11305 launches、exit0，2160 raw samples、correctness/Graph checks PASS。原始数据分轮重算与诊断边界见 [S05_STAGE_A_FIXED_ORDER_REVIEW.md](S05_STAGE_A_FIXED_ORDER_REVIEW.md)。
+- Main Normal Hot GPU Event `757.7/746.9/789.5 µs`，三轮 max/min 1.057（原反序 1.182）；Joint Normal `1269.7/1302.0/1296.4 µs`（max/min 1.025）。Main/Dense/Joint Single Graph Hot `866/883/858`、`1351/1376/1393`、`1300/1307/1326 µs`，分别 max/min 1.029/1.031/1.020。
+- 尚存 Dense Normal 第1轮前16条约1.09–1.17ms，后4条约1.36–1.40ms 的**组内时延阶跃**，所以不能用全样本 pooled Normal 加速比声称严格稳态。Main 反序问题基本定位为顺序相关混杂而非仅预热不足，底层原因尚未证明。
+- **Review**：Stage A 功能/正确性/实验采集及固定顺序诊断完成；停止盲目重跑。建议 learner 明确同意后准备 Stage B 的 N/Ksel 探索扫描，Single Graph 为优先对照，Normal 保留诊断，C04 Chapter Gate 仍 pending。运行时 benchmark dirty，manifest 记录旧 SHA；source snapshot 与最终代码仅差一个尾随空格，下次先提交代码再运行。附加的 `run_stage_a_and_push.sh` 不应自动作为已 Review 的运行入口。
