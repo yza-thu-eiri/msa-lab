@@ -1,33 +1,30 @@
-# P3-C04 S05 · 当前 Start Card：Stage B已完成，准备Stage C机制分析
+# P3-C04 S05 · 当前 Start Card：理论计算量已归档，Stage C 定向机制学习准备
 
-> **2026-11-13正式交接。** N1024/4096/8192 × Ksel8/32 六组配置的五对象 A4000独立进程GPU Hot Graph探索性Benchmark全部执行、Review和Git归档。最新 [N8192/K32 Review](S05_B8_N8192_K32_BENCHMARK_REVIEW.md)；此前 [N8192/K8 Review](S05_B6_N8192_K8_BENCHMARK_REVIEW.md)。**不再重复Stage B配置、不自动运行GPU、不因Stage B PASS关闭S05或C04 Chapter Gate。**
+> **2026-11-13 更新**：Stage B已完成全部 N1024/4096/8192 × Ksel8/32 六配置五对象GPU实验，最后一组 [N8192/K32 Review](S05_B8_N8192_K32_BENCHMARK_REVIEW.md)。六组理论计算量、名义Tile Dot、Selection比较工作量及实测倍率已计算并归档：[S05_THEORETICAL_WORK_AND_HEADROOM.md](S05_THEORETICAL_WORK_AND_HEADROOM.md)，[可复算标准库脚本](../../../../../runs/p3_c04_s05_performance/theory_cost_model.py)，[六行29列CSV](../../../../../runs/p3_c04_s05_performance/THEORY_COST_SIX_CASES.csv)。
 
-## 本轮唯一学习目标
+## 当前任务：先由Learner Review理论模型，再确定Stage C唯一证据目标
 
-先完成用户此前提出但尚未正式课堂回答的**理论计算量加速比**：分别推导
-1. Dense causal QKᵀ/softmax/PV 的有效 token-pairs/FLOPs；
-2. Sparse Main **在固定实际selected support**下的QK/PV理论算量上限，结合每配置真实`effective_support_density`（注意有效causal denominator，不是总N²）；
-3. **完整动态链路**的Index低维BlockMax近二次搜索、Selection Top-k及metadata、Sparse Main：区分算术FLOPs、非FLOP比较/规约、内存搬运、CTA布局和真实wall/GPU-time。不要把`1/density`直接称为Joint理论加速，也不要把Sparse与Dense当作相同数学support/质量。
+**不是新的GPU Benchmark，也不自动启动Stage C。** 先带Learner对比三个口径：
+- `1/causal_effective_support_density`：Main有效QK/PV的理想算术量倍率，不包含Index/Selection/Tile padding。
+- `F_dense/(F_index_full+F_main_tiled)`：按当前源码Index完整N² Dot、Main每selected block两次16×16×64Dot的**名义算术工作量**比，不包含Selection/Softmax/Gather/真实GPU执行效率。
+- `T_dense/T_joint`：独立进程、Hot CUDA Graph每样本10次Replay摊销的**实测GPU时间比**，Dense与Sparse并不同数学支持集。
 
-先由learner理解、推导和质疑，再从Stage B实测中选定一个值得做Stage C的核心瓶颈，设计**少量定向**的TTGIR/PTX/register/shared/CTA Warp检查，必要时才准备NCU；不做NCU全配置矩阵或提前修改learner-owned kernel。
+## 最重要的两个真实Case
 
-## 已验证的Stage B结果（单位µs，每对象独立进程，Hot单逻辑Graph replay摊销GPU Event）
+| N8192 | Ksel8 | Ksel32 |
+|---|---:|---:|
+| 有效支持密度 | 2.920% | 11.937% |
+| Dense有效Dot | 274.911 GF | 274.911 GF |
+| Index全N² Dot | 17.180 GF | 17.180 GF |
+| Main有效Dot | 8.028 GF | 32.816 GF |
+| Main当前Tile Dot | 17.062 GF | 66.639 GF |
+| Joint当前名义Dot | 34.242 GF | 83.819 GF |
+| Main有效理想倍率 | 34.24× | 8.38× |
+| Joint名义Dot等吞吐率假设倍率 | 8.03× | 3.28× |
+| 实测Full Joint加速比 | 1.425× | 0.544× |
 
-| N | Ksel | Density | Index | Selection | Main | Joint | Dense | Joint/Dense时间比 |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1024 | 8 | 22.15% | 24.339 | 11.162 | 188.550 | 229.069 | 108.632 | 2.109× |
-| 1024 | 32 | 74.24% | 20.275 | 15.667 | 618.035 | 672.307 | 105.574 | 6.368× |
-| 4096 | 8 | 5.80% | 326.030 | 125.429 | 861.901 | 1356.427 | 1379.328 | 0.983× |
-| 4096 | 32 | 23.11% | 327.614 | 440.829 | 3053.347 | 3903.219 | 1435.074 | 2.720× |
-| 8192 | 8 | 2.92% | 1344.717 | 550.704 | 1839.309 | 3834.862 | 5464.269 | 0.702× |
-| 8192 | 32 | 11.94% | 1340.672 | 1931.469 | 6609.753 | 10078.259 | 5480.243 | 1.839× |
+**解释**：Main的`BLOCK_M=16`对应实际8个Query Heads，存在填充和local causal mask的名义Dot开销；Index在Dot之后才Mask，实际全N²分块；Selection有重复Top-k ArgMax与排序等非FLOP成本。上表的理论倍率**不是实际可达到的性能上限或确定的优化空间**，必须由Stage C采集的真实IR/资源/必要NCU证据验证瓶颈。
 
-**解释边界**：Joint是直接3-kernel Graph测得；Index、Selection、Main各自独立进程中位数不能机械相加；GPU不锁频、有少量组内尖峰；Sparse选中支持集与Dense全causal不同，Sparse额外返回LSE。N8192的Reference只做selected rows和全metadata invariants，非全面parity。K8下N8192 Joint/Dense有效的描述性Hot GPU时延改善约29.8%；N8192/K32 Joint显著更慢。
+建议下一次让Learner亲自重算 N8192/K8 的 `selected_block_loops=260352` 和 `E=3919872`，区分有效主计算与当前Tile计算；然后从Index的全未来Dot与大量CTA、Selection的多轮ArgMax、Main的GQA Head Tile Padding/Gather等候选中**只选一个**做定向Stage C。不要启动全矩阵NCU，不修改learner-owned Kernel，不提前进入C05优化。
 
-## 具体下一步，不执行GPU
-
-1. 阅读 [TASK.md](TASK.md) Chapter Gate、[Stage B/C Audit](S05_STAGE_B_C_EXECUTION_AUDIT.md) Stage C条款、[B8 Review](S05_B8_N8192_K32_BENCHMARK_REVIEW.md)，**先完成理论算量练习**；
-2. 针对实测选择1个机制问题，并明确需要证明/推翻的假说与最小IR/资源证据。可备选N8192/K8的Index O(N²)和Selection成本，或N8192/K32的Main有效稀疏但慢于Dense；由learner选择，不提前锁定；
-3. 只有learner确认之后，才准备Stage C一次最小定向分析流程。不得开始C05优化、融合Kernel或更换算法。
-
-**当前状态：Stage B 完成，Stage C ready_not_active，S05和C04 Chapter Gate pending。**
+S05与C04 Chapter Gate仍**pending**。本地旧S04 staged raw-run、`.vscode`不因本课程笔记被自动提交。
