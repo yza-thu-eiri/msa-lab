@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 一键运行 Stage A、保留成功/失败现场、同步并仅推送本次 run 目录。
-# 默认执行 Main/Dense/Joint 独立进程测量；ABBA 仅保留为可选研究实验。
+# 默认单配置 (N,Ksel) 的独立进程测量；不自动重复、不自动扫全矩阵。
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,15 +9,15 @@ cd "$repo_root"
 
 branch="learn/phase3"
 runs_root="runs/p3_c04_s05_performance"
-case_name="n4096_isolated"
+case_name="isolated"
 if [[ $# -gt 0 && "$1" != --* ]]; then
   case_name="$1"
   shift
 fi
 case "$case_name" in
-  n1024_preflight|n4096_stage_a|n4096_paired|n4096_isolated) ;;
+  isolated|n4096_isolated|n1024_preflight|n4096_stage_a|n4096_paired) ;;
   *)
-    printf 'usage: bash %s [n4096_isolated|n4096_stage_a|n4096_paired|n1024_preflight] [benchmark args...]\n' "$0" >&2
+    printf 'usage: bash %s [isolated|n4096_stage_a|n4096_paired|n1024_preflight] [benchmark args...]\n' "$0" >&2
     exit 2
     ;;
 esac
