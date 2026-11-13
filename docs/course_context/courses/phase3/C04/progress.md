@@ -195,3 +195,10 @@
 - 对 C03 S05_TIMING_ROUND2 真实证据复核：Normal 连续 200 / Single Graph / 200-Joint Graph 是不同提交摊销边界，Static vs Updated 曾混入额外 D2D copy，不能把差值解读为纯 L2；旧 C03 数学 block_size=64 结果不能直接搬到当前 C04=16。
 - 已新增 [S05_BENCHMARK_DESIGN.md](S05_BENCHMARK_DESIGN.md) 与 [S05_CODEX_HANDOFF.md](S05_CODEX_HANDOFF.md)：Stage A 目标 N4096/Ksel8，A4000 B1/Hq32/Hkv4/G8/D64/Didx32/block16；先 N1024 编译/Backend/数值预检。Hot、只读驱逐尝试（计时外）、Rotating、Normal/Single Graph/Batched Graph、Triton do_bench 比较；严禁把 Eviction 直接称作经证实 Cold，Dense 必须使用核验后的高效 GPU SDPA/GQA 后端。
 - Stage B N1024/4096/8192 × Ksel8/32 与有效 support density、Stage C 代表性编译资源/NCU 是**后续计划，不在本轮执行**。S05/C04 Gate 没有新 GPU 性能证据；S04 两个本地 raw-run 的退出码/源码快照尚未直接核验，Codex 只需 inventory，未经授权不提交本地源码。
+
+
+### S05 · Stage A Host 静态 Code Review（2026-11-13，commit bed286f）
+
+- Codex Local Stage A Harness 已在 commit `bed286f` 提交：新增 benchmark_stage_a.py、cache_control.py、run_stage_a.sh、PREPARATION_NOTES.md；不涉及 learner-owned Kernel / frozen Reference。S04 Case E/F raw-run 已在原机目录由 Codex 只读校验完备、exit=0 且 9 份源码快照 hash 一致，但 raw-run 本身尚未纳入 Git 归档。
+- GPT 静态审查在 `S05_STAGE_A_STATIC_REVIEW.md` 记录：**P0 Hot L2 样本会与 Eviction/Rotating 混排，但 Hot 在每条计时前不显式 prime 同输入**，因此 Hot/Cold 标签不能反映被控制的前置缓存条件；需修复后才能进行 N4096 性能比较。**P1** N1024 preflight `return` 早于 Graph capture，不能宣称 Graph Smoke PASS；shell source snapshot/hash 复制错误未设严格中止，可能有 raw evidence 不完整却 exit0 的风险。附带 SDPA Allocation、Triton benchmark 和 N4096 Reference Scope 解释边界。
+- 实际 Host 配置是 18 个 MeasureUnit × Event/Wall 两类 timer，另有 4 个 Triton cross-check；旧口头统计“17 个单元”不准确。**当前状态：S05 Stage A Host 静态 Review 尚未通过，等待 Codex 修 P0/P1；未启动 GPU，Stage B/Chapter Gate 均 pending。**
