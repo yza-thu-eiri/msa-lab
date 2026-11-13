@@ -58,8 +58,11 @@ def run(args: argparse.Namespace) -> None:
                 json.dumps(status, indent=2) + "\n", encoding="utf-8"
             )
             if child.returncode != 0:
-                raise RuntimeError(
-                    f"isolated process {name} failed: returncode={child.returncode}"
+                # Preserve child failure semantics (e.g. SIGSEGV -11 -> exit 139).
+                print(f"isolated_process_failed={name},returncode={child.returncode}",
+                      flush=True)
+                raise SystemExit(
+                    child.returncode if child.returncode > 0 else 128 - child.returncode
                 )
             print(f"isolated_process_complete={idx + 1}/{len(OBJECTS)},"
                   f"object={name}", flush=True)
