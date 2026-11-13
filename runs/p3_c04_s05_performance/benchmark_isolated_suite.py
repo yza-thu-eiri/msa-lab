@@ -20,6 +20,14 @@ def write_json(path: Path, value: object) -> None:
 
 
 def run(args: argparse.Namespace) -> None:
+    if args.plan_only:
+        print(json.dumps({
+            "plan_only": True, "n": args.n, "k_sel": args.k_sel,
+            "objects": args.objects.split(","), "smoke_only": args.smoke_only,
+            "prewarm_seconds": 0 if args.smoke_only else args.prewarm_seconds,
+            "automatic_repeats": False,
+        }, sort_keys=True), flush=True)
+        return
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=False)
     child_py = Path(__file__).resolve().with_name("benchmark_isolated.py")
@@ -148,6 +156,7 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--output-dir", required=True)
     p.add_argument("--smoke-only", action="store_true")
+    p.add_argument("--plan-only", action="store_true", help="Validate and print plan without CUDA or files")
     p.add_argument(
         "--acknowledge-large-n", action="store_true",
         help="Allow N8192 timing only after separate smoke evidence has been reviewed",
