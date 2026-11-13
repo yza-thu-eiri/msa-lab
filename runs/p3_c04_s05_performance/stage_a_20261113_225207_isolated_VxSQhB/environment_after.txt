@@ -1,0 +1,25 @@
+[nvidia-smi after]
+Fri Nov 13 22:53:47 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 570.86.16              Driver Version: 572.16         CUDA Version: 12.8     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX A4000               On  |   00000000:01:00.0 Off |                  Off |
+| 54%   75C    P0            120W /  140W |     648MiB /  16376MiB |      1%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+[nvidia-smi query after]
+name, compute_cap, memory.total [MiB], memory.used [MiB], utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, power.draw [W], pstate, driver_version
+NVIDIA RTX A4000, 8.6, 16376 MiB, 648 MiB, 1 %, 1725 MHz, 7000 MHz, 71, 113.14 W, P0, 572.16
