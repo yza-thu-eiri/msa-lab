@@ -312,3 +312,11 @@
 - Index 三轮中位 `330.843 / 303.757 / 326.030 µs`，全60样本 `326.030 µs`，轮间 max/min 1.089，组内仍存在266–276→330–350µs阶跃及403/406µs峰值；Selection `122.840 / 125.440 / 126.874 µs`，全60中位 `125.429 µs`，轮间 max/min 1.033，个别167.6µs尖峰。只能做探索性成本比较，不可标为严格稳态。
 - K8五对象 Scaling 信息齐备：N1024→4096（N×4），Index **24.339→326.030us (13.40×)**、Selection **11.162→125.429us (11.24×)**、Main188.550→861.901us(4.57×)、Joint229.069→1356.427us(5.92×)、Dense108.632→1379.328us(12.70×)。动态路由成本占比随N增加，但Dense增长更快，Joint由短序列明显慢于Dense到N4096近乎持平。中位数跨独立进程和不同轮次不得强行相加或证明小幅加速。
 - Review细节：[S05_B2_N4096_K8_INDEX_SELECTION_REVIEW.md](S05_B2_N4096_K8_INDEX_SELECTION_REVIEW.md)。**下一步只跑 N1024/Ksel32 五独立对象**，然后N4096/Ksel32；按原原则无需强制重复K8。N8192须先Smoke，Stage C/Chapter Gate pending。
+
+
+### S05 · Stage B N1024/K32 五对象原始数据 Review（2026-11-13）
+
+- 本地一键运行 `--n 1024 --k-sel 32 --objects index,selection,main,joint,dense`，自动归档 `runs/p3_c04_s05_performance/stage_a_20261113_225207_isolated_VxSQhB/`；执行源码 `8aed1cc`。5个独立Python进程均exit0，Correctness（含Selection全4096行Frozen parity、Main O/LSE 9 row）、Graph node 1/1/1/3/1及sentinel PASS；每对象10s自身Graph预热、60条raw Event，合计300条。
+- N1024/K32全部样本中位（µs）：Index **20.275**、Selection **15.667**、Main **618.035**、Joint **672.307**、Dense **105.574**；三轮中位max/min依次1.151/1.006/1.013/1.022/1.033。Index第三轮存在20→23–26µs plateau，Main/Joint的轮首数据系统性偏快但中位较稳定；保留波动与未知机制，不静默剔除。
+- N1024 Ksel8→32 的 Main耗时188.550→618.035µs(3.278×)，Joint229.069→672.307µs(2.935×)，Selection11.162→15.667µs(1.404×)；有效causal支持密度**22.15%→74.24%**，K32在N1024下极不稀疏，Joint耗时约为Dense 6.368×。Index/Dense在不同独立运行中出现的小幅变快不可当作Ksel导致真实提速。
+- 完整Review见 [S05_B3_N1024_K32_REVIEW.md](S05_B3_N1024_K32_REVIEW.md)。**下一轮只运行 N4096/Ksel32 五对象**，以后再进入N8192 Smoke。仍不强制跨运行重复，不自动放行Stage C或C04 Chapter Gate。
