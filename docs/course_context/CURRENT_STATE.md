@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S05_ISOLATED_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C04 Stage A 的 N1024 correctness/四轮 N4096 raw-run 已审查；原18-unit 混合计时发现 P-state/顺序混杂与 Dense Normal 异常。Learner 明确改以单对象独立进程建立性能基线：已新增 Main/Dense/Joint 三个独立 Python CUDA context 的 N4096/Ksel8 Hot Graph Bench、每对象自身10s预热、3×20样本、统一 Shell 自动 pre/post pull+仅本轮结果commit/push。新代码已推送但未在 A4000 编译/运行；当前 Learner 只需运行 run_stage_a_and_push.sh，优先审查各对象 raw 稳定性。Stage B 六组缩放配置只审计未实施，Stage C/Chapter Gate pending。
-status: p3_c04_s05_isolated_three_process_benchmark_prepared_gpu_pending
+current_checkpoint: C04 S05 18-unit 混测 Stage A 历史 raw 已审查；Learner 决定改为单配置单对象独立进程 Benchmark，并取消跨运行重复作为常规前置 Gate。统一 Host/Shell 已重构为参数化 N1024/4096/8192×Ksel8/32，每次配置独立启动 Main/Dense/Joint（Stage B 可显式加入 Index/Selection），每对象自己的10s Graph预热、3×20 Hot GPU Event样本；N8192必经 smoke-only 及手动ack。Shell pre/post pull+源码检查+单次证据commit/push 保留；本轮新代码已 Git 提交但未在本地 A4000 静态编译/GPU 实跑。下一步仅跑默认 N4096/K8 B0 一次并Review，稳定则直接逐配置推进 Stage B，异常只定位对象；Stage C/Chapter Gate pending。
+status: p3_c04_s05_parameterized_isolated_harness_prepared_gpu_review_pending
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -50,6 +50,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-13 固定顺序对照 Review：run commit `f359117` 归档，代码将 18 unit 三轮顺序固定，Main Normal Hot 的三轮中位数收敛至 758/747/789us；Joint Graph 中位数稳定在约 1.30–1.33ms，但 Dense Normal 第一轮发生组内时延阶跃。停止预热/反序诊断的重复复测，建议由 learner 确认后转入 Stage B 探索性规模扫描（Single Graph 优先对照、Normal 保留诊断），不宣布 C04 Gate；细节见 [Fixed-order Review](courses/phase3/C04/S05_STAGE_A_FIXED_ORDER_REVIEW.md)。
 2026-11-13 一键实验入口与聚焦配对基准：根据 learner 要求，将原 `run_stage_a_and_push.sh` 完善为运行前后 pull、仅本次 raw evidence 自动 commit/push、失败也保留现场的入口，默认调用新 `benchmark_paired.py`。该程序以相同 N4096/Ksel8 数据、Flash GQA 与真实 Full Joint 做交替 ABBA/BAAB 的 Single-Call Graph 重复回放配对测量；不改变 learner-owned Kernel/Reference。新增工作仅完成源码/文档提交，尚无本新实验 GPU 结果；当前不授权自动关闭 S05/Chapter Gate 或启动 Stage B。详见 [一键与配对协议](../../runs/p3_c04_s05_performance/ONE_CLICK_AND_PAIRED_PROTOCOL.md)。
 2026-11-13 单对象独立进程基线调整：learner 认为单进程18-unit/ABBA不适合作为第一层干净基线，明确要求 Main、Dense、Joint 每个对象独立 Python/CUDA context 并各自预热。已创建 `benchmark_isolated.py`、`benchmark_isolated_suite.py` 并把一键 Shell 默认设为 `n4096_isolated`：pull→源码校验→3子进程→本轮独立证据→pull/commit/push。未 GPU 执行，须先由 learner 运行并 Review；Stage B/C 执行顺序、N8192 风险及未完成项目详见 [Stage B/C Audit](courses/phase3/C04/S05_STAGE_B_C_EXECUTION_AUDIT.md)。本轮入口 [S05 Isolated Start Card](courses/phase3/C04/S05_ISOLATED_START_CARD.md)。
+2026-11-13 参数化单配置 Harness：根据 learner 复审取消强制 B0-R 跨运行重复；`benchmark_isolated.py`、`benchmark_isolated_suite.py` 已统一支持 `--n 1024/4096/8192 --k-sel 8/32` 与 `--objects` 选择，三/五个对象分别独立 Python/CUDA 进程，仅测自身 Hot Graph。N8192 要先 `--smoke-only` 再人工审查并 `--acknowledge-large-n`；每次只做一个配置，不自动重复或跑全矩阵。默认入口仍为 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`，未 GPU 实跑；协议见 [Isolated Protocol](../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md)。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
