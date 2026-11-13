@@ -113,3 +113,11 @@
 - 已重新建立课程内分类：既有 n34/n256 覆盖 Query-specific support、GQA、`valid_count/-1`、causal/local/tail；S04 剩余核心证据为真实 C03 Index→Selection→Main 和 Full Support→Dense。B>1 作为可选多 Shape 变形，不单列为必做 Gate。
 - 静态发现 **重要接口风险**：C03 Index/Selection 的默认 main 配置是 block_size=64，而 C04 Kernel `ktoken_ids=n_slots+BLOCK_N*blk_id`、`BLOCK_N=16`，直接将 C03 main 的 metadata 交给当前 C04 会错误解释数学 Block。解决方式须先讨论共同配置/映射，不能先做测试或擅自修改 learner Kernel。
 - 更正后的范围/代码适配账本：[S04 Course Case Audit](S04_CORNER_CASE_AUDIT.md)。本轮仅文档与静态审查，无新增 GPU 测试/源码 Patch，S04 未完成。
+
+
+### S04 · 责任分工纠偏（2026-11-13）
+
+- Learner 追问“接口性的不是应该你来做？S04 到底要做什么？”。确认此前导师把 C03 block_size 兼容性、Host/Fixture 拼装和扩展 Corner Case 的工程设计反复交给 learner，属于教学职责划分错误。
+- **修正规则**：导师负责实际技术方案、接口兼容、Host/Fixture/Oracle/Runner 的准备与 Codex 授权边界；Codex 在允许范围内做机械实现；learner 仅负责掌握 C03→C04 support 语义、Full Support→Dense 等价性、真实证据解释与必要的排障第一判断，不承担 glue code 或逐一审批接口技术细节。
+- **S04 目标不变**：复用 S03 已通过的固定支持边界，完成真实 Index→Selection→Sparse Main 的同一 metadata O/LSE parity，以及 Full Support→Dense 对照；只有必要时补一个多 Shape。性能实验归 S05。
+- 只同步文档，没有改 Kernel/Host 或运行 GPU。修订后的入口是 [S04 Start Card](S04_START_CARD.md) 与 [Course Case Audit](S04_CORNER_CASE_AUDIT.md)。
