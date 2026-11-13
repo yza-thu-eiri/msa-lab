@@ -336,3 +336,12 @@
 - 每个子进程在Graph Capture后的PyTorch peak reserved：Index184MiB、Selection170MiB、Main186MiB、Joint186MiB、Dense286MiB；每次记录的GPU剩余可用显存约14.59–14.67GiB。无编译/OOM/原生崩溃；不把reserved误当整卡峰值，也不把独立进程显存求和。
 - N8192/K8 `effective_support_density=0.02920175716`（2.92% causal denominator）；N8192的Selection不跑完整Frozen parity，仅全张量metadata invariants+selected row检查，因而本次仅有界Smoke正确性结论。**Smoke没有正式预热/性能样本，rounds=0、prewarm_seconds=0，不宣称N8192加速或稳定性**。
 - 详见 [S05_B5_N8192_K8_SMOKE_REVIEW.md](S05_B5_N8192_K8_SMOKE_REVIEW.md)。**经Reviewer审查，放行且仅放行N8192/K8的单配置正式计时**，下一命令 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh --n 8192 --k-sel 8 --objects index,selection,main,joint,dense --acknowledge-large-n`；K32的N8192须另行Smoke+Review。Stage C、S05/C04 Gate仍pending。
+
+
+### S05 · Stage B N8192/K8 五对象正式GPU Benchmark Review（2026-11-13）
+
+- 用户成功一键执行 `--n 8192 --k-sel 8 --objects index,selection,main,joint,dense --acknowledge-large-n` 并自动Push证据 `runs/p3_c04_s05_performance/stage_a_20261113_231843_isolated_zsMGin/`，运行时Git `9b53378`，仅新增本轮52份证据，主要Benchmark/Harness/learner C03C04源码快照均与该执行Commit完全一致。五独立进程均exit0，10s自身Graph预热、每对象3×20样本×每样本10 Graph replay；Correctness（N8192有限selected行与全metadata invariants）、Graph nodes 1/1/1/3/1、sentinel PASS，300条raw Event完整。
+- **实测N8192/K8 Hot Graph amortized GPU Event all60 median**：Index **1344.717 µs**、Selection **550.704 µs**、Main **1839.309 µs**、Joint **3834.862 µs**、Dense Flash **5464.269 µs**；Dense/Joint **1.424893×**，完整Joint相对Dense的GPU时间降低 **29.82%**。真实支持密度2.920% causal，Main-only相对Dense约2.971×。**首次有明显完整动态稀疏性能优势，但非数学同支持集/模型质量证明，也非独立请求latency。**
+- 三轮中位数波动的max/min Index1.0052、Selection1.0069、Main1.0088、Joint1.00155、Dense1.0109；全部60样本仍能看到Index首样本偏快、Joint个别首样本偏慢和Dense偶发尖峰，原样归档不滤。每轮GPU P2/mem6500但SM Clock未锁，故认定探索性Scaling而非正式稳态微差加速证明。
+- N4096→8192（K8）N×2时Index成本×4.125、Selection×4.391、Main×2.134、Joint×2.827、Dense×3.962，验证当前Kernel计算结构中长序列Main优势抵过部分动态路由成本的趋势；Index+Selection独立中位数合计约1895µs与Main约1839µs同量级，二者不可强行相加当作Joint的严格分解。完整Review：[S05_B6_N8192_K8_BENCHMARK_REVIEW.md](S05_B6_N8192_K8_BENCHMARK_REVIEW.md)。
+- **下一步只有N8192/K32 Smoke-only五对象**，审查Graph/编译/资源/Correctness后才显式放行正式计时；不重复K8、不修改Kernel、不提前开启Stage C或C04 Chapter Gate。
