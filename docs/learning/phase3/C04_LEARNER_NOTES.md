@@ -121,4 +121,4 @@ N=34、block_size=16，共 3 个数学 Block。该 Fixture 覆盖不同 Query su
 
 ## 当前证据边界与下次入口
 
-S01/S02 设计已完成，S03 固定支持集 **correctness PASS**。但真实 C03 producer 的动态集成、`B>1`、full-support 对 Dense、Profiler/TTGIR/PTX/资源与性能均未验收；C04 Chapter Gate 未通过，S04 尚未激活。下一次先做短闭卷复习，再按 [C04 task_plan](../../course_context/courses/phase3/C04/task_plan.md) 确定 S04 最小验证顺序。
+S01/S02 设计已完成，S03 固定支持集 **correctness PASS**。但真实 C03 producer 的动态集成、`B>1`、full-support 对 Dense、Profiler/TTGIR/PTX/资源与性能均未验收；C04 Chapter Gate 未通过。2026-11-13 的 R1/R3/R4 已复习并记录到 [S03 Error Review](C04_S03_LEARNER_ERROR_REVIEW.md)，其中 R4 无提示 PASS；S04 已启动设计，但尚无 B>1 或真实 C03 动态集成的 GPU 正确性证据。当前从 [S04 Start Card](../../course_context/courses/phase3/C04/S04_START_CARD.md) 与 [task_plan](../../course_context/courses/phase3/C04/task_plan.md) 继续。
