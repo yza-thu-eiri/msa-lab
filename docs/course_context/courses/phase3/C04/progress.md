@@ -145,3 +145,11 @@
 - Learner 初答：“会啊，Qmain 我的理解是实际输入的 query 到底是啥，这个肯定会变的。”回答未明确区分 C03 的路由输出与 C04 的 Attention 输出，暴露 **Qidx 与 Qmain 的读写依赖尚需澄清**；不能认定 learner 已经断言全部输出都会变化。
 - 导师解释：当前课程接口中，C03 Index/Selection 读取 Qidx/Kidx，不读取 Qmain；固定前者则 Midx 和选块不变。C04 Main 读取 Qmain 与固定 Kmain/Vmain 和 metadata，通常 O/LSE 会改变。若后续实际模型共用 upstream hidden state，两类投影可能共同变化，但**不属于这道条件独立的试题前提**。
 - 状态：**Step 3 尚待一问最小确认**，暂不判 PASS；没有修改 Kernel/Host，也没有运行 GPU。下一问聚焦“只改 Qmain 时选块是否变化及原因”，之后进入 Step 4。
+
+
+### S04 · Step 3 follow-up：路由何时真正动态（2026-11-13）
+
+- Learner 对前一题修正为“固定 Qidx/Kidx，只改 Qmain，block 不变”，这一**条件化判断正确**；随后主动追问：“整个过程选中的 Block 到底是否固定？什么变化导致 idx 变化？”并提出“Block 是 group 的路由，和输入 query 激活无关”的待澄清表述。
+- 教学澄清：当前课程实现中 `Qidx[B,N,Hkv,didx]`、`Kidx[B,N,1,didx]` 作为显式输入，由 C03 Index 做 QK^T / causal / blockwise max 得 `Midx[B,N,Hkv,Nb]`，再经 local 强制入选和 Top-k canonical Selection 得每个 `(b,q,hkv)` 的 `block_ids/valid_count`。在**同一组 Qidx/Kidx 和相同路由配置/位置**下，它是确定的；不同 token、batch、KV group 通常可选不同支持集，而不是一个 group 的永远固定路由。
+- 真实模型可把路由向量与 main Q/K/V 作为同一 upstream hidden X 的不同投影。输入 X 或 Qidx/Kidx、训练权重、query 位置、block_size/Ksel 等变化可改变 Index Score 或候选/预算；**评分变化不必然改变离散 Selected Block**。独立只改变 Qmain（固定 Qidx/Kidx）在当前接口下不影响选块，但不能据此推断现实中输入 Query 激活与路由完全无关。
+- 重要机制：区分 (a) 固定路由输入下的一次前向选块结果，(b) 不同 token/输入下的动态路由，(c) `Midx` 连续分数变化与 `block_ids` 离散集合变化。此轮仍为 Step 3 概念澄清，**不额外记独立 PASS 或 GPU correctness**。下一轮可用一个不改变 Top-k 排序的微小 Qidx 扰动例验证其理解，避免陷入新实现任务。
