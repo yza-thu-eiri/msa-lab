@@ -1,5 +1,8 @@
 # P3-C04 S05 · 一键运行/归档与 N4096 ABBA 配对性能实验
 
+> **已被新方案取代（历史文档）**：本文件记录先前 ABBA/BAAB 配对设计，**不再是默认一键运行入口的行为**。当前默认方案为 Main / Dense / Joint 三个独立 Python 进程，见 [ISOLATED_BENCHMARK_PROTOCOL.md](ISOLATED_BENCHMARK_PROTOCOL.md)；如需回访旧配对模式，必须显式传 `n4096_paired`。本文件保留原设计的可追溯性，不将其误认为已测 PASS。
+
+
 > 状态：**Host/Runner 已写入 Git，未在 A4000 运行/编译；不能声称本新测试 PASS 或 C04 Gate PASS。**
 
 ## 一次性的本地初始化
