@@ -6,7 +6,7 @@
 
 本地拉取最新 `learn/phase3` 后，运行 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`；默认 Main / Dense / Joint 各起**独立 Python/CUDA 进程**、自身 Graph 预热、单对象 Hot Event 测量；Shell 自动运行前/后 pull、仅当次 run 目录 commit/push/远端核验。**新方案仅完成源码准备，尚未 GPU 执行/验证**。
 
-Review 单对象每轮结果后，按 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md) 逐级决定 N/Ksel Scaling 和定向 TTGIR/PTX/NCU。N8192 及 Ksel32 不得直接套用当前仅支持 N4096/Ksel8 的脚本。C04 Chapter Gate pending。
+Review 单对象每轮结果后，按 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md) 逐级执行 N/Ksel Scaling。**同一参数化 Harness 已覆盖 N1024/4096/8192 × Ksel8/32，但尚未做过新版本 GPU 实跑**；每次只测一个配置，不强制跨运行重复。N8192 正式计时前必须先单独 `--smoke-only` 并经 learner Review，再显式 `--acknowledge-large-n`；Stage C 的 TTGIR/PTX/NCU 独立于正式计时。C04 Chapter Gate pending。
 
 ---
 
