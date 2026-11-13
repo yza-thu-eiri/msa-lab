@@ -239,3 +239,10 @@
 - GPT **从 raw_samples.csv 重新按 Round 统计**：Main Normal Hot GPU Event 中位 1520.64 / 887.74 / 751.62 µs；Dense 1324.53 / 1357.20 / 1346.56 µs；Joint 1279.38 / 1301.50 / 1299.81 µs。第一轮 GPU 状态 P5 / SM960 / MEM810，第二/三轮 P2 / SM1725/1695 / MEM6500。Main 频率/执行状态漂移很明显，Pooled Dense/Main 1.516× 不能当稳态结论；Dense/Joint 1.034× 仅薄弱描述性优势。
 - Eviction Attempt 下 Main 更快于 pooled Hot，和 Dense 几乎没差异，不能判定严格 Cold/Hot 性能原因；Graph/Trition 结果同属描述性。Stage A 正确性和实验执行 PASS，但**性能稳态接受尚 pending**。
 - Learner 最小成本原则：Stage B 暂不启动；仅在正式计时前加入一次全局 GPU 持续约 2–3 s warmup（不计时、不改 Kernel），保留既有分组 Hot/Eviction/Rotating，重新跑一次 N4096 并看三轮数据。若 Main 仍有大幅跨轮漂移或再次 native exit139，先定位，不盲目重跑；C04 Chapter Gate 未通过。
+
+
+### S05 · GPU 全局预热最小 Patch 静态 Review（2026-11-13）
+
+- Codex Local commit `f126e6d59d7f9a5e0baf1b7dff674de2b86f8ce2`（仅 `benchmark_stage_a.py` +23 行）已远端核对：在 collect_samples 之前，调用现有 Sparse Main 做 2.5 s 持续 GPU workload，每 32 launches CUDA synchronize 一次，末尾同步；不进入 Event/Host Wall/raw sample。不改变 C03/C04 kernel、frozen reference、Hot/Eviction/Rotating/Graph 样本语义。
+- 在 correctness、graph capture、steady-state warmup、每个 benchmark round、Triton cross-check 结束后增加 `flush=True` 简单进度输出，均发生在正式 Event/Host Wall 时窗外。
+- **静态 Review PASS，允许 learner 重新执行一次 `bash runs/p3_c04_s05_performance/run_stage_a.sh n4096_stage_a`**。预热 2.5 s 不等于频率稳定已证明；本次以 Main/Dense/Joint 三轮 latency 与 SM/MEM clocks 是否显著收敛为验收依据。S05 Stage B 和 C04 Gate 仍 pending。
