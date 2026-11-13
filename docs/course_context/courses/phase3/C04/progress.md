@@ -361,3 +361,12 @@
 - 本次五对象Hot Graph Event all60中位(µs)：Index **1340.672**、Selection **1931.469**、Main **6609.753**、Joint **10078.259**、Dense **5480.243**；有效causal支持密度**11.937%**。Joint/Dense耗时比**1.839×**（Joint更慢），Main-only自身比Dense慢20.6%。三轮median max/min依次1.0085/1.0270/1.0102/1.0059/1.0050，带真实轮首瞬态与未锁频限定，但足以判断当前K32配置的巨大劣势。
 - 与N8192/K8的Index1344.717/Selection550.704/Main1839.309/Joint3834.862/Dense5464.269µs相比较，K32/K8的Selection3.507×、Main3.594×、Joint2.628×，Index/Dense近似不变，支持密度2.920%→11.937%。K8的完整Joint相对Dense有1.425×描述性加速，而K32显著慢于Dense；不同支持集不证明同语义性能或模型效果。
 - **Stage B原计划N1024/4096/8192×Ksel8/32六配置全部完成**，各配置均已运行、Review、归档；详见 [S05_B8_N8192_K32_BENCHMARK_REVIEW.md](S05_B8_N8192_K32_BENCHMARK_REVIEW.md)。下一步**不跑更多Scaling、不重复旧配置**，首先由learner和导师推导Dense/稀疏Main/完整Joint理论FLOPs上限并对比实测，再按课程合同启动Stage C代表性TTGIR/PTX/资源、必要时NCU根因分析。Stage C和S05/C04 Gate尚未关闭。本地S04 staged raw-run、`.vscode`仍独立。
+
+
+### S05 · 六配置理论 FLOPs/Tile/Selection 代价审计（2026-11-13）
+
+- 为回应Learner“六组配置理论计算量/理论加速比和剩余优化空间”需求，基于C03 Index/Selection、C04 Main真实源码、S05的完整六组Metadata原始整数统计，新增 [S05_THEORETICAL_WORK_AND_HEADROOM.md](S05_THEORETICAL_WORK_AND_HEADROOM.md)、[theory_cost_model.py](../../../../../runs/p3_c04_s05_performance/theory_cost_model.py)（纯Python stdlib、不用CUDA、从各run Manifest/summary/correctness核验）、[THEORY_COST_SIX_CASES.csv](../../../../../runs/p3_c04_s05_performance/THEORY_COST_SIX_CASES.csv)（六行完整29列数据）。
+- 数学合同：B1/Hq32/Hkv4/G8/D64/Didx32/block_size16；1FMA=2FLOPs；Dense causal QK+PV `4×Hq×D×N(N+1)/2`，Main有效QK+PV `4×G×D×E`（E来源真实Hkv Metadata）；Index当前 `tl.dot` 对全N²计算后才因果mask，`F_index_full=2×Hkv×Didx×N²`；Main每selected block在含8个无效Head的16×16×64 Tile上做两次tl.dot，`F_main_tiled=65536×selected_block_loops`。Selection用K次Nb候选`tl.argmax`，不属于Tensor Core FLOPs，单列比较代理与CTA，不能把1/density当完整Joint理论加速。
+- **N8192/K8**：Dense有效Dot274.911GF、Index全N² Dot17.180GF、Main有效Dot8.028GF、Main当前Tile Dot17.062GF，当前Index+Main名义Dot34.242GF；有效Main理想算术倍率34.24×，当前Joint名义Dot等吞吐率假设倍率8.03×，Joint实测GPU加速1.425×。Selection另有约131.86M ArgMax规约比较代理；不可以推断剩余精确6×可实现优化。
+- **N8192/K32**：Dense274.911GF、Index17.180GF、Main有效32.816GF、Main当前Tile66.639GF，Joint名义Dot83.819GF；有效Main8.38×、名义Joint Dot3.28×、实测Joint仅0.544×（Joint耗时Dense的1.839×），Selection ArgMax比较代理约502.33M。Main-only已6.610ms>Dense5.480ms，即使去掉Index/Selection也不能凭当前Main获胜；全部Joint至少需要降低约45.6% GPU耗时方可达到当前Dense测量时间。
+- 六配置逐行理论/实测已汇总报告和机器可读CSV，公式统计E的独立组合数与六份GPU Metadata整数值吻合；代码模型仍需Learner在新一轮课堂Review，Stage C保持ready_not_active，不进行未授权GPU/Kernel优化或自动关闭S05/C04 Gate。
