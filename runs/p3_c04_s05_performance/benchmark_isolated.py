@@ -21,6 +21,7 @@ from benchmark_stage_a import (
     CASES,
     assert_no_nan,
     capture_graph,
+    effective_support_statistics,
     environment_manifest,
     launch_dense,
     launch_index,
@@ -190,6 +191,8 @@ def run(args: argparse.Namespace) -> None:
     rounds: list[dict[str, object]] = []
     with sdpa_kernel(SDPBackend.FLASH_ATTENTION):
         correctness = prepare_and_check(state, args.object)
+        if args.object in ("selection", "main", "joint"):
+            correctness["effective_support"] = effective_support_statistics(state)
         write_json(out / "correctness.json", correctness)
         print(f"correctness_complete=1,n={args.n},k={args.k_sel},"
               f"object={args.object}", flush=True)
@@ -281,6 +284,7 @@ def run(args: argparse.Namespace) -> None:
         "n": args.n,
         "k_sel": args.k_sel,
         "object": args.object,
+        "effective_support_density": correctness.get("effective_support", {}).get("effective_support_density"),
         "median_amortized_gpu_us": statistics.median(x["amortized_gpu_us"] for x in raw),
         "round_medians_us": medians,
         "round_max_over_min": max(medians) / min(medians),
