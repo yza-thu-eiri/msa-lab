@@ -231,3 +231,11 @@
 - Learner 反馈：N4096 Stage A 长流程中除了开头 RUN_DIR 和最终 PASS 几乎没有中间输出，不清楚实际执行阶段和剩余工作；希望明确测试耗时预算与可见进度。现有 N1024 第二次成功执行由环境 before/after 约 19:26:48–19:31:38，耗时约 4m50s，但主要含完整 frozen Gathered Sparse Reference，不能按 N² 外推 Stage A。
 - N4096 默认 18 MeasureUnit × 3 rounds × 20 samples × 2 timers = 2160 条核心原始计时样本（不含 warmup/graph capture/Triton）。首次运行 **3–10 分钟只是粗略预估**，不构成稳定计时或性能结果；超过 15 分钟先检查进程和 GPU 而非直接判定卡死。
 - 当前程序已经在 correctness 阶段结束时提前写入 results/correctness.json；summary.csv、manifest.json 接近结束才写。最小后续改良：增加 4 类无同步进度输出（正确性完成、Graph capture 完成、每轮 benchmark 完成、Triton cross-check 完成），Python 已 -u，打印 flush 即可。不增状态机、不改采样时序/正式 Event/Wall 时间窗口；本轮正在执行的 Python 进程不能通过修改源码追溯加打印，待下轮准备时处理。
+
+
+### S05 · N4096 Stage A 原始性能测量 Review（2026-11-13）
+
+- Learner-run `3ca58344` 已归档 N4096 Stage A 完整 raw run，执行代码 `c72ae33`，exit 0、2160 条样本、11 份 snapshot、Index/Selection/selected-row Main 正确性通过；CUDA Graph node/sentinel 检查通过。详见 [S05_STAGE_A_PERFORMANCE_REVIEW.md](S05_STAGE_A_PERFORMANCE_REVIEW.md)。
+- GPT **从 raw_samples.csv 重新按 Round 统计**：Main Normal Hot GPU Event 中位 1520.64 / 887.74 / 751.62 µs；Dense 1324.53 / 1357.20 / 1346.56 µs；Joint 1279.38 / 1301.50 / 1299.81 µs。第一轮 GPU 状态 P5 / SM960 / MEM810，第二/三轮 P2 / SM1725/1695 / MEM6500。Main 频率/执行状态漂移很明显，Pooled Dense/Main 1.516× 不能当稳态结论；Dense/Joint 1.034× 仅薄弱描述性优势。
+- Eviction Attempt 下 Main 更快于 pooled Hot，和 Dense 几乎没差异，不能判定严格 Cold/Hot 性能原因；Graph/Trition 结果同属描述性。Stage A 正确性和实验执行 PASS，但**性能稳态接受尚 pending**。
+- Learner 最小成本原则：Stage B 暂不启动；仅在正式计时前加入一次全局 GPU 持续约 2–3 s warmup（不计时、不改 Kernel），保留既有分组 Hot/Eviction/Rotating，重新跑一次 N4096 并看三轮数据。若 Main 仍有大幅跨轮漂移或再次 native exit139，先定位，不盲目重跑；C04 Chapter Gate 未通过。
