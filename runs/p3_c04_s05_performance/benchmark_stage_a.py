@@ -852,7 +852,7 @@ def steady_state_warmup(fn: Callable[[], None], *, duration_s: float = 10.0) -> 
     while time.perf_counter() < deadline:
         fn()
         launches += 1
-        # 分批等待 GPU 实际完成工作，避免 Host 在 2.5 秒内无限堆积异步 launch。
+        # 分批等待 GPU 实际完成工作，避免 Host 在持续预热期无限堆积异步 launch。
         if launches % 32 == 0:
             torch.cuda.synchronize()
     torch.cuda.synchronize()
@@ -876,9 +876,9 @@ def collect_samples(
     order_id = 0
     for round_id in range(rounds):
         gpu_state = query_gpu_state()
-        # 每轮按 unit 整组执行，避免 Hot、Eviction、Rotating 在相邻样本间
-        # 相互改变缓存前置条件。奇偶轮反转组顺序，减小固定顺序与设备状态
-        # 漂移的耦合；raw sample_order 保留真实执行次序。
+        # 每轮按相同 unit 顺序整组执行，隔离此前发现的组序混杂；
+        # Hot、Eviction、Rotating 不在相邻样本间交错。
+        # raw sample_order 保留真实执行次序。
         grouped_units = units
         for unit in grouped_units:
             # 组前 warmup 不计时。Hot 使用同一地址/路径连续预热；Eviction
