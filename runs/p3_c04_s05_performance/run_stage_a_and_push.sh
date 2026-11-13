@@ -59,6 +59,14 @@ if ! git diff --quiet -- "${protected_sources[@]}" \
   git status --short -- "${protected_sources[@]}" >&2
   exit 2
 fi
+echo "[static] Check shell and Python syntax before running GPU"
+bash -n "$runs_root/run_stage_a.sh"
+bash -n "$runs_root/run_stage_a_and_push.sh"
+.venv/bin/python -m py_compile \
+  "$runs_root/benchmark_stage_a.py" \
+  "$runs_root/benchmark_paired.py" \
+  "$runs_root/benchmark_isolated.py" \
+  "$runs_root/benchmark_isolated_suite.py"
 run_git_sha="$(git rev-parse HEAD)"
 echo "EXECUTION_GIT_SHA=$run_git_sha"
 
