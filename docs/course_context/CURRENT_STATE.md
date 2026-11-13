@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S05_CODEX_HANDOFF.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C04 S04 E/F correctness PASS（raw-run 本地验证未 Git 归档）；S05 N1024 Preflight 第二次 PASS、第一次 exit139 根因未明；N4096 Stage A 2160 样本/Graph/Index/Selection/Main Spot correctness PASS，证据已 Git 归档。但 Main Hot GPU Event 按轮 1521→888→752us，第一轮 GPU 处于 P5/SM960MHz，明显非稳态；Dense/Joint pooled 只差约3.3%，性能 Gate 暂不接受。当前最小下一步是在 Stage A 正式计时前加入一次全局持续 GPU 预热，复跑 N4096 一次，再决定 Stage B；C04 Chapter Gate pending
+current_checkpoint: P3-C04 S04 correctness 与 S05 N1024 frozen parity 已有 GPU PASS；N4096 Stage A 三轮原始证据（无全局预热、2.5s、10s）均归档，执行与 Graph/sentinel 正确性 PASS；首次 N1024 exit139 原生崩溃未定位。10s prewarm 11310 次 launch、三轮起始 P2/显存6500MHz，但 Main Normal Hot 793/877/741us，Round2 反序Main最后；Joint Single Graph Round2 前15样本约1.10ms后跳至约1.34ms。性能稳态未通过、未归因；建议只做一次固定顺序 N4096 隔离对照，不再盲目加大预热。Stage B/C04 Chapter Gate pending。
 status: p3_c04_s05_stage_a_functional_pass_performance_steady_state_pending
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
@@ -46,6 +46,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-13：learner 完成间隔复习 R1/R3/R4：R1 语义正确，R3 首答看错后自我确认理解并要求放行，R4 关于非法 Token Score=0 和全 -inf Padding 行 NaN 的解释无提示正确。按用户“开始”要求正式进入 S04 设计，active task 更新为 S04_START_CARD；尚未新增 Kernel/Host 修改或 GPU 运行。
 2026-11-13：S04 Case E/F correctness stdout 通过，Codex Local 已只读核验原始 raw-run 完备但尚未推送；learner 授权并完成 S05 Stage A Benchmark Host 工程准备和最小修复，静态审查 PASS。N1024 Preflight 两次 raw-run 已推送，首次 exit139/native crash 根因未知，第二次 exit0，Index/Selection/Main frozen parity 和 Dense Flash GQA 正确性通过；允许尝试一次 N4096 Stage A，若再次 native crash 停止重试。不能从 N1024 Preflight 推断 Graph/Cache/性能已通过；Stage B 和 C04 Chapter Gate pending。
 2026-11-13：N4096 Stage A 原始证据 已在 Git commit `3ca58344` 归档：exit0、2160 raw samples、Correctness/Graph Smoke PASS。性能 Review 对原始样本重算发现 Main 跨轮显著漂移且首轮 GPU P5/SM960MHz，Dense/Joint 差距约3.3% 尚不足宣称稳态端到端加速；暂停 Stage B，最小修复为全局 GPU steady-state warmup 后复测 N4096 一次。详见 [S05 Stage A Performance Review](courses/phase3/C04/S05_STAGE_A_PERFORMANCE_REVIEW.md)。
+2026-11-13 10s 复测 Review：新增 2.5s/10s prewarm 证据已归档；10s 使首轮脱离 P5，但 Main Normal Hot 轮间 793/877/741us，且 Joint Single Graph 第二轮内部样本有突发时延阶跃。下一步仅作固定组顺序对照一次；不再继续堆预热时长，性能 Gate、Stage B、Chapter Gate 均 pending。详见 [10s Review](courses/phase3/C04/S05_STAGE_A_10S_PREWARM_REVIEW.md)。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
