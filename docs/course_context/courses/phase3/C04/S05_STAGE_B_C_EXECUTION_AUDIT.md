@@ -2,7 +2,7 @@
 
 > **本文件是执行计划与风险审计，不是已执行的 GPU Benchmark，也不自动授权 Stage B 全量扫描或关闭 C04 Gate。**
 >
-> 来源：本章 `TASK.md` Chapter Gate、`task_plan.md`、`S05_BENCHMARK_DESIGN.md` 和真实 `benchmark_stage_a.py`、Index/Selection/Sparse Main kernel 的张量与 Grid 合同。Stage A 原始诊断在 `S05_STAGE_A_*_REVIEW.md`。唯一新入口参见 [ISOLATED_BENCHMARK_PROTOCOL](../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md)。
+> 来源：本章 `TASK.md` Chapter Gate、`task_plan.md`、`S05_BENCHMARK_DESIGN.md` 和真实 `benchmark_stage_a.py`、Index/Selection/Sparse Main kernel 的张量与 Grid 合同。Stage A 原始诊断在 `S05_STAGE_A_*_REVIEW.md`。唯一新入口参见 [ISOLATED_BENCHMARK_PROTOCOL](../../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md)。
 
 ## 1. 为什么先停在 N4096 单对象基线
 
