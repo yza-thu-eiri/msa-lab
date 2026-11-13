@@ -1,0 +1,1 @@
+.venv/bin/python -u runs/p3_c04_s05_performance/benchmark_stage_a.py --case n4096_stage_a --output-dir runs/p3_c04_s05_performance/stage_a_20261113_195809_n4096_stage_a_NtqPtg/results
