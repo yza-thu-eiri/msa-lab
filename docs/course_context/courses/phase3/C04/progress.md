@@ -179,3 +179,11 @@
 - **Case F** `full_support_to_dense`：B1/N34/Hq4/Hkv2/D64/block16/Ksel3，合法 prefix 依据 q 分别为 `[0,-1,-1]`、`[0,1,-1]`、`[0,1,2]`；`full_support_mask_mismatch_count=0`；两份 frozen Oracle O/LSE mismatch 均 0；Kernel O/LSE mismatch 均 0、nonfinite 均 0；Kernel O 最大绝对误差 `4.56333160e-4`，LSE `2.38418579e-7`；日志末尾 `s04_case_status=PASS`。
 - 容差：Kernel O/LSE `rtol=atol=0.02`，两份 Oracle `rtol=1e-5,atol=1e-6`。Kernel O 最大相对误差 Case E `1.30008578`，Case F `0.79625088`，但对应绝对误差仅约 `5e-4`，mismatch 0；相对误差高不能直接认定失败，需要检查 reference 近零分母（尚未逐点分析最大相对误差发生位置）。Case E Triton JIT 输出 `_POSIX_C_SOURCE redefined` 编译 warning，但 Case 后续执行到 PASS，未观察阻断性错误。
 - **当前判定：两组脚本正文的 correctness predicates 已从提供的 stdout 观察到通过；不把此自动等同 raw-run provenance 或最终课程 Gate 完成。** 两个 run_dir/exit_code、环境与源码快照的实际落盘证据尚未独立核验。Step 6 聚焦对真实误差数值与支持集证据的解释，再决定 S04 Gate 是否收口。未开展 S05 Benchmark/Profiler。
+
+
+### S04 · Step 6 数值解释完成与 Correctness Review（2026-11-13）
+
+- 学习者看完 GPU 数值报告后先提出逐元素精度 Debug 的正确步骤（定位 outlier → 核对计算路径的输入/输出 → 找到首次差异），随后意识到 Case E 130% 是**最大逐元素相对误差**而非 Attention 输出整体偏差，并主动指出 O 最大绝对误差仅约 `4.88e-4`、属于当前 FP16 数值路径可以理解的量级。导师强调这并非已经证明误差只来自舍入，而是**目前无异常证据，无需为相对误差峰值扩大 Debug**。学习者回答“理解了，继续吧”。
+- **S04 计算正确性 Review 已通过（在已观察到的两个 GPU stdout 和既有 S03 两组 raw-run 范围内）**：Case E Selection=0 mismatch、两份 frozen Oracle O/LSE=0 mismatch、Kernel O/LSE=0 mismatch、nonfinite=0；Case F full_support_mask=0 mismatch、两份 Oracle 与 Kernel O/LSE 均 0 mismatch。不同 Batch、Query、Hkv 的真实动态支持集已观察；Full Support canonical 支持集覆盖所有因果可见 token。
+- **数值边界**：O 最大绝对误差 Case E `4.878e-4`、F `4.563e-4`，LSE E `4.768e-7`、F `2.384e-7`；`max_relative_error` 在 near-zero reference 上可能被放大，当前尚未逐坐标确认峰值来源，不可宣称“已经证实仅 FP16 舍入导致”。原 Kernel O/LSE rtol=atol=0.02，不宣称更严格误差保证。
+- **归档未闭环**：两次 S04 runner 的实际 `run_dir`、`exit_code.txt`、`source_snapshot/` 和环境快照仍未直接核验/提交；这属于本地运行证据归档，不再重复 GPU 测试，也不自动标为“完整 raw evidence 已归档”。保持 CURRENT_STATE 的 S04 active，待检查证据并进行 learner 最终 unit review，再激活 S05。S05 关注总成本/合理 Dense GPU baseline，不做本次计算精度溯源。
