@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S05_ISOLATED_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C04 S05 B0 首次参数化 N4096/Ksel8 三独立进程 GPU 实验已完成并归档：Main/Dense/Joint 全部 exit0、Correctness/Graph PASS、180条 Hot CUDA Graph 原始样本可复核。三轮中位数 Main 875/862/854us、Dense 1384/1378/1382us、Joint 1347/1356/1371us，round max/min=1.025/1.005/1.018；三对象每轮首样本偏快（成因未定位），故可接受探索性单对象基线但不宣称约1.7% Joint 相对 Dense 的确定收益。按 learner 原定规则不设强制跨运行复测，下一建议只测 Stage B N1024/K8 的独立 Index/Selection/Main/Joint/Dense，同一 Harness 逐配置执行；Stage B 未启动，C04 Chapter Gate pending。
-status: p3_c04_s05_b0_isolated_evidence_reviewed_stage_b_not_run
+current_checkpoint: P3-C04 S05 单配置独立进程 Benchmark Harness 已在 A4000 实跑：B0 N4096/K8 Main/Dense/Joint 正确性和 Graph PASS，180 raw samples；Stage B N1024/K8 五对象 Index/Selection/Main/Joint/Dense 均exit0、correctness/Graph PASS，300 raw samples。N1024各对象中位数 Index24.34/Selection11.16/Main188.55/Joint229.07/Dense108.63us，有效支持密度22.15%；短序列 Joint约为Dense2.11倍耗时；N4096 Main861.9/Joint1356.4/Dense1379.3us，出现随N增长成本相对改善趋势。N1024 Index和Joint仍存在明显轮间/组内跳变，故只接受探索性 scaling 不宣称严格稳态。下一步仅补N4096/K8独立Index+Selection两对象，避免重跑已通过的B0三对象；随后Ksel32与N8192 Smoke，Stage C及Chapter Gate pending。
+status: p3_c04_s05_stage_b_n1024k8_reviewed_n4096_index_selection_next
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -52,6 +52,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-13 单对象独立进程基线调整：learner 认为单进程18-unit/ABBA不适合作为第一层干净基线，明确要求 Main、Dense、Joint 每个对象独立 Python/CUDA context 并各自预热。已创建 `benchmark_isolated.py`、`benchmark_isolated_suite.py` 并把一键 Shell 默认设为 `n4096_isolated`：pull→源码校验→3子进程→本轮独立证据→pull/commit/push。未 GPU 执行，须先由 learner 运行并 Review；Stage B/C 执行顺序、N8192 风险及未完成项目详见 [Stage B/C Audit](courses/phase3/C04/S05_STAGE_B_C_EXECUTION_AUDIT.md)。本轮入口 [S05 Isolated Start Card](courses/phase3/C04/S05_ISOLATED_START_CARD.md)。
 2026-11-13 参数化单配置 Harness：根据 learner 复审取消强制 B0-R 跨运行重复；`benchmark_isolated.py`、`benchmark_isolated_suite.py` 已统一支持 `--n 1024/4096/8192 --k-sel 8/32` 与 `--objects` 选择，三/五个对象分别独立 Python/CUDA 进程，仅测自身 Hot Graph。N8192 要先 `--smoke-only` 再人工审查并 `--acknowledge-large-n`；每次只做一个配置，不自动重复或跑全矩阵。默认入口仍为 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`，未 GPU 实跑；协议见 [Isolated Protocol](../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md)。
 2026-11-13 B0 独立进程首次 GPU 实测 Review：learner 已运行默认一键 Shell 并自动归档 `stage_a_20261113_220228_isolated_9yzrZM`，Main/Dense/Joint 分别独立进程10秒同对象预热、3×20样本、Correctness/Graph PASS，三轮中位数分别约862/1379/1356us；轮间分别约2.5%/0.5%/1.8%。全部样本可见各对象轮首系统性偏快，依原原则作为探索性基线而非确定的1.7% Joint 加速证据。下一步建议 N1024/K8 五对象独立测量，不强制重跑 B0；[B0 Review](courses/phase3/C04/S05_B0_ISOLATED_REVIEW.md)。Stage B/Chapter Gate 尚未执行或关闭。
+2026-11-13 Stage B N1024/K8 五对象实测 Review：N1024/K8 新归档 `stage_a_20261113_222720_isolated_EOSO5r` 五进程Correctness/Graph及300 raw Event PASS，Index/Selection/Main/Joint/Dense中位数24/11/189/229/109us；Index、Joint原始数据有轮间及组内阶跃，因此保留性能不确定性。已观察到N1024 Joint显著慢于Dense，而N4096接近持平；下一步仅补N4096/K8 Index和Selection，避免无意义复测；见 [Stage B N1024 Review](courses/phase3/C04/S05_B1_N1024_K8_REVIEW.md)。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
