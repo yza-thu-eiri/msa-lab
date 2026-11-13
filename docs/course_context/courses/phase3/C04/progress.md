@@ -170,3 +170,12 @@
 - 进一步明确证据分工：Full Support→Dense 是 Main 的全因果支持集/数值对照，不是专门的 Top-k Selection 正确性实验；真实 Selection 对同一 Midx 的选块正确性由独立 Reference 对照验证。导师承认原练习过于简单，停止重复低信息增益题目。
 - **Step 5 准备**：已制定 [S04_CODEX_HANDOFF.md](S04_CODEX_HANDOFF.md)，只安排真实 C03→C04（B2/N34/block16/Ksel2）和 Full Support→Dense（B1/N34/block16/Ksel3）两个新 Host Case；本地 Codex 仅准备 Host/Fixture/Runner，不改 learner Kernel、不运行 GPU。Web GPT 提供方案/审查，learner 执行与原始证据归因。
 - **证据边界**：这是学习判断与交接文档；未观察任何 S04 新 GPU 运行、没有 correctness PASS，不能推进 S04 或 Chapter Gate 通过。
+
+
+### S04 · Step 5 GPU correctness 日志审查：Case E / F 均报告 PASS（2026-11-13）
+
+- 代码基线：local Codex prepared / pushed `514357fdd9b74522d381bbb2d936933ee3e6c1b5`，仅新增 S04 Host + shell runner 和 C04 Host `block_size==BLOCK_N` guard，Triton Kernel 和 P2 frozen Oracle 均未修改；Web 对远端实际源码与 diff 已静态审查通过。学习者亲自于 NVIDIA RTX A4000 (SM86) 运行，环境为 torch 2.11.0+cu128、Triton 3.6.0、CUDA runtime 12.8；本轮依据**对话粘贴 stdout** 审查（尚未直接获得两个 raw-run directory 的 `exit_code.txt` 或 source_snapshot）。
+- **Case E** `real_c03_to_c04`：B2/N34/Hq4/Hkv2/D64/Didx32/block16/Ksel2/BLOCK_K32；`Midx[2,34,2,3]` FP32 contiguous，`midx_nan_count=0`；与同一 Midx 下 frozen Selection Reference 的 `selection_mismatch_rows=0`。可见不同 Support：`b=0,q=32,hkv0=[1,2]`、`hkv1=[0,2]`，且不同 Batch/Query 的路由不同；两份 frozen Oracle Output/LSE mismatch 均 0；Kernel Output/LSE mismatch 均 0，nonfinite 均 0；Kernel O 最大绝对误差 `4.87804413e-4`，LSE `4.76837158e-7`；日志末尾 `s04_case_status=PASS`。
+- **Case F** `full_support_to_dense`：B1/N34/Hq4/Hkv2/D64/block16/Ksel3，合法 prefix 依据 q 分别为 `[0,-1,-1]`、`[0,1,-1]`、`[0,1,2]`；`full_support_mask_mismatch_count=0`；两份 frozen Oracle O/LSE mismatch 均 0；Kernel O/LSE mismatch 均 0、nonfinite 均 0；Kernel O 最大绝对误差 `4.56333160e-4`，LSE `2.38418579e-7`；日志末尾 `s04_case_status=PASS`。
+- 容差：Kernel O/LSE `rtol=atol=0.02`，两份 Oracle `rtol=1e-5,atol=1e-6`。Kernel O 最大相对误差 Case E `1.30008578`，Case F `0.79625088`，但对应绝对误差仅约 `5e-4`，mismatch 0；相对误差高不能直接认定失败，需要检查 reference 近零分母（尚未逐点分析最大相对误差发生位置）。Case E Triton JIT 输出 `_POSIX_C_SOURCE redefined` 编译 warning，但 Case 后续执行到 PASS，未观察阻断性错误。
+- **当前判定：两组脚本正文的 correctness predicates 已从提供的 stdout 观察到通过；不把此自动等同 raw-run provenance 或最终课程 Gate 完成。** 两个 run_dir/exit_code、环境与源码快照的实际落盘证据尚未独立核验。Step 6 聚焦对真实误差数值与支持集证据的解释，再决定 S04 Gate 是否收口。未开展 S05 Benchmark/Profiler。
