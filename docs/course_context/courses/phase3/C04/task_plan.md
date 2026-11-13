@@ -24,6 +24,13 @@
 
 Learner 明确要求**先回到原始课程 TASK 的 S04/Chapter Gate，而非自行扩写 Corner Case 检查清单**。现按课程原定 Case（Query-specific support、canonical metadata、causal/tail、GQA 多 shape、真实 C03 Index→Selection→Main、Full Support→Dense、数值误差）审查：前四项已有 S03 固定 Fixture 的实际证据，后两项仍需设计/验证；B>1 只是可选的最小额外边界，不是原始 Gate 单列必做要求。静态已发现 C03 main 使用 block_size=64、C04 Kernel 的选块展开固定用 BLOCK_N=16 的接口风险。审查记录见 [S04 Course Case Audit](S04_CORNER_CASE_AUDIT.md)。**所有 Case 先由 learner 参与分析并达成方案，最后统一修改 Host 和测试；此时绝不启动 GPU 或宣称 PASS。**
 
+## Step 5 · 本地 Codex 工程准备入口（2026-11-13）
+
+Step 1–4 的关键学习判断已在本章 progress 记录；Step 4 learner 明确指出统一选入所有 Block 的 Full Support 不能证明 Selection 正确。导师不再让 learner 处理 Glue/Fixture，已准备正式 [S04_CODEX_HANDOFF.md](S04_CODEX_HANDOFF.md)：
+- Case E: B2/N34、block_size=16，真实 C03 Index→Selection 产出 Metadata，C04 与两份冻结 Oracle 对同一 Metadata 比较；
+- Case F: B1/N34、block_size=16、Ksel3，合法 canonical Full Support 与 Dense Causal 语义对照；
+- 只允许本地 Codex 准备 Host/Fixture/Runner、最低限度 Host 参数校验；先停在代码 review，不擅自 GPU 执行/提交 learner 源码。Learner 亲自运行与观察真实 raw-run，再开展 Step 6 归因与 Review。
+
 ## 章节实施顺序
 
 | Unit | 前置条件 | 完成本单元的实际产物 | 下一单元的唯一切入点 |
