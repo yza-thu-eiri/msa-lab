@@ -393,6 +393,10 @@ def validate_sparse_main_inputs(
     _raise_unless(num_query_heads > 0 and num_kv_heads > 0, "Hq/Hkv 必须为正")
     _raise_unless(num_query_heads % num_kv_heads == 0, "Hq 必须能被 Hkv 整除")
     _raise_unless(block_size > 0, "block_size 必须为正")
+    _raise_unless(
+        block_size == BLOCK_N,
+        f"当前 Sparse Main 要求数学 block_size == BLOCK_N ({BLOCK_N})",
+    )
 
     _raise_unless(q.dtype == k.dtype == v.dtype == torch.float16, "S03 仅接受 FP16 Q/K/V")
     _raise_unless(block_ids.dtype == valid_count.dtype == torch.int64, "metadata 必须是 int64")
