@@ -1,27 +1,29 @@
-# P3-C04 S05 · 当前 Start Card：N8192/Ksel8 资源与正确性 Smoke
+# P3-C04 S05 · 当前 Start Card：N8192/Ksel8 正式独立进程 Benchmark
 
-> 2026-11-13 更新。**N1024/4096 × Ksel8/32 四配置×五对象的独立进程探索性 Scaling 已全部执行与 Review**，详见 [N4096/K32 Review](S05_B4_N4096_K32_REVIEW.md) 与先前 S05_B0/B1/B2/B3 Review。**现在不再执行默认 N4096/K8 B0，不重复既有四配置。**
+> **N8192/Ksel8 Smoke 已执行并通过人工 Review。** 证据 `runs/p3_c04_s05_performance/stage_a_20261113_230843_isolated_EiBYHg/`，详情 [Smoke Review](S05_B5_N8192_K8_SMOKE_REVIEW.md)。五独立进程Correctness/Graph全PASS，未发现编译或显存容量障碍；但Smoke仅有正确性/资源证据，没有GPU计时。
 
-## 下一轮唯一目标
+## 本轮唯一目标
 
-检查 N8192/Ksel8 在 A4000 16GB、SM86 下是否能完成 Index/Selection/Main/Joint/Dense 的初始化、必要张量分配、编译、正确性验证、Graph Capture/Sentinel 和资源记录。
+在N8192/K8通过Smoke的基础上，正式完成五个独立进程的Hot CUDA Graph GPU Event Benchmark。对比此前N1024/N4096的K8五对象数据，观察Index/Selection随N增长的成本能否被稀疏Main的低密度优势抵消。**不修改算法/Kernel，不强制跨运行重复，不允许把不同数学支持集视作等价输出。**
 
-**本轮只 Smoke，不采集延迟**：`--smoke-only` 跳过各对象10秒预热、3×20 GPU Event 计时，也不会对性能打 Gate。N8192的 Selection 使用全张量metadata invariants + 选定行独立检查；不进行代价高昂的全部 Frozen Python Reference。
-
-本地单条命令（Shell自行Fetch+fast-forward、CLI Plan 检查、归档本轮目录、Commit/Push）：
+### 唯一本地执行命令
 
 ```bash
 bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh \
   --n 8192 --k-sel 8 \
   --objects index,selection,main,joint,dense \
-  --smoke-only
+  --acknowledge-large-n
 ```
 
-## Review 要求
+**不要再加 `--smoke-only`**，否则不会采样。Shell会自动单分支fetch/fast-forward、检查源码clean、进行CPU-only CLI plan检查，随后为每个对象单独启动Python/CUDA Context和自身Graph预热10s、3×20样本（每样本10 Graph Replay摊销GPU Event）并仅归档本次run，自动Commit+Push；失败保留现场，不重试。
 
-- 每个子进程 Exit=0、Correctness/Graph node/sentinel PASS；如编译、显存、原生SIGSEGV失败，保存现场、**不要自动重试或降低测试要求**。
-- 审查 `results/{object}/manifest.json` 的 `resource_smoke`（GPU free/total memory和PyTorch peak reserved）、`results/{object}/correctness.json`、`results/child_exit_codes.json`、`stdout_stderr.log`、环境与源码快照。
-- N8192时 `Midx: [1,8192,4,512]` FP32约64MiB，Index Grid约262144 CTA，Selection `BLOCK_NB=512`。只是静态预测，不替代Smoke。
-- **Smoke PASS 只允许进入人工审查**。审核通过后，下一轮单独给出 `--acknowledge-large-n` 的N8192/K8正式采样指令；K32也要单独Smoke。Stage C/Chapter Gate pending。
+### Reviewer回来后看什么
 
-测量隔离与归档协议详见 [ISOLATED_BENCHMARK_PROTOCOL.md](../../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md)。历史B0一键默认命令仍可用，但不再是当前任务。
+- 外层 `exit_code.txt`、五个 `child_exit_codes.json`、correctness/Graph sentinel，确保确实有300条raw samples而非另一轮Smoke；核对执行源码 SHA。
+- 各对象3轮的median/P10/P90与全部60条raw样本、GPU P-state/SM clock和组内阶跃；轮间存在波动时如实描述，不因此机械复测整个矩阵。
+- Index、Selection、Main的独立进程成本只能作描述性分段比较；**Joint是直接测出的真实完整链路**，不能用三段中位数相加替代。
+- N8192/K8有效支持密度Smoke为2.920%，但实际Joint/Dense性能谁更快尚未知；不先验宣称稀疏一定胜出。
+
+**本配置成功 Review 后，下一步才是 N8192/Ksel32 单独 `--smoke-only`；Ksel32 尚未获正式计时放行。Stage C/Chapter Gate继续 pending。**
+
+完整协议：[ISOLATED_BENCHMARK_PROTOCOL.md](../../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md)。
