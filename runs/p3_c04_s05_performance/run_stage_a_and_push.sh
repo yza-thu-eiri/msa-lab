@@ -107,10 +107,12 @@ if [[ "$run_exit" -eq 0 ]]; then
   done
 fi
 
-# 防止误提交凭据；grep 的 IO 错误不能被当作“无敏感信息”。
+# 只扫描新生成的日志/结果元信息。source_snapshot 都是已提交的受保护源码，
+# 其中包含本脚本自身的正则字面量（如 password=），扫描会误报。
+# grep 的 IO 错误不能被当作“无敏感信息”。
 echo "[3/5] Verify evidence / credential scan"
 scan_exit=0
-grep -RIEq --binary-files=without-match \
+grep -RIEq --binary-files=without-match --exclude-dir=source_snapshot \
   '(api[_-]?key|access[_-]?token|secret[_-]?key|authorization:|password=|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY)' \
   "$run_dir" || scan_exit=$?
 if [[ "$scan_exit" -eq 0 ]]; then
