@@ -137,3 +137,11 @@
 - Learner 独立选择 **C：Producer 与 Consumer 对同一个 Block ID 的数学语义解释不一致**。**判定：正确 / Step 2 核心机制 PASS**。明确区分接口的结构合同（shape、dtype、stride、device）和语义合同（Block ID→Key Token 地址）。
 - 接口修复、共同 block_size 配置、Host Glue 归导师/Codex 负责；不要求 learner 自己设计接口 patch。后续 Step 3 学习重点是 Index→Selection→Main 的输入/输出与路由 Qidx/Kidx 和主 Attention Qmain/Kmain/Vmain 的区分。
 - 本记录只反映教学判断；尚无 S04 新 Host/Kernel 修改或 GPU correctness 证据，不等于 S04 PASS。
+
+
+### S04 · Step 3 学习检查：Qidx/Qmain 数据依赖（2026-11-13）
+
+- 题目：固定 `Qidx/Kidx`、`Kmain/Vmain`，只改变 `Qmain`，分别判断 C03 `Midx/block_ids/valid_count` 与 C04 `O/LSE` 是否变化。
+- Learner 初答：“会啊，Qmain 我的理解是实际输入的 query 到底是啥，这个肯定会变的。”回答未明确区分 C03 的路由输出与 C04 的 Attention 输出，暴露 **Qidx 与 Qmain 的读写依赖尚需澄清**；不能认定 learner 已经断言全部输出都会变化。
+- 导师解释：当前课程接口中，C03 Index/Selection 读取 Qidx/Kidx，不读取 Qmain；固定前者则 Midx 和选块不变。C04 Main 读取 Qmain 与固定 Kmain/Vmain 和 metadata，通常 O/LSE 会改变。若后续实际模型共用 upstream hidden state，两类投影可能共同变化，但**不属于这道条件独立的试题前提**。
+- 状态：**Step 3 尚待一问最小确认**，暂不判 PASS；没有修改 Kernel/Host，也没有运行 GPU。下一问聚焦“只改 Qmain 时选块是否变化及原因”，之后进入 Step 4。
