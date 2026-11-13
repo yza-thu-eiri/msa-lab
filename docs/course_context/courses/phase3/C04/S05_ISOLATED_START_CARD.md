@@ -1,25 +1,33 @@
-# P3-C04 S05 · 当前 Start Card：N8192/Ksel32 正式 Benchmark
+# P3-C04 S05 · 当前 Start Card：Stage B已完成，准备Stage C机制分析
 
-> **N8192/K32 Smoke 已完成并经 Reviewer 审查放行正式计时**，证据 `runs/p3_c04_s05_performance/stage_a_20261113_232714_isolated_n3REWA/`，详见 [S05_B7_N8192_K32_SMOKE_REVIEW.md](S05_B7_N8192_K32_SMOKE_REVIEW.md)。五独立进程资源/正确性/Graph PASS；没有任何性能计时样本。这次Smoke的自动Push曾因SSH代理198.18.0.59:443失败，但本地GPU结果成功，learner随后已手动补齐Commit/Push并经远端核实。
+> **2026-11-13正式交接。** N1024/4096/8192 × Ksel8/32 六组配置的五对象 A4000独立进程GPU Hot Graph探索性Benchmark全部执行、Review和Git归档。最新 [N8192/K32 Review](S05_B8_N8192_K32_BENCHMARK_REVIEW.md)；此前 [N8192/K8 Review](S05_B6_N8192_K8_BENCHMARK_REVIEW.md)。**不再重复Stage B配置、不自动运行GPU、不因Stage B PASS关闭S05或C04 Chapter Gate。**
 
-## 下一轮唯一目标
+## 本轮唯一学习目标
 
-完成N8192/Ksel32五对象正式性能测量，补齐当前N1024/4096/8192 × Ksel8/32计划矩阵的最后一组。同样的独立CUDA Context、自身10s Hot Graph预热、3轮×20 GPU Event样本×10次Graph Replay摊销。**不重跑此前已PASS的Smoke，不修改Kernel/Reference，不自动进行跨运行复测。**
+先完成用户此前提出但尚未正式课堂回答的**理论计算量加速比**：分别推导
+1. Dense causal QKᵀ/softmax/PV 的有效 token-pairs/FLOPs；
+2. Sparse Main **在固定实际selected support**下的QK/PV理论算量上限，结合每配置真实`effective_support_density`（注意有效causal denominator，不是总N²）；
+3. **完整动态链路**的Index低维BlockMax近二次搜索、Selection Top-k及metadata、Sparse Main：区分算术FLOPs、非FLOP比较/规约、内存搬运、CTA布局和真实wall/GPU-time。不要把`1/density`直接称为Joint理论加速，也不要把Sparse与Dense当作相同数学support/质量。
 
-```bash
-bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh \
-  --n 8192 --k-sel 32 \
-  --objects index,selection,main,joint,dense \
-  --acknowledge-large-n
-```
+先由learner理解、推导和质疑，再从Stage B实测中选定一个值得做Stage C的核心瓶颈，设计**少量定向**的TTGIR/PTX/register/shared/CTA Warp检查，必要时才准备NCU；不做NCU全配置矩阵或提前修改learner-owned kernel。
 
-**不要添加 `--smoke-only`**，否则不产生正式性能样本。Suite会在每个对象的独立Python进程计时，预计共300条raw samples。与K8一样，Index/Selection/Main三段的跨进程独立median不可作为严格可加的Joint时间，Joint应以自身Graph实测为准；Dense Flash与Sparse支持集不同，不得宣称同语义加速或模型质量收益。
+## 已验证的Stage B结果（单位µs，每对象独立进程，Hot单逻辑Graph replay摊销GPU Event）
 
-## Reviewer检查项
+| N | Ksel | Density | Index | Selection | Main | Joint | Dense | Joint/Dense时间比 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1024 | 8 | 22.15% | 24.339 | 11.162 | 188.550 | 229.069 | 108.632 | 2.109× |
+| 1024 | 32 | 74.24% | 20.275 | 15.667 | 618.035 | 672.307 | 105.574 | 6.368× |
+| 4096 | 8 | 5.80% | 326.030 | 125.429 | 861.901 | 1356.427 | 1379.328 | 0.983× |
+| 4096 | 32 | 23.11% | 327.614 | 440.829 | 3053.347 | 3903.219 | 1435.074 | 2.720× |
+| 8192 | 8 | 2.92% | 1344.717 | 550.704 | 1839.309 | 3834.862 | 5464.269 | 0.702× |
+| 8192 | 32 | 11.94% | 1340.672 | 1931.469 | 6609.753 | 10078.259 | 5480.243 | 1.839× |
 
-- 5个子进程exit、Correctness/Graph/sentinel、完整Raw、环境与运行源码快照；
-- Index/Selection/Main/Joint/Dense的三轮median/P10/P90与原始组内瞬态，N8192/K32对比N8192/K8和N4096/K32的Scale及density；
-- 全链路Joint与Dense实测，是否大幅胜出以及结论幅度是否超过设备状态波动；不强制整个Suite跨运行重复；
-- **若运行后第4/5步再次因SSH网络问题失败，不要重跑GPU。** 保留本轮 `stage_a_*`目录，恢复网络后按手动归档程序只提交该新目录；勿将已有S04 staged raw-run或`.vscode`混入。
+**解释边界**：Joint是直接3-kernel Graph测得；Index、Selection、Main各自独立进程中位数不能机械相加；GPU不锁频、有少量组内尖峰；Sparse选中支持集与Dense全causal不同，Sparse额外返回LSE。N8192的Reference只做selected rows和全metadata invariants，非全面parity。K8下N8192 Joint/Dense有效的描述性Hot GPU时延改善约29.8%；N8192/K32 Joint显著更慢。
 
-正式测量Review后，Stage B完成计划矩阵，再进入Stage C定向IR/PTX/NCU机制分析。S05 Gate/C04 Chapter Gate仍pending。
+## 具体下一步，不执行GPU
+
+1. 阅读 [TASK.md](TASK.md) Chapter Gate、[Stage B/C Audit](S05_STAGE_B_C_EXECUTION_AUDIT.md) Stage C条款、[B8 Review](S05_B8_N8192_K32_BENCHMARK_REVIEW.md)，**先完成理论算量练习**；
+2. 针对实测选择1个机制问题，并明确需要证明/推翻的假说与最小IR/资源证据。可备选N8192/K8的Index O(N²)和Selection成本，或N8192/K32的Main有效稀疏但慢于Dense；由learner选择，不提前锁定；
+3. 只有learner确认之后，才准备Stage C一次最小定向分析流程。不得开始C05优化、融合Kernel或更换算法。
+
+**当前状态：Stage B 完成，Stage C ready_not_active，S05和C04 Chapter Gate pending。**
