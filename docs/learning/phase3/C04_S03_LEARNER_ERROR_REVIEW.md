@@ -284,7 +284,7 @@ Q[M,D] @ Kᵀ[D,N] -> Scores[M,N] -> Score Mask(-inf)
 
 ## 2026-11-13 · 间隔复习：R1/R3 实际表现（本轮已收口）
 
-> 这是当次对话的真实学习反馈，不是新的 GPU correctness 证据。记录当时的原始回答和针对性判断；R3 首答有误，learner 随后表示系看错题、理解修正后要求放行；本轮不再加题。R4 尚未开始。
+> 这是当次对话的真实学习反馈，不是新的 GPU correctness 证据。记录当时的原始回答和针对性判断；R3 首答有误，learner 随后表示系看错题、理解修正后要求放行；本轮不再加题。R4 随后独立作答通过，见下方实际结果。
 
 ### R1 · CTA Ownership / Shape
 
@@ -300,3 +300,11 @@ Q[M,D] @ Kᵀ[D,N] -> Scores[M,N] -> Score Mask(-inf)
 - **本轮收口（learner 明确要求）**：接受解释并将 **R3 放行 / PASS（自我确认理解，非二次独立作答验证）**，取消追加纠错题。保留原始回答与正确答案作回访资料，不因一次看错题强制重复验收。下一步按课程节奏进入 R4 或 S04。
 
 **归档纪律**：这类实时学习反馈在会话中形成后及时写入 Git；不修改已通过的 Kernel，也不擅自更新 S04 的激活状态。
+
+
+### R4 · Mask 与数值安全（本轮 PASS）
+
+- 提问：若无效 K Token masked load `other=0`，为何不能将得到的 Score=0 直接送入 Softmax？14 行 Padding Heads 的 Score 全是 `-inf` 时为何直接计算 `scores-m_new` 会产生数值问题？
+- Learner 独立回答：“Softmax 对 0 也会做计算，`e^0=1` 其实无效位置在稀释注意力，所以应该改成 `-inf`”；“max 算出来就是 `-inf`，scores 也是 `-inf`，`exp(NaN)` 了。”
+- **判定：R4 绿 / 无提示正确 / PASS。** 理解 `exp(0)` 进入分母的语义错误，以及 `-inf - (-inf)=NaN` 的来源。未要求重新手写 Kernel；`m_safe` 与 Padding Head 禁止写回是原 S03 的既有机制。
+- **本轮复习收口**：R1 语义正确（“物理 Tile”术语解释后恢复），R3 在 learner 确认为看错题后放行（非二次独立作答），R4 无提示正确；不再追加题目。Learner 继续进入 C04 S04。
