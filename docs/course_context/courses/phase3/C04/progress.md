@@ -161,3 +161,12 @@
 - **正确机制（条件化）**：在假设 Qidx/Kidx、Qmain/Kmain/Vmain 由同一 X 经各自参数确定性投影的模型中，X 和参数都固定则两路激活都固定；X 改变通常改变两路激活，Midx 评分可能变化，但 Top-k 离散选块不一定变化。参数更新、其他随机机制或人为单独替换一个 Tensor 才可能在固定 X 时改变部分输入；**不应把独立 Qmain 变化当作正常模型输入变化的例子**。
 - **已实现范围**：P3-C03 Index/Selection 当前消费显式 Qidx/Kidx；P3-C04 Main 消费显式 Qmain/Kmain/Vmain 和 block_ids/valid_count。课程尚未实现它们共享 X 的投影模块，因此单独改 Qmain 只是用于数据依赖隔离的**实验性 intervention**，并不能说明真实路由和输入 Query 激活无关。
 - **学习纠偏**：尊重 learner 对模型端到端因果结构的判断。将“同一个 X 的模型前向”与“跨模块张量级测试”明确分层，避免以反常实验前提解释常规运行机制。Step 3 依赖已澄清，尚无新增 GPU/Host 源码或测试证据；保持 S04 active。
+
+
+### S04 · Step 4 不变量审查通过；Step 5 本地 Codex Handoff 已准备（2026-11-13）
+
+- Step 4 学习题：N34/block16/Ksel3 的 Full Support，若所有 q 均填 `block_ids=[0,1,2],valid_count=3`，C04 causal mask 仍可能使 O/LSE 对 Dense 正确。Learner 一句指出：“太简单了，实际上没有测试 block id 的选择性。”
+- **判定：Step 4 关键判断正确**。这一方案可能验证数学 token-level causal Attention，但**不验证 C03 canonical Selection**，还可能违反只选当前可见 Block 的元数据合同；即使数值完全一致，也不应将其当作真实动态路由系统的联合正确性证明。
+- 进一步明确证据分工：Full Support→Dense 是 Main 的全因果支持集/数值对照，不是专门的 Top-k Selection 正确性实验；真实 Selection 对同一 Midx 的选块正确性由独立 Reference 对照验证。导师承认原练习过于简单，停止重复低信息增益题目。
+- **Step 5 准备**：已制定 [S04_CODEX_HANDOFF.md](S04_CODEX_HANDOFF.md)，只安排真实 C03→C04（B2/N34/block16/Ksel2）和 Full Support→Dense（B1/N34/block16/Ksel3）两个新 Host Case；本地 Codex 仅准备 Host/Fixture/Runner，不改 learner Kernel、不运行 GPU。Web GPT 提供方案/审查，learner 执行与原始证据归因。
+- **证据边界**：这是学习判断与交接文档；未观察任何 S04 新 GPU 运行、没有 correctness PASS，不能推进 S04 或 Chapter Gate 通过。
