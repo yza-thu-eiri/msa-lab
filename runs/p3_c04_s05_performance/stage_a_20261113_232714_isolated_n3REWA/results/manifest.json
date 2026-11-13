@@ -1,0 +1,90 @@
+{
+  "automatic_configuration_sweep": false,
+  "automatic_cross_run_repetition": false,
+  "automatic_performance_gate": false,
+  "automatic_retry": false,
+  "child_manifests": {
+    "dense": {
+      "graph": {
+        "logical_calls": 1,
+        "node_count": 1,
+        "output_reuse": "same_address",
+        "sentinel_check": "passed"
+      },
+      "resource_smoke": {
+        "gpu_free_bytes_after_capture": 15668871168,
+        "gpu_total_bytes": 17170956288,
+        "torch_peak_reserved_bytes": 299892736
+      },
+      "status": "SMOKE_PASS_PERFORMANCE_UNREVIEWED"
+    },
+    "index": {
+      "graph": {
+        "logical_calls": 1,
+        "node_count": 1,
+        "output_reuse": "same_address",
+        "sentinel_check": "passed"
+      },
+      "resource_smoke": {
+        "gpu_free_bytes_after_capture": 15742271488,
+        "gpu_total_bytes": 17170956288,
+        "torch_peak_reserved_bytes": 192937984
+      },
+      "status": "SMOKE_PASS_PERFORMANCE_UNREVIEWED"
+    },
+    "joint": {
+      "graph": {
+        "logical_calls": 1,
+        "node_count": 3,
+        "output_reuse": "same_address",
+        "sentinel_check": "passed"
+      },
+      "resource_smoke": {
+        "gpu_free_bytes_after_capture": 15740174336,
+        "gpu_total_bytes": 17170956288,
+        "torch_peak_reserved_bytes": 236978176
+      },
+      "status": "SMOKE_PASS_PERFORMANCE_UNREVIEWED"
+    },
+    "main": {
+      "graph": {
+        "logical_calls": 1,
+        "node_count": 1,
+        "output_reuse": "same_address",
+        "sentinel_check": "passed"
+      },
+      "resource_smoke": {
+        "gpu_free_bytes_after_capture": 15740174336,
+        "gpu_total_bytes": 17170956288,
+        "torch_peak_reserved_bytes": 236978176
+      },
+      "status": "SMOKE_PASS_PERFORMANCE_UNREVIEWED"
+    },
+    "selection": {
+      "graph": {
+        "logical_calls": 1,
+        "node_count": 1,
+        "output_reuse": "same_address",
+        "sentinel_check": "passed"
+      },
+      "resource_smoke": {
+        "gpu_free_bytes_after_capture": 15756951552,
+        "gpu_total_bytes": 17170956288,
+        "torch_peak_reserved_bytes": 241172480
+      },
+      "status": "SMOKE_PASS_PERFORMANCE_UNREVIEWED"
+    }
+  },
+  "isolation": "one sequential Python process and CUDA context per object",
+  "k_sel": 32,
+  "measurement": "hot repeated single-call Graph, GPU Event amortized us",
+  "n": 8192,
+  "objects": [
+    "index",
+    "selection",
+    "main",
+    "joint",
+    "dense"
+  ],
+  "status": "SMOKE_PASS_PERFORMANCE_UNREVIEWED"
+}
