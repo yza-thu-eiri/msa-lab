@@ -129,3 +129,11 @@
 - 判定：**独立判断正确**：不能以共同错误的 selection 支持集合下 O/LSE 对齐，推断整条 Index→Selection→Main 语义正确；应另外验证 producer 的评分和离散选块。术语微修正：`s_id`（Slot 索引 0/1）本身未错，错误的是各 Slot 中的 `blk_id` 值（Selection 的离散输出）。
 - 证据链：在同一真实 `Midx` 下检查 C03 Selection vs 冻结 Selection Reference；Index 另有其独立 Reference/原始证据；C04 在相同 `block_ids/valid_count` 下检查 O/LSE vs 两份冻结 Oracle。既有 C03 Gate 证据可复用，S04 不重做它。
 - **Step 1 核心学习点 PASS**（验证对象与 Oracle 依赖关系）；不等于 S04 GPU tests 或 Gate PASS。下一个学习步骤 Step 2：C03→C04 数学 Block/metadata 接口合同。仍未新增 Host/Kernel Patch 或 GPU run。
+
+
+### S04 · Step 2 学习检查：Producer/Consumer 语义合同（2026-11-13）
+
+- 题面：C03 `block_size=64,blk_id=3,qtoken=255` 将 Block3 解释为 Tokens 192–255；当前 C04 使用 `ktoken_ids=blk_id*BLOCK_N+n_slots, BLOCK_N=16`，实际读取 Tokens 48–63。两者都满足 causal，因此单靠 Mask 不会发现。
+- Learner 独立选择 **C：Producer 与 Consumer 对同一个 Block ID 的数学语义解释不一致**。**判定：正确 / Step 2 核心机制 PASS**。明确区分接口的结构合同（shape、dtype、stride、device）和语义合同（Block ID→Key Token 地址）。
+- 接口修复、共同 block_size 配置、Host Glue 归导师/Codex 负责；不要求 learner 自己设计接口 patch。后续 Step 3 学习重点是 Index→Selection→Main 的输入/输出与路由 Qidx/Kidx 和主 Attention Qmain/Kmain/Vmain 的区分。
+- 本记录只反映教学判断；尚无 S04 新 Host/Kernel 修改或 GPU correctness 证据，不等于 S04 PASS。
