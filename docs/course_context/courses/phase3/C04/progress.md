@@ -279,3 +279,12 @@
 - 加固既有 `run_stage_a.sh`、`run_stage_a_and_push.sh`：默认 `n4096_isolated`，shell 内自动 bash -n/Python py_compile、运行前后 pull、测量源码 clean check、仅本轮 run dir 自动 git commit --only/push/fetch、错误码及 raw evidence 留存。明确允许现有 `.vscode` 和 S04 untracked 不被提交；ABBA 与旧 Stage A 仍可显式调用，但不自动执行。完整合同在 `runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md`。
 - 审计了 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md)：Stage B 的 N1024/4096/8192×Ksel8/32 **尚未参数化实现，更未启动 GPU**；N8192 Index Midx=64MiB、262144 CTA，Selection BLOCK_NB=512，须先 GPU 资源/编译/少量正确性 Smoke；Stage C 为定向 TTGIR/PTX/NCU + learner-led 归因，不能跳过。
 - 当前教学入口 [S05_ISOLATED_START_CARD.md](S05_ISOLATED_START_CARD.md)；**GPU 编译/执行未在本轮发生，所有新脚本仅已写入并推送 Git，性能 Gate/Stage B/Chapter Gate pending**。首次本地 learner-run 后先 Review 三进程的 raw evidence，不直接把跨进程 pooled median 比值宣称为稳态收益。
+
+
+### S05 · 单配置参数化 Harness 重构（2026-11-13）
+
+- Learner 决定撤销强制 B0-R 跨运行重复：首轮单对象独立进程测试使用自身预热、3轮×20样本评估本配置内部稳定性；可解释且正确则直接推进下一个 (N,Ksel) 配置。仅当异常、重要意外收益或小差异需严格证明时选择性重复，不自动重跑全部对象。
+- `benchmark_isolated.py` 改为参数化 `--n {1024,4096,8192}` / `--k-sel {8,32}` / `--object {index,selection,main,joint,dense}`：所有对象统一 CUDA Graph Hot GPU Event 摊销口径、每对象独立 CUDA context 与自己的10秒预热；对 Index 选定 Query row 用独立有界 BlockMax Ref、Selection 在 N≤4096 全量 Frozen parity/N8192 独立抽查、Main O/LSE 9 rows、Dense causal GQA 9 rows；该次合法 selected Support Density 由实际 metadata 计算并归档。**不在任何单对象的 Event 内调用其他待测 Kernel。**
+- `benchmark_isolated_suite.py` 每次只处理一个配置，显式 `--objects` 子集且每对象独立子进程，失败停止/保存原始状态，不自动跑下一配置、不自动做跨运行重复。N8192 先 `--smoke-only`（编译/正确性/Graph/资源记录、无计时），必须人工 Review 后再使用 `--acknowledge-large-n` 放行正式 GPU 采样。普通 N1024/4096 配置保持同一 Host 路径。
+- 本地 `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh` 默认 `isolated --n 4096 --k-sel 8 --objects main,dense,joint`；源代码/CLI/快照/证据上传继续复用原来的安全 Runner（pre/post pull、源码 clean、静态检查、仅本轮 run commit/push）。历史 ABBA 和 18-unit Stage A 保留但不默认运行。新 Host 仅远端静态设计/合同审阅，**尚未在 A4000 实际编译/执行**。
+- 详见 [ISOLATED_BENCHMARK_PROTOCOL.md](../../../../../runs/p3_c04_s05_performance/ISOLATED_BENCHMARK_PROTOCOL.md) 与 [S05_STAGE_B_C_EXECUTION_AUDIT.md](S05_STAGE_B_C_EXECUTION_AUDIT.md)。下一步 B0 一次 GPU 执行与原始数据 Review；Stage B 逐配置单次运行等待 B0 放行，Stage C/Chapter Gate 仍 pending。
