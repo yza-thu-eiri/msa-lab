@@ -139,6 +139,7 @@ def run(args: argparse.Namespace) -> None:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--case", choices=("isolated", "n4096_isolated"), required=True)
     p.add_argument("--n", type=int, choices=(1024, 4096, 8192), default=4096)
     p.add_argument("--k-sel", type=int, choices=(8, 32), default=8)
     p.add_argument(
