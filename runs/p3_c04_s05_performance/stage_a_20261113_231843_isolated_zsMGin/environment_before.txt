@@ -1,0 +1,76 @@
+git_sha=9b53378e01b5b2cc10e0194ee392fe2284324a4a
+branch=learn/phase3
+cwd=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2
+PYTHONPATH=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/src
+CUDA_VISIBLE_DEVICES=<unset>
+uname=Linux admin 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux
+wsl=unknown
+
+[git status]
+## learn/phase3...origin/learn/phase3
+ M .vscode/settings.json
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/command.txt
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/environment.txt
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/exit_code.txt
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/nvidia_smi.log
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_sha256.txt
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/runs/p3_c03_selection_learner/selection_experiment.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/runs/p3_c04_sparse_main_learner/run_s04_experiment.sh
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/runs/p3_c04_sparse_main_learner/s04_integration_experiment.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/runs/p3_c04_sparse_main_learner/sparse_main_experiment.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/src/msa_lab/contracts/support.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/src/msa_lab/reference/gathered_sparse.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/src/msa_lab/reference/masked_dense.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/source_snapshot/src/msa_lab/reference/selection.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15/stdout_stderr.log
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/command.txt
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/environment.txt
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/exit_code.txt
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/nvidia_smi.log
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_sha256.txt
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/runs/p3_c03_selection_learner/selection_experiment.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/runs/p3_c04_sparse_main_learner/run_s04_experiment.sh
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/runs/p3_c04_sparse_main_learner/s04_integration_experiment.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/runs/p3_c04_sparse_main_learner/sparse_main_experiment.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/src/msa_lab/contracts/support.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/src/msa_lab/reference/gathered_sparse.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/src/msa_lab/reference/masked_dense.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/source_snapshot/src/msa_lab/reference/selection.py
+A  runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz/stdout_stderr.log
+?? .vscode/settings.json.backup-20261104-104707
+?? .vscode/settings.json.backup-20261104-111800
+?? runs/p3_c04_s05_performance/stage_a_20261113_231843_isolated_zsMGin/
+
+[python packages]
+python=3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]
+torch=2.11.0+cu128
+triton=3.6.0
+cuda_runtime=12.8
+
+[nvidia-smi before]
+Fri Nov 13 23:19:10 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 570.86.16              Driver Version: 572.16         CUDA Version: 12.8     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX A4000               On  |   00000000:01:00.0 Off |                  Off |
+| 41%   27C    P8             10W /  140W |     648MiB /  16376MiB |      6%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+[nvidia-smi query before]
+name, compute_cap, memory.total [MiB], memory.used [MiB], utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, power.draw [W], pstate, driver_version
+NVIDIA RTX A4000, 8.6, 16376 MiB, 648 MiB, 4 %, 210 MHz, 405 MHz, 28, 13.50 W, P8, 572.16
