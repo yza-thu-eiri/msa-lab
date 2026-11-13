@@ -1,0 +1,8 @@
+correctness_complete=1,case=n4096_stage_a
+graph_capture_complete=1,graphs=7
+steady_state_warmup_complete=1,duration_s=10.0,launches=11310
+benchmark_round_complete=1/3
+benchmark_round_complete=2/3
+benchmark_round_complete=3/3
+triton_cross_checks_complete=1
+stage_a_status=PASS,case=n4096_stage_a,raw_samples=2160
