@@ -8,7 +8,7 @@
 
 Stage A 18-unit 混合采样已验证正确性和 Graph 实际执行，但出现 P-state 升频、组顺序依赖以及 Dense Normal 的组内时延阶跃；这不只是 prewarm 时长问题。learner 明确要求改变实验次序：
 
-**单对象在独立进程中稳定 → 同对象跨进程重复性 → 再比较 Dense/Main/Joint → 再扫描 N/Ksel → 最后定向 Profiling。**
+**单配置、单对象独立进程测量 → 看本配置内三轮稳定性 → 直接复用同一 Harness 逐级扫描 N/Ksel → 最后只对重要现象定向 Profiling。** 不设置跨运行重复作为常规必经 Gate；仅异常/小差异关键结论时触发。
 
 此前 ABBA/BAAB 是比较实验而非基础基线，保留为可选后续对照，**不自动执行**。
 
@@ -17,11 +17,11 @@ Stage A 18-unit 混合采样已验证正确性和 Graph 实际执行，但出现
 - [ ] 本地先 `git pull --ff-only origin learn/phase3`，`bash -n` 检查两份 Shell，`python -m py_compile` 检查新 Python 脚本；静态失败不跑 GPU。远端只完成源代码准备，尚未 GPU 复核。
 - [ ] 首次用 **一条命令** `bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh`，默认 N4096/Ksel8 的 Main、Dense、Joint 独立进程；自动只归档本轮 run。
 - [ ] 审查各进程的 `correctness.json`、Graph sentinel、`manifest.json`、`summary.json`、3×20 raw samples、GPU P-state/Clock、`child_exit_codes.json`、exit status/source SHA。**不要立刻拼三个 pooled medians 宣称定量加速。**
-- [ ] 若单对象三轮稳定且无可疑阶跃，再考虑同一 Shell **重复执行一次**，观察跨进程重复性。失败只针对其对象定位；无需回到 Stage A 18-unit 矩阵。
+- [ ] 若本配置各对象正确且轮内/轮间表现可解释，则**接受单次配置并推进 Stage B 下一配置**；无需默认跨运行重复。失败只针对异常对象定位；重大结论/与噪声相近的差异可另行选择性重复。
 
 ## 2. Stage B 规模扫描：逐级放行而非一口气跑完
 
-原课程合同：`N = {1024,4096,8192}` × `Ksel = {8,32}`，B1/Hq32/Hkv4/G8/Dmain64/Didx32/FP16/block_size16；每组记录 Main、Dense、Joint、Index、Selection，真实 support density 与计时边界。Stage B 需要在 B0 Review 后另行实现参数化 Host / 资源 preflight，**目前的 n4096_isolated 并不能直接执行 N8192 或 Ksel32，严禁靠更改 CASES 名称假装已经支持**。
+原课程合同：`N = {1024,4096,8192}` × `Ksel = {8,32}`，B1/Hq32/Hkv4/G8/Dmain64/Didx32/FP16/block_size16；每组记录 Main、Dense、Joint、Index、Selection，真实 support density 与计时边界。**参数化 Host 已实现**：`run_stage_a_and_push.sh [--n N --k-sel K --objects index,selection,main,joint,dense]`，每次只运行一个配置，不自动跨 N/Ksel 循环。默认 n4096/k8 的 Main/Dense/Joint；选定 Stage B 配置时可显式增加 Index/Selection 独立进程。新 Host 尚未通过 GPU 实测，**B0 Review 仍是允许放行后续配置的前提**。N8192 计时强制先以 `--smoke-only` 独立验证并人工审查，再显式给出 `--acknowledge-large-n`；不能自动全配置运行。
 
 | 拟执行顺序 | 配置 | 主问题 | 放行条件 |
 |---|---|---|---|
@@ -62,4 +62,4 @@ Stage A 18-unit 混合采样已验证正确性和 Graph 实际执行，但出现
 - **机制学习**：补 S05 TTGIR/PTX/资源和至少一个 learner-led 解释；独立 GPU Stage B/C 的数据不能替代这一项。
 - **稳定性风险**：历史 N1024 首次 exit139 原因未明，若新独立进程再次出现 SIGSEGV 则停止盲目重试并保留日志/原始失败现场。
 
-**下一次只有 B0（独立进程基线）已经被 learner 授权准备并可以运行；Stage B 全量矩阵及 Stage C 尚未启动。**
+**下一次仅运行 B0（默认 N4096/K8）并 Review 新 Harness 的实测正确性和稳定性；Stage B 已有统一参数化代码但尚未执行，后续由 learner 按配置逐级启动。Stage C 及 C04 Chapter Gate 尚未通过。**
