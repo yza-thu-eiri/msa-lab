@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C04
 active_task: docs/course_context/courses/phase3/C04/S05_CODEX_HANDOFF.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: P3-C03 Gate PASS；C04 S03/S04 correctness 已有 GPU PASS 证据（S04 E/F 仍是本地仅清点未入 Git）；S05 Stage A Host 已完成二轮静态审查。N1024 preflight 两次 raw-run 已推送：首次 exit139 / stdout 空 / 原因未明，第二次 exit0、Index/Selection/Main frozen 对照与 Dense Flash GQA PASS，effective support density=22.146%；当前允许 learner 尝试一次 N4096 Stage A，若再次 native crash 需先定位，S05 性能与 Chapter Gate 尚未通过。
-status: p3_c04_s05_n1024_preflight_reviewed_n4096_stage_a_next
+current_checkpoint: P3-C04 S04 E/F correctness PASS（raw-run 本地验证未 Git 归档）；S05 N1024 Preflight 第二次 PASS、第一次 exit139 根因未明；N4096 Stage A 2160 样本/Graph/Index/Selection/Main Spot correctness PASS，证据已 Git 归档。但 Main Hot GPU Event 按轮 1521→888→752us，第一轮 GPU 处于 P5/SM960MHz，明显非稳态；Dense/Joint pooled 只差约3.3%，性能 Gate 暂不接受。当前最小下一步是在 Stage A 正式计时前加入一次全局持续 GPU 预热，复跑 N4096 一次，再决定 Stage B；C04 Chapter Gate pending
+status: p3_c04_s05_stage_a_functional_pass_performance_steady_state_pending
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -45,6 +45,7 @@ flashattention_algorithm_bridge: complete_initial
 2026-11-12 当日收口：S03 错误复盘及 R1–R8 复习题已入 Git；C04 task_plan、Learner Notes、findings、progress 和 S03 历史 Handoff 已同步。下次先短闭卷复习，再讨论 S04 的 B>1 / 真实 C03 producer 最小验证；**今日不激活 S04**。旧 S03 Handoff 仅供恢复实现合同，不得重做脚手架。
 2026-11-13：learner 完成间隔复习 R1/R3/R4：R1 语义正确，R3 首答看错后自我确认理解并要求放行，R4 关于非法 Token Score=0 和全 -inf Padding 行 NaN 的解释无提示正确。按用户“开始”要求正式进入 S04 设计，active task 更新为 S04_START_CARD；尚未新增 Kernel/Host 修改或 GPU 运行。
 2026-11-13：S04 Case E/F correctness stdout 通过，Codex Local 已只读核验原始 raw-run 完备但尚未推送；learner 授权并完成 S05 Stage A Benchmark Host 工程准备和最小修复，静态审查 PASS。N1024 Preflight 两次 raw-run 已推送，首次 exit139/native crash 根因未知，第二次 exit0，Index/Selection/Main frozen parity 和 Dense Flash GQA 正确性通过；允许尝试一次 N4096 Stage A，若再次 native crash 停止重试。不能从 N1024 Preflight 推断 Graph/Cache/性能已通过；Stage B 和 C04 Chapter Gate pending。
+2026-11-13：N4096 Stage A 原始证据 已在 Git commit `3ca58344` 归档：exit0、2160 raw samples、Correctness/Graph Smoke PASS。性能 Review 对原始样本重算发现 Main 跨轮显著漂移且首轮 GPU P5/SM960MHz，Dense/Joint 差距约3.3% 尚不足宣称稳态端到端加速；暂停 Stage B，最小修复为全局 GPU steady-state warmup 后复测 N4096 一次。详见 [S05 Stage A Performance Review](courses/phase3/C04/S05_STAGE_A_PERFORMANCE_REVIEW.md)。
 Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔记；C04 的详细决策与证据边界见 C04 findings/progress。
 
 ## 已确认路线与当前位置
