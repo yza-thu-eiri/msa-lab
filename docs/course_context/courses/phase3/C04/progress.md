@@ -304,3 +304,11 @@
 - N1024/K8 的全部样本中位数：Index **24.339µs**、Selection **11.162µs**、Main **188.550µs**、Joint **229.069µs**、Dense **108.632µs**；有效稀疏 density=0.2214634。N1024 下 Joint 耗时约 Dense 的2.109倍，Main 自身就比 Dense 慢约1.736倍；与已测 N4096 的 Main862/Joint1356/Dense1379µs 对比，观察到短→长序列稀疏路径相对成本改善的趋势；不支持宣称严格数学等价或确定的1–2%长序列优势。
 - **Timing caveat**：Index三轮20.17/24.34/25.09µs（max/min1.244），Joint205.00/244.74/244.79µs（1.194），Main177.66/193.64/193.74µs（1.091）。原始数据存在明显组内分段阶跃，不得宣称所有对象都已经稳态，亦不事后剔除样本。短序列大幅劣于Dense的结论幅度远大于波动，按learner原则保留探索性证据、无需机械重跑。
 - 详细 Review：[S05_B1_N1024_K8_REVIEW.md](S05_B1_N1024_K8_REVIEW.md)。**下一次只补 N4096/K8 的 Index/Selection 两个独立进程**：`bash runs/p3_c04_s05_performance/run_stage_a_and_push.sh --n 4096 --k-sel 8 --objects index,selection`；已有 N4096/K8 Main/Dense/Joint B0证据不必强制重跑。之后分别测 N1024/N4096 K32；N8192 先 Smoke/Review。Chapter Gate pending。
+
+
+### S05 · Stage B N4096/K8 Index/Selection 分段成本补全 Review（2026-11-13）
+
+- Learner 一键提交 `runs/p3_c04_s05_performance/stage_a_20261113_223740_isolated_rfcHWj/`，执行源码 `89d3ba8`，`--n 4096 --k-sel 8 --objects index,selection`。两个独立 Python 子进程均 exit0，各10s自身 Graph预热，Correctness（Index Selected Rows、Selection 全16384行 Frozen parity）和单节点Graph sentinel PASS，120条原始 GPU Event 样本归档；源码快照与执行 commit 对齐。
+- Index 三轮中位 `330.843 / 303.757 / 326.030 µs`，全60样本 `326.030 µs`，轮间 max/min 1.089，组内仍存在266–276→330–350µs阶跃及403/406µs峰值；Selection `122.840 / 125.440 / 126.874 µs`，全60中位 `125.429 µs`，轮间 max/min 1.033，个别167.6µs尖峰。只能做探索性成本比较，不可标为严格稳态。
+- K8五对象 Scaling 信息齐备：N1024→4096（N×4），Index **24.339→326.030us (13.40×)**、Selection **11.162→125.429us (11.24×)**、Main188.550→861.901us(4.57×)、Joint229.069→1356.427us(5.92×)、Dense108.632→1379.328us(12.70×)。动态路由成本占比随N增加，但Dense增长更快，Joint由短序列明显慢于Dense到N4096近乎持平。中位数跨独立进程和不同轮次不得强行相加或证明小幅加速。
+- Review细节：[S05_B2_N4096_K8_INDEX_SELECTION_REVIEW.md](S05_B2_N4096_K8_INDEX_SELECTION_REVIEW.md)。**下一步只跑 N1024/Ksel32 五独立对象**，然后N4096/Ksel32；按原原则无需强制重复K8。N8192须先Smoke，Stage C/Chapter Gate pending。
