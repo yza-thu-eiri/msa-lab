@@ -68,6 +68,13 @@
 - **观测边界**：Sector/Req 与访问是否合并，需要按 active lanes / bytes per lane / 对齐条件解释；L1 requested bytes ≠ DRAM bytes；L1 Hit Rate 不适用于 bypass 行；Returns to SM 是返回数据包，不是新的 Warp Load 指令。不要根据本表直接宣布 Kernel Global Load 非合并或 DRAM 饱和。
 - 教学目标：先完成 L1TEX 表格中每个字段与各行统计边界的理解，后续才与 Shared Memory、L2、DRAM 表关联，不提前合成最终性能根因。
 
+### E11 · 学习 L1TEX Sector/Req 与 L2 Cache 表
+
+- learner 解释“L1TEX 总计 10.44 Sectors/Request 是不是每次加载的数据比较多”：基本正确，但应写成 **一次硬件请求平均覆盖 10.44 × 32B ≈ 334B 的 Sector 字节**，不是每线程/每条指令实际有效字节，也不能脱离普通 Global Load（1.87）与 Global→Shared bypass（15.76）的加权混合直接评价 coalescing。
+- 新定向 NCU L2 Cache 表（learner 截图）：`L1/TEX Load` 有 8,209,000 L2 Requests、32,514,647 Sectors、3.96 Sectors/Req、Hit Rate 79.17%、Bytes 1,040,468,704、Throughput 295,740,947,581.93 B/s、Sector Misses to Device 6,771,602、System=0、Peer=0；`L1/TEX Store` 有 294,912 Requests、1,081,344 Sectors、Hit 100%、34,603,008 requested Bytes、Device Misses=0；`GPU Total` 33,615,684 Sectors、Hit Rate 79.86%、Byte 1,075,701,888、Sector Misses to Device 6,776,078。
+- L2 Request 针对单条 128B Cache Line、最多四个 32B Sectors；**L2 的 3.96 Sectors/Req 与 L1TEX 的 10.44 不同粒度，不能用于跨层直接判断效率**。L2 这一行的 hit 口径可复核：`(32,514,647 - 6,771,602)/32,514,647 ≈ 79.17%`。
+- L2 Store Hit Rate=100% 是存储请求在 L2 层级的统计，不证明整个 Kernel 没有 DRAM 写回。L2 Eviction Policies 另有 First/Last/Normal/Normal Demote（是驱逐优先级而不是时间先后）；用户要求逐表学习，**先不要跨表总归因，也不把缓存命中率直接当成性能优化结论**。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
