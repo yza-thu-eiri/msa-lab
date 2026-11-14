@@ -1,0 +1,72 @@
+{
+  "k_sel": 32,
+  "n": 1024,
+  "note": "Cross-process medians are descriptive; small differences may be noise.",
+  "objects": {
+    "main": {
+      "effective_support_density": 0.7424390316009521,
+      "k_sel": 32,
+      "median_amortized_gpu_us": 640.1023864746094,
+      "metric": "hot CUDA Graph repeated replay, amortized GPU Event us",
+      "n": 1024,
+      "object": "main",
+      "per_round": [
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1740",
+            "memory.used": "1075",
+            "power.draw": "139.33",
+            "pstate": "P2",
+            "temperature.gpu": "76",
+            "utilization.gpu": "99"
+          },
+          "median_us": 640.665602684021,
+          "p10_us": 524.0687894821167,
+          "p90_us": 669.6959829330445,
+          "round": 0
+        },
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1485",
+            "memory.used": "1075",
+            "power.draw": "136.95",
+            "pstate": "P2",
+            "temperature.gpu": "76",
+            "utilization.gpu": "70"
+          },
+          "median_us": 640.6992197036743,
+          "p10_us": 569.6716642379761,
+          "p90_us": 660.8908700942993,
+          "round": 1
+        },
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1470",
+            "memory.used": "1075",
+            "power.draw": "137.56",
+            "pstate": "P2",
+            "temperature.gpu": "76",
+            "utilization.gpu": "87"
+          },
+          "median_us": 638.976001739502,
+          "p10_us": 569.3382263183594,
+          "p90_us": 643.9628744125366,
+          "round": 2
+        }
+      ],
+      "round_max_over_min": 1.002696843010506,
+      "round_medians_us": [
+        640.665602684021,
+        640.6992197036743,
+        638.976001739502
+      ],
+      "sample_count": 60
+    }
+  }
+}
