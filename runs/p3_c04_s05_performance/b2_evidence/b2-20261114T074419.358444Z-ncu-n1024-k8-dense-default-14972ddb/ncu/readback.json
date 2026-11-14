@@ -1,0 +1,49 @@
+{
+  "actual_replay_passes": [
+    17
+  ],
+  "data_row_count": 1,
+  "imports": {
+    "details": {
+      "returncode": 0,
+      "stderr": ""
+    },
+    "raw_csv": {
+      "returncode": 0,
+      "stderr": ""
+    }
+  },
+  "kernel_names": [
+    "void flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, 0, 0, half_t, Flash_kernel_traits<64, 128, 128, 4, half_t>>, 0, 1, 0, 0, 1, 1, 0, 0>(Flash_fwd_params)"
+  ],
+  "key_metrics_verified": "NOT_VERIFIED",
+  "metric_reduction_warnings": [],
+  "missing_sections": [],
+  "observed_sections": [
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight"
+  ],
+  "requested_sections": [
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight"
+  ],
+  "schema_version": 1,
+  "silent_metric_reduction_detected": false,
+  "target_identity_verified": "NOT_VERIFIED",
+  "warning_lines": [
+    "WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could",
+    "==WARNING== No source files were imported. Check that the target application was compiled with -lineinfo."
+  ]
+}

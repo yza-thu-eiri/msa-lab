@@ -1,0 +1,17 @@
+{
+  "kernel": "index_blockmax_kernel",
+  "mode": "ncu",
+  "object": "index",
+  "observed_sections": [
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight"
+  ],
+  "replay_passes": 17,
+  "validation": "PASS"
+}

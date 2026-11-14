@@ -1,7 +1,8 @@
 {
   "batch_id": "batch-20261114T074131Z-08412828",
   "commits": [
-    "6bbaec3b0d7464dafe5ae625d4d670695c78ed5b"
+    "6bbaec3b0d7464dafe5ae625d4d670695c78ed5b",
+    "e31a87ca9aa4d663003ccef5c8caa74e2653e022"
   ],
   "completed": {
     "compile-n1024-k32-main": {
@@ -78,6 +79,46 @@
       },
       "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074322.562848Z-ncu-n1024-k32-main-default-52933840"
     },
+    "ncu-n1024-k8-dense": {
+      "evidence": {
+        "kernel": "void flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, 0, 0, half_t, Flash_kernel_traits<64, 128, 128, 4, half_t>>, 0, 1, 0, 0, 1, 1, 0, 0>(Flash_fwd_params)",
+        "mode": "ncu",
+        "object": "dense",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074419.358444Z-ncu-n1024-k8-dense-default-14972ddb"
+    },
+    "ncu-n1024-k8-index": {
+      "evidence": {
+        "kernel": "index_blockmax_kernel",
+        "mode": "ncu",
+        "object": "index",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074426.748382Z-ncu-n1024-k8-index-default-4e26cda9"
+    },
     "ncu-n1024-k8-main": {
       "evidence": {
         "kernel": "sparse_main_forward_kernel",
@@ -97,6 +138,26 @@
         "validation": "PASS"
       },
       "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074312.826105Z-ncu-n1024-k8-main-default-f9dea8e0"
+    },
+    "ncu-n1024-k8-selection": {
+      "evidence": {
+        "kernel": "selection_kernel",
+        "mode": "ncu",
+        "object": "selection",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074433.745839Z-ncu-n1024-k8-selection-default-ad1e63db"
     },
     "ncu-n4096-k32-main": {
       "evidence": {
@@ -137,6 +198,46 @@
         "validation": "PASS"
       },
       "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074330.194145Z-ncu-n4096-k8-main-default-6bf0c992"
+    },
+    "ncu-n8192-k32-main": {
+      "evidence": {
+        "kernel": "sparse_main_forward_kernel",
+        "mode": "ncu",
+        "object": "main",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074411.305343Z-ncu-n8192-k32-main-default-e572e292"
+    },
+    "ncu-n8192-k8-main": {
+      "evidence": {
+        "kernel": "sparse_main_forward_kernel",
+        "mode": "ncu",
+        "object": "main",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074403.507970Z-ncu-n8192-k8-main-default-90709b8d"
     }
   },
   "created_at": 1794642095.2063859,
