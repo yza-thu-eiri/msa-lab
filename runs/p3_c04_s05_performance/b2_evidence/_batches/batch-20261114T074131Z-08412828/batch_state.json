@@ -3,7 +3,8 @@
   "commits": [
     "6bbaec3b0d7464dafe5ae625d4d670695c78ed5b",
     "e31a87ca9aa4d663003ccef5c8caa74e2653e022",
-    "2b4e89ce6fd0c6828360a13b3d3a70f824806aef"
+    "2b4e89ce6fd0c6828360a13b3d3a70f824806aef",
+    "706d854ef391abb35815bba652cbb89838676354"
   ],
   "completed": {
     "compile-n1024-k32-main": {
@@ -320,6 +321,66 @@
       },
       "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074411.305343Z-ncu-n8192-k32-main-default-e572e292"
     },
+    "ncu-n8192-k32-selection": {
+      "evidence": {
+        "kernel": "selection_kernel",
+        "mode": "ncu",
+        "object": "selection",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074613.067808Z-ncu-n8192-k32-selection-default-695d8e8d"
+    },
+    "ncu-n8192-k8-dense": {
+      "evidence": {
+        "kernel": "void flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, 0, 0, half_t, Flash_kernel_traits<64, 128, 128, 4, half_t>>, 0, 1, 0, 0, 1, 1, 0, 0>(Flash_fwd_params)",
+        "mode": "ncu",
+        "object": "dense",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074550.719815Z-ncu-n8192-k8-dense-default-daf72e9b"
+    },
+    "ncu-n8192-k8-index": {
+      "evidence": {
+        "kernel": "index_blockmax_kernel",
+        "mode": "ncu",
+        "object": "index",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074558.497753Z-ncu-n8192-k8-index-default-bd58f7f9"
+    },
     "ncu-n8192-k8-main": {
       "evidence": {
         "kernel": "sparse_main_forward_kernel",
@@ -339,6 +400,38 @@
         "validation": "PASS"
       },
       "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074403.507970Z-ncu-n8192-k8-main-default-90709b8d"
+    },
+    "ncu-n8192-k8-selection": {
+      "evidence": {
+        "kernel": "selection_kernel",
+        "mode": "ncu",
+        "object": "selection",
+        "observed_sections": [
+          "LaunchStats",
+          "Occupancy",
+          "SchedulerStats",
+          "WarpStateStats",
+          "InstructionStats",
+          "ComputeWorkloadAnalysis",
+          "MemoryWorkloadAnalysis",
+          "SpeedOfLight"
+        ],
+        "replay_passes": 17,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074605.473153Z-ncu-n8192-k8-selection-default-8fe7630c"
+    },
+    "nsys-n1024-k8-dense": {
+      "evidence": {
+        "actual_kernel_rows": 3,
+        "kernel_names": [
+          "flash_fwd_kernel"
+        ],
+        "mode": "nsys",
+        "object": "dense",
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074621.040086Z-nsys-n1024-k8-dense-default-fbb3e6c7"
     }
   },
   "created_at": 1794642095.2063859,

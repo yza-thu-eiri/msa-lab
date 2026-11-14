@@ -1,0 +1,17 @@
+{
+  "kernel": "selection_kernel",
+  "mode": "ncu",
+  "object": "selection",
+  "observed_sections": [
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight"
+  ],
+  "replay_passes": 17,
+  "validation": "PASS"
+}

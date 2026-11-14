@@ -1,0 +1,54 @@
+{
+  "dense": {
+    "atol": 0.02,
+    "mode": "independent_causal_selected_rows",
+    "rows": [
+      {
+        "hkv": 0,
+        "hq": 0,
+        "query": 0
+      },
+      {
+        "hkv": 1,
+        "hq": 8,
+        "query": 0
+      },
+      {
+        "hkv": 3,
+        "hq": 31,
+        "query": 0
+      },
+      {
+        "hkv": 0,
+        "hq": 0,
+        "query": 512
+      },
+      {
+        "hkv": 1,
+        "hq": 8,
+        "query": 512
+      },
+      {
+        "hkv": 3,
+        "hq": 31,
+        "query": 512
+      },
+      {
+        "hkv": 0,
+        "hq": 0,
+        "query": 1023
+      },
+      {
+        "hkv": 1,
+        "hq": 8,
+        "query": 1023
+      },
+      {
+        "hkv": 3,
+        "hq": 31,
+        "query": 1023
+      }
+    ],
+    "rtol": 0.02
+  }
+}

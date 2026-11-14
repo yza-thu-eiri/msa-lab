@@ -1,0 +1,9 @@
+{
+  "actual_kernel_rows": 3,
+  "kernel_names": [
+    "flash_fwd_kernel"
+  ],
+  "mode": "nsys",
+  "object": "dense",
+  "validation": "PASS"
+}

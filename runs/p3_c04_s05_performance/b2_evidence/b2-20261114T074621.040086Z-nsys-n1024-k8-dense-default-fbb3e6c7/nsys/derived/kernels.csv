@@ -1,0 +1,4 @@
+kernel_name,graph_id,graph_node_id,start_ns,end_ns,duration_ns,stream_id,correlation_id,grid_x,grid_y,grid_z,block_x,block_y,block_z,registers_per_thread,static_shared_bytes,dynamic_shared_bytes
+flash_fwd_kernel,2,8589934592,4687394,4813093,125699,7,8,8,1,32,128,1,1,255,0,49152
+flash_fwd_kernel,2,8589934592,4814597,4933224,118627,7,17,8,1,32,128,1,1,255,0,49152
+flash_fwd_kernel,2,8589934592,4934728,5050667,115939,7,26,8,1,32,128,1,1,255,0,49152
