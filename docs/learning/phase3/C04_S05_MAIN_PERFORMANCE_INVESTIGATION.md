@@ -1,0 +1,53 @@
+# P3-C04 S05 · Main 性能调查与学习记录
+
+> 2026-11-14；分支 `learn/phase3`；调查中，**不是性能归因结论，也不改变 C04 Gate/课程状态**。  
+> 本文件是短小的、可持续更新的调查案卷；不复制原始 NCU 报告，也不替代 [CUDA 原始证据调查手册](../CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md)。
+
+## 1. 案件与第一层假设（先宽泛覆盖，再沿证据收敛）
+
+**问题**：A4000 上 N8192/K8 Sparse Main Hot CUDA Graph 时间约 1.839 ms；在显著减少有效 QK/PV 算术量后，为什么实际速度收益远小于算术比？
+
+初始假设由 learner 主导，按优先级而不是虚假的排他性排列：
+
+- **A · 实际执行工作量超出数学模型**：可能有 Tile 填充、重复工作和非 Dot 指令。已知有效 Dot 8.028 GF、当前 Tile 名义 Dot 17.062 GF（约 2.13 倍），故**存在放大，但不足以单独解释整个时间差距；暂降优先级，未排除**。
+- **B · 这些工作在 GPU 上执行效率不足（本案主调查方向）**：先粗分为 **B1 同步/指令就绪** 和 **B2 数据通路/指令发射**；需要时才沿已有分支细化。
+- **C · 固定成本/计时机制**：当前采用热 CUDA Graph 摊销 GPU Event，CPU 单次提交开销不构成该时间数值的直接组成部分；其余 GPU 侧开销暂降优先级，未被完全排除。
+
+**不把计算管线峰值吞吐饱和临时添加成独立顶层假设**：learner 最初未提出这一解释，已有 HMMA 读数可作为 B 分支的旁证，但不得倒写成先验调查决策。也不把 Scheduler No Eligible 当成与 B1/B2 平行的根因，它首先是**执行状态/结果**。
+
+## 2. 已有证据怎样收敛假设
+
+| 顺序 | learner 主动选择/观察的原始证据 | 可以更新什么 | 不足以推出什么 |
+|---|---|---|---|
+| E0 | 理论 Main 8.028 GF useful、17.062 GF tiled；Hot Graph Main 1.839 ms | A 有已知冗余，优先探索 B | 算术比不是应达加速比，不能用差值直接计算效率损失 |
+| E1 | **Warp Stall**：Barrier 3.25，MIO Throttle 2.65，Short Scoreboard 2.52（warps/issued instruction 类归一化口径） | B1 同步与依赖、B2 MIO 发射资源均有线索 | Stall 值不是耗时百分比，亦不能证明瓶颈 |
+| E2 | **Scheduler**：Active 7.91，Eligible 1.55，No Eligible 42.32%，Issued 0.58/cycle | **确认发射机会不足的现象**，进一步支持研究 B | 没有证明 E1 各 Stall 对这些空闲周期的因果份额 |
+| E3 | **执行管线**：LSU 79.06%，ALU 34.88%，HMMA 10.08%（各自相对峰值） | B2 数据通路/访存指令压力优先级提高 | LSU 高不等于 DRAM 忙，也不能由 HMMA 低独立认定最终根因 |
+
+**当前可说**：Main 的 Eligible Warp 供给较低；同步及 MIO/依赖是有数据支持的候选机制；LSU 相对繁忙，值得沿 B2 向下定位。**仍不可说**“同步/IO 已被证实是主要性能瓶颈”。
+
+## 3. 下一步只细化 B2，不横向扩展假设
+
+待区分的 B2 子解释：
+
+- B2a：数据字节吞吐受限（DRAM / 缓存层级）。
+- B2b：Load/Store / MIO 指令吞吐、队列压力或操作粒度受限。
+- B2c：指令完成与后继消费者之间的数据依赖（与 B1 的指令就绪联动）。
+
+**下一项证据应能区分两种以上候选，而不是“某个指标看起来高就继续看它”。** 可以从访存通路吞吐与 DRAM/L1/L2 的对照开始，由 learner 选择具体原始字段和预测，再决定是否需要 PTX/SASS。B1 Barrier 留作另一既有分支，不丢弃。
+
+## 4. 这次学习暴露的教学问题与纠正规则
+
+- learner 本次真正训练的是 **L3 自主选择下一证据、L4 形成并反证因果链**，不是记 NCU 字段。learner 已独立提出“同步/数据等待”并找到 Stall、Scheduler、LSU，不能把导师追加的假设倒写为 learner 思路。
+- **导师错误**：看见每个新指标就新增一个顶层假设；将算术吞吐作为从未提出的初始嫌疑；把相关性说成“确实导致”；一次给过多解释而没有维护调查状态。**修正**：先冻结宽泛假设树，每轮只深化尚未排除的分支，并写清支持、削弱、排除、尚未检验。
+- 注意两个已纠正的技术辨析：`MIO Throttle`（队列/发射资源）≠ `Short Scoreboard`（前序结果依赖）；`Stall` 值和 `No Eligible` 并不能未经交叉证据直接相互归因。
+- 单轮记录固定为 **当前分支 → 待区分子解释 → 预期观察 → learner 亲读原始字段 → 证据边界/更新 → 下一证据**。导师不得一开始就透露整个结论。
+
+## 5. 原始材料
+
+- [理论模型与六配置对照](../../course_context/courses/phase3/C04/S05_THEORETICAL_WORK_AND_HEADROOM.md)
+- [Stage B 六配置 Benchmark Review](../../course_context/courses/phase3/C04/S05_B8_N8192_K32_BENCHMARK_REVIEW.md)
+- B2 NCU Main N8192/K8：`runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074403.507970Z-ncu-n8192-k8-main-default-90709b8d/ncu/`（仓库根目录相对路径；`report.ncu-rep`、`report.csv`、`details.txt`）。
+- NCU 为 Profiler replay，热 Graph Event 为另一测量方式，**两者时长不能直接比较**。
+
+**未完成**：B2 Raw → PTX/SASS 归因、控制变量验证、最终主导瓶颈判定、S05/C04 Gate。
