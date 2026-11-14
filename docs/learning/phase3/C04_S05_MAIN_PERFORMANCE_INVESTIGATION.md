@@ -31,6 +31,14 @@
 
 **当前可说**：Main 的 Eligible Warp 供给较低；同步及 MIO/依赖是有数据支持的候选机制；**DRAM 带宽饱和不受当前读数支持，L1/TEX/LSU 相关工作较繁忙**，值得沿 B2 向下定位。**仍不可说**“同步/IO 已被证实是主要性能瓶颈”。
 
+## 2.1 E9 · 定向 Memory Chart/Tables 补采（learner 截图，2026-11-14）
+
+- 新报告保留 Main N8192/K8，NCU Memory Tables 中 **Shared Memory** 合计 21,490,688 条相关 Warp 级指令/请求；其中普通 Shared Load 5,210,624、Shared Load Matrix 8,331,264、Shared Store 5,341,696、Shared Store From Global Load 2,607,104。表中 Wavefronts 合计 84,675,298，Bank Conflicts 合计 1,101,926（不同 access-type 子行计数口径必须按表解释，不能用总比率直接认定 Bank Conflict）。
+- **L1/TEX Cache**：普通 Global Load 1,238,016 条指令/请求，2,311,296 sectors，1.87 sectors/request；Global Load to Shared Store (bypass) 2,607,104 条指令、1,984,512 requests、31,268,736 sectors、15.76 sectors/request、约 1.00 GB requested bytes。**该两类请求/指令的计数合同不同**；不得将 15.76 无条件认定为不合并访问（需先确认每线程访问宽度和活跃 Lane）。
+- **L2 Cache**：GPU Total 33,615,684 sectors、约 1.075 GB requested bytes、79.86% hit rate；**Device Memory**：总计约 251.26 MB（其中 Load 216.65 MB、Store 34.61 MB）。缓存层请求字节不等于实际 DRAM 字节。
+- NCU 提示普通 Global Load 利用的 sector 字节约 19.3/32，以及 Shared Store Bank Conflicts 警告。它们是**新线索**，不是已确认的主因或可实现加速比例；Warning 与各表聚合口径需要核对。
+- 学习重点：通过 Instruction → Request → Sector/Wavefront → L2 → DRAM 建立不同硬件层级计数关系；**不把命中率、峰值利用率、请求字节数、实测延迟混用**。当前仍只沿 B2 细化，保留 B1 Barrier/依赖的独立候选。补采报告具体目录尚未由 learner 提供，因此本条来源仅记 learner 原始截图；不杜撰 run-id。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
