@@ -60,6 +60,14 @@
 - 与上一轮 Other Bank Conflicts 的公式不同，这次 Tooltip 只是**一个原始计数器名称**，没有加减公式，因此不能仅凭该 Tooltip 计算 LDS/LDSM 各自贡献。
 - 本轮学习行为：按 learner 要求先逐表理解口径，不在此时回到整体主因假设或推进下一张表。
 
+### E10 · L1/TEX Cache 表格口径（learner 补全截图）
+
+- **普通 Global Load**：1,238,016 Instructions/Requests，2,311,296 Sectors（1.87/Req），73,961,472 B，Hit Rate 3.17%，Sector Misses to L2=1,248,771；普通 Global Store：98,304 Instructions/Requests、1,081,344 Sectors（11/Req）、34,603,008 B。
+- **Global Load to Shared Store**：`access` 行 0，`bypass` 行 2,607,104 Instructions、1,984,512 Requests、31,268,736 Sectors（15.76/Req）、1,000,599,552 B。注意 bypass 不等于完全绕过 L1TEX 请求单元，而是绕过 L1 Cache 的数据缓存路径。
+- **汇总**：Total 3,943,424 Instructions、3,320,832 Requests、34,661,376 Sectors、1,109,164,032 requested B。Loads Wavefronts=3,222,528，Stores=98,304，Total=3,320,832；本报告表中 Load Wavefront 单元格跨行合并显示，不应误认为属于视觉居中的单一访问行。
+- **观测边界**：Sector/Req 与访问是否合并，需要按 active lanes / bytes per lane / 对齐条件解释；L1 requested bytes ≠ DRAM bytes；L1 Hit Rate 不适用于 bypass 行；Returns to SM 是返回数据包，不是新的 Warp Load 指令。不要根据本表直接宣布 Kernel Global Load 非合并或 DRAM 饱和。
+- 教学目标：先完成 L1TEX 表格中每个字段与各行统计边界的理解，后续才与 Shared Memory、L2、DRAM 表关联，不提前合成最终性能根因。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
