@@ -27,6 +27,7 @@
 | E5 | **Memory Workload Analysis 摘要**：L1/TEX Hit 3.07%，L2 Hit 79.89%，Mem Busy 68.11%，Max Bandwidth 78.93%，Mem Pipes Busy 78.93%（NCU replay） | L1 请求命中率低、L2 请求命中率高；通路与访存指令均有较高压力，继续追查请求来源和颗粒度 | Hit Rate 是各自请求集合下的缓存扇区命中率；Max Bandwidth 不等于 DRAM 利用率，两个 78.93% 不构成独立证据；不能凭此认定低效 coalescing 或确定主瓶颈 |
 | E6 | **Speed Of Light Throughput Breakdown**：Compute 顶项 `SM: Inst Executed Pipe LSU` 78.93%，Memory 顶项 `L1: LSUin Requests` 78.93%，随后 `L1: Data Pipe LSU Wavefronts` 68.11%、L2 Sectors 42.34%、DRAM Sectors 19.83% | 确定两个总体 78.93% 都由 LSU 相关活动主导；不支持将 `Compute Throughput` 误读为 Tensor Core 满载或将 `Memory Throughput` 误读为显存带宽耗尽 | 这两项属于相关执行路径，不能认为两个独立瓶颈；请求吞吐与 Wavefront 吞吐各自归一化，不可直接相减推出浪费或效率；还没判定 Global vs Shared 来源 |
 | E7 | **核对 Raw CSV 的汇总层级**：`sm__throughput`、`sm__memory_throughput`、`sm__inst_executed_pipe_lsu`、`gpu__compute_memory_throughput`、`l1tex__lsuin_requests` 的 `avg.pct_of_peak_sustained_elapsed` 均为 **78.931405%**；NVIDIA 官方说明 SM 吞吐指标包含 SM memory throughput 分量，Throughput 汇总取子项最大值 | Compute/Memory 同值并非独立的“算力与带宽平衡”证据；归因方向仍保留 B2 访存指令/请求路径 | 同值和峰值贡献只能说明相关路径压力，不能单独判定该环节是性能的因果瓶颈；下一步区分 Global 与 Shared 来源，以及每次请求带来的 Wavefront/Sector 工作量 |
+| E8 | **核对 NCU 采集合同**：`ncu/readback.json` 的 requested/observed sections 只有 `MemoryWorkloadAnalysis`，没有 `MemoryWorkloadAnalysis_Chart` 或 `_Tables`，因此 GUI 只显示内存摘要 | 暂不能用本报告的详细 Memory Chart / Tables 判定 Global vs Shared；这属于证据缺口，**不是需要升级 GUI 的证据** | 下一步有两条路径：先用已采集 Raw 指标进一步筛选；若仍不充分，由 learner 自行决定是否授权、亲自执行只增加上述两节的定向 NCU 采集；不把尚未采集的证据写成已知事实 |
 
 **当前可说**：Main 的 Eligible Warp 供给较低；同步及 MIO/依赖是有数据支持的候选机制；**DRAM 带宽饱和不受当前读数支持，L1/TEX/LSU 相关工作较繁忙**，值得沿 B2 向下定位。**仍不可说**“同步/IO 已被证实是主要性能瓶颈”。
 
@@ -45,7 +46,7 @@
 - learner 本次真正训练的是 **L3 自主选择下一证据、L4 形成并反证因果链**，不是记 NCU 字段。learner 已独立提出“同步/数据等待”并找到 Stall、Scheduler、LSU，不能把导师追加的假设倒写为 learner 思路。
 - **导师错误**：看见每个新指标就新增一个顶层假设；将算术吞吐作为从未提出的初始嫌疑；把相关性说成“确实导致”；一次给过多解释而没有维护调查状态。**修正**：先冻结宽泛假设树，每轮只深化尚未排除的分支，并写清支持、削弱、排除、尚未检验。
 - 注意两个已纠正的技术辨析：`MIO Throttle`（队列/发射资源）≠ `Short Scoreboard`（前序结果依赖）；`Stall` 值和 `No Eligible` 并不能未经交叉证据直接相互归因。
-- 单轮记录固定为 **当前分支 → 待区分子解释 → 预期观察 → learner 亲读原始字段 → 证据边界/更新 → 下一证据**。导师不得一开始就透露整个结论。
+- 单轮记录固定为 **当前分支 → 待区分子解释 → 预期观察 → learner 亲读原始字段 → 证据边界/更新 → 下一证据**。导师不得一开始就透露整个结论。另：导师曾让 learner 在只有 `MemoryWorkloadAnalysis` 的现有报告中寻找 Chart/Tables；未先核对 `readback.json` 的采集 Section 是证据导航错误，应先核查实际采集合同再指示 GUI 操作。
 
 ## 5. 原始材料
 
