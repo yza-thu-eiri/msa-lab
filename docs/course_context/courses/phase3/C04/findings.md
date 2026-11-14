@@ -1,5 +1,11 @@
 # P3-C04 · Design Findings / Decision Ledger
 
+## 2026-11-14 · B2 batch integration pre-check
+
+- 已实际 Fast-forward 到 `5dc8eda0c764e42d9623d93e480e274fbb2cbd1f`；正常 fetch 回读后本地 HEAD 与 `origin/learn/phase3` 一致。同步只带来 batch Runner 和说明，和用户 `.vscode`、S04 staged evidence、backup 路径无交集。
+- 可执行工作集为 6 Compile、18 directed NCU、13 NSYS、30 独立 Timing，共 67 项；四项 Optional NCU 都是 `NOT_READY`，不进入 `plans()`。
+- 单任务 Validator 已覆盖 fail-closed exit/报告合同；批量层仍须在临时 Git remote 验证 alternative index、resume 未归档 evidence、timeout 进程组和用户 index 不变量，不能只依赖随附说明的宣称。
+
 ## 2026-11-14 · Stage B2 G2 Main N8192/K8 NCU 首项证据
 
 - 第一项固定 G2 task 在执行 commit `e16d959c1e47948dfb22ce9971ab9fc3ea31d767` 上完成：唯一 NCU data row 为 `sparse_main_forward_kernel`，N8192/K8 Main，producer 在范围外，exit 0、validator PASS、14 个现场文件与 6 份 source identity 的 size/SHA 均一致。

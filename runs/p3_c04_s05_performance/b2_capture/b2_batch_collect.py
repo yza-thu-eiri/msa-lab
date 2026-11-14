@@ -152,6 +152,29 @@ def write_state(path: Path, state: dict) -> None:
     os.replace(tmp, path)
 
 
+def unarchived_completed_paths(state: dict) -> list[Path]:
+    """找出断点恢复时已验证、但当前 HEAD 尚未归档的 run 目录。
+
+    该逻辑保持 CPU-only：它只检查 Git tree，不执行或导入任何 GPU 路径。
+    独立函数使断电恢复的 Git 覆盖合同可以用临时仓库回归测试。
+    """
+    pending: list[Path] = []
+    for prior in state["completed"].values():
+        prior_path = Path(prior["run_dir"])
+        relative = prior_path.resolve().relative_to(REPO.resolve()).as_posix()
+        if not relative.startswith(ALLOWED_EVIDENCE_PREFIX):
+            raise RuntimeError(f"Resume evidence path escaped authorized root: {relative}")
+        tracked = subprocess.run(
+            ["git", "cat-file", "-e", f"HEAD:{relative}/run_manifest.json"],
+            cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        ).returncode == 0
+        if not tracked:
+            if not prior_path.is_dir():
+                raise RuntimeError(f"Previously complete run missing locally: {prior_path}")
+            pending.append(prior_path)
+    return pending
+
+
 def evaluate(run_dir: Path, spec: dict) -> dict:
     """Stronger automatic evidence check than file_exists; never do causal analysis."""
     from validate_capture import validate_run
@@ -378,20 +401,7 @@ def main() -> int:
         task_log = batch_dir / "batch_execution.log"
         # Recover completed but unpushed runs after power loss / interruption.
         # Otherwise --resume would skip them permanently and lose Git coverage.
-        pending: list[Path] = []
-        for prior in state["completed"].values():
-            prior_path = Path(prior["run_dir"])
-            relative = prior_path.resolve().relative_to(REPO.resolve()).as_posix()
-            if not relative.startswith(ALLOWED_EVIDENCE_PREFIX):
-                raise RuntimeError(f"Resume evidence path escaped authorized root: {relative}")
-            tracked = subprocess.run(
-                ["git", "cat-file", "-e", f"HEAD:{relative}/run_manifest.json"],
-                cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            ).returncode == 0
-            if not tracked:
-                if not prior_path.is_dir():
-                    raise RuntimeError(f"Previously complete run missing locally: {prior_path}")
-                pending.append(prior_path)
+        pending = unarchived_completed_paths(state)
         for pos, spec in enumerate(task_list, 1):
             name = key(spec)
             if name in state["completed"]:

@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import argparse
 import builtins
+import importlib.util
 import json
 import os
+import signal
 import shutil
 import sqlite3
 import subprocess
@@ -32,6 +34,16 @@ from run_preflight import run as run_preflight  # noqa: E402
 from validate_capture import timing_summary_contract, validate_run  # noqa: E402
 
 
+def load_batch_module():
+    """以独立 module name 载入 runner，避免污染单任务模块的全局状态。"""
+    path = HERE / "b2_batch_collect.py"
+    spec = importlib.util.spec_from_file_location("b2_batch_collect_test", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def write_scene(root: Path, *, mode: str, exit_code: int = 0) -> None:
     for name, text in {
         "command.txt": "[]\n",
@@ -44,6 +56,84 @@ def write_scene(root: Path, *, mode: str, exit_code: int = 0) -> None:
 
 
 class CapturePreflightTests(unittest.TestCase):
+    def test_batch_alt_index_commit_push_preserves_user_state_and_resume_inventory(self) -> None:
+        """临时 bare remote 验证批量归档不会吞掉用户暂存的 S04 证据。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            remote = root / "remote.git"
+            repo = root / "repo"
+            subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            for args in (
+                ("config", "user.name", "B2 test"),
+                ("config", "user.email", "b2-test@example.invalid"),
+                ("checkout", "-q", "-b", "learn/phase3"),
+                ("remote", "add", "origin", str(remote)),
+            ):
+                subprocess.run(["git", *args], cwd=repo, check=True)
+            (repo / "source.py").write_text("source = 1\n", encoding="utf-8")
+            settings = repo / ".vscode/settings.json"
+            settings.parent.mkdir()
+            settings.write_text('{"base": true}\n', encoding="utf-8")
+            subprocess.run(["git", "add", "source.py", ".vscode/settings.json"], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "-qm", "base"], cwd=repo, check=True)
+            subprocess.run(["git", "push", "-qu", "origin", "learn/phase3"], cwd=repo, check=True)
+
+            # 此三类变化模拟真实 checkout：未暂存设置、已暂存 S04、未跟踪 backup。
+            settings.write_text('{"user": "local"}\n', encoding="utf-8")
+            s04 = repo / "runs/p3_c04_sparse_main_learner/s04_user/raw.txt"
+            s04.parent.mkdir(parents=True)
+            s04.write_text("staged S04\n", encoding="utf-8")
+            subprocess.run(["git", "add", str(s04.relative_to(repo))], cwd=repo, check=True)
+            backup = repo / ".vscode/settings.json.backup-user"
+            backup.write_text("backup\n", encoding="utf-8")
+
+            batch = load_batch_module()
+            evidence = repo / "runs/p3_c04_s05_performance/b2_evidence"
+            run = evidence / "b2-mock-run"
+            run.mkdir(parents=True)
+            (run / "run_manifest.json").write_text("{}\n", encoding="utf-8")
+            with patch.object(batch, "REPO", repo), patch.object(batch, "EVIDENCE", evidence), patch.object(batch, "SOURCE_FILES", ("source.py",)):
+                state = batch.assert_git_and_sources()
+                self.assertEqual(batch.unarchived_completed_paths({
+                    "completed": {"mock": {"run_dir": str(run)}}
+                }), [run])
+                commit = batch.commit_and_push([run], state)
+                self.assertEqual(batch.git("rev-parse", "HEAD"), commit)
+                self.assertEqual(
+                    batch.git("ls-remote", "origin", "refs/heads/learn/phase3").split()[0], commit
+                )
+                self.assertEqual(batch.snapshot_user_index(), state["protected_state"])
+                self.assertEqual(batch.unarchived_completed_paths({
+                    "completed": {"mock": {"run_dir": str(run)}}
+                }), [])
+                changed = batch.git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").splitlines()
+                self.assertEqual(changed, ["runs/p3_c04_s05_performance/b2_evidence/b2-mock-run/run_manifest.json"])
+
+    def test_batch_worker_timeout_terminates_profiler_process_group(self) -> None:
+        batch = load_batch_module()
+
+        class TimedOutWorker:
+            pid = 4321
+
+            def __init__(self) -> None:
+                self.wait_calls = 0
+
+            def wait(self, timeout: int | None = None) -> int:
+                self.wait_calls += 1
+                if self.wait_calls == 1:
+                    raise subprocess.TimeoutExpired("mock-worker", timeout)
+                return 0
+
+        fake = TimedOutWorker()
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(batch.subprocess, "Popen", return_value=fake), \
+                patch.object(batch.os, "killpg") as killpg:
+            log = Path(tmp) / "batch.log"
+            self.assertEqual(batch.execute_worker({}, "mock-id", log, 60), 124)
+            killpg.assert_called_once_with(4321, signal.SIGTERM)
+            self.assertIn("TIMEOUT after 60s: process group terminated", log.read_text())
+
     def test_matrix_counts_and_optional_not_ready(self) -> None:
         doc = json.loads((HERE / "capture_matrix.json").read_text())
         specs = expand_matrix(doc)

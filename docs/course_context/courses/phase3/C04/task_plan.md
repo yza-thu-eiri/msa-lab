@@ -1,5 +1,12 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-14 · Stage B2 unattended batch collection integration
+
+- [x] 在原始 `learn/phase3` checkout Fast-forward 到远端 `5dc8eda`；同步前后保留用户的 S04 staged evidence、`.vscode/settings.json` 和两个 backup。
+- [ ] 核对 Runner 与 Capture plan、Driver、Validator、NCU/NSYS 导出接口，补足 batch 层 CPU-only failure/resume/index regression。
+- [ ] 执行 CPU-only preflight、plan、语法和窄测试，选择性提交 Runner、测试与本章准备记录。
+- [ ] 回读远端后，按 learner 的一次性授权启动完整 67-action B2 batch；每五项 archive/push，失败立即停止保留现场。
+
 ## 2026-11-14 · Stage B2 G2 Main N8192/K8 NCU Evidence Review
 
 **目标**：只读审查 learner 已运行的第一项固定 G2 task，确认执行身份、原生/派生报告、八个 Section、实际 Replay Pass、Kernel 身份、关键指标非空与安全边界；不重跑 GPU/NCU，不替 learner 完成性能归因，不自动启动其余 G2/G3。

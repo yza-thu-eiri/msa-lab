@@ -1,5 +1,11 @@
 # P3-C04 Progress
 
+## 2026-11-14 · Stage B2 unattended batch collection integration started
+
+- learner 要求先同步 `5dc8ed` 后继续；已在原始 Local checkout 的 `learn/phase3` 用 `git merge --ff-only` 完成，并由正常 `git fetch origin learn/phase3` 回读：HEAD 和远端均为 `5dc8eda`。
+- 本轮目前只进行 batch 工程的 CPU-only 兼容性/安全性准备；尚未启动 G3 GPU、Triton JIT、NCU、NSYS 或正式 Benchmark。
+- CPU-only integration regression 已通过：28 个 B2 unittest（含临时 bare remote 的 alternative-index commit/push、resume 未归档 run 检测、timeout 进程组终止），`py_compile`、`bash -n`、`git diff --check`、实际 `run_preflight.py` PASS 与 `b2_batch_collect.py --plan` 均通过；preflight 报告 `gpu_actions_executed=0`。
+
 ## 2026-11-14 · Stage B2 G2 Main N8192/K8 NCU Evidence Review
 
 - learner 亲自运行 `g2-task main-n8192-k8 --acknowledge-g2`，生成 `b2-20261114T070115.683073Z-ncu-n8192-k8-main-default-deeeda8c`；执行 Git `e16d959`，RTX A4000/SM86，子进程 exit0、validator PASS，raw scene 约 2.6 MiB。
