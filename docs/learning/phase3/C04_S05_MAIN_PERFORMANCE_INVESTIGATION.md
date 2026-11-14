@@ -46,6 +46,13 @@
 - Other 不代表一种普通 Shared Load/Store。NVIDIA 论坛对其统计范围的解释包括 S2R、SHFL、完全 predicated-off Shared 访问等；汇总 Bank Conflict 计数还可能包含仲裁冲突，不能将 Other 的 29,720,150 Wavefronts / 1,037,258 Conflicts 直接归因于可通过 Shared Padding 消除的 Bank 冲突。破折号不表示 0 条指令。
 - 教学反馈：coach 先前没有核对各行的数据归属，也没有建立必要/额外 Wavefront 的基准，就引导 learner 将 Wavefronts/Request 与“低效”直接挂钩，这是误导性问题，应先说明统计口径，再讨论性能问题。
 
+### E9 二次纠错 · 2026-11-14 Shared Load 合并统计与 Other 的实际公式
+
+- learner 指出：NCU Shared Memory 表中 Shared Load 行的 38,693,516 Wavefronts **不能仅用普通 Shared Load 的 5,210,624 Requests 来解释**。另有 8,331,264 条 Shared Load Matrix Requests，相关矩阵加载 wavefronts 可能合并到 Load 行。NVIDIA 工程师确认部分架构/NCU 口径存在 merged Load cell；SM86 可为 LDSM 计数 wavefronts 和 conflicts。前文“38.69M 完全属于普通 Shared Load，计算 7.43 wavefronts/request”撤回。下一步应先悬停 Wavefronts 单元格核对精确底层公式，**不能未经核实把合并口径当成确定的分母**。
+- learner 提供 Other Bank Conflicts 的 NCU Tooltip：`max(0, l1tex__data_bank_conflicts_pipe_lsu_mem_shared.sum - (l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum + smsp__sass_l1tex_data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum + smsp__sass_l1tex_data_bank_conflicts_pipe_lsu_mem_shared_op_ldgsts.sum + l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_atom.sum))`。
+- 本案实际 `1,101,926 - (64,668+0+0+0)=1,037,258`，因此 Other 是**总冲突计数减已归类冲突的残差**，不是额外一条独立 Load/Store 指令。剩余部分可能包括 LDSM 等未独立归类活动及硬件仲裁；公式本身不能证明 Other 全部是 LDSM Bank Conflict。
+- 学习与辅导问题：导师此前根据表格的视觉行定位推断计数归属，又向 learner 追问错误分母下的“低效”分析。此后优先看 Tooltip 中的**组成指标和计算公式**，再选择分母；不能从 UI 中一个空白单元推断物理计数为零。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
