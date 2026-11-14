@@ -1,0 +1,281 @@
+{
+  "actual_profiler_kernel_identity": "must be read back from report",
+  "case": {
+    "batch_size": 1,
+    "block_k": 64,
+    "block_m": 16,
+    "block_size": 16,
+    "head_dim": 64,
+    "index_dim": 32,
+    "k_sel": 8,
+    "name": "b2_n8192_k8_main",
+    "num_kv_heads": 4,
+    "num_query_heads": 32,
+    "seed": 20261113,
+    "sequence_length": 8192
+  },
+  "correctness": {
+    "index": {
+      "atol": 0.02,
+      "mode": "independent_selected_query_rows",
+      "no_dense_n_by_n_reference": true,
+      "rows": [
+        {
+          "hkv": 0,
+          "query": 0
+        },
+        {
+          "hkv": 3,
+          "query": 0
+        },
+        {
+          "hkv": 0,
+          "query": 4096
+        },
+        {
+          "hkv": 3,
+          "query": 4096
+        },
+        {
+          "hkv": 0,
+          "query": 8191
+        },
+        {
+          "hkv": 3,
+          "query": 8191
+        }
+      ],
+      "rtol": 0.02
+    },
+    "main": {
+      "atol": 0.02,
+      "mode": "independent_selected_row_spot",
+      "rows": [
+        {
+          "effective_tokens": 1,
+          "head": 0,
+          "hkv": 0,
+          "query": 0,
+          "valid_count": 1
+        },
+        {
+          "effective_tokens": 1,
+          "head": 8,
+          "hkv": 1,
+          "query": 0,
+          "valid_count": 1
+        },
+        {
+          "effective_tokens": 1,
+          "head": 31,
+          "hkv": 3,
+          "query": 0,
+          "valid_count": 1
+        },
+        {
+          "effective_tokens": 113,
+          "head": 0,
+          "hkv": 0,
+          "query": 4096,
+          "valid_count": 8
+        },
+        {
+          "effective_tokens": 113,
+          "head": 8,
+          "hkv": 1,
+          "query": 4096,
+          "valid_count": 8
+        },
+        {
+          "effective_tokens": 113,
+          "head": 31,
+          "hkv": 3,
+          "query": 4096,
+          "valid_count": 8
+        },
+        {
+          "effective_tokens": 128,
+          "head": 0,
+          "hkv": 0,
+          "query": 8191,
+          "valid_count": 8
+        },
+        {
+          "effective_tokens": 128,
+          "head": 8,
+          "hkv": 1,
+          "query": 8191,
+          "valid_count": 8
+        },
+        {
+          "effective_tokens": 128,
+          "head": 31,
+          "hkv": 3,
+          "query": 8191,
+          "valid_count": 8
+        }
+      ],
+      "rtol": 0.02
+    },
+    "selection": {
+      "mode": "independent_selected_rows",
+      "rows": [
+        {
+          "hkv": 0,
+          "query": 0
+        },
+        {
+          "hkv": 3,
+          "query": 0
+        },
+        {
+          "hkv": 0,
+          "query": 4096
+        },
+        {
+          "hkv": 3,
+          "query": 4096
+        },
+        {
+          "hkv": 0,
+          "query": 8191
+        },
+        {
+          "hkv": 3,
+          "query": 8191
+        }
+      ]
+    }
+  },
+  "cuda_runtime": "12.8",
+  "cuda_visible_devices": null,
+  "dense": {
+    "backend_requested": "FLASH_ATTENTION only",
+    "dropout_p": 0.0,
+    "enable_gqa": true,
+    "is_causal": true,
+    "layout_input": "BNHD",
+    "layout_sdpa": "BHND permute view",
+    "public_api_allocates_output": true,
+    "public_api_returns_lse": false
+  },
+  "dense_backend_policy": "FLASH_ATTENTION only; fallback is an error",
+  "git_sha": "e16d959c1e47948dfb22ce9971ab9fc3ea31d767",
+  "gpu": {
+    "capability": [
+      8,
+      6
+    ],
+    "name": "NVIDIA RTX A4000",
+    "total_memory_bytes": 17170956288
+  },
+  "graph_node_count": null,
+  "input_pool_addresses": {
+    "0": {
+      "k_idx": 73268199424,
+      "k_main": 73247227904,
+      "q_idx": 73255616512,
+      "q_main": 73213673472,
+      "slot": 0,
+      "v_main": 73251422208
+    }
+  },
+  "input_seed": 20261113,
+  "input_tensors": [
+    {
+      "dtype": "torch.float16",
+      "name": "q_main",
+      "sha256": "a844c77897e990140031923f487aad11fb772921566d6de07754a34d2002c1bd",
+      "shape": [
+        1,
+        8192,
+        32,
+        64
+      ],
+      "stride": [
+        16777216,
+        2048,
+        64,
+        1
+      ]
+    },
+    {
+      "dtype": "torch.float16",
+      "name": "k_main",
+      "sha256": "0d2b13561d1005dbb2d78be56c91b298d8e67d86fcd4c75c9dc15f38dbf59261",
+      "shape": [
+        1,
+        8192,
+        4,
+        64
+      ],
+      "stride": [
+        2097152,
+        256,
+        64,
+        1
+      ]
+    },
+    {
+      "dtype": "torch.float16",
+      "name": "v_main",
+      "sha256": "be0a3fbf21bd2ee7b942d6cc1087078e596cf0fa59d4cfd712e3ecb68b7c91f5",
+      "shape": [
+        1,
+        8192,
+        4,
+        64
+      ],
+      "stride": [
+        2097152,
+        256,
+        64,
+        1
+      ]
+    },
+    {
+      "dtype": "torch.float16",
+      "name": "q_idx",
+      "sha256": "87eafd747183285642dedd7679294eb8fcb2d74feebe43757f69e54837ae1929",
+      "shape": [
+        1,
+        8192,
+        4,
+        32
+      ],
+      "stride": [
+        1048576,
+        128,
+        32,
+        1
+      ]
+    },
+    {
+      "dtype": "torch.float16",
+      "name": "k_idx",
+      "sha256": "07b1820eab3d217f52666ec16fc67edd3f5612ea821bf46c888cd739b27721be",
+      "shape": [
+        1,
+        8192,
+        1,
+        32
+      ],
+      "stride": [
+        262144,
+        32,
+        32,
+        1
+      ]
+    }
+  ],
+  "metadata_snapshot": "metadata_snapshot.pt",
+  "mode": "ncu",
+  "object": "main",
+  "producer_scope": "outside profiler range",
+  "python": "3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]",
+  "state_tensor_bytes": [
+    148635648
+  ],
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0"
+}

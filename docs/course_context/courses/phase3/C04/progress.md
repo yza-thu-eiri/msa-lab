@@ -1,5 +1,12 @@
 # P3-C04 Progress
 
+## 2026-11-14 · Stage B2 G2 Main N8192/K8 NCU Evidence Review
+
+- learner 亲自运行 `g2-task main-n8192-k8 --acknowledge-g2`，生成 `b2-20261114T070115.683073Z-ncu-n8192-k8-main-default-deeeda8c`；执行 Git `e16d959`，RTX A4000/SM86，子进程 exit0、validator PASS，raw scene 约 2.6 MiB。
+- 只读核验：14 个 run 文件与 validator 清单 SHA 一致，6 份 source identity 与当前 checkout 一致；原生 report 210,282 bytes 可读，CSV 唯一 row 命中 `sparse_main_forward_kernel`，八个定向 Section 完整，实际 17 replay passes，没有 silent metric reduction。
+- 人工回读目标身份和关键指标层 PASS；可选 `smsp__pcsamp_sample_count` 未采集的 NCU 规则 warning 原样保留。报告只覆盖 Main，NCU 3.519 ms replay duration 不替代 Stage B Hot Graph latency，不据此完成归因。
+- 完整审查：[S05_B2_G2_MAIN_N8192_K8_NCU_REVIEW.md](S05_B2_G2_MAIN_N8192_K8_NCU_REVIEW.md)。未运行其余 G2/G3、未修改 Kernel/Reference/raw validation 或 `CURRENT_STATE.md`。
+
 ## 2026-11-14 · Stage B2 Profiling Capture Preflight 启动
 
 - learner 授权在原 Local checkout 上进行一次受约束同步。同步前核对 `pwd`、toplevel、`learn/phase3`、worktree 与 dirty state；保存全部 modified/staged/untracked 路径、工作树 SHA-256 和 Git index entries。

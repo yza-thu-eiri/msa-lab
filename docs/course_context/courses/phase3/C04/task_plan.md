@@ -1,5 +1,34 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-14 · Stage B2 G2 Main N8192/K8 NCU Evidence Review
+
+**目标**：只读审查 learner 已运行的第一项固定 G2 task，确认执行身份、原生/派生报告、八个 Section、实际 Replay Pass、Kernel 身份、关键指标非空与安全边界；不重跑 GPU/NCU，不替 learner 完成性能归因，不自动启动其余 G2/G3。
+
+### Phase 状态
+
+1. **Local/Git、课程合同与用户现场快照：complete**
+   - 原始 Local checkout、`learn/phase3`、本地/远端基点均为 `e16d959c1e47948dfb22ce9971ab9fc3ea31d767`。
+   - 两组 staged S04、`.vscode/settings.json` 与两个 backup 已冻结 33 个路径的 SHA-256、index entries 与状态集合。
+2. **Run 完整性、执行基点、source identity 与 validator 审查：complete**
+3. **NCU 原生报告、八 Section、17 Replay Pass、Kernel/关键指标回读：complete**
+4. **Review 文档、白名单提交、Push 与远端/用户现场回读：complete**
+   - 提交前 fetch 确认 `origin/learn/phase3` 仍为执行基点 `e16d959c1e47948dfb22ce9971ab9fc3ea31d767`；白名单外用户文件 SHA-256、index entries 与状态集合保持不变。
+
+### 审查边界
+
+- 只归档第一项 `main-n8192-k8`，不把它写成全部 G2 完成。
+- NCU replay duration 不与 Hot Graph Event latency 直接比较；报告完整不等于瓶颈归因完成。
+- 机器 validator 的后两层保持原始 `NOT_VERIFIED`；人工回读结论独立写入 Review，不改写 raw evidence。
+
+### Errors Encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| 首次只读指标抽查猜测了不存在的 CSV 列 `dram__bytes.sum` | 1 | 脚本只读失败、无文件变化；先枚举本机 NCU 2025.1.1 的真实 663 列，再使用 `dram__bytes.sum.per_second` 等实际字段及其单位 |
+| 一度误以为 validator CLI 会覆盖 raw validation | 1 | 立即检查 CLI；本次未传 `--output`，只打印 stdout，原文件仍为 2940 bytes / SHA `e4f779…f54d`，现场未变化 |
+| 首次组合 planning patch 使用了错误的 `progress.md` 标题 | 1 | patch 整体拒绝、无部分修改；读取真实标题后拆分为精确 patch |
+| `git diff --check` 报告 NCU 原生 `details.txt` 的表格对齐行尾空格 | 1 | 不清洗、不改写已纳入 validator SHA 的 raw profiler 输出；对该精确路径以外的代码/文档/manifest 执行 diff check 并记录原始文件例外 |
+
 ## 2026-11-14 · Stage B2 G2 CPU-only Preparation
 
 **目标**：在已通过独立复审的 G1 基础上，只准备 G2 定向采集工程与可审计命令。修复 Timing 历史 Summary 合同，锁定本机 NCU Section Profile，建立高开销顺序/失败停止/报告大小/Replay Pass/日志合同，增加 NSYS SQLite 派生摘要，并生成六个代表性 plan。不得运行 GPU、Triton JIT、NCU、NSYS 或 Benchmark，不修改 learner-owned Kernel、Frozen Reference、历史 raw evidence 或 `CURRENT_STATE.md`。

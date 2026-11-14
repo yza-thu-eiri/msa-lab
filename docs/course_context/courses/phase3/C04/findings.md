@@ -1,5 +1,13 @@
 # P3-C04 · Design Findings / Decision Ledger
 
+## 2026-11-14 · Stage B2 G2 Main N8192/K8 NCU 首项证据
+
+- 第一项固定 G2 task 在执行 commit `e16d959c1e47948dfb22ce9971ab9fc3ea31d767` 上完成：唯一 NCU data row 为 `sparse_main_forward_kernel`，N8192/K8 Main，producer 在范围外，exit 0、validator PASS、14 个现场文件与 6 份 source identity 的 size/SHA 均一致。
+- 八个定向 Section 全部存在，实际 replay pass=17，raw CSV 1 row / 663 columns。原生 `.ncu-rep` 210,282 bytes、完整 run 约 2.6 MiB，满足报告大小合同。
+- 人工回读可把目标身份和本次定向 Profile 的关键指标层签为 PASS；机器 `validation.json` 仍保守标 `NOT_VERIFIED`，不改写 raw。指标索引包括 64 registers/thread、10.752 KiB dynamic shared/block、32768×128 launch、66.67% theoretical / 65.95% achieved occupancy。
+- NCU 规则提示可选 `smsp__pcsamp_sample_count` 未采集；它没有造成八个请求 Section 或已有指标缺失，但必须保留 caveat。NCU 3.519136 ms 是 kernel replay/cache-control/base-clock 条件下的 duration，不与 Hot Graph Main 约 1.839 ms 直接比较。
+- 本轮只证明首项报告可进入 learner-led 分析，不完成瓶颈归因、不放行后续 task、不改变 Stage C/S05/C04 Gate。
+
 ## 2026-11-14 · Stage B2 Profiling Capture Preflight 边界
 
 - learner 本轮只授权 G0 Static / Mock Preflight；不得创建 CUDA Context、触发 Triton JIT、运行 GPU Benchmark/NCU/NSYS workload/Graph Replay。CLI `--help`、版本与元数据查询可以执行，但 GPU 能力只能标 `NOT_VERIFIED`，不能因帮助文本存在就写成实测支持。
