@@ -1,0 +1,9 @@
+{
+  "actual_kernel_rows": 3,
+  "kernel_names": [
+    "selection_kernel"
+  ],
+  "mode": "nsys",
+  "object": "selection",
+  "validation": "PASS"
+}

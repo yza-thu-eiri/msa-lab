@@ -1,0 +1,15 @@
+timestamp_ns,timestamp_type,source,severity,text
+-2156223408,1,2,1,"Process was launched by the profiler, see /tmp/nvidia/nsight_systems/quadd_session_10325794/streams/pid_325817_stdout.log and stderr.log for program output"
+-2137501550,1,1,1,Common injection library initialized successfully.
+-1258585702,1,1,1,Buffers holding CUDA trace data will be flushed on CudaProfilerStop() call. See --flush-on-cudaprofilerstop to control this behavior.
+-1252952193,1,1,1,Loaded CUPTI library: /home/ziang/.local/opt/nsight-systems-cli-2026.6.1.251/opt/nvidia/nsight-systems-cli/2026.6.1/target-linux-x64/libcupti.so.12.9
+-1089039277,1,1,1,CUDA injection initialized successfully.
+-1073578065,1,1,2,CUDA device 0: Unified Memory cannot be traced on devices that don't support peer-to-peer transfers.Please verify that SLI/NVLink is functioning properly.
+-275417821,1,1,1,NVTX injection initialized successfully.
+0,1,3,1,Profiling has started.
+4346725,1,1,1,Profiling started due to cudaProfilerStart API invoked in the application.
+5146767,2,3,1,Number of NVTX events collected: 	2.
+5148784,2,3,1,Number of CUDA events collected: 	17.
+35214800,1,3,1,Profiling has stopped.
+35307682,1,1,1,CUDA hardware tracing is not supported on this system. A legacy (software instrumented) trace was collected instead.
+35973716,1,1,1,"Number of CUPTI events produced: 	153, CUPTI buffers: 50."

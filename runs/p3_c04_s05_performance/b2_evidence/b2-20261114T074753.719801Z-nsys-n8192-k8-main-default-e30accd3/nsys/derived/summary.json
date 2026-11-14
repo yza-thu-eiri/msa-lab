@@ -1,0 +1,49 @@
+{
+  "diagnostic_messages": [
+    "Process was launched by the profiler, see /tmp/nvidia/nsight_systems/quadd_session_10325342/streams/pid_325355_stdout.log and stderr.log for program output",
+    "Common injection library initialized successfully.",
+    "Buffers holding CUDA trace data will be flushed on CudaProfilerStop() call. See --flush-on-cudaprofilerstop to control this behavior.",
+    "Loaded CUPTI library: /home/ziang/.local/opt/nsight-systems-cli-2026.6.1.251/opt/nvidia/nsight-systems-cli/2026.6.1/target-linux-x64/libcupti.so.12.9",
+    "CUDA injection initialized successfully.",
+    "CUDA device 0: Unified Memory cannot be traced on devices that don't support peer-to-peer transfers.Please verify that SLI/NVLink is functioning properly.",
+    "NVTX injection initialized successfully.",
+    "Profiling has started.",
+    "Number of NVTX events collected: \t2.",
+    "Number of CUDA events collected: \t11.",
+    "Profiling started due to cudaProfilerStart API invoked in the application.",
+    "Profiling has stopped.",
+    "CUDA hardware tracing is not supported on this system. A legacy (software instrumented) trace was collected instead.",
+    "Number of CUPTI events produced: \t147, CUPTI buffers: 50."
+  ],
+  "dropped_or_lost_event_diagnostics": [],
+  "graph_ids": [
+    2
+  ],
+  "graph_node_ids": [
+    8589934592
+  ],
+  "kernel_names": [
+    "sparse_main_forward_kernel"
+  ],
+  "kernel_time_bounds_ns": {
+    "end": 10178574,
+    "start": 4646130
+  },
+  "nvtx_ranges": [
+    "b2/main/n8192/k8"
+  ],
+  "row_counts": {
+    "diagnostics": 14,
+    "graph_nodes": 3,
+    "kernels": 3,
+    "nvtx_ranges": 1
+  },
+  "schema_version": 1,
+  "source_sqlite": "report.sqlite",
+  "source_sqlite_bytes": 434176,
+  "source_sqlite_sha256": "e09770af400716567953006d889a52640ab6a9bb01ea12c2be4246b4d2623844",
+  "sqlite_quick_check": "ok",
+  "streams": [
+    7
+  ]
+}

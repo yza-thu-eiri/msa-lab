@@ -1,0 +1,11 @@
+{
+  "actual_kernel_rows": 9,
+  "kernel_names": [
+    "index_blockmax_kernel",
+    "selection_kernel",
+    "sparse_main_forward_kernel"
+  ],
+  "mode": "nsys",
+  "object": "joint",
+  "validation": "PASS"
+}

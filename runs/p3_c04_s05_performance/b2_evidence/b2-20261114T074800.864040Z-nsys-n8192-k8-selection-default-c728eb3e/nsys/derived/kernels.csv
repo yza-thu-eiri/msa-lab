@@ -1,0 +1,4 @@
+kernel_name,graph_id,graph_node_id,start_ns,end_ns,duration_ns,stream_id,correlation_id,grid_x,grid_y,grid_z,block_x,block_y,block_z,registers_per_thread,static_shared_bytes,dynamic_shared_bytes
+selection_kernel,2,8589934592,4726304,5347076,620772,7,8,512,4,1,128,1,1,222,0,512
+selection_kernel,2,8589934592,5348740,5968328,619588,7,17,512,4,1,128,1,1,222,0,512
+selection_kernel,2,8589934592,5969864,6589325,619461,7,26,512,4,1,128,1,1,222,0,512
