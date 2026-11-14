@@ -1,0 +1,5 @@
+==PROF== Connected to process 322353 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "index_blockmax_kernel": 0%....50%....100% - 17 passes
+{"status": "PASS_UNREVIEWED", "mode": "ncu", "object": "index"}
+==PROF== Disconnected from process 322353
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074513.599884Z-ncu-n4096-k8-index-default-6acc9523/ncu/report.ncu-rep

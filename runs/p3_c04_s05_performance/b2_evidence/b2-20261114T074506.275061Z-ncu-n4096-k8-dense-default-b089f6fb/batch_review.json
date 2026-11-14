@@ -1,0 +1,17 @@
+{
+  "kernel": "void flash_fwd_kernel<Flash_fwd_kernel_traits<64, 128, 128, 4, 0, 0, half_t, Flash_kernel_traits<64, 128, 128, 4, half_t>>, 0, 1, 0, 0, 1, 1, 0, 0>(Flash_fwd_params)",
+  "mode": "ncu",
+  "object": "dense",
+  "observed_sections": [
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight"
+  ],
+  "replay_passes": 17,
+  "validation": "PASS"
+}

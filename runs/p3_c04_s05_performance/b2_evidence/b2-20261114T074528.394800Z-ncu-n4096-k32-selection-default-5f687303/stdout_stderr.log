@@ -1,0 +1,5 @@
+==PROF== Connected to process 322638 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "selection_kernel": 0%....50%....100% - 17 passes
+{"status": "PASS_UNREVIEWED", "mode": "ncu", "object": "selection"}
+==PROF== Disconnected from process 322638
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074528.394800Z-ncu-n4096-k32-selection-default-5f687303/ncu/report.ncu-rep

@@ -1,0 +1,6 @@
+==PROF== Connected to process 322193 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "flash_fwd_kernel": 0%....50%....100% - 17 passes
+{"status": "PASS_UNREVIEWED", "mode": "ncu", "object": "dense"}
+==PROF== Disconnected from process 322193
+==WARNING== No source files were imported. Check that the target application was compiled with -lineinfo.
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074506.275061Z-ncu-n4096-k8-dense-default-b089f6fb/ncu/report.ncu-rep
