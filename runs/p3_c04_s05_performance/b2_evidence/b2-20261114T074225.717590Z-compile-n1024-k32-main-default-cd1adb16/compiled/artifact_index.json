@@ -1,0 +1,377 @@
+{
+  "artifacts": [
+    {
+      "bytes": 21704,
+      "kind": "other",
+      "path": "6YAAB5Y7OWHQBCOTZO6OFHWC2G5REQPEALQCDMYOXCXAKCBHUOOQ/__triton_launcher.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "13616a0ea420b66728911e6f7a209906677581b51148d03bf41179f0417fafe6"
+    },
+    {
+      "bytes": 21704,
+      "kind": "other",
+      "path": "FCAT75PX2FQD4XUFJQHONADLG4Q4GXVPTTBLDDXBLQ23ZGR5SX3Q/__triton_launcher.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "9da147304aefc5a67efe4c614bdc0ed3ae07f627a1bbc9ce681b2c4aa2a4dd01"
+    },
+    {
+      "bytes": 1997,
+      "kind": "metadata",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/__grp__selection_kernel.json",
+      "sha256": "03f9b2e7d627e7d670c778d0da7b6954cd1126aa9da9e17b4b77d2630a6b069c"
+    },
+    {
+      "bytes": 59752,
+      "kind": "cubin",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.cubin",
+      "sha256": "f969c8dde7d66a601aff0e9666846b4cd35bfdf3800029982c96216be0327931"
+    },
+    {
+      "bytes": 1129,
+      "kind": "metadata",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.json",
+      "sha256": "447ad842d82ea92fa54a30f327a926ec2081942b3429fce7208aad3a749285d1"
+    },
+    {
+      "bytes": 57475,
+      "kind": "llir",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.llir",
+      "sha256": "d071c7a42f7e910a5762538a85e1e8524049393e4f7fe17bd9b91b492b049bd7"
+    },
+    {
+      "bytes": 72757,
+      "kind": "ptx",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.ptx",
+      "sha256": "5726a786c498ce6c1f0fe17fa21fdc3158fb3e52d45892cb14c5b8de469b1f27"
+    },
+    {
+      "bytes": 110751,
+      "kind": "other",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.source",
+      "sha256": "448e4b5a6e17b1f82b92fd784aabe155bb18a3459702db677d39821568f31861"
+    },
+    {
+      "bytes": 65647,
+      "kind": "ttgir",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.ttgir",
+      "sha256": "87298aae59c221ae39358e7bb0fdfafbb474723f362d50852ca4c3e15437e564"
+    },
+    {
+      "bytes": 56045,
+      "kind": "ttir",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.ttir",
+      "sha256": "68836f02eab4e454ef9124cac91afcad3eaea1e138664d86f03ec5ab9689417c"
+    },
+    {
+      "bytes": 25800,
+      "kind": "other",
+      "path": "HNMT6P6KMJN5ZFTGKIA552KKTTMAXGQOB22ZOHWHC3SVLA6LD3WA/__triton_launcher.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "04e6c643c4a4ed8e38243f8bb9e5bd17c1c4b2983b54490d7f52c5fc4603a6cf"
+    },
+    {
+      "bytes": 2067,
+      "kind": "metadata",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/__grp__index_blockmax_kernel.json",
+      "sha256": "0d8d523c1ad1ec9f48a7d849c985a62f6608536d33a5f526e99cc19f06397ad4"
+    },
+    {
+      "bytes": 19424,
+      "kind": "cubin",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.cubin",
+      "sha256": "4d4389f4caa574b293d7551444edbbc400c273161a96a9b9ccd2d520ce9913d5"
+    },
+    {
+      "bytes": 1137,
+      "kind": "metadata",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.json",
+      "sha256": "59f7b8acdaa1bdc16ff78f984fa98c5a48cea615723f691b4f9e12a230a2f526"
+    },
+    {
+      "bytes": 26170,
+      "kind": "llir",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.llir",
+      "sha256": "251d15675a33ca8cd3c7209136b241083befbc30edc97c03c882ce645fb4a012"
+    },
+    {
+      "bytes": 25042,
+      "kind": "ptx",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.ptx",
+      "sha256": "d06eddad5638a338c9ca4bf28a3a7d384c3db4a6b0fbbd262d22d5caea2766e4"
+    },
+    {
+      "bytes": 55799,
+      "kind": "other",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.source",
+      "sha256": "df7d895cd1cc4ce0e0e0af25af48c94b5a39a8e23c57f3c601ffda5b17ae630d"
+    },
+    {
+      "bytes": 28116,
+      "kind": "ttgir",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.ttgir",
+      "sha256": "9e041ba3efaba91b8bf3dd04504a15d65739a9ad0fc41eb9762c9fb0f5bc3112"
+    },
+    {
+      "bytes": 22909,
+      "kind": "ttir",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.ttir",
+      "sha256": "faa0676c6d5584231448b14796dddc46105d1a7f82b5a09648fd3785e6fab24e"
+    },
+    {
+      "bytes": 2137,
+      "kind": "metadata",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/__grp__sparse_main_forward_kernel.json",
+      "sha256": "7f953a07c75d4154a84c1a87370e0c92c31c592fefa2811eb61bfa9ca7c9e122"
+    },
+    {
+      "bytes": 43312,
+      "kind": "cubin",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.cubin",
+      "sha256": "9711f9a8ed015fc2493a78f1c4aa799c4fc6a2f2e22c1471a24223b5a80408d3"
+    },
+    {
+      "bytes": 1143,
+      "kind": "metadata",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.json",
+      "sha256": "7d8aa21b8b21fdd298acd785d38e6822d0ea29d9768081a8ec405e38408edd03"
+    },
+    {
+      "bytes": 59331,
+      "kind": "llir",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.llir",
+      "sha256": "ec84f9c46627236dae70da19ce32f7805963fb92217d9b1ac95cfcca531a19b3"
+    },
+    {
+      "bytes": 46442,
+      "kind": "ptx",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.ptx",
+      "sha256": "89fb762c3ff6f0764dc76ed36647873e8de1dc9615a9892a1f9704132eee9d14"
+    },
+    {
+      "bytes": 81196,
+      "kind": "other",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.source",
+      "sha256": "20265313014c83dc83c07ce595542f37ea8218485d79b292afc78ec2a067eccc"
+    },
+    {
+      "bytes": 56660,
+      "kind": "ttgir",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.ttgir",
+      "sha256": "fa4a119e1bdcfc9661939b79693666845dda04e088b48c3605a118d60f0d4b7d"
+    },
+    {
+      "bytes": 38600,
+      "kind": "ttir",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.ttir",
+      "sha256": "e67825935749b896ecfda616eaafab79300ec0db263a5a8cddd0026096def63c"
+    },
+    {
+      "bytes": 31984,
+      "kind": "other",
+      "path": "XU5DT2AO5BD5AEHEYGLPP5LRDFHHCUEJT4LGDVLB4STXUGVGHFPA/cuda_utils.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "ee06e6434f7eb109ecbaf29df301fe12f5cfdcfa0f70abe49d88c395d66841ab"
+    }
+  ],
+  "cache_root": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074225.717590Z-compile-n1024-k32-main-default-cd1adb16/compiled/cache",
+  "deduplicated_count": 28,
+  "observed_not_expected": true,
+  "sources": [
+    {
+      "bytes": 16835,
+      "path": "runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py",
+      "sha256": "8a3f5bc403872abb1da5ade8b22d99c53f5940e1f9be6bcec5b348d1a47e9b49"
+    },
+    {
+      "bytes": 16532,
+      "path": "runs/p3_c03_selection_learner/selection_experiment.py",
+      "sha256": "39ecda06bb54d5c80294eba2ae088ff5c42476a4aeb668387dea33405c86f64b"
+    },
+    {
+      "bytes": 27225,
+      "path": "runs/p3_c04_sparse_main_learner/sparse_main_experiment.py",
+      "sha256": "8d88286fa91dd2d1e2d531e2cb048e4160032e6dcd9d95aaa97b2cdee3f97c2f"
+    },
+    {
+      "bytes": 44073,
+      "path": "runs/p3_c04_s05_performance/benchmark_stage_a.py",
+      "sha256": "c9b73e2339aac8d5e06fcd382fd1f579aa4af26f43e8eee1eef2cf54cfe79240"
+    },
+    {
+      "bytes": 14789,
+      "path": "runs/p3_c04_s05_performance/benchmark_isolated.py",
+      "sha256": "fdb96a9624e77e4573a54fd223f781405effc82c6707ef4b90ad0e70227fb9f3"
+    },
+    {
+      "bytes": 8276,
+      "path": "runs/p3_c04_s05_performance/benchmark_isolated_suite.py",
+      "sha256": "b9c7a1b2bf63423dc3eb6b18bf1538157f5674877c1bbcb2151a8a2612966c14"
+    }
+  ],
+  "unique_artifacts_by_sha256": [
+    {
+      "bytes": 21704,
+      "kind": "other",
+      "path": "6YAAB5Y7OWHQBCOTZO6OFHWC2G5REQPEALQCDMYOXCXAKCBHUOOQ/__triton_launcher.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "13616a0ea420b66728911e6f7a209906677581b51148d03bf41179f0417fafe6"
+    },
+    {
+      "bytes": 21704,
+      "kind": "other",
+      "path": "FCAT75PX2FQD4XUFJQHONADLG4Q4GXVPTTBLDDXBLQ23ZGR5SX3Q/__triton_launcher.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "9da147304aefc5a67efe4c614bdc0ed3ae07f627a1bbc9ce681b2c4aa2a4dd01"
+    },
+    {
+      "bytes": 1997,
+      "kind": "metadata",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/__grp__selection_kernel.json",
+      "sha256": "03f9b2e7d627e7d670c778d0da7b6954cd1126aa9da9e17b4b77d2630a6b069c"
+    },
+    {
+      "bytes": 59752,
+      "kind": "cubin",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.cubin",
+      "sha256": "f969c8dde7d66a601aff0e9666846b4cd35bfdf3800029982c96216be0327931"
+    },
+    {
+      "bytes": 1129,
+      "kind": "metadata",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.json",
+      "sha256": "447ad842d82ea92fa54a30f327a926ec2081942b3429fce7208aad3a749285d1"
+    },
+    {
+      "bytes": 57475,
+      "kind": "llir",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.llir",
+      "sha256": "d071c7a42f7e910a5762538a85e1e8524049393e4f7fe17bd9b91b492b049bd7"
+    },
+    {
+      "bytes": 72757,
+      "kind": "ptx",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.ptx",
+      "sha256": "5726a786c498ce6c1f0fe17fa21fdc3158fb3e52d45892cb14c5b8de469b1f27"
+    },
+    {
+      "bytes": 110751,
+      "kind": "other",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.source",
+      "sha256": "448e4b5a6e17b1f82b92fd784aabe155bb18a3459702db677d39821568f31861"
+    },
+    {
+      "bytes": 65647,
+      "kind": "ttgir",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.ttgir",
+      "sha256": "87298aae59c221ae39358e7bb0fdfafbb474723f362d50852ca4c3e15437e564"
+    },
+    {
+      "bytes": 56045,
+      "kind": "ttir",
+      "path": "GUJLKYJWUM7J3WCLDYNJ76PDXICQ756UCKWQYTDSMG3QFQZNUZPA/selection_kernel.ttir",
+      "sha256": "68836f02eab4e454ef9124cac91afcad3eaea1e138664d86f03ec5ab9689417c"
+    },
+    {
+      "bytes": 25800,
+      "kind": "other",
+      "path": "HNMT6P6KMJN5ZFTGKIA552KKTTMAXGQOB22ZOHWHC3SVLA6LD3WA/__triton_launcher.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "04e6c643c4a4ed8e38243f8bb9e5bd17c1c4b2983b54490d7f52c5fc4603a6cf"
+    },
+    {
+      "bytes": 2067,
+      "kind": "metadata",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/__grp__index_blockmax_kernel.json",
+      "sha256": "0d8d523c1ad1ec9f48a7d849c985a62f6608536d33a5f526e99cc19f06397ad4"
+    },
+    {
+      "bytes": 19424,
+      "kind": "cubin",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.cubin",
+      "sha256": "4d4389f4caa574b293d7551444edbbc400c273161a96a9b9ccd2d520ce9913d5"
+    },
+    {
+      "bytes": 1137,
+      "kind": "metadata",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.json",
+      "sha256": "59f7b8acdaa1bdc16ff78f984fa98c5a48cea615723f691b4f9e12a230a2f526"
+    },
+    {
+      "bytes": 26170,
+      "kind": "llir",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.llir",
+      "sha256": "251d15675a33ca8cd3c7209136b241083befbc30edc97c03c882ce645fb4a012"
+    },
+    {
+      "bytes": 25042,
+      "kind": "ptx",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.ptx",
+      "sha256": "d06eddad5638a338c9ca4bf28a3a7d384c3db4a6b0fbbd262d22d5caea2766e4"
+    },
+    {
+      "bytes": 55799,
+      "kind": "other",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.source",
+      "sha256": "df7d895cd1cc4ce0e0e0af25af48c94b5a39a8e23c57f3c601ffda5b17ae630d"
+    },
+    {
+      "bytes": 28116,
+      "kind": "ttgir",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.ttgir",
+      "sha256": "9e041ba3efaba91b8bf3dd04504a15d65739a9ad0fc41eb9762c9fb0f5bc3112"
+    },
+    {
+      "bytes": 22909,
+      "kind": "ttir",
+      "path": "KBMQOCJWOJIRPEXNACEKZMHUTRA6TXLMSI7USVQF3A3NUUGXVYLA/index_blockmax_kernel.ttir",
+      "sha256": "faa0676c6d5584231448b14796dddc46105d1a7f82b5a09648fd3785e6fab24e"
+    },
+    {
+      "bytes": 2137,
+      "kind": "metadata",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/__grp__sparse_main_forward_kernel.json",
+      "sha256": "7f953a07c75d4154a84c1a87370e0c92c31c592fefa2811eb61bfa9ca7c9e122"
+    },
+    {
+      "bytes": 43312,
+      "kind": "cubin",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.cubin",
+      "sha256": "9711f9a8ed015fc2493a78f1c4aa799c4fc6a2f2e22c1471a24223b5a80408d3"
+    },
+    {
+      "bytes": 1143,
+      "kind": "metadata",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.json",
+      "sha256": "7d8aa21b8b21fdd298acd785d38e6822d0ea29d9768081a8ec405e38408edd03"
+    },
+    {
+      "bytes": 59331,
+      "kind": "llir",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.llir",
+      "sha256": "ec84f9c46627236dae70da19ce32f7805963fb92217d9b1ac95cfcca531a19b3"
+    },
+    {
+      "bytes": 46442,
+      "kind": "ptx",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.ptx",
+      "sha256": "89fb762c3ff6f0764dc76ed36647873e8de1dc9615a9892a1f9704132eee9d14"
+    },
+    {
+      "bytes": 81196,
+      "kind": "other",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.source",
+      "sha256": "20265313014c83dc83c07ce595542f37ea8218485d79b292afc78ec2a067eccc"
+    },
+    {
+      "bytes": 56660,
+      "kind": "ttgir",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.ttgir",
+      "sha256": "fa4a119e1bdcfc9661939b79693666845dda04e088b48c3605a118d60f0d4b7d"
+    },
+    {
+      "bytes": 38600,
+      "kind": "ttir",
+      "path": "WUG4SQTT3I5IVJCWKSJLKVI7DXUIYS3L4XGI3MZG7K6PBTBM4MEA/sparse_main_forward_kernel.ttir",
+      "sha256": "e67825935749b896ecfda616eaafab79300ec0db263a5a8cddd0026096def63c"
+    },
+    {
+      "bytes": 31984,
+      "kind": "other",
+      "path": "XU5DT2AO5BD5AEHEYGLPP5LRDFHHCUEJT4LGDVLB4STXUGVGHFPA/cuda_utils.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "ee06e6434f7eb109ecbaf29df301fe12f5cfdcfa0f70abe49d88c395d66841ab"
+    }
+  ]
+}

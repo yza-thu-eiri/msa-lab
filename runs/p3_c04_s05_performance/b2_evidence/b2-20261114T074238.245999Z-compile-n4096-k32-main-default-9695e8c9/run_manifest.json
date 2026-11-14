@@ -1,0 +1,92 @@
+{
+  "command": [
+    "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+    "-u",
+    "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_capture/gpu_target.py",
+    "--mode",
+    "compile",
+    "--object",
+    "main",
+    "--n",
+    "4096",
+    "--k-sel",
+    "32",
+    "--output-dir",
+    "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074238.245999Z-compile-n4096-k32-main-default-9695e8c9/metadata"
+  ],
+  "environment_overrides": {
+    "TRITON_CACHE_DIR": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074238.245999Z-compile-n4096-k32-main-default-9695e8c9/compiled/cache"
+  },
+  "expected_graph_nodes": 1,
+  "gate": "G3",
+  "kernel_filter_status": "NOT_APPLICABLE",
+  "ncu_profile": null,
+  "producer_outside_target": [
+    "index",
+    "selection"
+  ],
+  "requested_ncu_sections": [],
+  "run_id": "b2-20261114T074238.245999Z-compile-n4096-k32-main-default-9695e8c9",
+  "safety_contract": {
+    "automatic_retry": false,
+    "minimum_free_bytes_before_capture": 8589934592,
+    "preserve_complete_log": true,
+    "report_size_bytes": {
+      "ncu": {
+        "maximum": 2147483648,
+        "minimum": 1024
+      },
+      "nsys": {
+        "maximum": 1073741824,
+        "minimum": 1024
+      }
+    },
+    "schema_version": 2,
+    "single_task_only": true,
+    "stop_after_failure": true
+  },
+  "source_identity": [
+    {
+      "bytes": 16835,
+      "path": "runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py",
+      "sha256": "8a3f5bc403872abb1da5ade8b22d99c53f5940e1f9be6bcec5b348d1a47e9b49"
+    },
+    {
+      "bytes": 16532,
+      "path": "runs/p3_c03_selection_learner/selection_experiment.py",
+      "sha256": "39ecda06bb54d5c80294eba2ae088ff5c42476a4aeb668387dea33405c86f64b"
+    },
+    {
+      "bytes": 27225,
+      "path": "runs/p3_c04_sparse_main_learner/sparse_main_experiment.py",
+      "sha256": "8d88286fa91dd2d1e2d531e2cb048e4160032e6dcd9d95aaa97b2cdee3f97c2f"
+    },
+    {
+      "bytes": 44073,
+      "path": "runs/p3_c04_s05_performance/benchmark_stage_a.py",
+      "sha256": "c9b73e2339aac8d5e06fcd382fd1f579aa4af26f43e8eee1eef2cf54cfe79240"
+    },
+    {
+      "bytes": 14789,
+      "path": "runs/p3_c04_s05_performance/benchmark_isolated.py",
+      "sha256": "fdb96a9624e77e4573a54fd223f781405effc82c6707ef4b90ad0e70227fb9f3"
+    },
+    {
+      "bytes": 8276,
+      "path": "runs/p3_c04_s05_performance/benchmark_isolated_suite.py",
+      "sha256": "b9c7a1b2bf63423dc3eb6b18bf1538157f5674877c1bbcb2151a8a2612966c14"
+    }
+  ],
+  "spec": {
+    "enabled": true,
+    "k_sel": 32,
+    "mode": "compile",
+    "n": 4096,
+    "object": "main",
+    "optional": false,
+    "readiness": "READY",
+    "readiness_reason": "",
+    "variant": "default"
+  },
+  "target_scope": "correctness + JIT only; no profiler"
+}
