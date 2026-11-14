@@ -75,6 +75,12 @@
 - L2 Request 针对单条 128B Cache Line、最多四个 32B Sectors；**L2 的 3.96 Sectors/Req 与 L1TEX 的 10.44 不同粒度，不能用于跨层直接判断效率**。L2 这一行的 hit 口径可复核：`(32,514,647 - 6,771,602)/32,514,647 ≈ 79.17%`。
 - L2 Store Hit Rate=100% 是存储请求在 L2 层级的统计，不证明整个 Kernel 没有 DRAM 写回。L2 Eviction Policies 另有 First/Last/Normal/Normal Demote（是驱逐优先级而不是时间先后）；用户要求逐表学习，**先不要跨表总归因，也不把缓存命中率直接当成性能优化结论**。
 
+### E12 · L1 Global Load 统计不闭合（待核对）与 L2 Eviction Policies 学习
+
+- **L1/TEX Global Load 同一截图**：Sectors = 2,311,296、Hit Rate = 3.17%、Sector Misses to L2 = 1,248,771；按 NVIDIA 对同口径 sector hit/miss 的定义，估算 2,311,296×(1−0.0317)≈2,238,028 misses，较表值高约 989,257，远超显示精度误差。**不能据此自造硬件原因**；应悬停各列核对原始指标名与组成公式（若可得到，或后续从本次报告导出 Raw），并考虑多次 Replay/缓存状态差异。结论状态：**UNRESOLVED COUNTER-ACCOUNTING**；不允许悄悄用假定的缓存合并、去重或统计异常填坑。
+- **L2 Cache Eviction Policies**：列 First / Normal / Last / Normal Demote 是**L2 sector 访问时采用的 eviction priority 策略**，并非分别代表第一次/最后一次访问，也不是被驱逐的扇区总数；相邻 Hit Rate 是该策略子集合的命中率。learner 截图中 L1/TEX Load Normal 32,511,633 sectors，Hit Rate 79.18%；Store Normal 1,081,344 sectors，Hit Rate 100%；GPU Total 还显示 First 11,493 sectors / Hit Rate 73.08%，Normal 33,595,217 / Hit Rate 79.87%，Last 和 Normal Demote 为 0。大体以 Normal 为主，但不代表已确认替换策略最佳。
+- 教学顺序：先在本轮对计数不闭合建未决项，继续单独看 L2 Eviction Policies 的行与列；后续再看 Device Memory，再跨表关联，不用这些表单独宣布根因。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
