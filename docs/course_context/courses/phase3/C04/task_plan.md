@@ -1,5 +1,43 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-14 · Stage B2 G0 Preflight 定向修复
+
+**目标**：修复网页独立审查指出的采集成功语义、失败传播与 G1/Optional 计划边界；仅运行 CPU-only static/mock evidence。不得启动 GPU、Triton JIT、NCU、NSYS、CUDA Graph Replay 或正式 Benchmark，不修改 learner-owned Kernel、Frozen Reference、历史 raw evidence、`CURRENT_STATE.md`。
+
+### Phase 状态
+
+1. **Local/Git 与用户现场快照：complete**
+   - 原始 Local checkout、`learn/phase3`、本地/远端 HEAD 均为 `b96abb822766c9bf9ba46639d6eda2683322256e`。
+   - 已冻结两组 staged S04、`.vscode/settings.json` 与两个 backup 的 SHA-256、Git index entries 和逐路径状态。
+2. **失败语义与报告合同审计：complete**
+   - 已确认非零退出码可被旧 validator 错标 PASS；Driver 未把 validation FAIL 转为非零退出；compile index 空列表可被文件存在检查误收。
+   - 已确认 G1 shell 允许附加参数；`cuda.bindings` 在 compile 路径无条件导入；4 个 optional NCU variant 未实现专属命令语义。
+3. **Fail-closed validator/driver 与四层验收实现：complete**
+4. **G1 固定对象/参数与 Optional NOT_READY 实现：complete**
+5. **CPU-only mock/static/preflight 验证：complete**
+6. **白名单提交、Push 与远端/用户现场回读：in_progress**
+
+### 本轮验收边界
+
+- 采集 `PASS` 必须同时满足子进程 exit 0、必需现场完整、目标产物非空且满足当前可离线检查的模式合同；失败现场完整只由独立 `evidence_preserved=true` 表达。
+- G1 报告验收分为 `file_exists`、`report_readable`、`target_identity_verified`、`key_metrics_verified`；G0 无真实报告时后两层保持 `NOT_VERIFIED`。
+- G1 shell 固定 N1024/K8 Main、compile→NCU basic→NSYS、固定 profiler range/trace 参数，拒绝附加参数；任一步 validation FAIL 必须阻止下一模式。
+- Joint Graph、Cache Control、Source/SASS optional NCU variant 在专属命令与验证尚未实现前统一 `NOT_READY`，不得生成可执行命令或计入 enabled plans。
+
+### 停止条件
+
+- 任一 CPU 测试意外 import/执行 torch、triton、CUDA binding 或 profiler target；
+- 白名单外路径发生变化，或用户现场 SHA/index/status 不一致；
+- 远端在提交前离开本轮基点，或 Push 非 fast-forward；
+- 无法以 mock evidence 证明 validation FAIL 会沿 Driver/Shell 传播为非零退出。
+
+### Errors Encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| 同一 `apply_patch` 同时 delete/add validator 被工具拒绝 | 1 | 无部分修改；改成两个独立 patch 后立即 `py_compile` |
+| 初次 guard 观察到 Python 启动时已有空 `cuda` namespace | 1 | 不把 namespace 误判为 binding；改为精确检查 `cuda.bindings`/`cuda.bindings.runtime`，并用 import blocker 验证 compile 路径 |
+
 ## 2026-11-14 · S05 Stage B2 Profiling Capture Preflight（本轮工程任务）
 
 **目标状态只能是 `READY_FOR_GPU_SMOKE` 或 `BLOCKED`。** 本轮只完成 G0 Static / Mock Preflight：准备独立 profiling driver、Timing/NCU/NSYS 矩阵、工具兼容性记录、指标与原始归档合同，并运行不会创建 CUDA Context 的静态/CPU-only/mock 测试。禁止 GPU Benchmark、NCU/NSYS 实际采集、Triton JIT、CUDA Graph Replay；不修改 learner-owned Index/Selection/Main Kernel、Frozen Reference、历史 raw evidence 或 `CURRENT_STATE.md`，不提交/推送。

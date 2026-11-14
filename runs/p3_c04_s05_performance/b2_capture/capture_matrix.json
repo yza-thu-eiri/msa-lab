@@ -37,10 +37,26 @@
     },
     "expected_enabled_count": 18,
     "optional": [
-      {"object": "joint", "n": 8192, "k_sel": 8, "variant": "graph"},
-      {"object": "joint", "n": 8192, "k_sel": 32, "variant": "graph"},
-      {"object": "main", "n": 8192, "k_sel": 8, "variant": "cache_none"},
-      {"object": "selection", "n": 8192, "k_sel": 32, "variant": "source_sass"}
+      {
+        "object": "joint", "n": 8192, "k_sel": 8, "variant": "graph",
+        "readiness": "NOT_READY",
+        "reason": "尚未实现 Joint Graph 多节点身份选择与逐节点回读合同"
+      },
+      {
+        "object": "joint", "n": 8192, "k_sel": 32, "variant": "graph",
+        "readiness": "NOT_READY",
+        "reason": "尚未实现 Joint Graph 多节点身份选择与逐节点回读合同"
+      },
+      {
+        "object": "main", "n": 8192, "k_sel": 8, "variant": "cache_none",
+        "readiness": "NOT_READY",
+        "reason": "尚未实现 --cache-control none 专属命令与对照身份合同"
+      },
+      {
+        "object": "selection", "n": 8192, "k_sel": 32, "variant": "source_sass",
+        "readiness": "NOT_READY",
+        "reason": "尚未实现 lineinfo/source/SASS 相关性完整性验收"
+      }
     ]
   },
   "nsys": {

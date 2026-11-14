@@ -25,6 +25,7 @@ KSELS = (8, 32)
 SINGLE_KERNEL_OBJECTS = ("index", "selection", "main")
 EXPECTED_GRAPH_NODES = {"index": 1, "selection": 1, "main": 1, "joint": 3, "dense": 1}
 STATUS_VALUES = {"SUPPORTED", "UNSUPPORTED", "NOT_VERIFIED", "BLOCKED"}
+PLAN_READINESS_VALUES = {"READY", "NOT_READY"}
 
 KERNEL_FILTERS = {
     "index": r"regex:.*index_blockmax_kernel.*",
@@ -44,6 +45,8 @@ class CaptureSpec:
     enabled: bool = True
     optional: bool = False
     variant: str = "default"
+    readiness: str = "READY"
+    readiness_reason: str = ""
 
     @property
     def key(self) -> str:
@@ -56,6 +59,12 @@ class CaptureSpec:
             raise ValueError(f"未知 object: {self.object}")
         if self.n not in NS or self.k_sel not in KSELS:
             raise ValueError(f"非法几何 N={self.n}, Ksel={self.k_sel}")
+        if self.readiness not in PLAN_READINESS_VALUES:
+            raise ValueError(f"非法 plan readiness: {self.readiness}")
+        if self.enabled and self.readiness != "READY":
+            raise ValueError("enabled plan 必须为 READY")
+        if self.readiness == "NOT_READY" and not self.readiness_reason:
+            raise ValueError("NOT_READY plan 必须说明原因")
         if self.mode == "ncu" and not self.optional and self.object == "joint":
             raise ValueError("默认 NCU 矩阵只允许单 Kernel；Joint Graph 必须标 optional")
 
@@ -88,6 +97,7 @@ def expand_matrix(document: Mapping[str, object]) -> list[CaptureSpec]:
             CaptureSpec(
                 "ncu", item["object"], item["n"], item["k_sel"],
                 enabled=False, optional=True, variant=item["variant"],
+                readiness=item["readiness"], readiness_reason=item["reason"],
             )
         )
 
@@ -166,6 +176,10 @@ def build_capture_plan(
     ncu_set: str = "full",
 ) -> dict[str, object]:
     spec.validate()
+    if spec.readiness != "READY":
+        raise RuntimeError(
+            f"拒绝生成 {spec.key}：{spec.readiness} ({spec.readiness_reason})"
+        )
     if ncu_set not in ("basic", "detailed", "full"):
         raise ValueError(f"未知 NCU set: {ncu_set}")
     capture_dir = repo_root / "runs/p3_c04_s05_performance/b2_capture"
@@ -279,11 +293,22 @@ def validate_compatibility(document: Mapping[str, object]) -> None:
 
 
 def validate_metrics(document: Mapping[str, object]) -> None:
-    required = {"compile_resources", "ncu_counters", "nsys_timeline"}
+    required = {"acceptance_levels", "compile_resources", "ncu_counters", "nsys_timeline"}
     missing = required - set(document)
     if missing:
         raise ValueError(f"metrics manifest 缺少: {sorted(missing)}")
+    levels = document["acceptance_levels"]
+    expected = {
+        "file_exists", "report_readable", "target_identity_verified", "key_metrics_verified",
+    }
+    if not isinstance(levels, dict) or set(levels) != expected:
+        raise ValueError("metrics manifest 的四层验收合同不完整")
 
 
 def json_modules_guard() -> dict[str, bool]:
-    return {"torch": "torch" in sys.modules, "triton": "triton" in sys.modules}
+    return {
+        "torch": "torch" in sys.modules,
+        "triton": "triton" in sys.modules,
+        "cuda.bindings": "cuda.bindings" in sys.modules,
+        "cuda.bindings.runtime": "cuda.bindings.runtime" in sys.modules,
+    }

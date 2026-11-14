@@ -13,23 +13,31 @@ if [[ "${1:-}" == "gpu-smoke" ]]; then
     exit 2
   fi
   shift
+  if (( $# != 0 )); then
+    echo "ERROR: G1 smoke 的对象、配置、NCU basic 与范围参数已锁定，禁止附加参数" >&2
+    exit 2
+  fi
   for mode in compile ncu nsys; do
     extra=()
     if [[ "$mode" == "ncu" ]]; then extra=(--ncu-set basic); fi
     "$python" -u "$script_dir/probe_driver.py" \
       --object main --n 1024 --k-sel 8 --mode "$mode" \
-      --execute --gate G1 --acknowledge-gpu-smoke "${extra[@]}" "$@"
+      --execute --gate G1 --acknowledge-gpu-smoke "${extra[@]}"
   done
   exit 0
 fi
 
 if [[ "${1:-}" == "gpu-smoke-plan" ]]; then
   shift
+  if (( $# != 0 )); then
+    echo "ERROR: G1 smoke plan 已锁定，禁止附加参数" >&2
+    exit 2
+  fi
   for mode in compile ncu nsys; do
     extra=()
     if [[ "$mode" == "ncu" ]]; then extra=(--ncu-set basic); fi
     "$python" -u "$script_dir/probe_driver.py" \
-      --object main --n 1024 --k-sel 8 --mode "$mode" --plan-only "${extra[@]}" "$@"
+      --object main --n 1024 --k-sel 8 --mode "$mode" --plan-only "${extra[@]}"
   done
   exit 0
 fi

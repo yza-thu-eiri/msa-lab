@@ -26,6 +26,21 @@ SOURCES = [
 ]
 
 
+def validate_g1_request(args: argparse.Namespace) -> None:
+    if args.mode not in ("compile", "ncu", "nsys"):
+        raise ValueError("G1 只允许 compile、NCU basic 与 NSYS smoke")
+    if (args.n, args.k_sel, args.object) != (1024, 8, "main"):
+        raise ValueError("G1 只允许固定对象 N1024/K8 Main")
+    if args.mode == "ncu" and args.ncu_set != "basic":
+        raise ValueError("G1 NCU 必须固定使用 basic set")
+
+
+def final_exit_code(child_code: int, validation: dict[str, object]) -> int:
+    if child_code != 0:
+        return child_code
+    return 0 if validation.get("status") == "PASS" else 1
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--object", choices=("index", "selection", "main", "joint", "dense"), required=True)
@@ -56,8 +71,11 @@ def main() -> None:
         return
     if args.gate not in ("G1", "G2", "G3") or not args.acknowledge_gpu_smoke:
         raise SystemExit("拒绝执行：需要 --gate G1/G2/G3 与 --acknowledge-gpu-smoke")
-    if args.gate == "G1" and (args.n, args.k_sel, args.object) != (1024, 8, "main"):
-        raise SystemExit("G1 只允许 N1024/K8 Main")
+    if args.gate == "G1":
+        try:
+            validate_g1_request(args)
+        except ValueError as exc:
+            raise SystemExit(f"拒绝执行：{exc}") from exc
     root = args.output_root or repo_root / "runs/p3_c04_s05_performance/b2_evidence"
     run_id = args.run_id or generate_run_id(spec)
     run_dir = create_run_dir(root, run_id)
@@ -87,15 +105,24 @@ def main() -> None:
         with (run_dir / "ncu/details.txt").open("w", encoding="utf-8") as details:
             detail = subprocess.run(["ncu", "--import", str(report), "--page", "details"],
                                     stdout=details, stderr=subprocess.PIPE, text=True, check=False)
+        write_json(run_dir / "ncu/readback.json", {
+            "imports": {
+                "raw_csv": {"returncode": export.returncode, "stderr": export.stderr},
+                "details": {"returncode": detail.returncode, "stderr": detail.stderr},
+            },
+            "target_identity_verified": "NOT_VERIFIED",
+            "key_metrics_verified": "NOT_VERIFIED",
+        })
         if export.returncode or detail.returncode:
             code = export.returncode or detail.returncode
             with (run_dir / "stdout_stderr.log").open("a", encoding="utf-8") as log:
                 log.write("\nNCU post-export failure\n" + export.stderr + detail.stderr)
             (run_dir / "exit_code.txt").write_text(f"{code}\n", encoding="utf-8")
     from validate_capture import validate_run
-    write_json(run_dir / "validation/validation.json", validate_run(run_dir))
+    validation = validate_run(run_dir)
+    write_json(run_dir / "validation/validation.json", validation)
     print(f"RUN_DIR={run_dir}")
-    raise SystemExit(code)
+    raise SystemExit(final_exit_code(code, validation))
 
 
 if __name__ == "__main__":

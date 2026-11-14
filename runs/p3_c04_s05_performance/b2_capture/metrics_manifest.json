@@ -1,5 +1,11 @@
 {
   "schema_version": 1,
+  "acceptance_levels": {
+    "file_exists": "目标原始文件存在且非空；只证明落盘，不证明工具可读",
+    "report_readable": "工具回读或结构化导出通过当前合同；NCU 需 raw/details import，NSYS 需 SQLite quick_check 与非空表",
+    "target_identity_verified": "实际 Kernel 或 Graph node 序列与计划对象一致；G0 无真实报告，保持 NOT_VERIFIED",
+    "key_metrics_verified": "要求的 section/指标/诊断存在且非空；G0 无真实报告，保持 NOT_VERIFIED"
+  },
   "compile_resources": {
     "artifacts": ["ttir", "ttgir", "llir", "ptx", "cubin", "sass_when_available", "compile_metadata"],
     "identity": ["source_sha256", "compile_cache_key", "artifact_sha256", "object", "N", "Ksel", "dtype", "tile_config"],

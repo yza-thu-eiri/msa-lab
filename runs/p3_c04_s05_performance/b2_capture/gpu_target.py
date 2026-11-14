@@ -10,6 +10,16 @@ from dataclasses import replace
 from pathlib import Path
 
 
+def load_profiler_runtime(mode: str):
+    """Compile 只需要 JIT；Profiler API binding 仅在 NCU/NSYS 路径加载。"""
+    if mode == "compile":
+        return None
+    if mode not in ("ncu", "nsys"):
+        raise ValueError(f"未知 profiler mode: {mode}")
+    from cuda.bindings import runtime as cudart
+    return cudart
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("compile", "ncu", "nsys"), required=True)
@@ -26,12 +36,12 @@ def main() -> None:
     sys.path[:0] = [str(perf_dir), str(repo_root)]
 
     import torch
-    from cuda.bindings import runtime as cudart
     from torch.nn.attention import SDPBackend, sdpa_kernel
     from benchmark_isolated import EXPECTED_NODES, prepare_and_check
     from benchmark_stage_a import (
         CASES, capture_graph, environment_manifest, make_state, object_launcher, write_json,
     )
+    cudart = load_profiler_runtime(args.mode)
 
     args.output_dir.mkdir(parents=True, exist_ok=False)
     case = replace(
@@ -49,12 +59,14 @@ def main() -> None:
             if graph.node_count != EXPECTED_NODES[args.object]:
                 raise AssertionError("CUDA Graph node count mismatch")
         if args.mode == "ncu":
+            assert cudart is not None
             cudart.cudaProfilerStart()
             (graph.replay if graph is not None else object_launcher(args.object, state))()
             torch.cuda.synchronize()
             cudart.cudaProfilerStop()
         elif args.mode == "nsys":
             assert graph is not None
+            assert cudart is not None
             cudart.cudaProfilerStart()
             torch.cuda.nvtx.range_push(f"b2/{args.object}/n{args.n}/k{args.k_sel}")
             for _ in range(args.trace_replays):

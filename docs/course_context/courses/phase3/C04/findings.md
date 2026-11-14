@@ -14,6 +14,15 @@
 - 本地 NSYS 2026.6.1.251 静态支持 `cudaProfilerApi` capture range、`cuda-graph-trace=node|graph`、NVTX 与 SQLite等导出；node trace帮助明确提示可能有显著开销。WSL process-tree CPU profiling自检OK，system-wide/LBR/高精度IP sampling不可用；GPU metrics权限与node trace完整性仍待G1。
 - 当前 `/` 约有851GiB可用，G1静态容量无阻塞；完整NCU full set的高pass数、报告体积与replay成本仍须G1/G2实测后决定是否缩成定向Section，不能在G0估算为已安全。
 
+### 2026-11-14 · Stage B2 G0 独立审查定向修复
+
+- 旧 validator 把“必需现场文件齐全”直接等同采集 PASS，导致非零子进程退出仍可 PASS；正确合同是 `capture PASS = exit 0 + mode artifact contract PASS`，而 `evidence_preserved` 只回答失败现场是否完整。
+- 失败必须沿 `target subprocess → validate_run → probe_driver exit → run_capture.sh set -e` 完整传播。Driver 不能只返回 target code：target exit 0 但报告缺失/损坏/空产物时，也必须返回非零并阻止下一个 G1 mode。
+- 报告验收分四层：原始文件非空、工具/结构化导出可读、实际 Kernel/Graph 身份匹配、关键 sections/metrics/diagnostics 完整。G0 Mock 可证明前两层 fail-closed 逻辑，不能把后两层伪装成已验证；真实回读留给 G1。
+- compile 的 `artifact_index.json` 自身存在不构成编译证据；索引必须指向实际存在、非空且 SHA/size 匹配的 IR 或二进制产物。metadata-only 或空 artifacts 必须 FAIL。
+- G1 是固定 Smoke 协议，不是通用参数入口：N1024/K8 Main、compile→NCU basic→NSYS、固定 capture range/filter/launch-count/replay。Shell 拒绝附加参数，Driver 对对象与 NCU set 二次校验；compile 路径不加载 `cuda.bindings`。
+- Joint Graph、`cache_none`、`source_sass` 需要各自不同的命令和回读合同，当前通用 builder 并未实现这些语义，因此四个 Optional NCU plan 全部 `NOT_READY`。它们不阻塞 G1，但在 G3 前必须实现或明确移出范围。
+
 **记录范围**：保留 2026-11-10 备课快照、S01/S02 的实际设计过程与最终决定，以及 S03 learner-owned Kernel 的 correctness 证据。早期“未决定/未运行”段落是当时的历史状态；后续带日期的 Review 与 Checkpoint 段落优先。S03 的实现前合同保留在 S03_CODEX_HANDOFF.md（历史入口）；已有固定支持集 GPU parity，但没有性能、Profiler、编译布局/资源或真实 C03 动态集成证据。下一步仍是准备 S04，当前没有激活 S04。
 
 ## 已确定的外部合同

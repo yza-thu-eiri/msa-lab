@@ -376,6 +376,15 @@
 - **Stage B原计划N1024/4096/8192×Ksel8/32六配置全部完成**，各配置均已运行、Review、归档；详见 [S05_B8_N8192_K32_BENCHMARK_REVIEW.md](S05_B8_N8192_K32_BENCHMARK_REVIEW.md)。下一步**不跑更多Scaling、不重复旧配置**，首先由learner和导师推导Dense/稀疏Main/完整Joint理论FLOPs上限并对比实测，再按课程合同启动Stage C代表性TTGIR/PTX/资源、必要时NCU根因分析。Stage C和S05/C04 Gate尚未关闭。本地S04 staged raw-run、`.vscode`仍独立。
 
 
+### S05 · Stage B2 G0 Preflight 定向修复（2026-11-14）
+
+- 以远端 `b96abb822766c9bf9ba46639d6eda2683322256e` 为基点，只修改 `b2_capture/` 与 C04 planning 文档；未修改 learner-owned Kernel、Frozen Reference、历史 raw run 或 `CURRENT_STATE.md`，未运行 GPU/JIT/NCU/NSYS/Benchmark。
+- 修复 validator：非零退出码恒为采集 FAIL，完整现场单列 `evidence_preserved=true`；成功路径新增 compile/NCU/NSYS/timing 模式合同和 `file_exists/report_readable/target_identity_verified/key_metrics_verified` 四层结果。compile 索引空产物、报告缺失、损坏 SQLite 均 fail-closed。
+- 修复 Driver/Shell：target exit 0 但 validation FAIL 时 Driver 返回1；实际 Shell 副本的 mock 证明 compile 通过、NCU validation模拟失败后不会进入 NSYS。G1 参数固定为 N1024/K8 Main、NCU basic 与固定 range，附加参数被拒绝。
+- `cuda.bindings` 延迟到 NCU/NSYS Profiler API 路径；compile helper 在 import blocker 下通过。四个 Optional NCU variant 全部 `NOT_READY`，preflight 证明不能生成命令。
+- CPU-only evidence：`py_compile` PASS；`bash -n` PASS；18项 unittest PASS；G0 preflight PASS（61 enabled plans、历史 timing 30/30、4 optional NOT_READY、GPU actions 0）；G1 dry-run固定生成3个计划；`git diff --check` PASS。真实报告身份与关键指标仍 `NOT_VERIFIED`，留待 learner 明确授权的 G1 回读。
+
+
 ### S05 · 六配置理论 FLOPs/Tile/Selection 代价审计（2026-11-13）
 
 - 为回应Learner“六组配置理论计算量/理论加速比和剩余优化空间”需求，基于C03 Index/Selection、C04 Main真实源码、S05的完整六组Metadata原始整数统计，新增 [S05_THEORETICAL_WORK_AND_HEADROOM.md](S05_THEORETICAL_WORK_AND_HEADROOM.md)、[theory_cost_model.py](../../../../../runs/p3_c04_s05_performance/theory_cost_model.py)（纯Python stdlib、不用CUDA、从各run Manifest/summary/correctness核验）、[THEORY_COST_SIX_CASES.csv](../../../../../runs/p3_c04_s05_performance/THEORY_COST_SIX_CASES.csv)（六行完整29列数据）。

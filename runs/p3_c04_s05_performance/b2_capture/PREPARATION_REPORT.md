@@ -6,10 +6,16 @@
 
 G0 Static / Mock Preflight 已完成；本轮没有 import PyTorch/Triton、没有创建 CUDA Context、没有运行 Benchmark/JIT/NCU/NSYS target/Graph Replay。该结论只表示采集系统已具备进入一次受控 G1 的条件，不表示 profiler 功能已在当前 WSL/A4000 上实测通过，也不激活 Stage C 或关闭 C04 Gate。
 
+### 2026-11-14 定向修复复审
+
+基于远端 `b96abb822766c9bf9ba46639d6eda2683322256e` 的独立审查结论完成 CPU-only 修复：非零退出码现在必为采集 `FAIL`，现场完整由独立 `evidence_preserved` 表示；Driver 会把 validation FAIL 转成非零退出，G1 Shell 因 `set -e` 停止后续模式。compile 索引必须对应至少一个非空 IR/二进制 cache 产物；NCU/NSYS 采用 `file_exists → report_readable → target_identity_verified → key_metrics_verified` 四层合同，G0 只能 Mock 验证前两层，后两层保持 `NOT_VERIFIED`。
+
+G1 已锁定 N1024/K8 Main、compile→NCU basic→NSYS、Profiler API range/filter/launch-count/3 replays，Shell 拒绝附加参数，Driver 再次验证对象与 NCU set。compile 路径不再导入 `cuda.bindings`。Joint Graph、Cache Control、Source/SASS 四个 Optional NCU plan 均明确为 `NOT_READY` 并拒绝生成命令；它们不是 G1 blocker，但必须在 G3 前实现或明确移出范围。
+
 ## A. 环境与版本
 
 - checkout：`/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2`
-- branch / HEAD：`learn/phase3` / `0ea1610479b7e9b6e97247b9683361ce06cb50fc`
+- branch / 定向修复基点：`learn/phase3` / `b96abb822766c9bf9ba46639d6eda2683322256e`
 - WSL2 Ubuntu 26.04，kernel `6.6.114.1-microsoft-standard-WSL2`
 - RTX A4000 / SM86 / 16376 MiB；Windows driver 572.16；`nvidia-smi` CUDA 12.8
 - Python 3.12.13；PyTorch package 2.11.0+cu128；Triton package 3.6.0（均用 package metadata/version file 查询，没有 import）
@@ -56,7 +62,7 @@ bash b2_capture/run_capture.sh gpu-smoke-plan
 git diff --check
 ```
 
-观测：preflight `PASS`，61个enabled plans；历史Timing `30/30`；`gpu_actions_executed=0`；`torch=false,triton=false`；10 tests `OK`。非法object exit2、无GPU ack execute exit1、shell无ack exit2，均未创建run目录。mock覆盖了Run ID不可覆盖、失败exit/log保留、缺报告、损坏manifest、compile artifact SHA去重和文件hash index。
+观测：preflight `PASS`，61个enabled plans；4个Optional NCU plans全部`NOT_READY`且不能生成命令；历史Timing `30/30`；`gpu_actions_executed=0`；`torch=false,triton=false,cuda.bindings=false`；18 tests `OK`。Mock覆盖了非零exit但现场完整、成功exit缺报告、损坏NSYS SQLite、空compile artifact、Driver validation失败传播、G1 Shell停止后续模式、附加参数拒绝、四层NCU验收边界与compile路径不加载CUDA binding。
 
 `ruff`与`shellcheck`本机未安装，未自动安装；其缺失不是G1 blocker。Python/Bash自身语法检查已通过。
 

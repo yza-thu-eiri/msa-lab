@@ -62,6 +62,23 @@ def run() -> dict[str, object]:
                 spec, repo_root=repo_root, run_dir=Path("<RUN_DIR>"),
                 python=repo_root / ".venv/bin/python",
             ))
+    optional_readiness = {}
+    for spec in (item for item in specs if item.optional):
+        optional_readiness[spec.key] = {
+            "status": spec.readiness,
+            "reason": spec.readiness_reason,
+        }
+        if spec.readiness != "NOT_READY":
+            raise AssertionError(f"optional plan 未保守标记 NOT_READY: {spec.key}")
+        try:
+            build_capture_plan(
+                spec, repo_root=repo_root, run_dir=Path("<RUN_DIR>"),
+                python=repo_root / ".venv/bin/python",
+            )
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError(f"NOT_READY optional plan 生成了可执行命令: {spec.key}")
     history = historical_timing_inventory(perf_dir)
     if history["missing"]:
         raise AssertionError(f"历史 timing 缺失: {history['missing']}")
@@ -71,6 +88,7 @@ def run() -> dict[str, object]:
     return {
         "status": "PASS", "matrix_counts": counts, "generated_plan_count": len(plans),
         "historical_timing": history, "stdlib_plan_guard": guard,
+        "optional_ncu_readiness": optional_readiness,
         "gpu_actions_executed": 0,
     }
 
