@@ -1,0 +1,10 @@
+object_start=1/1,object=index,n=4096,k_sel=32,smoke=0
+correctness_complete=1,n=4096,k=32,object=index
+graph_capture_complete=1,object=index,nodes=1
+prewarm_complete=1,object=index,launches=27872
+isolated_round_complete=1/3,object=index,median_us=359.322
+isolated_round_complete=2/3,object=index,median_us=355.430
+isolated_round_complete=3/3,object=index,median_us=351.539
+isolated_status=PASS,object=index,samples=60,median_us=355.426
+object_complete=1/1,object=index
+suite_status=PASS,n=4096,k_sel=32,objects=1,smoke=0

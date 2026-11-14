@@ -1,0 +1,72 @@
+{
+  "k_sel": 8,
+  "n": 4096,
+  "note": "Cross-process medians are descriptive; small differences may be noise.",
+  "objects": {
+    "selection": {
+      "effective_support_density": 0.05796924605965614,
+      "k_sel": 8,
+      "median_amortized_gpu_us": 131.48159980773926,
+      "metric": "hot CUDA Graph repeated replay, amortized GPU Event us",
+      "n": 4096,
+      "object": "selection",
+      "per_round": [
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1800",
+            "memory.used": "1127",
+            "power.draw": "139.84",
+            "pstate": "P2",
+            "temperature.gpu": "81",
+            "utilization.gpu": "99"
+          },
+          "median_us": 125.68800449371338,
+          "p10_us": 125.00063896179199,
+          "p90_us": 133.8060772418976,
+          "round": 0
+        },
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1710",
+            "memory.used": "1127",
+            "power.draw": "136.35",
+            "pstate": "P2",
+            "temperature.gpu": "81",
+            "utilization.gpu": "74"
+          },
+          "median_us": 132.76159763336182,
+          "p10_us": 129.9449598789215,
+          "p90_us": 134.8406422138214,
+          "round": 1
+        },
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1605",
+            "memory.used": "1127",
+            "power.draw": "135.84",
+            "pstate": "P2",
+            "temperature.gpu": "81",
+            "utilization.gpu": "74"
+          },
+          "median_us": 131.55999779701233,
+          "p10_us": 131.48159980773926,
+          "p90_us": 135.8745563030243,
+          "round": 2
+        }
+      ],
+      "round_max_over_min": 1.0562789835684139,
+      "round_medians_us": [
+        125.68800449371338,
+        132.76159763336182,
+        131.55999779701233
+      ],
+      "sample_count": 60
+    }
+  }
+}

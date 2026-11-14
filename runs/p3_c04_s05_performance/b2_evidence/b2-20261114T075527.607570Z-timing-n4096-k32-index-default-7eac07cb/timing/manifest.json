@@ -1,0 +1,26 @@
+{
+  "automatic_configuration_sweep": false,
+  "automatic_cross_run_repetition": false,
+  "automatic_performance_gate": false,
+  "automatic_retry": false,
+  "child_manifests": {
+    "index": {
+      "graph": {
+        "logical_calls": 1,
+        "node_count": 1,
+        "output_reuse": "same_address",
+        "sentinel_check": "passed"
+      },
+      "resource_smoke": null,
+      "status": "EXECUTION_PASS_PERFORMANCE_UNREVIEWED"
+    }
+  },
+  "isolation": "one sequential Python process and CUDA context per object",
+  "k_sel": 32,
+  "measurement": "hot repeated single-call Graph, GPU Event amortized us",
+  "n": 4096,
+  "objects": [
+    "index"
+  ],
+  "status": "EXECUTION_PASS_PERFORMANCE_UNREVIEWED"
+}

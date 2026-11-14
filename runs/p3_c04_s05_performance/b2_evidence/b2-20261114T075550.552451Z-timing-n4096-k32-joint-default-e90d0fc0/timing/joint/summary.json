@@ -1,0 +1,65 @@
+{
+  "effective_support_density": 0.2311447411775589,
+  "k_sel": 32,
+  "median_amortized_gpu_us": 4031.331253051758,
+  "metric": "hot CUDA Graph repeated replay, amortized GPU Event us",
+  "n": 4096,
+  "object": "joint",
+  "per_round": [
+    {
+      "count": 20,
+      "gpu_state_round_start": {
+        "clocks.current.memory": "6500",
+        "clocks.current.sm": "1785",
+        "memory.used": "1131",
+        "power.draw": "137.11",
+        "pstate": "P2",
+        "temperature.gpu": "80",
+        "utilization.gpu": "100"
+      },
+      "median_us": 4027.187156677246,
+      "p10_us": 3977.9080963134766,
+      "p90_us": 4052.563705444336,
+      "round": 0
+    },
+    {
+      "count": 20,
+      "gpu_state_round_start": {
+        "clocks.current.memory": "6500",
+        "clocks.current.sm": "1590",
+        "memory.used": "1131",
+        "power.draw": "138.47",
+        "pstate": "P2",
+        "temperature.gpu": "80",
+        "utilization.gpu": "99"
+      },
+      "median_us": 4032.8575134277344,
+      "p10_us": 3978.7417221069336,
+      "p90_us": 4072.3764038085938,
+      "round": 1
+    },
+    {
+      "count": 20,
+      "gpu_state_round_start": {
+        "clocks.current.memory": "6500",
+        "clocks.current.sm": "1650",
+        "memory.used": "1131",
+        "power.draw": "139.96",
+        "pstate": "P2",
+        "temperature.gpu": "80",
+        "utilization.gpu": "100"
+      },
+      "median_us": 4033.5264205932617,
+      "p10_us": 3981.2731170654297,
+      "p90_us": 4075.917854309082,
+      "round": 2
+    }
+  ],
+  "round_max_over_min": 1.001574117037373,
+  "round_medians_us": [
+    4027.187156677246,
+    4032.8575134277344,
+    4033.5264205932617
+  ],
+  "sample_count": 60
+}
