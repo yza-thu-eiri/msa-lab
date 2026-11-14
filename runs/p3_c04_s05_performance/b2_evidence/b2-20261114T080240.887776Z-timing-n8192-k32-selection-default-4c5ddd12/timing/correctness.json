@@ -1,0 +1,73 @@
+{
+  "selection": {
+    "effective_support": {
+      "causal_denominator_tokens_sum": 134234112,
+      "effective_support_density": 0.11937019228935242,
+      "effective_support_tokens_sum": 16023552,
+      "max_effective_tokens": 512,
+      "min_effective_tokens": 1,
+      "per_row_density_mean": 0.23318730294704437
+    },
+    "index": {
+      "atol": 0.02,
+      "mode": "independent_selected_query_rows",
+      "no_dense_n_by_n_reference": true,
+      "rows": [
+        {
+          "hkv": 0,
+          "query": 0
+        },
+        {
+          "hkv": 3,
+          "query": 0
+        },
+        {
+          "hkv": 0,
+          "query": 4096
+        },
+        {
+          "hkv": 3,
+          "query": 4096
+        },
+        {
+          "hkv": 0,
+          "query": 8191
+        },
+        {
+          "hkv": 3,
+          "query": 8191
+        }
+      ],
+      "rtol": 0.02
+    },
+    "selection": {
+      "mode": "independent_selected_rows",
+      "rows": [
+        {
+          "hkv": 0,
+          "query": 0
+        },
+        {
+          "hkv": 3,
+          "query": 0
+        },
+        {
+          "hkv": 0,
+          "query": 4096
+        },
+        {
+          "hkv": 3,
+          "query": 4096
+        },
+        {
+          "hkv": 0,
+          "query": 8191
+        },
+        {
+          "hkv": 3,
+          "query": 8191
+        }
+      ]
+    }
+  }
+}

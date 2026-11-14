@@ -12,7 +12,8 @@
     "8ef84ebb2451d14884193ed3f958932fe2209e1c",
     "ee496c5dd7a5e3a5a5567350aab7564f9de5714b",
     "205898d4297da7f7e8cd8fe3b13e0507f5159b9d",
-    "b6bd9f973e4da2b7e654db7effd21b11349ef4ee"
+    "b6bd9f973e4da2b7e654db7effd21b11349ef4ee",
+    "12f734ce4f4d02fc8eeb496770a4cb39dfd24032"
   ],
   "completed": {
     "compile-n1024-k32-main": {
@@ -804,6 +805,24 @@
       },
       "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T080146.366275Z-timing-n8192-k32-joint-default-b7915538"
     },
+    "timing-n8192-k32-main": {
+      "evidence": {
+        "mode": "timing",
+        "object": "main",
+        "samples": 60,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T080221.106644Z-timing-n8192-k32-main-default-e0f13a87"
+    },
+    "timing-n8192-k32-selection": {
+      "evidence": {
+        "mode": "timing",
+        "object": "selection",
+        "samples": 60,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T080240.887776Z-timing-n8192-k32-selection-default-4c5ddd12"
+    },
     "timing-n8192-k8-dense": {
       "evidence": {
         "mode": "timing",
@@ -966,7 +985,7 @@
     "runs/p3_c04_s05_performance/benchmark_stage_a.py": "c9b73e2339aac8d5e06fcd382fd1f579aa4af26f43e8eee1eef2cf54cfe79240",
     "runs/p3_c04_sparse_main_learner/sparse_main_experiment.py": "8d88286fa91dd2d1e2d531e2cb048e4160032e6dcd9d95aaa97b2cdee3f97c2f"
   },
-  "status": "RUNNING",
+  "status": "EVIDENCE_COLLECTED_UNREVIEWED",
   "task_keys": [
     "compile-n1024-k8-main",
     "compile-n1024-k32-main",
