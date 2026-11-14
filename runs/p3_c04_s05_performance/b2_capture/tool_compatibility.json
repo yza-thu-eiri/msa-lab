@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-11-14 Asia/Shanghai",
+  "host": {
+    "os": "Ubuntu 26.04 LTS",
+    "kernel": "6.6.114.1-microsoft-standard-WSL2",
+    "python": "3.12.13",
+    "pytorch_package": "2.11.0+cu128",
+    "triton_package": "3.6.0",
+    "torch_cuda_build_from_version_file": "12.8",
+    "gpu": "NVIDIA RTX A4000 / SM86 / 16376 MiB",
+    "windows_driver": "572.16",
+    "nvidia_smi_cuda_version": "12.8",
+    "gpu_query_method": "read-only nvidia-smi; no CUDA workload or Context"
+  },
+  "tools": {
+    "ncu": {"path": "/home/ziang/.local/bin/ncu", "version": "2025.1.1.0 build 35528883"},
+    "nsys": {"path": "/home/ziang/.local/bin/nsys", "version": "2026.6.1.251-266139333969v0"}
+  },
+  "capabilities": [
+    {"id": "ncu_set_full", "status": "SUPPORTED", "evidence": "ncu --list-sets lists full with estimated 5895 metrics"},
+    {"id": "ncu_required_sections", "status": "SUPPORTED", "evidence": "ncu --list-sections lists LaunchStats/Occupancy/SchedulerStats/WarpStateStats/InstructionStats/Compute/Memory/SpeedOfLight/SourceCounters"},
+    {"id": "ncu_graph_profiling_node_and_graph", "status": "SUPPORTED", "evidence": "ncu --help lists --graph-profiling node|graph"},
+    {"id": "ncu_launch_count_filter_semantics", "status": "SUPPORTED", "evidence": "ncu --help states count increments only for launches matching kernel filters"},
+    {"id": "ncu_kernel_regex_filter", "status": "SUPPORTED", "evidence": "ncu --help lists --kernel-name regex and function/demangled/mangled bases"},
+    {"id": "ncu_profiler_api_range", "status": "SUPPORTED", "evidence": "ncu --help lists --profile-from-start off and profiler start/stop ranges"},
+    {"id": "ncu_cache_clock_control", "status": "SUPPORTED", "evidence": "ncu --help lists cache all|none and clock base|none|reset"},
+    {"id": "ncu_source_import", "status": "SUPPORTED", "evidence": "ncu --help lists --import-source and source folders; actual lineinfo remains workload-dependent"},
+    {"id": "ncu_performance_counter_permission", "status": "NOT_VERIFIED", "evidence": "G0 forbids profiling a target; must be tested by one G1 report"},
+    {"id": "ncu_exact_triton_kernel_filters", "status": "NOT_VERIFIED", "evidence": "expected function names come from source; G1 must read actual report name"},
+    {"id": "ncu_dense_flash_kernel_filter", "status": "NOT_VERIFIED", "evidence": "actual vendor SDPA kernel name varies by PyTorch/CUDA build"},
+    {"id": "ncu_joint_graph_target_selection", "status": "NOT_VERIFIED", "evidence": "optional only; --launch-count 1 cannot be assumed to select the intended Graph node without report readback"},
+    {"id": "nsys_cuda_profiler_api_capture", "status": "SUPPORTED", "evidence": "nsys profile --help lists capture-range=cudaProfilerApi and stop modes"},
+    {"id": "nsys_cuda_graph_node_trace_cli", "status": "SUPPORTED", "evidence": "nsys profile --help lists --cuda-graph-trace=node and warns of significant overhead"},
+    {"id": "nsys_sqlite_export", "status": "SUPPORTED", "evidence": "nsys profile --help lists sqlite export"},
+    {"id": "nsys_process_tree_cpu_profile", "status": "SUPPORTED", "evidence": "nsys status --environment reports process-tree OK"},
+    {"id": "nsys_system_wide_cpu_profile", "status": "UNSUPPORTED", "evidence": "nsys status --environment reports system-wide Fail at paranoid level 2 without root"},
+    {"id": "nsys_lbr_and_precise_ip", "status": "UNSUPPORTED", "evidence": "nsys status --environment reports both unavailable under WSL2"},
+    {"id": "nsys_graph_node_trace_runtime", "status": "NOT_VERIFIED", "evidence": "CLI support does not prove A4000/WSL report completeness; G1 readback required"},
+    {"id": "nsys_gpu_metrics", "status": "NOT_VERIFIED", "evidence": "GPU metrics are system-scope; no G0 device query or capture was permitted"},
+    {"id": "triton_compile_ir_export", "status": "NOT_VERIFIED", "evidence": "G1 must inspect actual TRITON_CACHE_DIR files and compile metadata"},
+    {"id": "dense_flash_backend_identity", "status": "NOT_VERIFIED", "evidence": "Flash-only context prevents fallback, but actual backend kernel identity requires G1 report"}
+  ]
+}

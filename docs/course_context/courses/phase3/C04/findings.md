@@ -1,5 +1,19 @@
 # P3-C04 · Design Findings / Decision Ledger
 
+## 2026-11-14 · Stage B2 Profiling Capture Preflight 边界
+
+- learner 本轮只授权 G0 Static / Mock Preflight；不得创建 CUDA Context、触发 Triton JIT、运行 GPU Benchmark/NCU/NSYS workload/Graph Replay。CLI `--help`、版本与元数据查询可以执行，但 GPU 能力只能标 `NOT_VERIFIED`，不能因帮助文本存在就写成实测支持。
+- `CURRENT_STATE.md` 的课程位置仍是六配置 Stage B 已归档、理论模型 learner review pending、Stage C ready_not_active。此次 B2 capture preparation 是独立工程准备，不修改动态状态，也不以 G0 完成替代 learner-led Stage C 调查。
+- 本地 checkout 已在保留用户 dirty state 的前提下由 `e4c5f62` fast-forward 到远端 `0ea1610479b7e9b6e97247b9683361ce06cb50fc`。远端实际改动 9 个 C04 文档/理论文件，与 `.vscode`、两组 staged S04 evidence、两个 untracked backup 无路径交集；同步前后本地文件 SHA-256、路径集合和 index entries 相同。
+- 采集系统必须把“正常 eager launch / hot CUDA Graph replay / NCU kernel replay / NCU graph profiling / NSYS timeline”作为不同执行语义，不能用同一 `--launch-count 1` 假定选择到了 Graph 内目标节点。
+- Stage B 已有 timing 是六配置×五对象、每对象独立 Python/CUDA 进程、10 秒同对象预热、3×20 samples、每 sample 10 次 hot Graph replay；新 timing 计划优先复用既有 Harness，不能把 Index/Selection/Main 分段中位数相加冒充 Joint。
+- C03 已有 NCU 2025.1.1 / A4000 原始证据表明 replay duration 不等于正常 Event latency；本轮 metrics contract 必须保留该边界，并让 raw `.ncu-rep/.nsys-rep`、CSV/SQLite、命令、退出码与源码/输入身份可独立回查。
+- 现有 Host 调用链：`selection` 的 Index producer、`main` 的 Index+Selection producer都在目标范围外；`joint` 范围内按 Index→Selection→Main 顺序包含3个Kernel；Dense 在 `sdpa_kernel(SDPBackend.FLASH_ATTENTION)` 强制上下文中执行，fallback 应报错而不是静默切换。现有 Graph node 合同为 Index/Selection/Main/Joint/Dense=`1/1/1/3/1`。
+- `benchmark_stage_a.py` 顶层会 import torch、triton、CUDA runtime 和 learner Kernel，因此 G0 不可 import；新工具必须把 stdlib-only plan/validation 与 GPU-only target 分文件隔离。Timing 直接复用 `benchmark_isolated_suite.py`，新 capture runner 禁止调用含 fetch/merge/commit/push 的 `run_stage_a_and_push.sh`。
+- 本地 NCU 2025.1.1 静态列出 `basic/detailed/full/...`，`full` 估计 5895 metrics；支持 `--graph-profiling node|graph`、kernel/application/range/app-range replay、regex kernel filter、只对匹配 launch 递增的 `--launch-count`、Profiler API start/stop、cache/clock control 与 source import。真实 counter 权限、pass 数、Dense kernel filter 和 Graph 选择仍为 `NOT_VERIFIED`。
+- 本地 NSYS 2026.6.1.251 静态支持 `cudaProfilerApi` capture range、`cuda-graph-trace=node|graph`、NVTX 与 SQLite等导出；node trace帮助明确提示可能有显著开销。WSL process-tree CPU profiling自检OK，system-wide/LBR/高精度IP sampling不可用；GPU metrics权限与node trace完整性仍待G1。
+- 当前 `/` 约有851GiB可用，G1静态容量无阻塞；完整NCU full set的高pass数、报告体积与replay成本仍须G1/G2实测后决定是否缩成定向Section，不能在G0估算为已安全。
+
 **记录范围**：保留 2026-11-10 备课快照、S01/S02 的实际设计过程与最终决定，以及 S03 learner-owned Kernel 的 correctness 证据。早期“未决定/未运行”段落是当时的历史状态；后续带日期的 Review 与 Checkpoint 段落优先。S03 的实现前合同保留在 S03_CODEX_HANDOFF.md（历史入口）；已有固定支持集 GPU parity，但没有性能、Profiler、编译布局/资源或真实 C03 动态集成证据。下一步仍是准备 S04，当前没有激活 S04。
 
 ## 已确定的外部合同

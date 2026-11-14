@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "fixed_geometry": {
+    "B": 1,
+    "Hq": 32,
+    "Hkv": 4,
+    "G": 8,
+    "Dmain": 64,
+    "Didx": 32,
+    "block_size": 16,
+    "qkv_dtype": "float16",
+    "midx_dtype": "float32",
+    "gpu_target": "RTX A4000 / SM86"
+  },
+  "timing": {
+    "n": [1024, 4096, 8192],
+    "k_sel": [8, 32],
+    "objects": ["index", "selection", "main", "joint", "dense"],
+    "expected_enabled_count": 30,
+    "protocol": {
+      "independent_process_per_object": true,
+      "prewarm_seconds": 10,
+      "rounds": 3,
+      "samples_per_round": 20,
+      "hot_graph_replays_per_sample": 10,
+      "expected_raw_samples": 1800,
+      "not_independent_request_latency": true,
+      "joint_is_directly_measured": true
+    }
+  },
+  "ncu": {
+    "enabled": {
+      "index": [[1024, 8], [4096, 8], [8192, 8]],
+      "selection": [[1024, 8], [1024, 32], [4096, 8], [4096, 32], [8192, 8], [8192, 32]],
+      "main": [[1024, 8], [1024, 32], [4096, 8], [4096, 32], [8192, 8], [8192, 32]],
+      "dense": [[1024, 8], [4096, 8], [8192, 8]]
+    },
+    "expected_enabled_count": 18,
+    "optional": [
+      {"object": "joint", "n": 8192, "k_sel": 8, "variant": "graph"},
+      {"object": "joint", "n": 8192, "k_sel": 32, "variant": "graph"},
+      {"object": "main", "n": 8192, "k_sel": 8, "variant": "cache_none"},
+      {"object": "selection", "n": 8192, "k_sel": 32, "variant": "source_sass"}
+    ]
+  },
+  "nsys": {
+    "enabled": {
+      "joint": [[1024, 8], [1024, 32], [4096, 8], [4096, 32], [8192, 8], [8192, 32]],
+      "dense": [[1024, 8], [4096, 8], [8192, 8]],
+      "main": [[8192, 8], [8192, 32]],
+      "selection": [[8192, 8], [8192, 32]]
+    },
+    "expected_enabled_count": 13,
+    "trace_replays": 3,
+    "capture_range": "cudaProfilerApi",
+    "graph_trace": "node"
+  },
+  "gates": {
+    "G0": "static/mock only; no CUDA Context",
+    "G1": "one N1024/K8 Main compile + NCU + NSYS smoke after explicit approval",
+    "G2": "representative N8192 profiles after G1 review",
+    "G3": "serial full collection after G2 review"
+  }
+}

@@ -1,5 +1,42 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-14 · S05 Stage B2 Profiling Capture Preflight（本轮工程任务）
+
+**目标状态只能是 `READY_FOR_GPU_SMOKE` 或 `BLOCKED`。** 本轮只完成 G0 Static / Mock Preflight：准备独立 profiling driver、Timing/NCU/NSYS 矩阵、工具兼容性记录、指标与原始归档合同，并运行不会创建 CUDA Context 的静态/CPU-only/mock 测试。禁止 GPU Benchmark、NCU/NSYS 实际采集、Triton JIT、CUDA Graph Replay；不修改 learner-owned Index/Selection/Main Kernel、Frozen Reference、历史 raw evidence 或 `CURRENT_STATE.md`，不提交/推送。
+
+本轮是 learner 单独授权的采集工程准备，不改变课程真源中“Stage C ready_not_active、理论模型 learner review pending”的状态；preflight 就绪不等于 Stage C 激活、性能归因完成或 C04 Gate 通过。
+
+### Phase 状态
+
+1. **Local checkout 安全同步：complete**
+   - 原 checkout/`learn/phase3` 保持不变；`e4c5f62` 经路径交集检查后 fast-forward 到 `0ea1610`。
+   - `.vscode`、两组 staged S04 raw run、两个 untracked backup 的路径集合、SHA-256 与 index entries 同步前后完全一致。
+2. **课程/Profiler 合同恢复：complete**
+   - 已读 `AGENTS.md`、`CURRENT_STATE.md`、`COACHING_PROTOCOL.md`、CUDA investigation playbook、C04 TASK/Start Card/Stage B-C Audit/Theory 与 C03 profiler findings。
+3. **现有 Harness 与 Kernel 调用链审计：complete**
+   - 核对 `make_state`、五类 launch、producer/target、Graph node、Dense backend 与自动 Git 隔离边界。
+4. **G0 工程实现：complete**
+   - 新建 `runs/p3_c04_s05_performance/b2_capture/`，提供 matrix/manifests、plan-only driver、preflight、capture shell、validator、README/tests。
+5. **CPU-only/mock 验证与历史 timing 只读兼容检查：complete**
+6. **Preparation Report 与 G1 唯一命令：complete**
+
+**G0结论：`READY_FOR_GPU_SMOKE`。** 这不是GPU能力PASS；G1仍需learner下一轮明确运行命令并先Review原始报告。
+
+### 本轮停止条件
+
+- 任一检查会 import torch/triton 并可能初始化 CUDA；
+- 新工具路径与现有 learner-owned Kernel 发生语义耦合或需要改写 Kernel；
+- profiler 参数无法由本地 CLI 元数据/帮助证明，且未能保守标为 `NOT_VERIFIED`；
+- 新文件覆盖既有路径、历史 raw run 或用户本地修改；
+- CPU-only 测试无法证明 plan-only 与实际执行入口 fail-closed 隔离。
+
+### Errors Encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| 初始 checkout 比远端落后 12 commits 且有用户改动 | 1 | learner 授权受约束 fast-forward；路径交集为空，`merge --ff-only` 成功并以 SHA/index 快照复核 |
+| 首次 planning patch 假定了错误的 `findings.md` 标题 | 1 | patch 整体拒绝、无部分修改；读取真实标题后用精确上下文重试 |
+
 ## 2026-11-13 · 当前执行位置（覆盖下方历史动作）
 
 **Stage B 的 N1024/4096/8192 × Ksel8/32 六配置、五对象独立 CUDA 进程探索性 Hot GPU Benchmark 已全部执行、Review和归档。** 最新 [S05_B8_N8192_K32_BENCHMARK_REVIEW.md](S05_B8_N8192_K32_BENCHMARK_REVIEW.md) 含六配置完整结果；[CURRENT_STATE.md](../../../CURRENT_STATE.md) 是动态进度唯一真源；当前继续入口 [S05_ISOLATED_START_CARD.md](S05_ISOLATED_START_CARD.md)。

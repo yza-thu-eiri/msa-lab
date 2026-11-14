@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "compile_resources": {
+    "artifacts": ["ttir", "ttgir", "llir", "ptx", "cubin", "sass_when_available", "compile_metadata"],
+    "identity": ["source_sha256", "compile_cache_key", "artifact_sha256", "object", "N", "Ksel", "dtype", "tile_config"],
+    "resources": ["registers_per_thread", "spills", "static_shared_bytes", "dynamic_shared_bytes", "local_memory_bytes", "grid", "threads_per_cta", "warps_per_cta"],
+    "validation": "index actual cache files after G1; do not infer artifacts from source filename",
+    "dense_boundary": "record actual PyTorch SDPA backend and report kernel name; TTGIR is not expected for vendor Flash SDPA"
+  },
+  "ncu_counters": {
+    "default_set": "full",
+    "sections_required": [
+      "LaunchStats", "Occupancy", "SchedulerStats", "WarpStateStats", "InstructionStats",
+      "ComputeWorkloadAnalysis", "MemoryWorkloadAnalysis", "MemoryWorkloadAnalysis_Tables",
+      "SpeedOfLight", "SourceCounters", "WorkloadDistribution"
+    ],
+    "metric_categories": [
+      "launch_geometry", "register_shared_local_memory", "theoretical_and_achieved_occupancy",
+      "scheduler_issue", "warp_stall_reasons", "instruction_mix", "tensor_core_activity",
+      "l1_l2_dram_traffic_and_throughput", "speed_of_light", "source_sass_correlation"
+    ],
+    "validation": "read back actual report kernel name, sections, warnings, replay/pass count and non-empty metrics",
+    "risks": [
+      "full set advertises 5895 estimated metrics and may require many replay passes",
+      "section metrics can be warned-and-skipped; explicit metrics can fail",
+      "counter permission and WSL replay behavior are NOT_VERIFIED until G1",
+      "NCU replay duration is not normal Event latency"
+    ]
+  },
+  "nsys_timeline": {
+    "trace": ["cuda", "nvtx"],
+    "required_views": [
+      "cuda_api", "cuda_graph_and_nodes", "gpu_kernels", "stream_order_and_gaps",
+      "synchronization", "memcpy", "nvtx_ranges", "diagnostics_and_dropped_events"
+    ],
+    "window": "three graph replays inside cudaProfilerStart/Stop; JIT, correctness and warmup outside",
+    "exports": ["nsys-rep", "sqlite"],
+    "validation": "expected Graph node count, target kernel sequence, no warmup flood, report non-empty, diagnostics reviewed",
+    "risks": [
+      "node trace can add significant overhead",
+      "node host-only trace is expected without CUDA 13 hardware trace",
+      "GPU metrics are system-scope and NOT_VERIFIED under current WSL permissions"
+    ]
+  }
+}

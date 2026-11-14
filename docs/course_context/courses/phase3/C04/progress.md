@@ -1,5 +1,18 @@
 # P3-C04 Progress
 
+## 2026-11-14 · Stage B2 Profiling Capture Preflight 启动
+
+- learner 授权在原 Local checkout 上进行一次受约束同步。同步前核对 `pwd`、toplevel、`learn/phase3`、worktree 与 dirty state；保存全部 modified/staged/untracked 路径、工作树 SHA-256 和 Git index entries。
+- `git fetch origin learn/phase3` 后确认 `HEAD=e4c5f62` 是 `origin/learn/phase3=0ea1610` 的祖先，远端 9 个变更路径与所有本地变更路径交集为空；`git merge --ff-only origin/learn/phase3` 成功。
+- 同步后 branch/head/remote 为 `learn/phase3` / `0ea1610479b7e9b6e97247b9683361ce06cb50fc` / 同一 SHA。同步前后本地路径集合、文件 SHA-256、staged index entries 均由 `cmp` 验证一致；未 stash/reset/clean/checkout/rebase/commit/push，也未创建 worktree。
+- 已恢复仓库、课程与 profiler 调查合同；本轮采用 chapter-local `planning-with-files`，只做 CPU-only/static/mock G0。当前开始只读审计现有 Harness；尚未创建 profiling driver，尚未运行任何 GPU/JIT/profiler workload。
+- 已静态审计 `benchmark_stage_a.py`、`benchmark_isolated.py/suite.py`、自动Git runner、协议及三份learner Kernel入口；确认producer/target、Graph node、Flash-only Dense和Timing复用边界。
+- 已执行CPU-only profiler CLI元数据检查：NCU/NSYS版本、sets/sections/help及`nsys status --environment`；未向任何profiler传目标程序。记录到的限制为WSL system-wide CPU profiling/LBR/高精度IP sampling不可用，GPU counter/Graph/metrics能力尚未实测。
+- 新增 `runs/p3_c04_s05_performance/b2_capture/` 12份工程/合同文件和Preparation Report；plan层为stdlib-only，真实PyTorch/Triton/CUDA target隔离到`gpu_target.py`，执行需要`--execute + --gate + --acknowledge-gpu-smoke`，G1进一步锁死N1024/K8 Main。
+- 最终G0 evidence：`py_compile`、`bash -n`、JSON解析、`git diff --check`均exit0；`run_preflight.py` PASS并展开61个enabled计划，Timing/NCU/optional NCU/NSYS=`30/18/4/13`，历史Timing只读发现30/30且无损坏；10个unittest全部PASS。非法CLI/缺ack/缺报告/损坏manifest/失败现场/Run ID覆盖均fail-closed。`torch/triton`未import，GPU actions=0。
+- 本轮末再次用同步前快照复核用户dirty文件内容SHA与staged index entries均未变化；learner-owned与Frozen source status为空。未运行GPU/JIT/profiler workload，未修改历史raw evidence/CURRENT_STATE，未commit/push。
+- G0最终状态为`READY_FOR_GPU_SMOKE`；下一轮唯一建议命令及原始结果Review顺序见`b2_capture/PREPARATION_REPORT.md`和`README.md`。
+
 ## 2026-11-10 · 预备阶段（历史时点：当时未激活）
 
 - [x] 核对当前 `learn/phase3` 的 C03 HANDOFF、P2 `gathered_sparse_gqa`、`masked_dense_gqa`、`support.py` 与课程 C04 Gate 合同。

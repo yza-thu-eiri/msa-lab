@@ -1,0 +1,289 @@
+"""Stage B2 采集计划的纯 CPU/标准库核心。
+本模块禁止 import torch、triton 或 CUDA binding。GPU/JIT 入口仅存在于
+``gpu_target.py``，使 G0 测试能够验证矩阵、命令和归档合同而不创建 CUDA Context。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Iterable, Mapping, Sequence
+
+
+OBJECTS = ("index", "selection", "main", "joint", "dense")
+MODES = ("compile", "ncu", "nsys", "timing")
+NS = (1024, 4096, 8192)
+KSELS = (8, 32)
+SINGLE_KERNEL_OBJECTS = ("index", "selection", "main")
+EXPECTED_GRAPH_NODES = {"index": 1, "selection": 1, "main": 1, "joint": 3, "dense": 1}
+STATUS_VALUES = {"SUPPORTED", "UNSUPPORTED", "NOT_VERIFIED", "BLOCKED"}
+
+KERNEL_FILTERS = {
+    "index": r"regex:.*index_blockmax_kernel.*",
+    "selection": r"regex:.*selection_kernel.*",
+    "main": r"regex:.*sparse_main_forward_kernel.*",
+    # PyTorch Flash SDPA 的实际函数名依 build/backend 而变；G1 必须回读报告确认。
+    "dense": r"regex:.*(flash|fmha|attention).*(fwd|forward|kernel).*",
+}
+
+
+@dataclass(frozen=True)
+class CaptureSpec:
+    mode: str
+    object: str
+    n: int
+    k_sel: int
+    enabled: bool = True
+    optional: bool = False
+    variant: str = "default"
+
+    @property
+    def key(self) -> str:
+        return f"{self.mode}-n{self.n}-k{self.k_sel}-{self.object}-{self.variant}"
+
+    def validate(self) -> None:
+        if self.mode not in MODES:
+            raise ValueError(f"未知 mode: {self.mode}")
+        if self.object not in OBJECTS:
+            raise ValueError(f"未知 object: {self.object}")
+        if self.n not in NS or self.k_sel not in KSELS:
+            raise ValueError(f"非法几何 N={self.n}, Ksel={self.k_sel}")
+        if self.mode == "ncu" and not self.optional and self.object == "joint":
+            raise ValueError("默认 NCU 矩阵只允许单 Kernel；Joint Graph 必须标 optional")
+
+
+def load_json(path: Path) -> object:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def expand_matrix(document: Mapping[str, object]) -> list[CaptureSpec]:
+    specs: list[CaptureSpec] = []
+    timing = document["timing"]
+    assert isinstance(timing, dict)
+    for n in timing["n"]:
+        for k_sel in timing["k_sel"]:
+            for obj in timing["objects"]:
+                specs.append(CaptureSpec("timing", obj, n, k_sel))
+
+    ncu = document["ncu"]
+    assert isinstance(ncu, dict)
+    for obj, configs in ncu["enabled"].items():
+        for n, k_sel in configs:
+            specs.append(CaptureSpec("ncu", obj, n, k_sel))
+    for item in ncu.get("optional", []):
+        specs.append(
+            CaptureSpec(
+                "ncu", item["object"], item["n"], item["k_sel"],
+                enabled=False, optional=True, variant=item["variant"],
+            )
+        )
+
+    nsys = document["nsys"]
+    assert isinstance(nsys, dict)
+    for obj, configs in nsys["enabled"].items():
+        for n, k_sel in configs:
+            specs.append(CaptureSpec("nsys", obj, n, k_sel))
+
+    for spec in specs:
+        spec.validate()
+    keys = [spec.key for spec in specs]
+    if len(keys) != len(set(keys)):
+        raise ValueError("capture matrix 存在重复 identity")
+    return specs
+
+
+def matrix_counts(specs: Iterable[CaptureSpec]) -> dict[str, int]:
+    materialized = list(specs)
+    return {
+        "timing_enabled": sum(s.mode == "timing" and s.enabled for s in materialized),
+        "ncu_enabled": sum(s.mode == "ncu" and s.enabled for s in materialized),
+        "ncu_optional": sum(s.mode == "ncu" and s.optional for s in materialized),
+        "nsys_enabled": sum(s.mode == "nsys" and s.enabled for s in materialized),
+    }
+
+
+def generate_run_id(spec: CaptureSpec, now: datetime | None = None) -> str:
+    timestamp = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%S.%fZ")
+    return f"b2-{timestamp}-{spec.key}-{uuid.uuid4().hex[:8]}"
+
+
+def create_run_dir(root: Path, run_id: str) -> Path:
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", run_id):
+        raise ValueError("run_id 只能包含字母、数字、点、下划线和连字符")
+    path = root / run_id
+    path.mkdir(parents=True, exist_ok=False)
+    return path
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def source_identity(repo_root: Path, paths: Iterable[str]) -> list[dict[str, object]]:
+    result = []
+    for relative in paths:
+        path = repo_root / relative
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        result.append({"path": relative, "bytes": path.stat().st_size, "sha256": sha256_file(path)})
+    return result
+
+
+def common_target_args(spec: CaptureSpec, output_dir: Path) -> list[str]:
+    return [
+        "--object", spec.object,
+        "--n", str(spec.n),
+        "--k-sel", str(spec.k_sel),
+        "--output-dir", str(output_dir),
+    ]
+
+
+def build_capture_plan(
+    spec: CaptureSpec,
+    *,
+    repo_root: Path,
+    run_dir: Path,
+    python: Path,
+    ncu: str = "ncu",
+    nsys: str = "nsys",
+    ncu_set: str = "full",
+) -> dict[str, object]:
+    spec.validate()
+    if ncu_set not in ("basic", "detailed", "full"):
+        raise ValueError(f"未知 NCU set: {ncu_set}")
+    capture_dir = repo_root / "runs/p3_c04_s05_performance/b2_capture"
+    target = capture_dir / "gpu_target.py"
+    suite = repo_root / "runs/p3_c04_s05_performance/benchmark_isolated_suite.py"
+    env: dict[str, str] = {}
+    if spec.mode == "timing":
+        command = [
+            str(python), "-u", str(suite), "--case", "isolated",
+            "--n", str(spec.n), "--k-sel", str(spec.k_sel),
+            "--objects", spec.object, "--output-dir", str(run_dir / "timing"),
+            "--prewarm-seconds", "10", "--rounds", "3", "--samples", "20",
+            "--replays-per-sample", "10", "--round-warmup", "10", "--capture-warmup", "5",
+        ]
+        if spec.n == 8192:
+            command.append("--acknowledge-large-n")
+    elif spec.mode == "compile":
+        env["TRITON_CACHE_DIR"] = str(run_dir / "compiled/cache")
+        command = [str(python), "-u", str(target), "--mode", "compile"] + common_target_args(
+            spec, run_dir / "metadata"
+        )
+    elif spec.mode == "ncu":
+        if spec.object == "joint" and not spec.optional:
+            raise ValueError("Joint NCU 只能由 optional graph plan 生成")
+        kernel_filter = KERNEL_FILTERS.get(spec.object)
+        if kernel_filter is None:
+            raise ValueError(f"{spec.object} 没有 NCU kernel filter")
+        command = [
+            ncu,
+            "--profile-from-start", "off",
+            "--target-processes", "application-only",
+            "--set", ncu_set,
+            "--replay-mode", "kernel" if spec.object != "joint" else "range",
+            "--graph-profiling", "node",
+            "--kernel-name-base", "function",
+            "--kernel-name", kernel_filter,
+            "--launch-count", "1",
+            "--cache-control", "all",
+            "--clock-control", "base",
+            "--import-source", "yes",
+            "--force-overwrite",
+            "--export", str(run_dir / "ncu" / "report"),
+            str(python), "-u", str(target), "--mode", "ncu",
+        ] + common_target_args(spec, run_dir / "metadata")
+    else:
+        command = [
+            nsys, "profile",
+            "--trace=cuda,nvtx",
+            "--sample=none",
+            "--cpuctxsw=none",
+            "--capture-range=cudaProfilerApi",
+            "--capture-range-end=stop",
+            "--cuda-graph-trace=node",
+            "--force-overwrite=true",
+            "--export=sqlite",
+            f"--output={run_dir / 'nsys' / 'report'}",
+            str(python), "-u", str(target), "--mode", "nsys", "--trace-replays", "3",
+        ] + common_target_args(spec, run_dir / "metadata")
+    return {
+        "spec": spec.__dict__,
+        "command": command,
+        "environment_overrides": env,
+        "expected_graph_nodes": EXPECTED_GRAPH_NODES[spec.object],
+        "producer_outside_target": {
+            "index": [],
+            "selection": ["index"],
+            "main": ["index", "selection"],
+            "joint": [],
+            "dense": [],
+        }[spec.object],
+        "target_scope": {
+            "timing": "hot single-call CUDA Graph replay",
+            "compile": "correctness + JIT only; no profiler",
+            "ncu": "one matching eager kernel; profiler start/stop range",
+            "nsys": "three short Graph replays; profiler start/stop range",
+        }[spec.mode],
+        "kernel_filter_status": (
+            "NOT_APPLICABLE" if spec.mode != "ncu" else "NOT_VERIFIED_UNTIL_G1_REPORT_READBACK"
+        ),
+        "ncu_set": ncu_set if spec.mode == "ncu" else None,
+    }
+
+
+def run_preserving_failure(
+    command: Sequence[str],
+    *,
+    run_dir: Path,
+    env_overrides: Mapping[str, str] | None = None,
+) -> int:
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "command.txt").write_text(
+        json.dumps(list(command), ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    env = os.environ.copy()
+    env.update(env_overrides or {})
+    with (run_dir / "stdout_stderr.log").open("w", encoding="utf-8") as log:
+        completed = subprocess.run(list(command), stdout=log, stderr=subprocess.STDOUT, env=env, check=False)
+    (run_dir / "exit_code.txt").write_text(f"{completed.returncode}\n", encoding="utf-8")
+    return completed.returncode
+
+
+def validate_compatibility(document: Mapping[str, object]) -> None:
+    entries = document.get("capabilities")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("tool_compatibility 缺 capabilities")
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("status") not in STATUS_VALUES:
+            raise ValueError(f"非法 capability status: {entry}")
+        if not entry.get("evidence"):
+            raise ValueError(f"capability 缺 evidence: {entry.get('id')}")
+
+
+def validate_metrics(document: Mapping[str, object]) -> None:
+    required = {"compile_resources", "ncu_counters", "nsys_timeline"}
+    missing = required - set(document)
+    if missing:
+        raise ValueError(f"metrics manifest 缺少: {sorted(missing)}")
+
+
+def json_modules_guard() -> dict[str, bool]:
+    return {"torch": "torch" in sys.modules, "triton": "triton" in sys.modules}
