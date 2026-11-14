@@ -1,0 +1,72 @@
+{
+  "k_sel": 32,
+  "n": 8192,
+  "note": "Cross-process medians are descriptive; small differences may be noise.",
+  "objects": {
+    "joint": {
+      "effective_support_density": 0.11937019228935242,
+      "k_sel": 32,
+      "median_amortized_gpu_us": 10399.734497070312,
+      "metric": "hot CUDA Graph repeated replay, amortized GPU Event us",
+      "n": 8192,
+      "object": "joint",
+      "per_round": [
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1785",
+            "memory.used": "1235",
+            "power.draw": "138.37",
+            "pstate": "P2",
+            "temperature.gpu": "79",
+            "utilization.gpu": "89"
+          },
+          "median_us": 10363.998413085938,
+          "p10_us": 10301.705703735352,
+          "p90_us": 10476.130294799805,
+          "round": 0
+        },
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1485",
+            "memory.used": "1235",
+            "power.draw": "139.76",
+            "pstate": "P2",
+            "temperature.gpu": "81",
+            "utilization.gpu": "100"
+          },
+          "median_us": 10417.955017089844,
+          "p10_us": 10367.072296142578,
+          "p90_us": 10498.854522705078,
+          "round": 1
+        },
+        {
+          "count": 20,
+          "gpu_state_round_start": {
+            "clocks.current.memory": "6500",
+            "clocks.current.sm": "1455",
+            "memory.used": "1235",
+            "power.draw": "140.00",
+            "pstate": "P2",
+            "temperature.gpu": "81",
+            "utilization.gpu": "100"
+          },
+          "median_us": 10411.622619628906,
+          "p10_us": 10356.640625,
+          "p90_us": 10568.273010253906,
+          "round": 2
+        }
+      ],
+      "round_max_over_min": 1.0052061571078377,
+      "round_medians_us": [
+        10363.998413085938,
+        10417.955017089844,
+        10411.622619628906
+      ],
+      "sample_count": 60
+    }
+  }
+}
