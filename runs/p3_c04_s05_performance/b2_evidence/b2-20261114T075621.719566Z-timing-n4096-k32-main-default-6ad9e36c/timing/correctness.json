@@ -1,0 +1,118 @@
+{
+  "main": {
+    "effective_support": {
+      "causal_denominator_tokens_sum": 33562624,
+      "effective_support_density": 0.2311447411775589,
+      "effective_support_tokens_sum": 7757824,
+      "max_effective_tokens": 512,
+      "min_effective_tokens": 1,
+      "per_row_density_mean": 0.3810085654258728
+    },
+    "index": {
+      "atol": 0.02,
+      "mode": "independent_selected_query_rows",
+      "no_dense_n_by_n_reference": true,
+      "rows": [
+        {
+          "hkv": 0,
+          "query": 0
+        },
+        {
+          "hkv": 3,
+          "query": 0
+        },
+        {
+          "hkv": 0,
+          "query": 2048
+        },
+        {
+          "hkv": 3,
+          "query": 2048
+        },
+        {
+          "hkv": 0,
+          "query": 4095
+        },
+        {
+          "hkv": 3,
+          "query": 4095
+        }
+      ],
+      "rtol": 0.02
+    },
+    "main": {
+      "atol": 0.02,
+      "mode": "independent_selected_row_spot",
+      "rows": [
+        {
+          "effective_tokens": 1,
+          "head": 0,
+          "hkv": 0,
+          "query": 0,
+          "valid_count": 1
+        },
+        {
+          "effective_tokens": 1,
+          "head": 8,
+          "hkv": 1,
+          "query": 0,
+          "valid_count": 1
+        },
+        {
+          "effective_tokens": 1,
+          "head": 31,
+          "hkv": 3,
+          "query": 0,
+          "valid_count": 1
+        },
+        {
+          "effective_tokens": 497,
+          "head": 0,
+          "hkv": 0,
+          "query": 2048,
+          "valid_count": 32
+        },
+        {
+          "effective_tokens": 497,
+          "head": 8,
+          "hkv": 1,
+          "query": 2048,
+          "valid_count": 32
+        },
+        {
+          "effective_tokens": 497,
+          "head": 31,
+          "hkv": 3,
+          "query": 2048,
+          "valid_count": 32
+        },
+        {
+          "effective_tokens": 512,
+          "head": 0,
+          "hkv": 0,
+          "query": 4095,
+          "valid_count": 32
+        },
+        {
+          "effective_tokens": 512,
+          "head": 8,
+          "hkv": 1,
+          "query": 4095,
+          "valid_count": 32
+        },
+        {
+          "effective_tokens": 512,
+          "head": 31,
+          "hkv": 3,
+          "query": 4095,
+          "valid_count": 32
+        }
+      ],
+      "rtol": 0.02
+    },
+    "selection": {
+      "mode": "full_frozen_selection",
+      "rows_checked": 16384
+    }
+  }
+}

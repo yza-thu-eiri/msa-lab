@@ -1,0 +1,41 @@
+{
+  "child_processes": [
+    {
+      "command": [
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+        "-u",
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/benchmark_isolated.py",
+        "--object",
+        "main",
+        "--n",
+        "4096",
+        "--k-sel",
+        "32",
+        "--output-dir",
+        "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T075621.719566Z-timing-n4096-k32-main-default-6ad9e36c/timing/main",
+        "--prewarm-seconds",
+        "10.0",
+        "--rounds",
+        "3",
+        "--samples",
+        "20",
+        "--replays-per-sample",
+        "10",
+        "--round-warmup",
+        "10",
+        "--capture-warmup",
+        "5"
+      ],
+      "object": "main",
+      "returncode": 0,
+      "status": "PASS"
+    }
+  ],
+  "k_sel": 32,
+  "n": 4096,
+  "objects": [
+    "main"
+  ],
+  "smoke_only": false,
+  "status": "EXECUTION_PASS_PERFORMANCE_UNREVIEWED"
+}

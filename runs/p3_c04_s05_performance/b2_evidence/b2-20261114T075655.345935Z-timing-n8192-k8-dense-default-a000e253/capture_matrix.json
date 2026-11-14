@@ -1,0 +1,295 @@
+{
+  "fixed_geometry": {
+    "B": 1,
+    "Didx": 32,
+    "Dmain": 64,
+    "G": 8,
+    "Hkv": 4,
+    "Hq": 32,
+    "block_size": 16,
+    "gpu_target": "RTX A4000 / SM86",
+    "midx_dtype": "float32",
+    "qkv_dtype": "float16"
+  },
+  "g2_representative": {
+    "execution_policy": "one task per invocation; exclusive host lock; no batch execution",
+    "ncu_profile": "g2-directed",
+    "ncu_sections": [
+      "LaunchStats",
+      "Occupancy",
+      "SchedulerStats",
+      "WarpStateStats",
+      "InstructionStats",
+      "ComputeWorkloadAnalysis",
+      "MemoryWorkloadAnalysis",
+      "SpeedOfLight"
+    ],
+    "tasks": [
+      {
+        "id": "main-n8192-k8",
+        "k_sel": 8,
+        "mode": "ncu",
+        "n": 8192,
+        "object": "main"
+      },
+      {
+        "id": "main-n8192-k32",
+        "k_sel": 32,
+        "mode": "ncu",
+        "n": 8192,
+        "object": "main"
+      },
+      {
+        "id": "selection-n8192-k32",
+        "k_sel": 32,
+        "mode": "ncu",
+        "n": 8192,
+        "object": "selection"
+      },
+      {
+        "id": "index-n8192-k8",
+        "k_sel": 8,
+        "mode": "ncu",
+        "n": 8192,
+        "object": "index"
+      },
+      {
+        "id": "dense-n8192",
+        "k_sel": 8,
+        "mode": "ncu",
+        "n": 8192,
+        "object": "dense"
+      },
+      {
+        "id": "joint-n8192-k32-nsys",
+        "k_sel": 32,
+        "mode": "nsys",
+        "n": 8192,
+        "object": "joint"
+      }
+    ]
+  },
+  "gates": {
+    "G0": "static/mock only; no CUDA Context",
+    "G1": "one N1024/K8 Main compile + NCU + NSYS smoke after explicit approval",
+    "G2": "representative N8192 profiles after G1 review",
+    "G3": "serial expanded collection after G2 review and separate authorization"
+  },
+  "ncu": {
+    "enabled": {
+      "dense": [
+        [
+          1024,
+          8
+        ],
+        [
+          4096,
+          8
+        ],
+        [
+          8192,
+          8
+        ]
+      ],
+      "index": [
+        [
+          1024,
+          8
+        ],
+        [
+          4096,
+          8
+        ],
+        [
+          8192,
+          8
+        ]
+      ],
+      "main": [
+        [
+          1024,
+          8
+        ],
+        [
+          1024,
+          32
+        ],
+        [
+          4096,
+          8
+        ],
+        [
+          4096,
+          32
+        ],
+        [
+          8192,
+          8
+        ],
+        [
+          8192,
+          32
+        ]
+      ],
+      "selection": [
+        [
+          1024,
+          8
+        ],
+        [
+          1024,
+          32
+        ],
+        [
+          4096,
+          8
+        ],
+        [
+          4096,
+          32
+        ],
+        [
+          8192,
+          8
+        ],
+        [
+          8192,
+          32
+        ]
+      ]
+    },
+    "expected_enabled_count": 18,
+    "optional": [
+      {
+        "k_sel": 8,
+        "n": 8192,
+        "object": "joint",
+        "readiness": "NOT_READY",
+        "reason": "\u5c1a\u672a\u5b9e\u73b0 Joint Graph \u591a\u8282\u70b9\u8eab\u4efd\u9009\u62e9\u4e0e\u9010\u8282\u70b9\u56de\u8bfb\u5408\u540c",
+        "variant": "graph"
+      },
+      {
+        "k_sel": 32,
+        "n": 8192,
+        "object": "joint",
+        "readiness": "NOT_READY",
+        "reason": "\u5c1a\u672a\u5b9e\u73b0 Joint Graph \u591a\u8282\u70b9\u8eab\u4efd\u9009\u62e9\u4e0e\u9010\u8282\u70b9\u56de\u8bfb\u5408\u540c",
+        "variant": "graph"
+      },
+      {
+        "k_sel": 8,
+        "n": 8192,
+        "object": "main",
+        "readiness": "NOT_READY",
+        "reason": "\u5c1a\u672a\u5b9e\u73b0 --cache-control none \u4e13\u5c5e\u547d\u4ee4\u4e0e\u5bf9\u7167\u8eab\u4efd\u5408\u540c",
+        "variant": "cache_none"
+      },
+      {
+        "k_sel": 32,
+        "n": 8192,
+        "object": "selection",
+        "readiness": "NOT_READY",
+        "reason": "\u5c1a\u672a\u5b9e\u73b0 lineinfo/source/SASS \u76f8\u5173\u6027\u5b8c\u6574\u6027\u9a8c\u6536",
+        "variant": "source_sass"
+      }
+    ]
+  },
+  "nsys": {
+    "capture_range": "cudaProfilerApi",
+    "enabled": {
+      "dense": [
+        [
+          1024,
+          8
+        ],
+        [
+          4096,
+          8
+        ],
+        [
+          8192,
+          8
+        ]
+      ],
+      "joint": [
+        [
+          1024,
+          8
+        ],
+        [
+          1024,
+          32
+        ],
+        [
+          4096,
+          8
+        ],
+        [
+          4096,
+          32
+        ],
+        [
+          8192,
+          8
+        ],
+        [
+          8192,
+          32
+        ]
+      ],
+      "main": [
+        [
+          8192,
+          8
+        ],
+        [
+          8192,
+          32
+        ]
+      ],
+      "selection": [
+        [
+          8192,
+          8
+        ],
+        [
+          8192,
+          32
+        ]
+      ]
+    },
+    "expected_enabled_count": 13,
+    "graph_trace": "node",
+    "trace_replays": 3
+  },
+  "schema_version": 1,
+  "timing": {
+    "expected_enabled_count": 30,
+    "k_sel": [
+      8,
+      32
+    ],
+    "n": [
+      1024,
+      4096,
+      8192
+    ],
+    "objects": [
+      "index",
+      "selection",
+      "main",
+      "joint",
+      "dense"
+    ],
+    "protocol": {
+      "expected_raw_samples": 1800,
+      "hot_graph_replays_per_sample": 10,
+      "independent_process_per_object": true,
+      "joint_is_directly_measured": true,
+      "not_independent_request_latency": true,
+      "prewarm_seconds": 10,
+      "rounds": 3,
+      "samples_per_round": 20
+    }
+  }
+}
