@@ -26,6 +26,7 @@
 | E4 | **Speed Of Light**：L1/TEX 79.06%，L2 42.34%，DRAM 19.83% | **削弱 B2a 中“DRAM 带宽饱和”的解释**；L1/TEX 相对繁忙，沿片上数据通路 / B2b 继续调查 | L1/TEX 高不等于其已达到硬件绝对上限；与 LSU 79.06% 不视为两条独立的强证据；低 DRAM 带宽也不排除访存延迟 |
 | E5 | **Memory Workload Analysis 摘要**：L1/TEX Hit 3.07%，L2 Hit 79.89%，Mem Busy 68.11%，Max Bandwidth 78.93%，Mem Pipes Busy 78.93%（NCU replay） | L1 请求命中率低、L2 请求命中率高；通路与访存指令均有较高压力，继续追查请求来源和颗粒度 | Hit Rate 是各自请求集合下的缓存扇区命中率；Max Bandwidth 不等于 DRAM 利用率，两个 78.93% 不构成独立证据；不能凭此认定低效 coalescing 或确定主瓶颈 |
 | E6 | **Speed Of Light Throughput Breakdown**：Compute 顶项 `SM: Inst Executed Pipe LSU` 78.93%，Memory 顶项 `L1: LSUin Requests` 78.93%，随后 `L1: Data Pipe LSU Wavefronts` 68.11%、L2 Sectors 42.34%、DRAM Sectors 19.83% | 确定两个总体 78.93% 都由 LSU 相关活动主导；不支持将 `Compute Throughput` 误读为 Tensor Core 满载或将 `Memory Throughput` 误读为显存带宽耗尽 | 这两项属于相关执行路径，不能认为两个独立瓶颈；请求吞吐与 Wavefront 吞吐各自归一化，不可直接相减推出浪费或效率；还没判定 Global vs Shared 来源 |
+| E7 | **核对 Raw CSV 的汇总层级**：`sm__throughput`、`sm__memory_throughput`、`sm__inst_executed_pipe_lsu`、`gpu__compute_memory_throughput`、`l1tex__lsuin_requests` 的 `avg.pct_of_peak_sustained_elapsed` 均为 **78.931405%**；NVIDIA 官方说明 SM 吞吐指标包含 SM memory throughput 分量，Throughput 汇总取子项最大值 | Compute/Memory 同值并非独立的“算力与带宽平衡”证据；归因方向仍保留 B2 访存指令/请求路径 | 同值和峰值贡献只能说明相关路径压力，不能单独判定该环节是性能的因果瓶颈；下一步区分 Global 与 Shared 来源，以及每次请求带来的 Wavefront/Sector 工作量 |
 
 **当前可说**：Main 的 Eligible Warp 供给较低；同步及 MIO/依赖是有数据支持的候选机制；**DRAM 带宽饱和不受当前读数支持，L1/TEX/LSU 相关工作较繁忙**，值得沿 B2 向下定位。**仍不可说**“同步/IO 已被证实是主要性能瓶颈”。
 
