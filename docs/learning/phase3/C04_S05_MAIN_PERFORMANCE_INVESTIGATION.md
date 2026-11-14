@@ -88,6 +88,13 @@
 - 同一截图 `L1/TEX Total Normal=34,438,870`、`GPU Total Normal=33,595,217`；这也提醒总计与子项不必视为同一 replay 下的严格守恒分解，不能机械求差或推断一个不存在的负客户端。
 - 学习方法：报告中汇总行的覆盖范围与计算公式，优先通过 Tooltip 或原始指标核对；明确“已定位统计口径差异”不同于“已定量解释硬件事件”。只记录证据，不把这两个口径问题升级为新性能瓶颈假设。
 
+### E14 · learner 补采 Memory 证据 Git 验收（2026-11-14）
+
+- learner commit `6251ea7267834425fac6541f957278f70817db45` 已在 `learn/phase3` 远端核实，报告 `runs/p3_c04_s05_performance/b2_evidence/manual_memory_20261114T130210Z/`。包含 `report.csv`（674 列 Raw）、`details.txt`、`ncu.log`、`metadata/correctness.json`、`metadata/runtime_manifest.json`、`report.sha256`；**原生 report.ncu-rep 未进入 Git，仅在 learner 本地，SHA256 文件可用于后续核对**。日志记录一次 Main Kernel、34 NCU replay passes、`PASS_UNREVIEWED`；这不是热 Graph 性能计时。
+- NCU 目标为 A4000 SM86，N8192/K8 Main，源码身份记录 `85093e1f9792f1786c01c63ace605cc467b7bd1a`。Git 现有 B2 Compile run `b2-20261114T074244.575840Z-compile-n8192-k8-main-default-1b077a58` 已归档对应 Main 的 TTGIR/PTX/Cubin。对应 PTX 中实际存在 `cp.async.cg.shared.global`、`ldmatrix.sync`、`mma.sync` 和 `bar.sync`；但**PTX 静态出现不能推出 SASS 动态指令数量或 Stall 来源**。
+- 本次 commit 意外同时纳入两组过去 S04 source_snapshot/实验记录；后续归因应使用明确 N8192/K8 编译身份，不把历史 S04 snapshots 误认为本次 Kernel 修改。
+- 后续调查动作优先使用已经归档的 Main PTX，定位 `cp.async` 及周围的同步/矩阵加载，再决定是否从本地原生 NCU 报告导出并核对 SASS；**用户要亲自阅读和归因，不由 coach 直接下结论**。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
