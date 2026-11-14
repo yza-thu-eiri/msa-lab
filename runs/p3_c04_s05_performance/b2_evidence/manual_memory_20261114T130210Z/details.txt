@@ -1,0 +1,29 @@
+[450277] python3.12@127.0.0.1
+  sparse_main_forward_kernel (32768, 1, 1)x(128, 1, 1), Context 1, Stream 7, Device 0, CC 8.6
+    Section: Memory Workload Analysis
+    ---------------------------- ----------- ------------
+    Metric Name                  Metric Unit Metric Value
+    ---------------------------- ----------- ------------
+    Memory Throughput                Gbyte/s        71.42
+    Mem Busy                               %        68.14
+    Max Bandwidth                          %        78.96
+    L1/TEX Hit Rate                        %         3.07
+    L2 Compression Success Rate            %            0
+    L2 Compression Ratio                                0
+    L2 Compression Input Sectors      sector            0
+    L2 Hit Rate                            %        79.83
+    Mem Pipes Busy                         %        78.96
+    ---------------------------- ----------- ------------
+
+    Section: Memory Workload Analysis Tables
+    OPT   Est. Speedup: 31.26%                                                                                          
+          The memory access pattern for global loads from L1TEX might not be optimal. On average, only 19.3 of the 32   
+          bytes transmitted per sector are utilized by each thread. This could possibly be caused by a stride between   
+          threads. Check the Source Counters section for uncoalesced global loads.                                      
+    ----- --------------------------------------------------------------------------------------------------------------
+    OPT   Est. Local Speedup: 11.05%                                                                                    
+          The memory access pattern for shared stores might not be optimal and causes on average a 1.8 - way bank       
+          conflict across all 5341696 shared store requests.This results in 1037258 bank conflicts,  which represent    
+          11.05% of the overall 9383460 wavefronts for shared stores. Check the Source Counters section for             
+          uncoalesced shared stores.                                                                                    
+

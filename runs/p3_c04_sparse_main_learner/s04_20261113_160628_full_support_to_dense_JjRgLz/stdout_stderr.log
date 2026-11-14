@@ -1,0 +1,139 @@
+torch_version=2.11.0+cu128
+torch_cuda_version=12.8
+triton_version=3.6.0
+cuda_available=True
+device_name=NVIDIA RTX A4000
+device_capability=(8, 6)
+case_config=name=full_support_to_dense,B=1,N=34,Hq=4,Hkv=2,G=2,Dmain=64,Didx=None,block_size=16,Ksel=3,Index_BLOCK_K=None
+sparse_main_kernel_config=BLOCK_M=16,BLOCK_N=16,BLOCK_D=64,num_warps=4
+full_support_mask_mismatch_count=0
+metadata_samples_begin
+metadata[b=0,q=0,hkv=0]=ids=[0, -1, -1],valid_count=1
+metadata[b=0,q=0,hkv=1]=ids=[0, -1, -1],valid_count=1
+metadata[b=0,q=15,hkv=0]=ids=[0, -1, -1],valid_count=1
+metadata[b=0,q=15,hkv=1]=ids=[0, -1, -1],valid_count=1
+metadata[b=0,q=16,hkv=0]=ids=[0, 1, -1],valid_count=2
+metadata[b=0,q=16,hkv=1]=ids=[0, 1, -1],valid_count=2
+metadata[b=0,q=31,hkv=0]=ids=[0, 1, -1],valid_count=2
+metadata[b=0,q=31,hkv=1]=ids=[0, 1, -1],valid_count=2
+metadata[b=0,q=32,hkv=0]=ids=[0, 1, 2],valid_count=3
+metadata[b=0,q=32,hkv=1]=ids=[0, 1, 2],valid_count=3
+metadata[b=0,q=33,hkv=0]=ids=[0, 1, 2],valid_count=3
+metadata[b=0,q=33,hkv=1]=ids=[0, 1, 2],valid_count=3
+metadata_samples_end
+gathered_output_nan_count=0
+gathered_output_posinf_count=0
+gathered_output_neginf_count=0
+gathered_output_nonfinite_count=0
+gathered_lse_nan_count=0
+gathered_lse_posinf_count=0
+gathered_lse_neginf_count=0
+gathered_lse_nonfinite_count=0
+masked_output_nan_count=0
+masked_output_posinf_count=0
+masked_output_neginf_count=0
+masked_output_nonfinite_count=0
+masked_lse_nan_count=0
+masked_lse_posinf_count=0
+masked_lse_neginf_count=0
+masked_lse_nonfinite_count=0
+oracle_output_rtol=1e-05, oracle_output_atol=1e-06
+oracle_output_mismatch_count=0
+oracle_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracle_output_max_abs_error=1.19209290e-07
+oracle_output_max_rel_error=2.02368828e-04
+oracle_lse_rtol=1e-05, oracle_lse_atol=1e-06
+oracle_lse_mismatch_count=0
+oracle_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracle_lse_max_abs_error=2.38418579e-07
+oracle_lse_max_rel_error=6.39454811e-07
+kernel_output_nan_count=0
+kernel_output_posinf_count=0
+kernel_output_neginf_count=0
+kernel_output_nonfinite_count=0
+kernel_lse_nan_count=0
+kernel_lse_posinf_count=0
+kernel_lse_neginf_count=0
+kernel_lse_nonfinite_count=0
+kernel_output_rtol=0.02, kernel_output_atol=0.02
+kernel_output_mismatch_count=0
+kernel_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kernel_output_max_abs_error=4.56333160e-04
+kernel_output_max_rel_error=7.96250880e-01
+kernel_lse_rtol=0.02, kernel_lse_atol=0.02
+kernel_lse_mismatch_count=0
+kernel_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kernel_lse_max_abs_error=2.38418579e-07
+kernel_lse_max_rel_error=1.46161005e-06
+sample_batch=0,sample_queries=(0, 15, 16, 31, 32, 33)
+kernel_output_samples=tensor([[[-8.57910156e-01, -2.84179688e-01, -4.80346680e-02, -8.59375000e-02],
+         [-8.57910156e-01, -2.84179688e-01, -4.80346680e-02, -8.59375000e-02],
+         [ 1.03271484e-01, -2.23266602e-01, -4.53125000e-01, -3.64501953e-01],
+         [ 1.03271484e-01, -2.23266602e-01, -4.53125000e-01, -3.64501953e-01]],
+
+        [[-2.60253906e-01,  1.47705078e-01,  4.75158691e-02,  2.16308594e-01],
+         [-2.02758789e-01,  1.68945312e-01,  1.99127197e-02,  2.01171875e-01],
+         [-2.39501953e-01,  1.85058594e-01, -3.26843262e-02, -2.40356445e-01],
+         [-2.34985352e-01,  2.41577148e-01, -7.69805908e-03, -2.70996094e-01]],
+
+        [[-2.48657227e-01,  1.84326172e-01,  9.29832458e-06,  2.03979492e-01],
+         [-2.38281250e-01,  1.83715820e-01, -4.97436523e-02,  2.29614258e-01],
+         [-1.60034180e-01,  1.84936523e-01, -9.05151367e-02, -2.30957031e-01],
+         [-1.68457031e-01,  2.50976562e-01, -5.11169434e-02, -2.56347656e-01]],
+
+        [[-1.00830078e-01,  6.12487793e-02, -9.10644531e-02,  1.61499023e-01],
+         [-1.37573242e-01,  5.83496094e-02, -8.83789062e-02,  1.55273438e-01],
+         [-3.55834961e-02,  7.14111328e-02,  2.59857178e-02, -1.71630859e-01],
+         [-6.48880005e-03,  9.49707031e-02, -4.82940674e-03, -2.20214844e-01]],
+
+        [[-1.28051758e-01,  6.79321289e-02, -9.98535156e-02,  1.20300293e-01],
+         [-1.51855469e-01,  6.79321289e-02, -1.34521484e-01,  1.47949219e-01],
+         [-3.52172852e-02,  7.23876953e-02,  1.76391602e-02, -2.18261719e-01],
+         [-3.68957520e-02,  9.94873047e-02,  2.68402100e-02, -1.91406250e-01]],
+
+        [[-8.98437500e-02,  7.07397461e-02, -1.08703613e-01,  1.40380859e-01],
+         [-9.88159180e-02,  5.74951172e-02, -9.69848633e-02,  1.05957031e-01],
+         [-8.57543945e-03,  9.00268555e-02, -1.60827637e-02, -1.58081055e-01],
+         [ 7.89165497e-04,  7.34252930e-02, -1.43051147e-03, -1.56127930e-01]]], device='cuda:0', dtype=torch.float16)
+oracle_output_fp32_samples=tensor([[[-8.57910156e-01, -2.84179688e-01, -4.80346680e-02, -8.59375000e-02],
+         [-8.57910156e-01, -2.84179688e-01, -4.80346680e-02, -8.59375000e-02],
+         [ 1.03271484e-01, -2.23266602e-01, -4.53125000e-01, -3.64501953e-01],
+         [ 1.03271484e-01, -2.23266602e-01, -4.53125000e-01, -3.64501953e-01]],
+
+        [[-2.60138392e-01,  1.47663832e-01,  4.75250557e-02,  2.16279656e-01],
+         [-2.02705562e-01,  1.68980360e-01,  1.98979806e-02,  2.01108962e-01],
+         [-2.39460289e-01,  1.85013041e-01, -3.27153057e-02, -2.40378037e-01],
+         [-2.34958559e-01,  2.41587549e-01, -7.70397112e-03, -2.70906985e-01]],
+
+        [[-2.48764262e-01,  1.84363887e-01,  3.33972275e-05,  2.03991413e-01],
+         [-2.38329589e-01,  1.83792785e-01, -4.97074910e-02,  2.29647934e-01],
+         [-1.60001516e-01,  1.85010597e-01, -9.05230492e-02, -2.30930299e-01],
+         [-1.68445393e-01,  2.51063287e-01, -5.11217266e-02, -2.56388158e-01]],
+
+        [[-1.00849919e-01,  6.12455718e-02, -9.10602361e-02,  1.61487252e-01],
+         [-1.37651667e-01,  5.83500788e-02, -8.83677155e-02,  1.55287340e-01],
+         [-3.55953947e-02,  7.14075863e-02,  2.59733219e-02, -1.71620324e-01],
+         [-6.49230927e-03,  9.49899107e-02, -4.80716582e-03, -2.20205709e-01]],
+
+        [[-1.28058121e-01,  6.79405257e-02, -9.98667926e-02,  1.20318830e-01],
+         [-1.51823878e-01,  6.79770857e-02, -1.34487152e-01,  1.48012072e-01],
+         [-3.52246836e-02,  7.23692626e-02,  1.76659692e-02, -2.18257159e-01],
+         [-3.68995778e-02,  9.94912609e-02,  2.68229079e-02, -1.91383362e-01]],
+
+        [[-8.98345858e-02,  7.06936866e-02, -1.08682945e-01,  1.40435740e-01],
+         [-9.87884253e-02,  5.74910417e-02, -9.69846398e-02,  1.05954148e-01],
+         [-8.57590418e-03,  9.00357887e-02, -1.60906054e-02, -1.58027858e-01],
+         [ 7.73278065e-04,  7.34590814e-02, -1.43410638e-03, -1.56090453e-01]]], device='cuda:0')
+kernel_lse_samples=tensor([[-0.02039009, -0.33576277, -0.34589779, -0.18237181],
+        [ 2.83082819,  2.80690670,  2.79047346,  2.72498751],
+        [ 2.96187568,  2.90612054,  2.86706758,  2.79672170],
+        [ 3.48024940,  3.46124911,  3.53710890,  3.48055649],
+        [ 3.48649836,  3.48649359,  3.48067522,  3.61857843],
+        [ 3.54645729,  3.60372257,  3.62748575,  3.56513095]], device='cuda:0')
+oracle_lse_fp32_samples=tensor([[-0.02039006, -0.33576280, -0.34589785, -0.18237184],
+        [ 2.83082843,  2.80690694,  2.79047346,  2.72498727],
+        [ 2.96187592,  2.90612054,  2.86706758,  2.79672170],
+        [ 3.48024940,  3.46124935,  3.53710890,  3.48055649],
+        [ 3.48649859,  3.48649359,  3.48067522,  3.61857820],
+        [ 3.54645729,  3.60372257,  3.62748575,  3.56513095]], device='cuda:0')
+s04_case_status=PASS,case=full_support_to_dense
