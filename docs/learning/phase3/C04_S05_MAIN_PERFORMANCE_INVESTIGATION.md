@@ -53,6 +53,13 @@
 - 本案实际 `1,101,926 - (64,668+0+0+0)=1,037,258`，因此 Other 是**总冲突计数减已归类冲突的残差**，不是额外一条独立 Load/Store 指令。剩余部分可能包括 LDSM 等未独立归类活动及硬件仲裁；公式本身不能证明 Other 全部是 LDSM Bank Conflict。
 - 学习与辅导问题：导师此前根据表格的视觉行定位推断计数归属，又向 learner 追问错误分母下的“低效”分析。此后优先看 Tooltip 中的**组成指标和计算公式**，再选择分母；不能从 UI 中一个空白单元推断物理计数为零。
 
+### E9 Tooltip 核验 · Wavefront 统计归属
+
+- learner 亲自悬停 Shared Load 的 38,693,516 Wavefronts，Tooltip 给出原始计数器 `l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum`：L1TEX LSU Data Pipe 的 shared-load 类 Wavefront 总量，**没有在指标名中单列 LDS vs LDSM**。
+- 与 Shared Load 5,210,624 Requests、Shared Load Matrix 8,331,264 Requests 对照，结合 NVIDIA 对 SM86 LDSM wavefront 可计数、NCU 可能合并到 Shared Load 单元的说明，本案应将 Shared Load Wavefronts 作为**合并 Load 类计数**理解；不能用 38.69M / 5.21M 推断普通 Shared Load 每请求处理成本。即使以两个请求数之和计算总体平均，也不能进一步判定单次指令的理想 Wavefronts 或优化空间。
+- 与上一轮 Other Bank Conflicts 的公式不同，这次 Tooltip 只是**一个原始计数器名称**，没有加减公式，因此不能仅凭该 Tooltip 计算 LDS/LDSM 各自贡献。
+- 本轮学习行为：按 learner 要求先逐表理解口径，不在此时回到整体主因假设或推进下一张表。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
