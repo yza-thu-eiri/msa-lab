@@ -1,0 +1,10 @@
+kernel_name,graph_id,graph_node_id,start_ns,end_ns,duration_ns,stream_id,correlation_id,grid_x,grid_y,grid_z,block_x,block_y,block_z,registers_per_thread,static_shared_bytes,dynamic_shared_bytes
+index_blockmax_kernel,2,8589934592,4617667,4640963,23296,7,8,64,16,4,128,1,1,48,0,5120
+selection_kernel,2,8589934593,4641059,4650339,9280,7,8,64,4,1,128,1,1,50,0,512
+sparse_main_forward_kernel,2,8589934594,4650435,4856549,206114,7,8,4096,1,1,128,1,1,64,0,10752
+index_blockmax_kernel,2,8589934592,4858948,4880549,21601,7,17,64,16,4,128,1,1,48,0,5120
+selection_kernel,2,8589934593,4880613,4889765,9152,7,17,64,4,1,128,1,1,50,0,512
+sparse_main_forward_kernel,2,8589934594,4889861,5094182,204321,7,17,4096,1,1,128,1,1,64,0,10752
+index_blockmax_kernel,2,8589934592,5096518,5118150,21632,7,26,64,16,4,128,1,1,48,0,5120
+selection_kernel,2,8589934593,5118246,5127398,9152,7,26,64,4,1,128,1,1,50,0,512
+sparse_main_forward_kernel,2,8589934594,5127462,5331688,204226,7,26,4096,1,1,128,1,1,64,0,10752

@@ -1,0 +1,112 @@
+{
+  "acceptance_layers": {
+    "file_exists": {
+      "evidence": "report.nsys-rep \u975e\u7a7a",
+      "status": "PASS"
+    },
+    "key_metrics_verified": {
+      "evidence": "\u9700\u5728 G1 \u56de\u8bfb\u7a97\u53e3\u3001gap\u3001\u540c\u6b65\u4e0e dropped-event diagnostics",
+      "status": "NOT_VERIFIED"
+    },
+    "report_readable": {
+      "evidence": "SQLite quick_check=ok\uff0c\u8868\u6570\u91cf=49",
+      "status": "PASS"
+    },
+    "target_identity_verified": {
+      "evidence": "\u9700\u5728 G1 \u56de\u8bfb Graph node \u4e0e\u76ee\u6807 Kernel \u5e8f\u5217",
+      "status": "NOT_VERIFIED"
+    }
+  },
+  "errors": [],
+  "evidence_preserved": true,
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 5480,
+      "path": "capture_matrix.json",
+      "sha256": "346b430bf07584f3c7880aa86b12c501d0f8547a7df5164973c396de30f94607"
+    },
+    {
+      "bytes": 853,
+      "path": "command.txt",
+      "sha256": "9bcc762d5ca4db6240f85a0f5853cd83b9b241e9133f7fcf7f73fc4771f125de"
+    },
+    {
+      "bytes": 242,
+      "path": "environment.json",
+      "sha256": "b7880e535700b9cad8ff88cbb27c5c53df76547d5493e02956c97300bb65250f"
+    },
+    {
+      "bytes": 2,
+      "path": "exit_code.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 1903,
+      "path": "metadata/correctness.json",
+      "sha256": "9bf348c87b14c9b54e6492970eca1f9ecf6781e12f45f56986778fb3737aebb0"
+    },
+    {
+      "bytes": 1083317,
+      "path": "metadata/metadata_snapshot.pt",
+      "sha256": "b9e4178165ad8fed64e265e212af372844d49a34e917e066ef75303f323e5db4"
+    },
+    {
+      "bytes": 5188,
+      "path": "metadata/runtime_manifest.json",
+      "sha256": "07bad4af1167a10ec74c157b6a86033358148ca2c3847a4a083cad84a1048d0e"
+    },
+    {
+      "bytes": 1384,
+      "path": "nsys/derived/diagnostics.csv",
+      "sha256": "890678af147e4b24f84af12a0cbf78b632907511c66dea64b23e2a3878285dad"
+    },
+    {
+      "bytes": 710,
+      "path": "nsys/derived/graph_nodes.csv",
+      "sha256": "cc5d2fba50b96cd57106a241f896af910d77e0c8f33ec5ff9fb8fa858c5e2f14"
+    },
+    {
+      "bytes": 991,
+      "path": "nsys/derived/kernels.csv",
+      "sha256": "29c9fbc4b8043fcaa11793f717a2c3a142ee4119522db359a9be141804a2bbc8"
+    },
+    {
+      "bytes": 82,
+      "path": "nsys/derived/nvtx_ranges.csv",
+      "sha256": "ec87f3ad18568869c4a35c722fd3d28a1bf9b8568dd8bf3ecf11041d8390f1af"
+    },
+    {
+      "bytes": 1964,
+      "path": "nsys/derived/summary.json",
+      "sha256": "12d4ca32e5e1a18b033079ed2dd067de8574e163976e7c7a81f1b7ce62685799"
+    },
+    {
+      "bytes": 87475,
+      "path": "nsys/report.nsys-rep",
+      "sha256": "70185e99ec9120c61bee6e13b03da9623c076879fa7fd20acbb1df8f56dc6de0"
+    },
+    {
+      "bytes": 425984,
+      "path": "nsys/report.sqlite",
+      "sha256": "fcfb4c95086e7186a1c13b95f02f84be56de9c62e5a851f6073f40a15798bf95"
+    },
+    {
+      "bytes": 3142,
+      "path": "run_manifest.json",
+      "sha256": "08a5ac6d6aaf004e42a874cd56e06f587b6f0b047666f24a14837ffea69a888a"
+    },
+    {
+      "bytes": 727,
+      "path": "source_sha256.txt",
+      "sha256": "6bcd005e765a2aa4dbff0b67de01c2530a856e1dcccf58dad4630e4b27559d52"
+    },
+    {
+      "bytes": 6332,
+      "path": "stdout_stderr.log",
+      "sha256": "e893750cc28ade28f2e0d60de85424ddcf3d8d042bd82dba16a0aab5dc084396"
+    }
+  ],
+  "mode": "nsys",
+  "status": "PASS"
+}
