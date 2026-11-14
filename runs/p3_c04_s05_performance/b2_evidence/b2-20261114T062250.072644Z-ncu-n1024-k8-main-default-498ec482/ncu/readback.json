@@ -1,0 +1,14 @@
+{
+  "imports": {
+    "details": {
+      "returncode": 0,
+      "stderr": ""
+    },
+    "raw_csv": {
+      "returncode": 0,
+      "stderr": ""
+    }
+  },
+  "key_metrics_verified": "NOT_VERIFIED",
+  "target_identity_verified": "NOT_VERIFIED"
+}

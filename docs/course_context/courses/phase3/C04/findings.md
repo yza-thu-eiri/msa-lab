@@ -200,3 +200,11 @@ S02 已完成设计 Review；S03 仅激活实现任务。Codex 只准备一个�
 - **教学侧需要修正**：导师应始终基于 learner 当前真实代码讲解，不提前假定下一步已实现；一次只定位最关键的错误，命名稳定，区分语义误区与 API 笔误。不把所有疏漏归因 learner。
 - 完整真实错误、根因、8 道闭卷复习题与建议复习间隔，统一链接到 [S03 Learner Error Review](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)，不在这里重复写第二套答案。
 - **下一次唯一学习入口**：[task_plan.md](task_plan.md) 的 S04 准备项。先短闭卷 R1/R3/R4，再确认固定边界 `B>1` 与真实 C03 Producer → C04 Consumer 的最窄集成合同；不重开 S03 Kernel 设计，不开始 S05 性能实验。
+
+## 2026-11-14 · Stage B2 G1 Smoke 原始报告回读
+
+- learner 运行的固定 `N1024/K8/Main` Compile→NCU basic→NSYS 三组证据均 exit0，validator 只读重放均 PASS；三组 correctness、metadata snapshot、input tensor 身份和六个 source SHA 一致。
+- Compile 目标链包含 Main 的 TTIR/TTGIR/LLIR/PTX/cubin；PTX 为 `sm_86`/128 threads，Triton metadata 记录 4 warps 和 10752 B dynamic shared memory；NCU 另行回读到 64 registers/thread。
+- NCU CSV 只有一个 `sparse_main_forward_kernel` data row，8 passes；grid 4096、block 128、64 regs/thread、10.752 KB shared。Basic 指标和 occupancy 字段可读，足以完成 G1 四层验收，但 profiler duration 不能替代正式 Benchmark latency。
+- NSYS SQLite `quick_check=ok`；3 条 Kernel activity 是同一 Graph node 的三次 replay，NVTX `b2/main/n1024/k8` 覆盖目标。Graph node creation event 的 3 行不是 3-node graph；runtime manifest 仍为单 node。
+- NSYS 使用 software-instrumented Node trace；Unified Memory tracing warning 与本目标无关。Optional NCU 四类计划仍 `NOT_READY`，本轮不放行 G2/G3 或课程状态变更。完整审查见 [S05_B2_G1_SMOKE_REVIEW.md](S05_B2_G1_SMOKE_REVIEW.md)。

@@ -392,3 +392,9 @@
 - **N8192/K8**：Dense有效Dot274.911GF、Index全N² Dot17.180GF、Main有效Dot8.028GF、Main当前Tile Dot17.062GF，当前Index+Main名义Dot34.242GF；有效Main理想算术倍率34.24×，当前Joint名义Dot等吞吐率假设倍率8.03×，Joint实测GPU加速1.425×。Selection另有约131.86M ArgMax规约比较代理；不可以推断剩余精确6×可实现优化。
 - **N8192/K32**：Dense274.911GF、Index17.180GF、Main有效32.816GF、Main当前Tile66.639GF，Joint名义Dot83.819GF；有效Main8.38×、名义Joint Dot3.28×、实测Joint仅0.544×（Joint耗时Dense的1.839×），Selection ArgMax比较代理约502.33M。Main-only已6.610ms>Dense5.480ms，即使去掉Index/Selection也不能凭当前Main获胜；全部Joint至少需要降低约45.6% GPU耗时方可达到当前Dense测量时间。
 - 六配置逐行理论/实测已汇总报告和机器可读CSV，公式统计E的独立组合数与六份GPU Metadata整数值吻合；代码模型仍需Learner在新一轮课堂Review，Stage C保持ready_not_active，不进行未授权GPU/Kernel优化或自动关闭S05/C04 Gate。
+### S05 · Stage B2 G1 GPU Smoke Review（2026-11-14）
+
+- learner 在执行 commit `a458dea1737aebcf135bea6eedc707814e9dbefb` 上运行固定 `gpu-smoke --acknowledge-gpu-smoke`；生成 Compile、NCU basic、NSYS 三组 `N1024/K8/Main` raw evidence，三个子进程 exit0，validation PASS，且 correctness/metadata/input/source 身份跨运行一致。
+- 已只读回放 validator，并直接读取 Compile IR/PTX/metadata、NCU CSV/details 与 NSYS SQLite：三模式的文件存在、报告可读、目标 Kernel/Graph 身份、G1 关键资源/时间线字段四层均 PASS。NCU 只有一个目标 Kernel data row；NSYS 记录同一单节点 Graph 的三次 replay。
+- G1 结论为 **PASS / evidence ready for independent review**。NCU replay duration 不是正式 Benchmark latency；NSYS 是 software-instrumented Node trace；Optional NCU Joint Graph/Cache/Source-SASS 仍 `NOT_READY`。未运行额外 GPU/Profiler，未修改 raw evidence、Kernel、Reference 或 `CURRENT_STATE.md`，不自动启动 G2/G3。
+- 完整审查：[S05_B2_G1_SMOKE_REVIEW.md](S05_B2_G1_SMOKE_REVIEW.md)。

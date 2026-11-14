@@ -1,5 +1,32 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-14 · Stage B2 G1 GPU Smoke 原始证据审查与归档
+
+**目标**：只读审查 learner 已执行的固定 N1024/K8 Main Compile → NCU basic → NSYS smoke；不重复运行 GPU/JIT/Profiler/Benchmark，不修改 raw evidence、learner-owned Kernel、Frozen Reference 或 `CURRENT_STATE.md`。审查通过后，仅选择性归档三组证据与本章审查文档。
+
+### Phase 状态
+
+1. **Local/Git 与用户现场快照：complete**
+   - 原始 Local checkout、`learn/phase3`、本地/远端基点均为 `a458dea1737aebcf135bea6eedc707814e9dbefb`。
+   - 两组 staged S04、`.vscode/settings.json` 和两个 backup 已建立 SHA-256/index/status 快照。
+2. **三组 raw evidence 完整性与固定合同审查：complete**
+   - Compile、NCU、NSYS 子进程均 exit 0；validator 重放均 PASS；三组 correctness、metadata、input tensor 与 source SHA 身份一致。
+3. **Profiler 报告四层回读：complete**
+   - 三模式均 `file_exists=PASS`、`report_readable=PASS`；经 TTIR/PTX/metadata、NCU CSV/details 与 NSYS SQLite 定向回读，目标 Kernel/Graph 身份和 G1 范围内关键指标均已人工核验。
+4. **审查记录与白名单归档准备：complete**
+
+### 审查边界
+
+- G1 只证明固定小规模对象可编译、Profiler 报告可读、目标身份可辨认、基础资源/时间线字段可回读；不等于稳定 Benchmark、完整瓶颈归因或 Stage C/C04 Gate 通过。
+- NCU duration 是 profiler replay 下的测量，不替代既有 GPU Event Benchmark；NSYS 使用 software-instrumented node trace，不能据此推断低开销 production timeline。
+- Optional NCU Joint Graph、Cache Control、Source/SASS 仍为 `NOT_READY`，不因本轮 smoke 自动放行。
+
+### Errors Encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| 首次只读 source-SHA 审计脚本缺少右括号，Python 解析失败 | 1 | 未写入任何文件；修正后重跑，6/6 source SHA 与当前 checkout 一致 |
+
 ## 2026-11-14 · Stage B2 G0 Preflight 定向修复
 
 **目标**：修复网页独立审查指出的采集成功语义、失败传播与 G1/Optional 计划边界；仅运行 CPU-only static/mock evidence。不得启动 GPU、Triton JIT、NCU、NSYS、CUDA Graph Replay 或正式 Benchmark，不修改 learner-owned Kernel、Frozen Reference、历史 raw evidence、`CURRENT_STATE.md`。
@@ -15,7 +42,7 @@
 3. **Fail-closed validator/driver 与四层验收实现：complete**
 4. **G1 固定对象/参数与 Optional NOT_READY 实现：complete**
 5. **CPU-only mock/static/preflight 验证：complete**
-6. **白名单提交、Push 与远端/用户现场回读：in_progress**
+6. **白名单提交、Push 与远端/用户现场回读：complete**
 
 ### 本轮验收边界
 

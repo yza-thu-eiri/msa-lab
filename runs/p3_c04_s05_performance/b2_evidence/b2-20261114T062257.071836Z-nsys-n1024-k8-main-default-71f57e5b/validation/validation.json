@@ -1,0 +1,87 @@
+{
+  "acceptance_layers": {
+    "file_exists": {
+      "evidence": "report.nsys-rep \u975e\u7a7a",
+      "status": "PASS"
+    },
+    "key_metrics_verified": {
+      "evidence": "\u9700\u5728 G1 \u56de\u8bfb\u7a97\u53e3\u3001gap\u3001\u540c\u6b65\u4e0e dropped-event diagnostics",
+      "status": "NOT_VERIFIED"
+    },
+    "report_readable": {
+      "evidence": "SQLite quick_check=ok\uff0c\u8868\u6570\u91cf=49",
+      "status": "PASS"
+    },
+    "target_identity_verified": {
+      "evidence": "\u9700\u5728 G1 \u56de\u8bfb Graph node \u4e0e\u76ee\u6807 Kernel \u5e8f\u5217",
+      "status": "NOT_VERIFIED"
+    }
+  },
+  "errors": [],
+  "evidence_preserved": true,
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 4209,
+      "path": "capture_matrix.json",
+      "sha256": "54619931b431eaa68477aedfb4c11c9788ef97ee957f167070ea1a4b9f321ad4"
+    },
+    {
+      "bytes": 873,
+      "path": "command.txt",
+      "sha256": "439e8369cd28f20963a1cc82846aa3d79cd82c2ee0a3027356cd65618307e79d"
+    },
+    {
+      "bytes": 242,
+      "path": "environment.json",
+      "sha256": "8d5fbf5056c3ee6285834451bc2183705b485f90c3b2ff24a9e835b257ffe12e"
+    },
+    {
+      "bytes": 2,
+      "path": "exit_code.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 1897,
+      "path": "metadata/correctness.json",
+      "sha256": "5fceb13e3eb1e33c288e77ace25275d82216dff36fdb0dee0b4b5d9a18da4283"
+    },
+    {
+      "bytes": 296885,
+      "path": "metadata/metadata_snapshot.pt",
+      "sha256": "fadcd3b3599f9830ffa59c5a3786ef27ed66a13421af169e8abab41f2bbeacda"
+    },
+    {
+      "bytes": 5178,
+      "path": "metadata/runtime_manifest.json",
+      "sha256": "a7ae2d54162800ee559d29de6f528b2cae49f61221d1341a1472b9f5b7a944ff"
+    },
+    {
+      "bytes": 86296,
+      "path": "nsys/report.nsys-rep",
+      "sha256": "ccd580cf4b46cc26b0ea206ecff863fafa07b56483b128d7df5eaeaf65ac055d"
+    },
+    {
+      "bytes": 417792,
+      "path": "nsys/report.sqlite",
+      "sha256": "04a3eaa2f4629a1e1c88fca586516b45416c2771ee962a1be55c0a91443c52eb"
+    },
+    {
+      "bytes": 2718,
+      "path": "run_manifest.json",
+      "sha256": "7b4ec5749c0b2925487c8af76301b7ede143668e1b1f02e652b0cda35489e75f"
+    },
+    {
+      "bytes": 727,
+      "path": "source_sha256.txt",
+      "sha256": "6bcd005e765a2aa4dbff0b67de01c2530a856e1dcccf58dad4630e4b27559d52"
+    },
+    {
+      "bytes": 6327,
+      "path": "stdout_stderr.log",
+      "sha256": "ae117f34e0febeac67eed225c7e384473abfe121ecc2a7bff669bdcc40d76be8"
+    }
+  ],
+  "mode": "nsys",
+  "status": "PASS"
+}
