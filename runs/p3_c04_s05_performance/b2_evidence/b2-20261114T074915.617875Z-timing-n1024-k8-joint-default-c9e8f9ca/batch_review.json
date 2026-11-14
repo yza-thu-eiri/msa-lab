@@ -1,0 +1,6 @@
+{
+  "mode": "timing",
+  "object": "joint",
+  "samples": 60,
+  "validation": "PASS"
+}

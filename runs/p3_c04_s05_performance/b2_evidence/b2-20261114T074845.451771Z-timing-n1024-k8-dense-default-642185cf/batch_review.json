@@ -1,0 +1,6 @@
+{
+  "mode": "timing",
+  "object": "dense",
+  "samples": 60,
+  "validation": "PASS"
+}

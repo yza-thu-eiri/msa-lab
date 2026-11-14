@@ -1,0 +1,9 @@
+{
+  "actual_kernel_rows": 3,
+  "kernel_names": [
+    "sparse_main_forward_kernel"
+  ],
+  "mode": "nsys",
+  "object": "main",
+  "validation": "PASS"
+}
