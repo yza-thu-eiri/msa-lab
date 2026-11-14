@@ -1,0 +1,7 @@
+{
+  "git_sha": "6bbaec3b0d7464dafe5ae625d4d670695c78ed5b",
+  "ncu": "/home/ziang/.local/bin/ncu",
+  "nsys": "/home/ziang/.local/bin/nsys",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.12.13"
+}

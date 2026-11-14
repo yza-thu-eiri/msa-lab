@@ -1,0 +1,108 @@
+{
+  "index": {
+    "atol": 0.02,
+    "mode": "independent_selected_query_rows",
+    "no_dense_n_by_n_reference": true,
+    "rows": [
+      {
+        "hkv": 0,
+        "query": 0
+      },
+      {
+        "hkv": 3,
+        "query": 0
+      },
+      {
+        "hkv": 0,
+        "query": 512
+      },
+      {
+        "hkv": 3,
+        "query": 512
+      },
+      {
+        "hkv": 0,
+        "query": 1023
+      },
+      {
+        "hkv": 3,
+        "query": 1023
+      }
+    ],
+    "rtol": 0.02
+  },
+  "main": {
+    "atol": 0.02,
+    "mode": "independent_selected_row_spot",
+    "rows": [
+      {
+        "effective_tokens": 1,
+        "head": 0,
+        "hkv": 0,
+        "query": 0,
+        "valid_count": 1
+      },
+      {
+        "effective_tokens": 1,
+        "head": 8,
+        "hkv": 1,
+        "query": 0,
+        "valid_count": 1
+      },
+      {
+        "effective_tokens": 1,
+        "head": 31,
+        "hkv": 3,
+        "query": 0,
+        "valid_count": 1
+      },
+      {
+        "effective_tokens": 497,
+        "head": 0,
+        "hkv": 0,
+        "query": 512,
+        "valid_count": 32
+      },
+      {
+        "effective_tokens": 497,
+        "head": 8,
+        "hkv": 1,
+        "query": 512,
+        "valid_count": 32
+      },
+      {
+        "effective_tokens": 497,
+        "head": 31,
+        "hkv": 3,
+        "query": 512,
+        "valid_count": 32
+      },
+      {
+        "effective_tokens": 512,
+        "head": 0,
+        "hkv": 0,
+        "query": 1023,
+        "valid_count": 32
+      },
+      {
+        "effective_tokens": 512,
+        "head": 8,
+        "hkv": 1,
+        "query": 1023,
+        "valid_count": 32
+      },
+      {
+        "effective_tokens": 512,
+        "head": 31,
+        "hkv": 3,
+        "query": 1023,
+        "valid_count": 32
+      }
+    ],
+    "rtol": 0.02
+  },
+  "selection": {
+    "mode": "full_frozen_selection",
+    "rows_checked": 4096
+  }
+}

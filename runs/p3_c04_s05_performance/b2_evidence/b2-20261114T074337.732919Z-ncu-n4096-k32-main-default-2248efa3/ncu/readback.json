@@ -1,0 +1,48 @@
+{
+  "actual_replay_passes": [
+    17
+  ],
+  "data_row_count": 1,
+  "imports": {
+    "details": {
+      "returncode": 0,
+      "stderr": ""
+    },
+    "raw_csv": {
+      "returncode": 0,
+      "stderr": ""
+    }
+  },
+  "kernel_names": [
+    "sparse_main_forward_kernel"
+  ],
+  "key_metrics_verified": "NOT_VERIFIED",
+  "metric_reduction_warnings": [],
+  "missing_sections": [],
+  "observed_sections": [
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight"
+  ],
+  "requested_sections": [
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight"
+  ],
+  "schema_version": 1,
+  "silent_metric_reduction_detected": false,
+  "target_identity_verified": "NOT_VERIFIED",
+  "warning_lines": [
+    "WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could"
+  ]
+}

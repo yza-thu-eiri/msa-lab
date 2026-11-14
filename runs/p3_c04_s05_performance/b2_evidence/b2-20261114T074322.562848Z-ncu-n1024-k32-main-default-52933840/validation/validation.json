@@ -1,0 +1,97 @@
+{
+  "acceptance_layers": {
+    "file_exists": {
+      "evidence": "report.ncu-rep \u975e\u7a7a",
+      "status": "PASS"
+    },
+    "key_metrics_verified": {
+      "evidence": "\u9700\u5728 G1 \u62a5\u544a\u4e2d\u6838\u5bf9 section\u3001warning \u4e0e\u975e\u7a7a\u6307\u6807",
+      "status": "NOT_VERIFIED"
+    },
+    "report_readable": {
+      "evidence": "NCU CLI \u5df2\u6210\u529f import raw CSV \u4e0e details\uff0c\u4e14\u5bfc\u51fa\u975e\u7a7a",
+      "status": "PASS"
+    },
+    "target_identity_verified": {
+      "evidence": "\u9700\u5728 G1 \u62a5\u544a\u4e2d\u6838\u5bf9\u5b9e\u9645 Kernel \u540d\u79f0\u4e0e filter",
+      "status": "NOT_VERIFIED"
+    }
+  },
+  "errors": [],
+  "evidence_preserved": true,
+  "exit_code": 0,
+  "files": [
+    {
+      "bytes": 5480,
+      "path": "capture_matrix.json",
+      "sha256": "346b430bf07584f3c7880aa86b12c501d0f8547a7df5164973c396de30f94607"
+    },
+    {
+      "bytes": 1226,
+      "path": "command.txt",
+      "sha256": "9f1863741de0cb9d292d40db638beb0cf69d1a4352b85bb720527880921b4c46"
+    },
+    {
+      "bytes": 242,
+      "path": "environment.json",
+      "sha256": "713c4fb1d921073c6f5f36bba5ce3f78688ac45ba5baeb87496c9b35cdfcd5c3"
+    },
+    {
+      "bytes": 2,
+      "path": "exit_code.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 1903,
+      "path": "metadata/correctness.json",
+      "sha256": "9bf348c87b14c9b54e6492970eca1f9ecf6781e12f45f56986778fb3737aebb0"
+    },
+    {
+      "bytes": 1083317,
+      "path": "metadata/metadata_snapshot.pt",
+      "sha256": "b9e4178165ad8fed64e265e212af372844d49a34e917e066ef75303f323e5db4"
+    },
+    {
+      "bytes": 5188,
+      "path": "metadata/runtime_manifest.json",
+      "sha256": "d03efdf1dbbd49f08a2283317819ab7eb228972a96814795e86e4e66d0982fd1"
+    },
+    {
+      "bytes": 9072,
+      "path": "ncu/details.txt",
+      "sha256": "7036e7bac965d27bf9072dbe5c865951b5738729793301b7e6f59670957b5c36"
+    },
+    {
+      "bytes": 1069,
+      "path": "ncu/readback.json",
+      "sha256": "fd4e038758bac90d841ce88700c97b276b381098a3a3ddcc04d9fe32e5b01084"
+    },
+    {
+      "bytes": 42500,
+      "path": "ncu/report.csv",
+      "sha256": "707ab415d8a2c680c552691660e11c1dd7d95ef1960a5cf707e124756d2f032a"
+    },
+    {
+      "bytes": 210277,
+      "path": "ncu/report.ncu-rep",
+      "sha256": "223b5edef1aae6ca6408c2263efacce1b220c3efcb7442189f4f4e04edfe69ad"
+    },
+    {
+      "bytes": 3870,
+      "path": "run_manifest.json",
+      "sha256": "10981c3190ebbab05b0adff844eaf695247dc17f0ed6120f706bc406b446e348"
+    },
+    {
+      "bytes": 727,
+      "path": "source_sha256.txt",
+      "sha256": "6bcd005e765a2aa4dbff0b67de01c2530a856e1dcccf58dad4630e4b27559d52"
+    },
+    {
+      "bytes": 502,
+      "path": "stdout_stderr.log",
+      "sha256": "ee7d8bdcf44f3bccc856bb18b0ad399490d4c1ca8a0dbf1b3e040f0602375f07"
+    }
+  ],
+  "mode": "ncu",
+  "status": "PASS"
+}

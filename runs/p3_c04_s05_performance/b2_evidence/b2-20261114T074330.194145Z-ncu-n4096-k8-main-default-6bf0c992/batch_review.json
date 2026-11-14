@@ -1,0 +1,17 @@
+{
+  "kernel": "sparse_main_forward_kernel",
+  "mode": "ncu",
+  "object": "main",
+  "observed_sections": [
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight"
+  ],
+  "replay_passes": 17,
+  "validation": "PASS"
+}
