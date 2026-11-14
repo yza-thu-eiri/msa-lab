@@ -39,6 +39,13 @@
 - NCU 提示普通 Global Load 利用的 sector 字节约 19.3/32，以及 Shared Store Bank Conflicts 警告。它们是**新线索**，不是已确认的主因或可实现加速比例；Warning 与各表聚合口径需要核对。
 - 学习重点：通过 Instruction → Request → Sector/Wavefront → L2 → DRAM 建立不同硬件层级计数关系；**不把命中率、峰值利用率、请求字节数、实测延迟混用**。当前仍只沿 B2 细化，保留 B1 Barrier/依赖的独立候选。补采报告具体目录尚未由 learner 提供，因此本条来源仅记 learner 原始截图；不杜撰 run-id。
 
+### E9 读表纠错 · Shared Memory 的 Wavefront 与 Other
+
+- 截图中的 38,693,516 Wavefronts、64,668 Bank Conflicts 归属 Shared Load（5,210,624 Requests）这一行；不应把 Shared Load Matrix 的 8,331,264 Requests 合并为其分母。Shared Load Matrix 行未展示独立 Wavefront/Conflict 数值，也不能直接断定被归入 Other。
+- Shared Load 的 38,693,516 / 5,210,624 ≈ 7.43 Wavefronts/Request 是实际硬件工作量，不表示“额外 6.43 个冲突”。理想 Wavefronts/Request 会受到访问宽度影响，可能大于 1；判定可消除开销应对比 actual 与 ideal 及具体指令。
+- Other 不代表一种普通 Shared Load/Store。NVIDIA 论坛对其统计范围的解释包括 S2R、SHFL、完全 predicated-off Shared 访问等；汇总 Bank Conflict 计数还可能包含仲裁冲突，不能将 Other 的 29,720,150 Wavefronts / 1,037,258 Conflicts 直接归因于可通过 Shared Padding 消除的 Bank 冲突。破折号不表示 0 条指令。
+- 教学反馈：coach 先前没有核对各行的数据归属，也没有建立必要/额外 Wavefront 的基准，就引导 learner 将 Wavefronts/Request 与“低效”直接挂钩，这是误导性问题，应先说明统计口径，再讨论性能问题。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
