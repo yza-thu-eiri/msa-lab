@@ -1,0 +1,10 @@
+object_start=1/1,object=dense,n=1024,k_sel=32,smoke=0
+correctness_complete=1,n=1024,k=32,object=dense
+graph_capture_complete=1,object=dense,nodes=1
+prewarm_complete=1,object=dense,launches=75584
+isolated_round_complete=1/3,object=dense,median_us=101.258
+isolated_round_complete=2/3,object=dense,median_us=113.715
+isolated_round_complete=3/3,object=dense,median_us=111.864
+isolated_status=PASS,object=dense,samples=60,median_us=111.147
+object_complete=1/1,object=dense
+suite_status=PASS,n=1024,k_sel=32,objects=1,smoke=0

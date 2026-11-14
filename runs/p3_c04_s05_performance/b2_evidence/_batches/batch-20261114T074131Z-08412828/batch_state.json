@@ -7,7 +7,8 @@
     "706d854ef391abb35815bba652cbb89838676354",
     "ee278075a8fab7494220a63dd015dd165125444f",
     "cb3d57f907b48c54a4a11ed9527ce34c8c3d6ba5",
-    "dd3637be275bf4b27682c30e1b131f4382101c56"
+    "dd3637be275bf4b27682c30e1b131f4382101c56",
+    "ffff16626fd662063477561af104cb464eb2d115"
   ],
   "completed": {
     "compile-n1024-k32-main": {
@@ -592,6 +593,33 @@
       },
       "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074800.864040Z-nsys-n8192-k8-selection-default-c728eb3e"
     },
+    "timing-n1024-k32-dense": {
+      "evidence": {
+        "mode": "timing",
+        "object": "dense",
+        "samples": 60,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T075014.933599Z-timing-n1024-k32-dense-default-3fe7ba3c"
+    },
+    "timing-n1024-k32-index": {
+      "evidence": {
+        "mode": "timing",
+        "object": "index",
+        "samples": 60,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T075224.905051Z-timing-n1024-k32-index-default-fbd3329e"
+    },
+    "timing-n1024-k32-joint": {
+      "evidence": {
+        "mode": "timing",
+        "object": "joint",
+        "samples": 60,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T075240.950408Z-timing-n1024-k32-joint-default-b52d6a01"
+    },
     "timing-n1024-k8-dense": {
       "evidence": {
         "mode": "timing",
@@ -618,6 +646,24 @@
         "validation": "PASS"
       },
       "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074915.617875Z-timing-n1024-k8-joint-default-c9e8f9ca"
+    },
+    "timing-n1024-k8-main": {
+      "evidence": {
+        "mode": "timing",
+        "object": "main",
+        "samples": 60,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074944.550282Z-timing-n1024-k8-main-default-6ed73664"
+    },
+    "timing-n1024-k8-selection": {
+      "evidence": {
+        "mode": "timing",
+        "object": "selection",
+        "samples": 60,
+        "validation": "PASS"
+      },
+      "run_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074959.789162Z-timing-n1024-k8-selection-default-73dc1103"
     }
   },
   "created_at": 1794642095.2063859,
