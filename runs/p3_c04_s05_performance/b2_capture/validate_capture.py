@@ -37,7 +37,9 @@ def _layer(status: str, evidence: str) -> dict[str, str]:
     return {"status": status, "evidence": evidence}
 
 
-def _validate_compile(run_dir: Path, errors: list[str]) -> dict[str, dict[str, str]]:
+def _validate_compile(
+    run_dir: Path, errors: list[str], manifest: dict[str, object] | None = None
+) -> dict[str, dict[str, str]]:
     index_path = run_dir / "compiled/artifact_index.json"
     layers = {
         "file_exists": _layer("FAIL", "compiled/artifact_index.json 缺失或为空"),
@@ -84,7 +86,9 @@ def _validate_compile(run_dir: Path, errors: list[str]) -> dict[str, dict[str, s
     return layers
 
 
-def _validate_ncu(run_dir: Path, errors: list[str]) -> dict[str, dict[str, str]]:
+def _validate_ncu(
+    run_dir: Path, errors: list[str], manifest: dict[str, object] | None = None
+) -> dict[str, dict[str, str]]:
     report = run_dir / "ncu/report.ncu-rep"
     csv_path = run_dir / "ncu/report.csv"
     details_path = run_dir / "ncu/details.txt"
@@ -115,11 +119,30 @@ def _validate_ncu(run_dir: Path, errors: list[str]) -> dict[str, dict[str, str]]
             errors.append(f"contract:ncu_readback_failed:{name}")
     if any(item.startswith("contract:ncu_readback_failed:") for item in errors):
         return layers
+    requested = manifest.get("requested_ncu_sections", []) if isinstance(manifest, dict) else []
+    if requested:
+        if readback.get("requested_sections") != requested:
+            errors.append("contract:ncu_requested_sections_mismatch")
+        if readback.get("missing_sections"):
+            errors.append("contract:ncu_sections_missing_or_silently_reduced")
+        if readback.get("metric_reduction_warnings"):
+            errors.append("contract:ncu_metrics_skipped_by_profiler")
+        passes = readback.get("actual_replay_passes")
+        if not isinstance(passes, list) or not passes or any(
+            not isinstance(item, int) or item <= 0 for item in passes
+        ):
+            errors.append("contract:ncu_actual_replay_passes_missing")
+        if not readback.get("kernel_names"):
+            errors.append("contract:ncu_kernel_names_missing")
+        if any(item.startswith("contract:ncu_") for item in errors):
+            return layers
     layers["report_readable"] = _layer("PASS", "NCU CLI 已成功 import raw CSV 与 details，且导出非空")
     return layers
 
 
-def _validate_nsys(run_dir: Path, errors: list[str]) -> dict[str, dict[str, str]]:
+def _validate_nsys(
+    run_dir: Path, errors: list[str], manifest: dict[str, object] | None = None
+) -> dict[str, dict[str, str]]:
     report = run_dir / "nsys/report.nsys-rep"
     sqlite_path = run_dir / "nsys/report.sqlite"
     layers = {
@@ -150,10 +173,45 @@ def _validate_nsys(run_dir: Path, errors: list[str]) -> dict[str, dict[str, str]
     layers["report_readable"] = _layer(
         "PASS", f"SQLite quick_check=ok，表数量={int(table_count[0])}"
     )
+    safety = manifest.get("safety_contract") if isinstance(manifest, dict) else None
+    if isinstance(safety, dict) and int(safety.get("schema_version", 0)) >= 2:
+        from nsys_export import validate_nsys_exports
+
+        derived_errors = validate_nsys_exports(run_dir / "nsys/derived")
+        errors.extend(derived_errors)
+        if derived_errors:
+            layers["report_readable"] = _layer("FAIL", "NSYS SQLite 派生摘要合同失败")
     return layers
 
 
-def _validate_timing(run_dir: Path, errors: list[str]) -> dict[str, dict[str, str]]:
+def timing_summary_contract(
+    summary: object, expected_object: str | None = None
+) -> tuple[int, list[str]]:
+    """兼容单对象 summary 与 benchmark_isolated_suite 的顶层 objects summary。"""
+    contract_errors: list[str] = []
+    if not isinstance(summary, dict):
+        return 0, ["contract:timing_summary_not_object"]
+    direct_count = summary.get("sample_count")
+    if isinstance(direct_count, int) and direct_count > 0:
+        return direct_count, contract_errors
+    objects = summary.get("objects")
+    if not isinstance(objects, dict) or not objects:
+        return 0, ["contract:timing_sample_count_missing_or_zero"]
+    if expected_object is not None and set(objects) != {expected_object}:
+        contract_errors.append("contract:timing_suite_object_identity_mismatch")
+    total = 0
+    for obj, record in objects.items():
+        count = record.get("sample_count") if isinstance(record, dict) else None
+        if not isinstance(count, int) or count <= 0:
+            contract_errors.append(f"contract:timing_object_sample_count:{obj}")
+        else:
+            total += count
+    return total, contract_errors
+
+
+def _validate_timing(
+    run_dir: Path, errors: list[str], manifest: dict[str, object] | None = None
+) -> dict[str, dict[str, str]]:
     summary_path = run_dir / "timing/summary.json"
     layers = {
         "file_exists": _layer("FAIL", "timing/summary.json 缺失或为空"),
@@ -166,11 +224,44 @@ def _validate_timing(run_dir: Path, errors: list[str]) -> dict[str, dict[str, st
         return layers
     layers["file_exists"] = _layer("PASS", "timing/summary.json 非空")
     summary = _load_json(summary_path, errors, "timing/summary.json")
-    if not isinstance(summary, dict) or not isinstance(summary.get("sample_count"), int) or summary["sample_count"] <= 0:
-        errors.append("contract:timing_sample_count_missing_or_zero")
+    expected_object = None
+    if isinstance(manifest, dict):
+        spec = manifest.get("spec")
+        if isinstance(spec, dict) and isinstance(spec.get("object"), str):
+            expected_object = spec["object"]
+    sample_count, contract_errors = timing_summary_contract(summary, expected_object)
+    errors.extend(contract_errors)
+    if contract_errors:
         return layers
-    layers["report_readable"] = _layer("PASS", f"sample_count={summary['sample_count']}")
+    layers["report_readable"] = _layer("PASS", f"validated_sample_count={sample_count}")
+    if expected_object is not None:
+        layers["target_identity_verified"] = _layer(
+            "PASS", f"suite objects 与计划对象一致: {expected_object}"
+        )
     return layers
+
+
+def _validate_report_size_contract(
+    run_dir: Path, mode: str | None, manifest: dict[str, object] | None, errors: list[str]
+) -> None:
+    safety = manifest.get("safety_contract") if isinstance(manifest, dict) else None
+    if not isinstance(safety, dict) or int(safety.get("schema_version", 0)) < 2:
+        return
+    limits = safety.get("report_size_bytes")
+    if not isinstance(limits, dict) or mode not in ("ncu", "nsys"):
+        return
+    mode_limits = limits.get(mode)
+    if not isinstance(mode_limits, dict):
+        errors.append(f"contract:{mode}_report_size_limits_missing")
+        return
+    report = run_dir / ("ncu/report.ncu-rep" if mode == "ncu" else "nsys/report.nsys-rep")
+    if not report.is_file():
+        return
+    size = report.stat().st_size
+    minimum = mode_limits.get("minimum")
+    maximum = mode_limits.get("maximum")
+    if not isinstance(minimum, int) or not isinstance(maximum, int) or not minimum <= size <= maximum:
+        errors.append(f"contract:{mode}_report_size_out_of_bounds:{size}")
 
 
 def validate_run(run_dir: Path) -> dict[str, object]:
@@ -219,7 +310,10 @@ def validate_run(run_dir: Path) -> dict[str, object]:
         if validator is None:
             errors.append(f"contract:unknown_mode:{mode}")
         else:
-            acceptance = validator(run_dir, errors)
+            acceptance = validator(run_dir, errors, manifest if isinstance(manifest, dict) else None)
+            _validate_report_size_contract(
+                run_dir, mode, manifest if isinstance(manifest, dict) else None, errors
+            )
 
     files = []
     for path in sorted(p for p in run_dir.rglob("*") if p.is_file()):

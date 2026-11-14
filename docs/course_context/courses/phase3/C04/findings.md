@@ -23,6 +23,14 @@
 - G1 是固定 Smoke 协议，不是通用参数入口：N1024/K8 Main、compile→NCU basic→NSYS、固定 capture range/filter/launch-count/replay。Shell 拒绝附加参数，Driver 对对象与 NCU set 二次校验；compile 路径不加载 `cuda.bindings`。
 - Joint Graph、`cache_none`、`source_sass` 需要各自不同的命令和回读合同，当前通用 builder 并未实现这些语义，因此四个 Optional NCU plan 全部 `NOT_READY`。它们不阻塞 G1，但在 G3 前必须实现或明确移出范围。
 
+### 2026-11-14 · Stage B2 G2 CPU-only Preparation
+
+- 历史 `benchmark_isolated_suite.py` Summary 的真实合同是顶层 `objects.<name>.sample_count`，不是顶层单一 `sample_count`。validator 现兼容单对象和 suite 两种格式，并以 N8192/K8 历史 Summary（五对象共 300 samples）做只读回归；对象身份不匹配仍 fail-closed。
+- 本机 NCU 2025.1.1 的 `--list-sections` 实际给出 24 个 identifier。G2 固定选择 `LaunchStats/Occupancy/SchedulerStats/WarpStateStats/InstructionStats/ComputeWorkloadAnalysis/MemoryWorkloadAnalysis/SpeedOfLight`，逐项使用 `--section`，不默认 `--set full`。
+- 高开销合同锁定为一次一个固定 task、checkout 级排他锁、失败停止且不重试、完整日志与 raw/derived report 保留、执行前至少 8 GiB 可用空间、NCU/NSYS 报告大小上限分别 2 GiB/1 GiB。实际 replay pass 从 NCU raw CSV 的 `profiler__replayer_passes` 读取；section 缺失或 profiler 警告指标被跳过都使 validation FAIL。
+- NSYS 派生摘要通过 SQLite `mode=ro` 与 `quick_check` 生成 Kernel、Graph/Node、时间、Stream、NVTX 和 diagnostics CSV/JSON；原生 `.nsys-rep`/SQLite 不替换、不修改。G1 真实 SQLite 的只读回归确认 `sparse_main_forward_kernel`、Graph 2、Node 8589934592、Stream 7 与 NVTX `b2/main/n1024/k8` 可恢复。
+- G2 代表矩阵固定为 Main N8192/K8、Main N8192/K32、Selection N8192/K32、Index N8192/K8、Dense N8192、Joint NSYS N8192/K32。六条命令只生成未执行；Joint Graph NCU、Cache Control 对照与 Source/SASS correlation 仍为 Optional `NOT_READY`。
+
 **记录范围**：保留 2026-11-10 备课快照、S01/S02 的实际设计过程与最终决定，以及 S03 learner-owned Kernel 的 correctness 证据。早期“未决定/未运行”段落是当时的历史状态；后续带日期的 Review 与 Checkpoint 段落优先。S03 的实现前合同保留在 S03_CODEX_HANDOFF.md（历史入口）；已有固定支持集 GPU parity，但没有性能、Profiler、编译布局/资源或真实 C03 动态集成证据。下一步仍是准备 S04，当前没有激活 S04。
 
 ## 已确定的外部合同

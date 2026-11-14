@@ -5,6 +5,7 @@ import builtins
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -17,14 +18,18 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
 from capture_lib import (  # noqa: E402
-    CaptureSpec, build_capture_plan, create_run_dir, expand_matrix, generate_run_id,
-    json_modules_guard, matrix_counts, run_preserving_failure,
+    G2_TASKS, NCU_G2_SECTIONS, NCU_SECTION_DISPLAY_NAMES, SAFETY_CONTRACT,
+    CaptureSpec, build_capture_plan, create_run_dir, exclusive_g2_lock, expand_matrix,
+    generate_run_id, g2_spec, json_modules_guard, matrix_counts,
+    parse_ncu_section_identifiers, run_preserving_failure,
 )
 from compile_index import build_index  # noqa: E402
 from gpu_target import load_profiler_runtime  # noqa: E402
-from probe_driver import final_exit_code, validate_g1_request  # noqa: E402
+from ncu_readback import analyze_ncu_exports  # noqa: E402
+from nsys_export import export_nsys_sqlite, validate_nsys_exports  # noqa: E402
+from probe_driver import final_exit_code, validate_g1_request, validate_g2_request  # noqa: E402
 from run_preflight import run as run_preflight  # noqa: E402
-from validate_capture import validate_run  # noqa: E402
+from validate_capture import timing_summary_contract, validate_run  # noqa: E402
 
 
 def write_scene(root: Path, *, mode: str, exit_code: int = 0) -> None:
@@ -61,7 +66,10 @@ class CapturePreflightTests(unittest.TestCase):
                                  run_dir=Path("R"), python=repo / ".venv/bin/python")
         self.assertIn("--profile-from-start", ncu["command"])
         self.assertIn("--launch-count", ncu["command"])
-        self.assertEqual(ncu["command"][ncu["command"].index("--set") + 1], "full")
+        self.assertNotIn("full", ncu["command"])
+        self.assertNotIn("--set", ncu["command"])
+        self.assertEqual(ncu["requested_ncu_sections"], list(NCU_G2_SECTIONS))
+        self.assertEqual(ncu["command"].count("--section"), len(NCU_G2_SECTIONS))
         nsys = build_capture_plan(CaptureSpec("nsys", "joint", 8192, 32), repo_root=repo,
                                   run_dir=Path("R"), python=repo / ".venv/bin/python")
         self.assertIn("--capture-range=cudaProfilerApi", nsys["command"])
@@ -72,15 +80,228 @@ class CapturePreflightTests(unittest.TestCase):
 
     def test_g1_request_is_fixed_and_ncu_is_basic(self) -> None:
         base = {
-            "mode": "ncu", "object": "main", "n": 1024, "k_sel": 8, "ncu_set": "basic",
+            "mode": "ncu", "object": "main", "n": 1024, "k_sel": 8,
+            "ncu_profile": "basic",
         }
         validate_g1_request(argparse.Namespace(**base))
         for change in (
-            {"object": "selection"}, {"n": 4096}, {"k_sel": 32}, {"ncu_set": "full"},
+            {"object": "selection"}, {"n": 4096}, {"k_sel": 32},
+            {"ncu_profile": "g2-directed"},
             {"mode": "timing"},
         ):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_g1_request(argparse.Namespace(**(base | change)))
+
+    def test_g2_matrix_and_driver_gate_are_fixed(self) -> None:
+        for task_id, identity in G2_TASKS.items():
+            spec = g2_spec(task_id)
+            self.assertEqual((spec.mode, spec.object, spec.n, spec.k_sel), identity)
+            validate_g2_request(argparse.Namespace(
+                mode=spec.mode, object=spec.object, n=spec.n, k_sel=spec.k_sel,
+                ncu_profile="g2-directed",
+            ))
+        with self.assertRaises(ValueError):
+            validate_g2_request(argparse.Namespace(
+                mode="ncu", object="main", n=4096, k_sel=8,
+                ncu_profile="g2-directed",
+            ))
+        with self.assertRaises(ValueError):
+            validate_g2_request(argparse.Namespace(
+                mode="ncu", object="main", n=8192, k_sel=8,
+                ncu_profile="basic",
+            ))
+
+    def test_exclusive_g2_lock_rejects_concurrent_task(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with exclusive_g2_lock(root):
+                with self.assertRaises(RuntimeError):
+                    with exclusive_g2_lock(root):
+                        self.fail("第二个 G2 lock 不应成功")
+
+    def test_ncu_list_sections_parser_and_directed_readback(self) -> None:
+        listing = "Identifier Display Name\n" + "\n".join(
+            f"{name} display" for name in NCU_G2_SECTIONS
+        )
+        self.assertEqual(parse_ncu_section_identifiers(listing), set(NCU_G2_SECTIONS))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            csv_path = root / "report.csv"
+            csv_path.write_text(
+                '"Kernel Name","profiler__replayer_passes"\n"",""\n'
+                '"sparse_main_forward_kernel","37.000000"\n',
+                encoding="utf-8",
+            )
+            details = root / "details.txt"
+            details.write_text(
+                "\n".join(NCU_SECTION_DISPLAY_NAMES[name] for name in NCU_G2_SECTIONS),
+                encoding="utf-8",
+            )
+            result = analyze_ncu_exports(csv_path, details, NCU_G2_SECTIONS)
+            self.assertEqual(result["actual_replay_passes"], [37])
+            self.assertEqual(result["missing_sections"], [])
+            self.assertEqual(result["kernel_names"], ["sparse_main_forward_kernel"])
+            details.write_text("Launch Statistics\n", encoding="utf-8")
+            reduced = analyze_ncu_exports(csv_path, details, NCU_G2_SECTIONS)
+            self.assertTrue(reduced["silent_metric_reduction_detected"])
+            self.assertIn("Occupancy", reduced["missing_sections"])
+            details.write_text(
+                "\n".join(NCU_SECTION_DISPLAY_NAMES[name] for name in NCU_G2_SECTIONS),
+                encoding="utf-8",
+            )
+            profiler_log = root / "stdout_stderr.log"
+            profiler_log.write_text(
+                "==WARNING== metrics were skipped because a counter was unavailable\n",
+                encoding="utf-8",
+            )
+            warned = analyze_ncu_exports(
+                csv_path, details, NCU_G2_SECTIONS, profiler_log_path=profiler_log
+            )
+            self.assertEqual(warned["missing_sections"], [])
+            self.assertTrue(warned["metric_reduction_warnings"])
+            self.assertTrue(warned["silent_metric_reduction_detected"])
+
+    def test_real_historical_suite_summary_contract_read_only(self) -> None:
+        summary_path = (
+            HERE.parent / "stage_a_20261113_231843_isolated_zsMGin/results/summary.json"
+        )
+        before = summary_path.stat().st_mtime_ns
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        count, errors = timing_summary_contract(summary)
+        self.assertEqual(count, 300)
+        self.assertEqual(errors, [])
+        self.assertEqual(summary_path.stat().st_mtime_ns, before)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_scene(root, mode="timing")
+            (root / "run_manifest.json").write_text(json.dumps({
+                "spec": {"mode": "timing", "object": "main"}
+            }), encoding="utf-8")
+            (root / "timing").mkdir()
+            (root / "timing/summary.json").write_text(json.dumps({
+                "n": summary["n"], "k_sel": summary["k_sel"],
+                "objects": {"main": summary["objects"]["main"]},
+            }), encoding="utf-8")
+            result = validate_run(root)
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(
+                result["acceptance_layers"]["target_identity_verified"]["status"], "PASS"
+            )
+            self.assertIn(
+                "validated_sample_count=60",
+                result["acceptance_layers"]["report_readable"]["evidence"],
+            )
+
+    def test_nsys_sqlite_read_only_export_and_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            database = root / "report.sqlite"
+            with sqlite3.connect(database) as connection:
+                connection.executescript("""
+                    CREATE TABLE StringIds(id INTEGER, value TEXT);
+                    CREATE TABLE CUPTI_ACTIVITY_KIND_KERNEL(
+                      start INTEGER, end INTEGER, streamId INTEGER, correlationId INTEGER,
+                      shortName INTEGER, graphId INTEGER, graphNodeId INTEGER,
+                      gridX INTEGER, gridY INTEGER, gridZ INTEGER,
+                      blockX INTEGER, blockY INTEGER, blockZ INTEGER,
+                      registersPerThread INTEGER, staticSharedMemory INTEGER,
+                      dynamicSharedMemory INTEGER);
+                    CREATE TABLE CUDA_GRAPH_NODE_EVENTS(
+                      start INTEGER, end INTEGER, eventClass INTEGER, nameId INTEGER,
+                      graphNodeId INTEGER, originalGraphNodeId INTEGER, graphId INTEGER);
+                    CREATE TABLE NVTX_EVENTS(
+                      start INTEGER, end INTEGER, eventType INTEGER, rangeId INTEGER,
+                      text TEXT, textId INTEGER);
+                    CREATE TABLE DIAGNOSTIC_EVENT(
+                      timestamp INTEGER, timestampType INTEGER, source INTEGER,
+                      severity INTEGER, text TEXT);
+                    INSERT INTO StringIds VALUES(1, 'sparse_main_forward_kernel');
+                    INSERT INTO CUPTI_ACTIVITY_KIND_KERNEL VALUES(
+                      10, 30, 7, 9, 1, 2, 99, 4096, 1, 1, 128, 1, 1, 64, 0, 10752);
+                    INSERT INTO CUDA_GRAPH_NODE_EVENTS VALUES(1, 1, 77, 1, 99, NULL, 2);
+                    INSERT INTO NVTX_EVENTS VALUES(5, 35, 59, 1, 'b2/main/n8192/k8', NULL);
+                    INSERT INTO DIAGNOSTIC_EVENT VALUES(0, 1, 3, 1, 'Profiling started');
+                """)
+            before = database.stat().st_mtime_ns
+            summary = export_nsys_sqlite(database, root / "derived")
+            self.assertEqual(database.stat().st_mtime_ns, before)
+            self.assertEqual(summary["kernel_names"], ["sparse_main_forward_kernel"])
+            self.assertEqual(summary["graph_node_ids"], [99])
+            self.assertEqual(validate_nsys_exports(root / "derived"), [])
+
+    def test_report_size_contract_fails_closed_without_deleting_report(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_scene(root, mode="ncu")
+            manifest = {
+                "spec": {"mode": "ncu"},
+                "requested_ncu_sections": [],
+                "safety_contract": {
+                    "schema_version": 2,
+                    "report_size_bytes": {"ncu": {"minimum": 1, "maximum": 4}},
+                },
+            }
+            (root / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            (root / "ncu").mkdir()
+            report = root / "ncu/report.ncu-rep"
+            report.write_bytes(b"too-large")
+            (root / "ncu/report.csv").write_text("ID,Kernel\n1,target\n")
+            (root / "ncu/details.txt").write_text("details\n")
+            (root / "ncu/readback.json").write_text(json.dumps({
+                "imports": {
+                    "raw_csv": {"returncode": 0}, "details": {"returncode": 0},
+                }
+            }))
+            result = validate_run(root)
+            self.assertEqual(result["status"], "FAIL")
+            self.assertIn("contract:ncu_report_size_out_of_bounds:9", result["errors"])
+            self.assertEqual(report.read_bytes(), b"too-large")
+
+    def test_g2_shell_plan_has_six_tasks_and_no_full_set(self) -> None:
+        completed = subprocess.run(
+            ["bash", str(HERE / "run_capture.sh"), "g2-plan"],
+            check=False, capture_output=True, text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(completed.stdout.count("G2_TASK="), 6)
+        self.assertNotIn('"full"', completed.stdout)
+        self.assertEqual(completed.stdout.count('"--section"'), 5 * len(NCU_G2_SECTIONS))
+
+    def test_g2_shell_runs_only_one_fixed_task_and_rejects_extra_args(self) -> None:
+        rejected = subprocess.run(
+            ["bash", str(HERE / "run_capture.sh"), "g2-task", "main-n8192-k8",
+             "--acknowledge-g2", "--object", "dense"],
+            check=False, capture_output=True, text=True,
+        )
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("禁止附加参数", rejected.stderr)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            capture_dir = repo / "runs/p3_c04_s05_performance/b2_capture"
+            capture_dir.mkdir(parents=True)
+            shutil.copy2(HERE / "run_capture.sh", capture_dir / "run_capture.sh")
+            fake_python = repo / ".venv/bin/python"
+            fake_python.parent.mkdir(parents=True)
+            fake_python.write_text(
+                "#!/usr/bin/env bash\nprintf '%s\\n' \"$*\" >> \"$B2_MOCK_LOG\"\nexit 0\n",
+                encoding="utf-8",
+            )
+            fake_python.chmod(0o755)
+            log = repo / "calls.log"
+            env = os.environ.copy()
+            env["B2_MOCK_LOG"] = str(log)
+            completed = subprocess.run(
+                ["bash", str(capture_dir / "run_capture.sh"), "g2-task", "main-n8192-k8",
+                 "--acknowledge-g2"],
+                cwd=repo, env=env, check=False, capture_output=True, text=True,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            calls = log.read_text().splitlines()
+            self.assertEqual(len(calls), 1)
+            self.assertIn("--object main --n 8192 --k-sel 8 --mode ncu", calls[0])
+            self.assertIn("--execute --gate G2 --acknowledge-g2", calls[0])
 
     def test_compile_mode_does_not_import_cuda_bindings(self) -> None:
         original_import = builtins.__import__

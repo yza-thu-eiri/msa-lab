@@ -71,10 +71,26 @@
     "capture_range": "cudaProfilerApi",
     "graph_trace": "node"
   },
+  "g2_representative": {
+    "execution_policy": "one task per invocation; exclusive host lock; no batch execution",
+    "ncu_profile": "g2-directed",
+    "ncu_sections": [
+      "LaunchStats", "Occupancy", "SchedulerStats", "WarpStateStats",
+      "InstructionStats", "ComputeWorkloadAnalysis", "MemoryWorkloadAnalysis", "SpeedOfLight"
+    ],
+    "tasks": [
+      {"id": "main-n8192-k8", "mode": "ncu", "object": "main", "n": 8192, "k_sel": 8},
+      {"id": "main-n8192-k32", "mode": "ncu", "object": "main", "n": 8192, "k_sel": 32},
+      {"id": "selection-n8192-k32", "mode": "ncu", "object": "selection", "n": 8192, "k_sel": 32},
+      {"id": "index-n8192-k8", "mode": "ncu", "object": "index", "n": 8192, "k_sel": 8},
+      {"id": "dense-n8192", "mode": "ncu", "object": "dense", "n": 8192, "k_sel": 8},
+      {"id": "joint-n8192-k32-nsys", "mode": "nsys", "object": "joint", "n": 8192, "k_sel": 32}
+    ]
+  },
   "gates": {
     "G0": "static/mock only; no CUDA Context",
     "G1": "one N1024/K8 Main compile + NCU + NSYS smoke after explicit approval",
     "G2": "representative N8192 profiles after G1 review",
-    "G3": "serial full collection after G2 review"
+    "G3": "serial expanded collection after G2 review and separate authorization"
   }
 }

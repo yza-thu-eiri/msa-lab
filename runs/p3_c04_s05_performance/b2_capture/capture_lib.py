@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import hashlib
+import fcntl
 import json
 import os
 import re
@@ -13,6 +14,7 @@ import subprocess
 import sys
 import uuid
 from dataclasses import dataclass
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
@@ -33,6 +35,51 @@ KERNEL_FILTERS = {
     "main": r"regex:.*sparse_main_forward_kernel.*",
     # PyTorch Flash SDPA 的实际函数名依 build/backend 而变；G1 必须回读报告确认。
     "dense": r"regex:.*(flash|fmha|attention).*(fwd|forward|kernel).*",
+}
+
+# 这八个 identifier 已由本机 Nsight Compute 2025.1.1 的
+# ``ncu --list-sections`` 核实。G2 使用显式 section，不使用高开销且边界过宽的 full set。
+NCU_G2_SECTIONS = (
+    "LaunchStats",
+    "Occupancy",
+    "SchedulerStats",
+    "WarpStateStats",
+    "InstructionStats",
+    "ComputeWorkloadAnalysis",
+    "MemoryWorkloadAnalysis",
+    "SpeedOfLight",
+)
+NCU_SECTION_DISPLAY_NAMES = {
+    "LaunchStats": "Launch Statistics",
+    "Occupancy": "Occupancy",
+    "SchedulerStats": "Scheduler Statistics",
+    "WarpStateStats": "Warp State Statistics",
+    "InstructionStats": "Instruction Statistics",
+    "ComputeWorkloadAnalysis": "Compute Workload Analysis",
+    "MemoryWorkloadAnalysis": "Memory Workload Analysis",
+    "SpeedOfLight": "GPU Speed Of Light Throughput",
+}
+
+G2_TASKS = {
+    "main-n8192-k8": ("ncu", "main", 8192, 8),
+    "main-n8192-k32": ("ncu", "main", 8192, 32),
+    "selection-n8192-k32": ("ncu", "selection", 8192, 32),
+    "index-n8192-k8": ("ncu", "index", 8192, 8),
+    "dense-n8192": ("ncu", "dense", 8192, 8),
+    "joint-n8192-k32-nsys": ("nsys", "joint", 8192, 32),
+}
+
+SAFETY_CONTRACT = {
+    "schema_version": 2,
+    "single_task_only": True,
+    "automatic_retry": False,
+    "stop_after_failure": True,
+    "preserve_complete_log": True,
+    "minimum_free_bytes_before_capture": 8 * 1024**3,
+    "report_size_bytes": {
+        "ncu": {"minimum": 1024, "maximum": 2 * 1024**3},
+        "nsys": {"minimum": 1024, "maximum": 1024**3},
+    },
 }
 
 
@@ -125,6 +172,29 @@ def matrix_counts(specs: Iterable[CaptureSpec]) -> dict[str, int]:
     }
 
 
+def g2_spec(task_id: str) -> CaptureSpec:
+    try:
+        mode, obj, n, k_sel = G2_TASKS[task_id]
+    except KeyError as exc:
+        raise ValueError(f"未知 G2 task: {task_id}") from exc
+    spec = CaptureSpec(mode, obj, n, k_sel)
+    spec.validate()
+    return spec
+
+
+def parse_ncu_section_identifiers(output: str) -> set[str]:
+    """解析 ``ncu --list-sections`` 的 identifier 列，不依赖固定安装路径。"""
+    identifiers: set[str] = set()
+    for line in output.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("-") or stripped.startswith("Identifier"):
+            continue
+        first = stripped.split(maxsplit=1)[0]
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", first):
+            identifiers.add(first)
+    return identifiers
+
+
 def generate_run_id(spec: CaptureSpec, now: datetime | None = None) -> str:
     timestamp = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%S.%fZ")
     return f"b2-{timestamp}-{spec.key}-{uuid.uuid4().hex[:8]}"
@@ -136,6 +206,26 @@ def create_run_dir(root: Path, run_id: str) -> Path:
     path = root / run_id
     path.mkdir(parents=True, exist_ok=False)
     return path
+
+
+@contextmanager
+def exclusive_g2_lock(repo_root: Path):
+    """同一 checkout 同时只允许一个 G2 任务，避免多个高开销 profiler 竞争 GPU。"""
+    key = hashlib.sha256(str(repo_root.resolve()).encode("utf-8")).hexdigest()[:16]
+    lock_path = Path("/tmp") / f"msa-lab-b2-g2-{key}.lock"
+    with lock_path.open("a+", encoding="utf-8") as handle:
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError(f"已有 G2 任务持有锁: {lock_path}") from exc
+        handle.seek(0)
+        handle.truncate()
+        handle.write(f"pid={os.getpid()}\n")
+        handle.flush()
+        try:
+            yield lock_path
+        finally:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 def sha256_file(path: Path) -> str:
@@ -173,15 +263,15 @@ def build_capture_plan(
     python: Path,
     ncu: str = "ncu",
     nsys: str = "nsys",
-    ncu_set: str = "full",
+    ncu_profile: str = "g2-directed",
 ) -> dict[str, object]:
     spec.validate()
     if spec.readiness != "READY":
         raise RuntimeError(
             f"拒绝生成 {spec.key}：{spec.readiness} ({spec.readiness_reason})"
         )
-    if ncu_set not in ("basic", "detailed", "full"):
-        raise ValueError(f"未知 NCU set: {ncu_set}")
+    if ncu_profile not in ("basic", "g2-directed"):
+        raise ValueError(f"未知 NCU profile: {ncu_profile}")
     capture_dir = repo_root / "runs/p3_c04_s05_performance/b2_capture"
     target = capture_dir / "gpu_target.py"
     suite = repo_root / "runs/p3_c04_s05_performance/benchmark_isolated_suite.py"
@@ -207,11 +297,16 @@ def build_capture_plan(
         kernel_filter = KERNEL_FILTERS.get(spec.object)
         if kernel_filter is None:
             raise ValueError(f"{spec.object} 没有 NCU kernel filter")
+        profile_args = (
+            ["--set", "basic"]
+            if ncu_profile == "basic"
+            else [item for section in NCU_G2_SECTIONS for item in ("--section", section)]
+        )
         command = [
             ncu,
             "--profile-from-start", "off",
             "--target-processes", "application-only",
-            "--set", ncu_set,
+        ] + profile_args + [
             "--replay-mode", "kernel" if spec.object != "joint" else "range",
             "--graph-profiling", "node",
             "--kernel-name-base", "function",
@@ -220,7 +315,6 @@ def build_capture_plan(
             "--cache-control", "all",
             "--clock-control", "base",
             "--import-source", "yes",
-            "--force-overwrite",
             "--export", str(run_dir / "ncu" / "report"),
             str(python), "-u", str(target), "--mode", "ncu",
         ] + common_target_args(spec, run_dir / "metadata")
@@ -233,7 +327,6 @@ def build_capture_plan(
             "--capture-range=cudaProfilerApi",
             "--capture-range-end=stop",
             "--cuda-graph-trace=node",
-            "--force-overwrite=true",
             "--export=sqlite",
             f"--output={run_dir / 'nsys' / 'report'}",
             str(python), "-u", str(target), "--mode", "nsys", "--trace-replays", "3",
@@ -259,7 +352,13 @@ def build_capture_plan(
         "kernel_filter_status": (
             "NOT_APPLICABLE" if spec.mode != "ncu" else "NOT_VERIFIED_UNTIL_G1_REPORT_READBACK"
         ),
-        "ncu_set": ncu_set if spec.mode == "ncu" else None,
+        "ncu_profile": ncu_profile if spec.mode == "ncu" else None,
+        "requested_ncu_sections": (
+            list(NCU_G2_SECTIONS)
+            if spec.mode == "ncu" and ncu_profile == "g2-directed"
+            else []
+        ),
+        "safety_contract": SAFETY_CONTRACT,
     }
 
 

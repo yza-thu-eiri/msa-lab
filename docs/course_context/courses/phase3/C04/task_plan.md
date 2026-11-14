@@ -1,5 +1,44 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-14 · Stage B2 G2 CPU-only Preparation
+
+**目标**：在已通过独立复审的 G1 基础上，只准备 G2 定向采集工程与可审计命令。修复 Timing 历史 Summary 合同，锁定本机 NCU Section Profile，建立高开销顺序/失败停止/报告大小/Replay Pass/日志合同，增加 NSYS SQLite 派生摘要，并生成六个代表性 plan。不得运行 GPU、Triton JIT、NCU、NSYS 或 Benchmark，不修改 learner-owned Kernel、Frozen Reference、历史 raw evidence 或 `CURRENT_STATE.md`。
+
+### Phase 状态
+
+1. **Local/Git、课程合同与用户现场快照：complete**
+   - 原始 Local checkout、`learn/phase3`、本地/远端 HEAD 均为 `73bd24171a6001f3ce094fda152d73b4b8284a4e`。
+   - 两组 staged S04、`.vscode/settings.json` 和两个 backup 已冻结 SHA-256、index entries 与逐路径状态。
+2. **Timing 历史 Suite Summary 与现有 validator 合同审计：complete**
+3. **本机 NCU section inventory 与 G2 Section Profile 设计：complete**
+4. **高开销顺序执行、fail-stop、size/pass/log 安全合同：complete**
+5. **NSYS SQLite → CSV/JSON 只读摘要与验证：complete**
+6. **六配置 G2 plan/命令、CPU-only tests 与 dry-run：complete**
+   - 26 项 unittest、`py_compile`、`bash -n`、JSON 解析和 `git diff --check` 通过；G0 preflight 只读观察本机 24 个 section，生成 61 个 enabled plans 与六个 G2 plan，`gpu_actions_executed=0`。
+   - G1 真实 NSYS SQLite 在临时目录完成只读派生导出，源文件 SHA-256 与 mtime 未变化。
+7. **白名单提交、Push、远端与用户现场回读：complete**
+   - 提交前 fetch 确认 `origin/learn/phase3` 仍为基点 `73bd24171a6001f3ce094fda152d73b4b8284a4e`；白名单外用户文件的 SHA-256、index entries 与逐路径状态集合保持不变。
+
+### 固定边界
+
+- `ncu --list-sections` 只读取本机 CLI section 清单，不附着或启动目标程序；任何 section 名必须以该输出为证据，不能猜测。
+- G2 每次只允许一个独立任务；任何 target/validator/readback 失败立即停止，不自动进入下一项，不静默删减 section、指标、replay 或替换 Kernel。
+- NSYS 派生 CSV/JSON 只增加可审计索引，原生 `.nsys-rep` 与 SQLite 必须保留；CPU-only mock 只能证明 schema/导出逻辑，真实字段留待正式 G2 回读。
+- 本轮仅生成命令，不执行。G2/G3、课程状态和性能归因仍需后续单独授权与 learner 分析。
+
+### 停止条件
+
+- 任一测试意外 import/执行 torch、triton、CUDA binding 或 profiler target；
+- 六个 plan 无法锁定 workload、target identity、output root 或 profiler 参数；
+- section 不存在于本机 inventory，或报告大小/Replay Pass/日志合同不能 fail-closed；
+- 白名单外路径变化，用户现场 SHA/index/status 不一致，或 Push 前远端基点移动。
+
+### Errors Encountered
+
+| Error | Attempt | Resolution |
+|---|---:|---|
+| 首次组合 patch 对 `metrics_manifest.json` 使用了不匹配的上下文 | 1 | patch 整体拒绝、无部分修改；读取实际行后拆分为 matrix/inventory 与 metrics 两个精确 patch |
+
 ## 2026-11-14 · Stage B2 G1 GPU Smoke 原始证据审查与归档
 
 **目标**：只读审查 learner 已执行的固定 N1024/K8 Main Compile → NCU basic → NSYS smoke；不重复运行 GPU/JIT/Profiler/Benchmark，不修改 raw evidence、learner-owned Kernel、Frozen Reference 或 `CURRENT_STATE.md`。审查通过后，仅选择性归档三组证据与本章审查文档。

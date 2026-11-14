@@ -14,20 +14,20 @@
     "dense_boundary": "record actual PyTorch SDPA backend and report kernel name; TTGIR is not expected for vendor Flash SDPA"
   },
   "ncu_counters": {
-    "default_set": "full",
+    "default_profile": "g2-directed",
+    "full_set_policy": "不默认使用；只有未来单独批准且有明确证据缺口时才考虑",
     "sections_required": [
       "LaunchStats", "Occupancy", "SchedulerStats", "WarpStateStats", "InstructionStats",
-      "ComputeWorkloadAnalysis", "MemoryWorkloadAnalysis", "MemoryWorkloadAnalysis_Tables",
-      "SpeedOfLight", "SourceCounters", "WorkloadDistribution"
+      "ComputeWorkloadAnalysis", "MemoryWorkloadAnalysis", "SpeedOfLight"
     ],
     "metric_categories": [
       "launch_geometry", "register_shared_local_memory", "theoretical_and_achieved_occupancy",
       "scheduler_issue", "warp_stall_reasons", "instruction_mix", "tensor_core_activity",
-      "l1_l2_dram_traffic_and_throughput", "speed_of_light", "source_sass_correlation"
+      "l1_l2_dram_traffic_and_throughput", "speed_of_light"
     ],
     "validation": "read back actual report kernel name, sections, warnings, replay/pass count and non-empty metrics",
     "risks": [
-      "full set advertises 5895 estimated metrics and may require many replay passes",
+      "八个定向 sections 仍可能需要较多 replay passes，实际 pass 必须从 profiler__replayer_passes 回读",
       "section metrics can be warned-and-skipped; explicit metrics can fail",
       "counter permission and WSL replay behavior are NOT_VERIFIED until G1",
       "NCU replay duration is not normal Event latency"
@@ -40,8 +40,8 @@
       "synchronization", "memcpy", "nvtx_ranges", "diagnostics_and_dropped_events"
     ],
     "window": "three graph replays inside cudaProfilerStart/Stop; JIT, correctness and warmup outside",
-    "exports": ["nsys-rep", "sqlite"],
-    "validation": "expected Graph node count, target kernel sequence, no warmup flood, report non-empty, diagnostics reviewed",
+    "exports": ["nsys-rep", "sqlite", "derived_summary_json", "kernel_graph_nvtx_diagnostic_csv"],
+    "validation": "保留原生报告；SQLite只读导出实际Kernel、Graph/Node、时间、Stream、NVTX和诊断，再核对expected Graph node count与目标序列",
     "risks": [
       "node trace can add significant overhead",
       "node host-only trace is expected without CUDA 13 hardware trace",

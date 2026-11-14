@@ -398,3 +398,11 @@
 - 已只读回放 validator，并直接读取 Compile IR/PTX/metadata、NCU CSV/details 与 NSYS SQLite：三模式的文件存在、报告可读、目标 Kernel/Graph 身份、G1 关键资源/时间线字段四层均 PASS。NCU 只有一个目标 Kernel data row；NSYS 记录同一单节点 Graph 的三次 replay。
 - G1 结论为 **PASS / evidence ready for independent review**。NCU replay duration 不是正式 Benchmark latency；NSYS 是 software-instrumented Node trace；Optional NCU Joint Graph/Cache/Source-SASS 仍 `NOT_READY`。未运行额外 GPU/Profiler，未修改 raw evidence、Kernel、Reference 或 `CURRENT_STATE.md`，不自动启动 G2/G3。
 - 完整审查：[S05_B2_G1_SMOKE_REVIEW.md](S05_B2_G1_SMOKE_REVIEW.md)。
+
+
+### S05 · Stage B2 G2 CPU-only Preparation（2026-11-14）
+
+- 以 G1 通过提交 `73bd24171a6001f3ce094fda152d73b4b8284a4e` 为基点，只修改 `b2_capture/` 与 C04 planning 文档；未运行 GPU、JIT、NCU/NSYS target、Graph Replay 或 Benchmark，未修改 learner-owned Kernel、Frozen Reference、历史 raw evidence 或 `CURRENT_STATE.md`。
+- Timing validator 已与真实 suite Summary 对齐，并直接只读回归 N8192/K8 历史 Summary 的五对象 300 samples。NCU G2 使用本机 `--list-sections` 核实的八个定向 Section，不使用 `--set full`；固定六任务按单任务、排他锁、失败停止、报告大小、完整日志和实际 replay pass 合同生成独立命令。
+- 新增 NSYS SQLite read-only → CSV/JSON 导出及验证，覆盖实际 Kernel 名、Graph/Node ID、start/end、Stream、NVTX Range 和 diagnostics，同时保留原生报告。Mock SQLite 与 G1 真实 SQLite 临时导出均通过，真实源 SQLite 的 SHA-256/mtime 不变。
+- CPU-only evidence：26 项 unittest PASS；`py_compile`、`bash -n`、四份 JSON 解析、`git diff --check` PASS；G0 preflight PASS（61 enabled plans、历史 timing 30/30、24 个本机 NCU sections、六个 G2 plans、四项 Optional `NOT_READY`、GPU actions 0）。正式 G2 仍需单独授权，推荐首项 `main-n8192-k8`。
