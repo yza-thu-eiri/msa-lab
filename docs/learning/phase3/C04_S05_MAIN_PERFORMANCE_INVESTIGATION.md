@@ -81,6 +81,13 @@
 - **L2 Cache Eviction Policies**：列 First / Normal / Last / Normal Demote 是**L2 sector 访问时采用的 eviction priority 策略**，并非分别代表第一次/最后一次访问，也不是被驱逐的扇区总数；相邻 Hit Rate 是该策略子集合的命中率。learner 截图中 L1/TEX Load Normal 32,511,633 sectors，Hit Rate 79.18%；Store Normal 1,081,344 sectors，Hit Rate 100%；GPU Total 还显示 First 11,493 sectors / Hit Rate 73.08%，Normal 33,595,217 / Hit Rate 79.87%，Last 和 Normal Demote 为 0。大体以 Normal 为主，但不代表已确认替换策略最佳。
 - 教学顺序：先在本轮对计数不闭合建未决项，继续单独看 L2 Eviction Policies 的行与列；后续再看 Device Memory，再跨表关联，不用这些表单独宣布根因。
 
+### E13 · L1 三列 Tooltip 与 L2 First 的总计归属（2026-11-14）
+
+- learner 亲自提交 L1/TEX Global Load 三个 Tooltip。**Sectors** 的公式以 `l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum`（T-Stage）减去特定 LDGSTS access/bypass 分类计数；**Hit Rate** 是 `l1tex__t_sector_pipe_lsu_mem_global_op_ld_hit_rate.pct`（T-Stage）；**Sector Misses to L2** 公式以 `l1tex__m_xbar2l1tex_read_sectors_mem_lg_op_ld.sum`（M-Stage，XBAR→L1TEX 数据返回）减去特定 LDGSTS bypass 计数。这三列并非同一阶段的 `total/hit/miss` 互补计数。此前 `2,311,296 × (1−3.17%) ≈ 2,238,028` 不等于表中 `1,248,771` 的现象，可确认**不能套用简单恒等式**，但尚未独立证明 989K 差异中每种硬件合并或 replay 的数量贡献；仍需在具体归因时审查。
+- **L2 Eviction Policies First**：learner 截图 `L1/TEX Load/Store/Atomic/Total` 均为 0，`GPU Total` 为 11,493 sectors（Hit Rate 73.08%）。NVIDIA 官方 Profiling Guide 定义 GPU Total 为 L2 所有 clients 总体活动，独立于表中是否单列；NVIDIA 开发者论坛说明 Total 可包含不可见的来源、某些计数还因不同 replay pass 不能与子项精确相加。**不能**据此断言 Kernel 显式设置了 evict_first 或归咎于某一种具体访问。
+- 同一截图 `L1/TEX Total Normal=34,438,870`、`GPU Total Normal=33,595,217`；这也提醒总计与子项不必视为同一 replay 下的严格守恒分解，不能机械求差或推断一个不存在的负客户端。
+- 学习方法：报告中汇总行的覆盖范围与计算公式，优先通过 Tooltip 或原始指标核对；明确“已定位统计口径差异”不同于“已定量解释硬件事件”。只记录证据，不把这两个口径问题升级为新性能瓶颈假设。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
