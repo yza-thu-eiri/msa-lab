@@ -142,7 +142,7 @@
 - learner/Codex 提交并推送失败现场，run `manual_sync_source_20261115T113129Z`，Git commit `c41e1be8d3c6774c729c5bcaec52a5bd4abd9807`。目标仍为 A4000/SM86、Main N8192/K8，采集命令使用 `--section SourceCounters --section LaunchStats`、原 G2 的单 kernel 过滤/Replay/时钟缓存等设置。
 - **实核原始文件**：`runs/p3_c04_s05_performance/b2_evidence/manual_sync_source_20261115T113129Z/ncu.log` 在 `gpu_target.py:38 import torch` 处报 `ModuleNotFoundError: No module named 'torch'`，NCU application exit code **1**。原始 `ncu/readback.json` 将 collection 标为 `FAILED`，所有 PC Sampling 值为 `null`/`MISSING`，未生成 `report.ncu-rep` 等导出。**Kernel 尚未启动；没有任何可用于同步归因的新性能数据**。
 - 这是 **实验环境就绪性** 的 blocker，不是 `SourceCounters` 指标不可用，更不能得出 Barrier Stall 为零或同步不重要。未自动重试，保留原失败目录不可覆盖。
-- 下次由 learner 决定何时恢复机械采集；先让 Codex 做**只读环境预检**：确认本机当前 GPU/NCU 和真实可用 Python 解释器，验证 `python -c 'import torch; print(torch.__version__)'`，对照上次成功环境，确认原运行脚本和源码身份，再以新 run_id 单次重试并保存原文。除非明确授权，不自动运行/推送第二次 GPU 采集。
+- **2026-11-15 复核命令差异**：失败 run 的 `command.txt` 实际使用 `/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12`（uv 基础 Python），而此前 G2 **成功**的 `command.txt` 使用仓库 `.venv/bin/python`。即使 G2 日志中操作系统解析的进程可执行文件显示 uv Python 路径，也不能据此认定 Python 的虚拟环境 `sys.prefix`、`site-packages` 一致。**首先怀疑错误解释器，而不是证明 `.venv` 缺 torch**。下次先用 `.venv/bin/python -c 'import sys,torch; print(sys.executable, sys.prefix, torch.__version__)'` 等只读预检核对真正运行环境和依赖；若通过，再由 learner 决定授权 Codex 以新 run_id 单次重试并保存原文；预检失败时停下，不擅自安装包或重试。除非明确授权，不自动运行/推送第二次 GPU 采集。
 - 成功采集后才进入 learner 亲自读 `SourceCounters`/SASS 中 Barrier、Short Scoreboard、MIO Stall 的样本分布，检查同步点与前序 producer 的竞争解释；采样数量不是精准耗时。
 
 ## 3. 案件恢复卡：B1 同步/依赖（截至 2026-11-15）
@@ -153,7 +153,7 @@
 
 **下一层要区分**：H1 频繁 CTA 同步/跨 Warp 协作本身影响就绪；H2 之前的 Shared/MIO/其他生产者工作让部分 Warp 晚到，同步只是观察等待的位置。希望通过 PC/SASS Stall Sampling 定位热点，仍需再用代码路径和必要对照验证因果关系。
 
-**当前真实 blocker**：`manual_sync_source_20261115T113129Z` exit 1；所用 `.venv/bin/python` 无法导入 `torch`。无 `ncu-rep`、无 PC 样本，**本次未产生新的性能证据**。下一步先修复/核查运行解释器，必要时重新采集 SourceCounters。新采集应保持相同 Kernel 和配置、独立目录、原样归档；先做可用环境预检，再由 learner 授权 Codex 执行。
+**当前真实 blocker**：`manual_sync_source_20261115T113129Z` exit 1；实际命令使用 uv 基础 Python 而非 G2 成功时的 `.venv/bin/python`，该解释器无法导入 `torch`。应先验证 `.venv` 的依赖是否仍可用。无 `ncu-rep`、无 PC 样本，**本次未产生新的性能证据**。下一步先修复/核查运行解释器，必要时重新采集 SourceCounters。新采集应保持相同 Kernel 和配置、独立目录、原样归档；先做可用环境预检，再由 learner 授权 Codex 执行。
 
 **教学方式**：完整分析链由 learner 逐步掌握；coach 依真实卡点补机制解释、指标口径、证据选择方法或 GUI/CLI 导航。详见 [CUDA 调查手册](../CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md)。本记录保存案情，不复制教学协议。
 
