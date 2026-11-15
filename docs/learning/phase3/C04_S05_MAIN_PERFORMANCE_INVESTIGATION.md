@@ -112,6 +112,13 @@
 - **精确的机制是固定两轮先行预取 + 主循环每轮执行一次两轮前瞻的 `cp.async`，末尾两轮虽没有有效 K/V 仍执行 zero-fill 形式的指令**。两个额外 K/V Tile 等价的 Warp 指令开销不表示它们全部搬运了真实 K/V 数据。
 - **该阶段只完成数量与机制归因，不等于根因性能判定**：需要核对 SASS 是否保留这些指令以及 stall/控制变量实验，才能说额外指令占用了多少 LSU、是否应优化。对算法有效数据和底层 requests/sectors 应分别核算。
 
+### E17 · Shared Load Matrix / LDSM 指令账本完全闭合（2026-11-15）
+
+- learner 明确破案逻辑：此前并**不知道**存在超额指令；是先建立预期再观察，再解释偏差。对 LDSM 也应如此，目标仍是 B2b LSU/L1TEX 指令/请求工作量，而不是预设它异常。
+- 阅读当前 N8192/K8 Main 同一编译身份 PTX：唯一循环标号 `$L__BB0_2`（line 382）到回跳 line 673。每循环执行 **8 条** `ldmatrix.sync`：QK 阶段 K 2 条（411/413）、Q 4 条（415–418）、PV 阶段 P 1 条（610）、V 1 条（613）。静态 `.x4` 表示一个 Warp 协作一次取得四个矩阵片段，不能将其视为四条 Warp Instructions。
+- 全 CTA 的有效迭代数（E15）=`260352`，每 CTA 4 Warps → 预期 `8×4×260352=8,331,264` Warp-level LDSM operations，与 NCU Shared Load Matrix 栏 `8,331,264` **精确吻合**。结论仅为**数量符合编译后循环结构，没有无法解释的额外 LDSM 指令数**；不能以此排除 Bank Conflict、L1TEX/LSU 资源压力及结构上可优化的重复工作。
+- 下一项具体观察：源码 `q_value=tl.load` 位于 selection loop 外（PTX 132 load、141 shared store），但 Q 的四条 `ldmatrix` 位于 loop 内，故 Q 的寄存器矩阵片段每个有效 Block 重新从 Shared 读，理论关联 `4×4×260352=4,165,632`（全部 LDSM 的 50%）。**这是一条可以分析的重用机会，不是已证实冗余或可获加速**，需评估 Register Pressure/布局/Hoist 的约束及控制变量实验。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
