@@ -1,0 +1,93 @@
+{
+  "capture_exit_code": 1,
+  "collection_status": "FAILED",
+  "exports_attempted": false,
+  "interpreter_contract": {
+    "preflight_environment": "environment.json",
+    "reason": "NCU-launched application raised ModuleNotFoundError for torch although direct repository .venv preflight imported it.",
+    "requested_executable": "/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12",
+    "status": "FAILED"
+  },
+  "kernel_identity": {
+    "reason": "Application exited before CUDA initialization; no NCU report exists to identify a kernel.",
+    "status": "FAILED"
+  },
+  "metric_reduction": {
+    "reason": "No report exists; cannot inspect.",
+    "status": "MISSING"
+  },
+  "pc_sampling": {
+    "barrier": {
+      "reason": "No NCU report exists.",
+      "status": "MISSING",
+      "value": null
+    },
+    "mio_throttle": {
+      "reason": "No NCU report exists.",
+      "status": "MISSING",
+      "value": null
+    },
+    "short_scoreboard": {
+      "reason": "No NCU report exists.",
+      "status": "MISSING",
+      "value": null
+    },
+    "smsp__pcsamp_sample_count": {
+      "reason": "No NCU report exists.",
+      "status": "MISSING",
+      "value": null
+    }
+  },
+  "report_artifacts": {
+    "details.txt": {
+      "reason": "Application exited before NCU report creation; import/export not attempted.",
+      "status": "MISSING"
+    },
+    "metadata/correctness.json": {
+      "reason": "Application exited before NCU report creation; import/export not attempted.",
+      "status": "MISSING"
+    },
+    "report.csv": {
+      "reason": "Application exited before NCU report creation; import/export not attempted.",
+      "status": "MISSING"
+    },
+    "report.ncu-rep": {
+      "reason": "Application exited before NCU report creation; import/export not attempted.",
+      "status": "MISSING"
+    },
+    "source_sass.txt": {
+      "reason": "Application exited before NCU report creation; import/export not attempted.",
+      "status": "MISSING"
+    }
+  },
+  "sampling_data": {
+    "reason": "No report exists; cannot inspect.",
+    "status": "MISSING"
+  },
+  "schema_version": 1,
+  "sections": {
+    "LaunchStats": {
+      "reason": "No report was produced.",
+      "status": "FAILED"
+    },
+    "SourceCounters": {
+      "reason": "No report was produced.",
+      "status": "FAILED"
+    }
+  },
+  "single_attempt_no_retry": true,
+  "target": {
+    "k_sel": 8,
+    "kernel": "sparse_main_forward_kernel",
+    "n": 8192,
+    "object": "main",
+    "variant": "default"
+  },
+  "warnings": [
+    {
+      "message": "ModuleNotFoundError: No module named 'torch'; NCU reported application error code 1.",
+      "source": "ncu.log",
+      "status": "FAILED"
+    }
+  ]
+}

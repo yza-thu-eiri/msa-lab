@@ -1,0 +1,35 @@
+{
+  "cuda": {
+    "available": true,
+    "device_count": 1,
+    "gpu_name": "NVIDIA RTX A4000"
+  },
+  "packages": {
+    "cuda_bindings_runtime": {
+      "file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/cuda/bindings/runtime.cpython-312-x86_64-linux-gnu.so"
+    },
+    "torch": {
+      "file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/torch/__init__.py",
+      "version": "2.11.0+cu128"
+    },
+    "triton": {
+      "file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/__init__.py",
+      "version": "3.6.0"
+    }
+  },
+  "python": {
+    "base_prefix": "/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu",
+    "executable": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+    "prefix": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv",
+    "version": "3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]"
+  },
+  "source_identity": "MATCH",
+  "source_sha256": {
+    "runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py": "8a3f5bc403872abb1da5ade8b22d99c53f5940e1f9be6bcec5b348d1a47e9b49",
+    "runs/p3_c03_selection_learner/selection_experiment.py": "39ecda06bb54d5c80294eba2ae088ff5c42476a4aeb668387dea33405c86f64b",
+    "runs/p3_c04_s05_performance/benchmark_isolated.py": "fdb96a9624e77e4573a54fd223f781405effc82c6707ef4b90ad0e70227fb9f3",
+    "runs/p3_c04_s05_performance/benchmark_isolated_suite.py": "b9c7a1b2bf63423dc3eb6b18bf1538157f5674877c1bbcb2151a8a2612966c14",
+    "runs/p3_c04_s05_performance/benchmark_stage_a.py": "c9b73e2339aac8d5e06fcd382fd1f579aa4af26f43e8eee1eef2cf54cfe79240",
+    "runs/p3_c04_sparse_main_learner/sparse_main_experiment.py": "8d88286fa91dd2d1e2d531e2cb048e4160032e6dcd9d95aaa97b2cdee3f97c2f"
+  }
+}

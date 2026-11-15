@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_capture/gpu_target.py", line 111, in <module>
+    main()
+  File "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_capture/gpu_target.py", line 38, in main
+    import torch
+ModuleNotFoundError: No module named 'torch'
+==ERROR== The application returned an error code (1).
