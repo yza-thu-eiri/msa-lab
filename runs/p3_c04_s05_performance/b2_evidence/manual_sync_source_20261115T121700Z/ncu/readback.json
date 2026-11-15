@@ -1,0 +1,128 @@
+{
+  "capture_exit_code": 0,
+  "collection_status": "COLLECTED",
+  "correctness_metadata": {
+    "path": "metadata/correctness.json",
+    "status": "COLLECTED"
+  },
+  "exports": {
+    "details": "COLLECTED",
+    "raw_csv": "COLLECTED",
+    "source_sass": "COLLECTED"
+  },
+  "kernel_identity": {
+    "block_size": "(128, 1, 1)",
+    "compute_capability": "8.6",
+    "grid_size": "(32768, 1, 1)",
+    "kernel_count": 1,
+    "kernel_names": [
+      "sparse_main_forward_kernel"
+    ],
+    "status": "COLLECTED",
+    "unique_target_kernel": true
+  },
+  "pc_sampling": {
+    "aggregated_passes": {
+      "metric": "smsp__pcsamp_aggregated_passes",
+      "status": "COLLECTED",
+      "value": 2
+    },
+    "barrier": {
+      "metric": "smsp__pcsamp_warps_issue_stalled_barrier",
+      "status": "COLLECTED",
+      "value": 28593
+    },
+    "barrier_not_issued": {
+      "metric": "smsp__pcsamp_warps_issue_stalled_barrier_not_issued",
+      "status": "COLLECTED",
+      "value": 11656
+    },
+    "dropped_bytes": {
+      "metric": "smsp__pcsamp_dropped_bytes",
+      "status": "COLLECTED",
+      "value": 0
+    },
+    "mio_throttle": {
+      "metric": "smsp__pcsamp_warps_issue_stalled_mio_throttle",
+      "status": "COLLECTED",
+      "value": 21963
+    },
+    "mio_throttle_not_issued": {
+      "metric": "smsp__pcsamp_warps_issue_stalled_mio_throttle_not_issued",
+      "status": "COLLECTED",
+      "value": 15008
+    },
+    "short_scoreboard": {
+      "metric": "smsp__pcsamp_warps_issue_stalled_short_scoreboard",
+      "status": "COLLECTED",
+      "value": 23158
+    },
+    "short_scoreboard_not_issued": {
+      "metric": "smsp__pcsamp_warps_issue_stalled_short_scoreboard_not_issued",
+      "status": "COLLECTED",
+      "value": 10404
+    },
+    "smsp__pcsamp_sample_count": {
+      "metric": "smsp__pcsamp_sample_count",
+      "status": "COLLECTED",
+      "value": 121074
+    },
+    "status": "COLLECTED",
+    "valid": true
+  },
+  "profiler": {
+    "metric_reduction_detected": false,
+    "replay_passes": 5,
+    "warning_count": 0,
+    "warnings": []
+  },
+  "report_validity": {
+    "file_exists": {
+      "bytes": 590651,
+      "status": "COLLECTED",
+      "value": true
+    },
+    "key_metrics_verified": {
+      "status": "COLLECTED",
+      "value": true
+    },
+    "report_readable": {
+      "exports": [
+        "report.csv",
+        "details.txt",
+        "source_sass.txt"
+      ],
+      "status": "COLLECTED",
+      "value": true
+    },
+    "target_identity_verified": {
+      "kernel_names": [
+        "sparse_main_forward_kernel"
+      ],
+      "kernel_rows": 1,
+      "status": "COLLECTED",
+      "value": true
+    }
+  },
+  "schema_version": 1,
+  "sections": {
+    "all_requested_readable": true,
+    "readable": [
+      "Launch Statistics",
+      "Source Counters"
+    ],
+    "requested": [
+      "SourceCounters",
+      "LaunchStats"
+    ],
+    "status": "COLLECTED"
+  },
+  "single_attempt_no_retry": true,
+  "target": {
+    "k_sel": 8,
+    "kernel": "sparse_main_forward_kernel",
+    "n": 8192,
+    "object": "main",
+    "variant": "default"
+  }
+}

@@ -1,0 +1,5 @@
+==PROF== Connected to process 913239 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "sparse_main_forward_kernel": 0%....50%....100% - 5 passes
+{"status": "PASS_UNREVIEWED", "mode": "ncu", "object": "main"}
+==PROF== Disconnected from process 913239
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/manual_sync_source_20261115T121700Z/ncu/report.ncu-rep

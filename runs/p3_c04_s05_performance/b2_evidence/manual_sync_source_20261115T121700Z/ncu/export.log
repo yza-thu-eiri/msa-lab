@@ -1,0 +1,3 @@
+COMMAND ncu --import runs/p3_c04_s05_performance/b2_evidence/manual_sync_source_20261115T121700Z/ncu/report.ncu-rep --csv --page raw
+COMMAND ncu --import runs/p3_c04_s05_performance/b2_evidence/manual_sync_source_20261115T121700Z/ncu/report.ncu-rep --page details
+COMMAND ncu --import runs/p3_c04_s05_performance/b2_evidence/manual_sync_source_20261115T121700Z/ncu/report.ncu-rep --page source --print-source sass

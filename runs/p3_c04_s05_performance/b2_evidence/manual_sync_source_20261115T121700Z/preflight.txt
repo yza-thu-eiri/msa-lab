@@ -1,0 +1,48 @@
+{
+    "allowed_changed_positions": [
+        26,
+        39
+    ],
+    "application_interpreter": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+    "changed_argv_positions_from_previous_contract": [
+        26,
+        39
+    ],
+    "checks": {
+        "argv_interpreter_exact_literal_match": true,
+        "cuda_available": true,
+        "gpu_is_a4000": true,
+        "k_sel_exact": true,
+        "kernel_filter_exact": true,
+        "literal_interpreter_imports_torch": true,
+        "metadata_absent_before_launch": true,
+        "n_exact": true,
+        "ncu_directory_exists_before_launch": true,
+        "object_exact": true,
+        "only_export_and_output_dir_changed_from_previous_contract": true,
+        "output_dir_matches_new_run_metadata": true,
+        "requested_sections_exact": true,
+        "source_sha_matches_successful_g2": true
+    },
+    "environment": {
+        "cuda_bindings_runtime_file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/cuda/bindings/runtime.cpython-312-x86_64-linux-gnu.so",
+        "gpu_name": "NVIDIA RTX A4000",
+        "sys_executable": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+        "sys_prefix": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv",
+        "torch_file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/torch/__init__.py",
+        "torch_version": "2.11.0+cu128",
+        "triton_file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/__init__.py",
+        "triton_version": "3.6.0"
+    },
+    "output_dir": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c04_s05_performance/b2_evidence/manual_sync_source_20261115T121700Z/metadata",
+    "run_id": "manual_sync_source_20261115T121700Z",
+    "source_sha256": {
+        "runs/p3_c03_index_blockmax_learner/index_blockmax_experiment.py": "8a3f5bc403872abb1da5ade8b22d99c53f5940e1f9be6bcec5b348d1a47e9b49",
+        "runs/p3_c03_selection_learner/selection_experiment.py": "39ecda06bb54d5c80294eba2ae088ff5c42476a4aeb668387dea33405c86f64b",
+        "runs/p3_c04_s05_performance/benchmark_isolated.py": "fdb96a9624e77e4573a54fd223f781405effc82c6707ef4b90ad0e70227fb9f3",
+        "runs/p3_c04_s05_performance/benchmark_isolated_suite.py": "b9c7a1b2bf63423dc3eb6b18bf1538157f5674877c1bbcb2151a8a2612966c14",
+        "runs/p3_c04_s05_performance/benchmark_stage_a.py": "c9b73e2339aac8d5e06fcd382fd1f579aa4af26f43e8eee1eef2cf54cfe79240",
+        "runs/p3_c04_sparse_main_learner/sparse_main_experiment.py": "8d88286fa91dd2d1e2d531e2cb048e4160032e6dcd9d95aaa97b2cdee3f97c2f"
+    },
+    "status": "PASS"
+}
