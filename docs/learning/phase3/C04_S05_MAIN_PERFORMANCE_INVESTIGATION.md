@@ -119,6 +119,15 @@
 - 全 CTA 的有效迭代数（E15）=`260352`，每 CTA 4 Warps → 预期 `8×4×260352=8,331,264` Warp-level LDSM operations，与 NCU Shared Load Matrix 栏 `8,331,264` **精确吻合**。结论仅为**数量符合编译后循环结构，没有无法解释的额外 LDSM 指令数**；不能以此排除 Bank Conflict、L1TEX/LSU 资源压力及结构上可优化的重复工作。
 - 下一项具体观察：源码 `q_value=tl.load` 位于 selection loop 外（PTX 132 load、141 shared store），但 Q 的四条 `ldmatrix` 位于 loop 内，故 Q 的寄存器矩阵片段每个有效 Block 重新从 Shared 读，理论关联 `4×4×260352=4,165,632`（全部 LDSM 的 50%）。**这是一条可以分析的重用机会，不是已证实冗余或可获加速**，需评估 Register Pressure/布局/Hoist 的约束及控制变量实验。
 
+### E18 · NCU 分类别计数和 Instructions/Requests 口径审计（2026-11-15）
+
+- learner 指出此前存在风险：不能仅因 PTX 理论值与某个 NCU 行数字相同，就称该类硬件请求/优化空间已解释。必须先建立 **PTX 指令类型 → SASS 类型 → NCU 指令计数器 → 硬件请求阶段** 的对应关系。
+- 当前同一份原始 CSV 可精确辨识 **互不相同的 Warp 指令类别**：`smsp__inst_executed_op_ldgsts.sum=2,607,104` ↔ PTX `cp.async.cg.shared.global`；`smsp__inst_executed_op_ldsm.sum=8,331,264` ↔ PTX `ldmatrix.sync`；`smsp__sass_inst_executed_op_shared_ld.sum=5,210,624` ↔ PTX `ld.shared`；`smsp__sass_inst_executed_op_shared_st.sum=5,341,696` ↔ PTX `st.shared`；`smsp__sass_inst_executed_op_global_ld.sum=1,238,016` ↔ PTX `ld.global`；`smsp__sass_inst_executed_op_global_st.sum=98,304` ↔ PTX `st.global`。PTX/SASS 并非无条件一一对应；此处具体类别已有对应与计数闭合。
+- **同一个 `cp.async` 的 LDGSTS 类别同时出现在 Shared Memory 的 Global Load→Shared Store 和 L1/TEX 的 Global Load→Shared Store bypass 表格中**：不是两次独立指令数量，跨表绝不能相加；普通 `ld.global` 是另一种类别，`ldmatrix` 也不是普通 `ld.shared`。
+- NCU Shared Memory Memory Tables 对 SM86 明确说明每条 Shared Memory Warp 指令发出 **1 次 Shared Request**；因此 `ldmatrix` 的 8,331,264 Inst 与 Shared Matrix Request 数字相同，**不是一条额外独立证据**。真正的后续硬件工作量应研究 Wavefronts/Bank Conflicts 与 per-SASS 理想数量，不应继续重复核算 Requests=Inst。
+- L1/TEX 当前报表 Global Load→Shared Store **2,607,104 Inst vs 1,984,512 Requests**；其他普通 Global Load **1,238,016 Inst=Requests**。LDGSTS 的特殊计数差异需核对对应 Tooltip/阶段，不能用普通 LDS/L1 request 恒等式生搬硬套，也不能把差值 `622,592` 直接认定为浪费/零读取。NVIDIA Guide 的 LSU 通则及特殊 `cp.async` 情形需要结合本案原始报告。
+- 后续研究重点应从“能否和 PTX 静态计数吻合”过渡到“即便正确执行，是否存在结构上可消除的工作或过高的 Wavefront/Bank Conflict，以及是否真正影响时间”；Q 跨循环反复执行 LDSM 是潜在结构性复用问题，寄存器压力与布局限制尚待验证。64 registers/thread，local load/store 0，不能证明发生了 spill 或编译器放弃复用的原因。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
