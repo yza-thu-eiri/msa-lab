@@ -95,6 +95,14 @@
 - 本次 commit 意外同时纳入两组过去 S04 source_snapshot/实验记录；后续归因应使用明确 N8192/K8 编译身份，不把历史 S04 snapshots 误认为本次 Kernel 修改。
 - 后续调查动作优先使用已经归档的 Main PTX，定位 `cp.async` 及周围的同步/矩阵加载，再决定是否从本地原生 NCU 报告导出并核对 SASS；**用户要亲自阅读和归因，不由 coach 直接下结论**。
 
+### E15 · N8192/K8 valid_count 封顶求和与 Global→Shared Instr 差异（2026-11-15）
+
+- learner 提出有效选块数是带截断的等差/阶梯数列；核实 Selection `local_block_ids = query_ids // block_size`、`visible_block_counts=local_block_ids+1`、`counts=min(visible_block_counts,k_sel)`；本配置 `block_size=16`、`k_sel=8`、`N=8192`、`Hkv=4`。
+- 每个 KV head 的 `sum_q valid_count = 16*(1+2+…+7)+(8192-112)*8=65088`；全 4 个 KV heads / CTA 集合的总迭代数 `260,352`；CTA 数 `32,768`，平均 `valid_count=7.9453125`。
+- 仍按**待检验的理想化假设**每选块 K/V 各一份 `16×64×2B=2KiB`、128 threads×16B/inst 可覆盖一个 K 或 V tile、即**每块 8 warp inst**：`8×260,352=2,082,816` Global→Shared warp-instr。NCU 该类别实际 `2,607,104`，**差异精确** `524,288 = 32,768 CTAs × 16 warp-inst/CTA`，即每 CTA 正好多出 16 条等价指令；该“固定差额”是**模型与实测规律**，**不是已证实的冗余**。按32 lanes×16B/warp-inst，其附加指令名义最大载荷容量是 `16×32×16=8192B=8KiB/CTA`，但 predicated-off 的 cp.async zero-fill 不一定从 global 实际读取这些字节。
+- 对应 learner 破案逻辑：先推断必要工作量，再区分 PTX/SASS 运行的已选块 K/V 搬运与预取管线的 prologue/epilogue/zero-fill、分支执行边界；只在验证同口径计数后评价开销。建议下一步检查这些正好多出的 16 warp inst/CTA 在编译控制流何处产生，并与 mask 下实际 Sector 区分，不另起无关假设。
+- 教学修正：先前把 `Ksel=8` 简化最大 64 warp-inst/CTA 当硬上界是错误表述；正确上限只针对逻辑有效 Tile 的简化模型。**切勿把理论数据字节数等同于硬件 instr / requests / sectors**。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
