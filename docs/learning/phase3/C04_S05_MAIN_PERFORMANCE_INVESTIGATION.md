@@ -128,6 +128,15 @@
 - L1/TEX 当前报表 Global Load→Shared Store **2,607,104 Inst vs 1,984,512 Requests**；其他普通 Global Load **1,238,016 Inst=Requests**。LDGSTS 的特殊计数差异需核对对应 Tooltip/阶段，不能用普通 LDS/L1 request 恒等式生搬硬套，也不能把差值 `622,592` 直接认定为浪费/零读取。NVIDIA Guide 的 LSU 通则及特殊 `cp.async` 情形需要结合本案原始报告。
 - 后续研究重点应从“能否和 PTX 静态计数吻合”过渡到“即便正确执行，是否存在结构上可消除的工作或过高的 Wavefront/Bank Conflict，以及是否真正影响时间”；Q 跨循环反复执行 LDSM 是潜在结构性复用问题，寄存器压力与布局限制尚待验证。64 registers/thread，local load/store 0，不能证明发生了 spill 或编译器放弃复用的原因。
 
+### E19 · 当前 Best Guess 转向 B1 CTA 同步/依赖；核对 Source Stall 数据缺口（2026-11-15）
+
+- learner 将策略收敛为证据驱动 Best Guess：`cp.async` 与 `ldmatrix` **动态 Inst 计数吻合并不等于 IO 执行成本被排除**；DRAM 带宽饱和受到削弱；B1（CTA barrier/Shared 依赖）因 Scheduler No Eligible 42.32%、Warp State Barrier=3.245999、MIO=2.649094、Short Scoreboard=2.524510（每 issued instruction 归一化）升为**下一轮首要核查分支**，B2 LSU/Shared 通路仍保留。用户特别要求“先建立破案假设与反证条件，再选择手法”，不能把每一个新可疑指标都当瓶颈。
+- 复查 G2 原始 `ncu/details.txt` 与 `ncu/report.csv`：Active Warps/Scheduler=7.91，Eligible=1.55，No Eligible=42.32%，Issue Slots Busy≈57.67%，Barrier 3.245999 / MIO Throttle 2.649094 / Short Scoreboard 2.524510。以上 stall 数值**非时间百分比**，不能直接证明任一因素限制整体耗时；热 Graph ~1.839ms 与 NCU replay Duration ~3.52ms 不可直接比较。
+- 已归档的 Main PTX 内层 loop `$L__BB0_2`（line 382–673）每个有效迭代**静态有 9 个 `bar.sync 0`**（lines 406,486,499,536,573,586,593,609,660），另有 `cp.async.wait_group 2`（405）；循环外有 `bar.sync` 249、676、823，结尾 `cp.async.wait_group 0`（675）。`bar.sync` 与 `wait_group` 属于不同等待契约，不可将 Barrier Stall 全部归给 `cp.async`；`launch__barrier_count=1` 是 barrier 资源计数，**非**“全 kernel 只执行一次 barrier”。
+- PTX 源定位：486/499 对应 `sparse_main_experiment.py:300` 的 max reduction 协作，536/573/586 对应 line 310 的 sum reduction，593/609 为 P 写 Shared 并准备 PV dot，660 位于持续预取 K/V 两条 `cp.async` 之间。9×260352=**2,343,168 CTA 级 barrier encounter** 是静态控制流推导的工作量，不是实测 stall 次数、cycle 份额或多余同步证据。
+- **证据缺口已核实**：G2 `ncu/readback.json` 的 8 个已采 section **不含 `SourceCounters`**，且 `details.txt` 明确提醒 `smsp__pcsamp_sample_count` 缺失；原始 CSV 有汇总 Stall 指标，但没有 PC/SASS 级采样定位。仓库 `ncu_section_inventory.json` 列出本机 `SourceCounters` section 可用，**仍需 learner 决定是否另做只针对单 Main Kernel 的定向采集**，不可假设现有报告能定位到是哪一条 `bar.sync` 在停。
+- 下轮区分：H1 多个 CTA 内 barrier 本身/必需跨 warp 阶段频繁导致就绪不足；H2 barrier 所见等待是前序 Shared/MIO/不同 warp 速度不一致造成，barrier 是等待暴露点而非根本成因。下一份高信息量证据是 SourceCounters/PC-sampled stall 分布及 barrier 前生产者代码，先验证采集口径，再考虑改变协作结构。避免凭静态 9 barrier/loop 或 3.25 stall 直接归因、删除 barrier 或提出优化效果数值。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
