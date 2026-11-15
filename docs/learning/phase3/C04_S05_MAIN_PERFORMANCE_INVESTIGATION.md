@@ -137,20 +137,17 @@
 - **证据缺口已核实**：G2 `ncu/readback.json` 的 8 个已采 section **不含 `SourceCounters`**，且 `details.txt` 明确提醒 `smsp__pcsamp_sample_count` 缺失；原始 CSV 有汇总 Stall 指标，但没有 PC/SASS 级采样定位。仓库 `ncu_section_inventory.json` 列出本机 `SourceCounters` section 可用，**仍需 learner 决定是否另做只针对单 Main Kernel 的定向采集**，不可假设现有报告能定位到是哪一条 `bar.sync` 在停。
 - 下轮区分：H1 多个 CTA 内 barrier 本身/必需跨 warp 阶段频繁导致就绪不足；H2 barrier 所见等待是前序 Shared/MIO/不同 warp 速度不一致造成，barrier 是等待暴露点而非根本成因。下一份高信息量证据是 SourceCounters/PC-sampled stall 分布及 barrier 前生产者代码，先验证采集口径，再考虑改变协作结构。避免凭静态 9 barrier/loop 或 3.25 stall 直接归因、删除 barrier 或提出优化效果数值。
 
-## 3. 当前调查指针：B1 同步/依赖，采用「精确导航 + learner 亲判」
+## 3. 当前调查指针：B1 同步/依赖，learner 主导全链路
 
-**现象**：Main 热 Graph 1.839ms，指令发行不饱满，No Eligible=42.32%。DRAM 带宽饱和证据被削弱；LDGSTS/LDSM 指令数已和当前 PTX 控制流闭合，**但这些事实并未排除 IO 执行延迟、Shared/MIO 压力及数据依赖**。
+**已知现象**：Main 热 Graph 1.839ms、No Eligible=42.32%；DRAM 带宽饱和被削弱；LDGSTS/LDSM 指令数在当前 PTX 执行结构下能闭合，**不能据此排除片上 IO 延迟/Shared/MIO 压力或同步依赖**。
 
-**本轮 Best Guess（待验证）**：B1 barrier / Shared 数据依赖造成指令就绪不足；竞争解释包括 B2 片上 IO 路径压力、前序 producer 慢引发的 barrier 等待、必要但密集的跨 Warp 归约，以及 Tile 工作量。当前不能把任何一个 Stall 最大项直接当成 Root Cause。
+**learner 当前 Best Guess**：数据延迟与同步延迟都可能导致执行慢；既然 DRAM 带宽饱和解释被削弱、指令数量已核对，下一步更值得从**同步与数据依赖**深入；但并未证明 IO 执行成本不是问题。现有 Barrier=3.246、MIO=2.649、Short Scoreboard=2.525 的原始计数支持同步与依赖是候选，数值不是时间百分比。
 
-**当下教学模式（强制）**：coach **先**与 learner 定义现象→唯一调查目标→预期观察，然后**具体告知原始文件路径/NCU GUI 面板/Section/字段名/单位/读取步骤和比较方法**；learner 亲自打开原始数据并判断；coach 审核推理与口径；共同更新下一轮目标。不要两种极端：coach 把报告先破案后喂结论，或 coach 只抛出指标让 learner 无导航地猜。当前用 [CUDA 原始证据调查手册](../CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md) 的 **G1 精确导航实操**，不要未经验证便切到自主盲测。
+**教学模式修正（2026-11-15，learner 亲自澄清）**：培养目标是 learner 独立理解原始输出、分析决策、确定调查方向、选择与验证证据、逐步细化到 PTX/SASS/硬件因果机制、做实验与结论；coach 的职责是**有效推进并按真实 blocker 补齐 learner 暂时做不到的部分**。不得将流程固化成“coach 确定下一指标→learner 读数”，也不得仅给数据要求 learner 猜路线。具体遵循 [CUDA 原始证据调查手册](../CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md)。
 
-**下一轮一个可执行动作**：验证现有 G2 NCU 是否拥有按 PC/源码位置定位 Stall 的数据入口，learner 亲自打开：
-- `runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074403.507970Z-ncu-n8192-k8-main-default-90709b8d/ncu/readback.json`，核查 `requested_sections` / `observed_sections` 的真实名称和 `warning_lines`；
-- 如有本地原生 `report.ncu-rep`，在 NCU GUI 中核查 Source 页能否显示 PC 级 Stall Attribution；不要以报告存在或 PTX 有 `bar.sync` 就断言采到样本；
-- **预期分歧**：若存在 PC 级可归因数据，则定位哪些 barrier 或前序 producer 附近出现 Stall；若缺失，记录证据缺口并由 learner 决定是否授权单 Main 定向补采（`SourceCounters` / 所需 PC sample metrics），不偷跑 NCU。
+**下轮待决调查问题**（不提前替 learner 选唯一工具）：怎样区分 **H1 同步阶段自身的协作/等待开销** 与 **H2 前序工作慢使 Warp 晚到 barrier、Barrier 只是观察到的等待位置**？learner 已选择 B1 分支，应在本轮进一步明确**哪种新证据能反证哪一个解释**；coach 在判断困难时解释 stall/PC Sampling 与代码路径的对应，在操作困难时给准确 NCU 面板、原始文件和命令。
 
-本轮已经由 coach 预先检查并披露：现有 `readback.json` 的 8 个 section 不含 `SourceCounters`，`details.txt` 提示缺 `smsp__pcsamp_sample_count`；**既然这是已知结果，之后的现场查看用来熟悉报告结构和证据合同，不当作 learner 的独立发现**。若 learner 不需要重新核对已知缺口，则直接进入下一轮“如何定向补采并亲读新证据”的操作导航，而不是要求重做旧题。
+**已知证据可用性**：此前 coach 已核对 G2 `ncu/readback.json` 的八个 sections 不包含 `SourceCounters`，`details.txt` 提示 `smsp__pcsamp_sample_count` 缺失；这是已透露的事实，不能装作 learner 尚未发现。若需要更细定位，先由 learner 结合现有证据权衡是否定向采集新数据；未经授权不得自行跑 NCU 或直接跳转到结论。
 
 ## 4. 这次学习暴露的教学问题与纠正规则
 
