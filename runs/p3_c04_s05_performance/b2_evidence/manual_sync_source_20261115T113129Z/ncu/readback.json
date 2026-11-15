@@ -1,0 +1,77 @@
+{
+  "capture_exit_code": 1,
+  "collection_status": "FAILED",
+  "exports_attempted": false,
+  "kernel_identity": {
+    "reason": "Application failed before any CUDA kernel launched; no NCU report exists to verify identity.",
+    "status": "FAILED"
+  },
+  "metric_reduction": {
+    "reason": "No report exists; metric-reduction state cannot be read.",
+    "status": "MISSING"
+  },
+  "pc_sampling": {
+    "barrier": {
+      "reason": "No NCU report was produced; metric unreadable.",
+      "status": "MISSING",
+      "value": null
+    },
+    "mio_throttle": {
+      "reason": "No NCU report was produced; metric unreadable.",
+      "status": "MISSING",
+      "value": null
+    },
+    "short_scoreboard": {
+      "reason": "No NCU report was produced; metric unreadable.",
+      "status": "MISSING",
+      "value": null
+    },
+    "smsp__pcsamp_sample_count": {
+      "reason": "No NCU report was produced; no samples exist.",
+      "status": "MISSING",
+      "value": null
+    }
+  },
+  "report_artifacts": {
+    "details.txt": {
+      "reason": "No report.ncu-rep was produced; NCU import/export was not invoked.",
+      "status": "MISSING"
+    },
+    "report.csv": {
+      "reason": "No report.ncu-rep was produced; NCU import/export was not invoked.",
+      "status": "MISSING"
+    },
+    "report.ncu-rep": {
+      "reason": "NCU application exited before report creation.",
+      "status": "MISSING"
+    },
+    "source_sass.txt": {
+      "reason": "No report.ncu-rep was produced; NCU import/export was not invoked.",
+      "status": "MISSING"
+    }
+  },
+  "sampling_data": {
+    "reason": "No report exists; sampling data was not collected.",
+    "status": "MISSING"
+  },
+  "schema_version": 1,
+  "single_attempt_no_retry": true,
+  "source_counters": {
+    "reason": "No NCU report was produced; SourceCounters collection was not completed.",
+    "status": "FAILED"
+  },
+  "target": {
+    "k_sel": 8,
+    "kernel": "sparse_main_forward_kernel",
+    "n": 8192,
+    "object": "main",
+    "variant": "default"
+  },
+  "warnings": [
+    {
+      "message": "Application returned error code 1: ModuleNotFoundError: No module named 'torch'.",
+      "source": "ncu.log",
+      "status": "FAILED"
+    }
+  ]
+}
