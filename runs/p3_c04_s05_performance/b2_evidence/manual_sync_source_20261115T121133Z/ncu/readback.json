@@ -1,0 +1,93 @@
+{
+  "capture_exit_code": 1,
+  "collection_status": "FAILED",
+  "exports_attempted": false,
+  "interpreter_contract": {
+    "argv_literal_match": true,
+    "reason": "Persisted argv exactly retained the required literal repository venv path.",
+    "requested_executable": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+    "status": "COLLECTED"
+  },
+  "kernel_identity": {
+    "reason": "gpu_target.py exited while creating an already-existing output directory before CUDA initialization; no NCU report exists.",
+    "status": "FAILED"
+  },
+  "metric_reduction": {
+    "reason": "No report exists; cannot inspect.",
+    "status": "MISSING"
+  },
+  "pc_sampling": {
+    "barrier": {
+      "reason": "No NCU report exists.",
+      "status": "MISSING",
+      "value": null
+    },
+    "mio_throttle": {
+      "reason": "No NCU report exists.",
+      "status": "MISSING",
+      "value": null
+    },
+    "short_scoreboard": {
+      "reason": "No NCU report exists.",
+      "status": "MISSING",
+      "value": null
+    },
+    "smsp__pcsamp_sample_count": {
+      "reason": "No NCU report exists.",
+      "status": "MISSING",
+      "value": null
+    }
+  },
+  "report_artifacts": {
+    "details.txt": {
+      "reason": "Application exited before NCU report creation; import/export was not attempted.",
+      "status": "MISSING"
+    },
+    "metadata/correctness.json": {
+      "reason": "Application exited before NCU report creation; import/export was not attempted.",
+      "status": "MISSING"
+    },
+    "report.csv": {
+      "reason": "Application exited before NCU report creation; import/export was not attempted.",
+      "status": "MISSING"
+    },
+    "report.ncu-rep": {
+      "reason": "Application exited before NCU report creation; import/export was not attempted.",
+      "status": "MISSING"
+    },
+    "source_sass.txt": {
+      "reason": "Application exited before NCU report creation; import/export was not attempted.",
+      "status": "MISSING"
+    }
+  },
+  "sampling_data": {
+    "reason": "No report exists; cannot inspect.",
+    "status": "MISSING"
+  },
+  "schema_version": 1,
+  "sections": {
+    "LaunchStats": {
+      "reason": "No report was produced.",
+      "status": "FAILED"
+    },
+    "SourceCounters": {
+      "reason": "No report was produced.",
+      "status": "FAILED"
+    }
+  },
+  "single_attempt_no_retry": true,
+  "target": {
+    "k_sel": 8,
+    "kernel": "sparse_main_forward_kernel",
+    "n": 8192,
+    "object": "main",
+    "variant": "default"
+  },
+  "warnings": [
+    {
+      "message": "FileExistsError: gpu_target.py requires --output-dir not to exist; the pre-created metadata directory prevented application startup.",
+      "source": "ncu.log",
+      "status": "FAILED"
+    }
+  ]
+}

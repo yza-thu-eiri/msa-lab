@@ -1,0 +1,18 @@
+{
+  "application_interpreter_literal": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+  "argv_application_interpreter": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+  "argv_literal_match": true,
+  "cuda_available": true,
+  "cuda_bindings_runtime_file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/cuda/bindings/runtime.cpython-312-x86_64-linux-gnu.so",
+  "gpu_name": "NVIDIA RTX A4000",
+  "python_executable": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/bin/python",
+  "python_prefix": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv",
+  "torch": {
+    "file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/torch/__init__.py",
+    "version": "2.11.0+cu128"
+  },
+  "triton": {
+    "file": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/__init__.py",
+    "version": "3.6.0"
+  }
+}
