@@ -6,7 +6,7 @@
 
 面对**陌生**的 Kernel / NCU 报告，learner 最终能独立完成：
 
-\`\`\`text
+```text
 确认测试对象与计时口径
 → 读懂原始数据、发现实际现象
 → 提出当前 Best Guess 和至少一个竞争解释
@@ -15,7 +15,7 @@
 → 检查单位和统计口径，计算、解释、交叉验证
 → 更新 Best Guess，逐层缩小因果链
 → 给出可复现的工程判断和明确未证事项
-\`\`\`
+```
 
 不能只训练「老师给字段→找到数值」（导航），也不能只训练「听老师归因→复述结论」（解释）。**调查目标选择、原始证据解释、反证和下一轮决策都属于 learner 要掌握的能力。**
 
@@ -47,18 +47,18 @@
 
 先核对 **raw 身份、采集范围、单位、分母、报告口径**，再算数：
 - 数学 FLOPs ≠ 执行指令数 ≠ 请求/扇区/波前 ≠ 用时；PTX 静态指令与 SASS 动态指令也不默认一一对应。
-- 平均 Stall/Issued Instruction 不是耗时百分比；\`No Eligible\` 是发射状态，不直接等于某类 Stall 导致的周期。
+- 平均 Stall/Issued Instruction 不是耗时百分比；`No Eligible` 是发射状态，不直接等于某类 Stall 导致的周期。
 - Memory/Compute 利用率、Cache Hit Rate、Bank Conflict 与实测延迟是不同对象；计数「对上了」只能证明计数模型适用，不能证明高效。
-- GPU Event 热时间、NCU Replay Duration、CPU Host Wall 不可替换；\`ncu-rep\` 与表格导出须先确认同一次 Run 和 Section。
+- GPU Event 热时间、NCU Replay Duration、CPU Host Wall 不可替换；`ncu-rep` 与表格导出须先确认同一次 Run 和 Section。
 - 一个假设需要 **支持证据与竞争解释的反证**；性能根因最终最好再做控制变量验证。诊断警告的预计 Speedup 不等于真实可得收益。
 
 原始操作示意（在**真实 run 目录**执行，路径由案件记录提供）：
 
-\`\`\`bash
+```bash
 find runs/<experiment>/<run_id> -maxdepth 3 -type f
 less runs/<experiment>/<run_id>/ncu/details.txt
 rg -n '关键字段' runs/<experiment>/<run_id>/
-\`\`\`
+```
 
 不熟悉 GUI/CLI 时 coach 应给完整路径、Section/字段、读取顺序与示例；熟悉以后逐步让 learner 自行选对象和导航。**不要因为没记住字段名就认定不懂性能机制。**
 
@@ -82,6 +82,6 @@ rg -n '关键字段' runs/<experiment>/<run_id>/
 
 恢复新对话时，先读具体案件记录的 **当前问题、已知证据、Best Guess、竞争解释、未决项、下一步证据、真实 run 位置**，接着 learner 上次决策继续；**不重复考已完成的分析，不从头罗列所有指标**。
 
-原始命令、环境、日志、错误、exit code、报告和完整采样放在不覆盖的 \`runs/.../<run_id>/\`；课程调查记录只写有信息增量的推理和回溯链接。失败采集也是有效的**环境证据**，不等于性能指标为零，更不构成性能结论。新实验先检查运行环境（尤其 Python 解释器能否导入依赖）、源码身份和可比性；失败后不自动多次重试。
+原始命令、环境、日志、错误、exit code、报告和完整采样放在不覆盖的 `runs/.../<run_id>/`；课程调查记录只写有信息增量的推理和回溯链接。失败采集也是有效的**环境证据**，不等于性能指标为零，更不构成性能结论。新实验先检查运行环境（尤其 Python 解释器能否导入依赖）、源码身份和可比性；失败后不自动多次重试。
 
 结案时由 learner 给出：**现象 → 假设 → 支持/反对的原始证据 → 未证边界 → 工程决策**，coach 审计。Codex 的摘要、采集成功、看到漂亮数值都不能替代该能力；课程 Gate 单独验收。
