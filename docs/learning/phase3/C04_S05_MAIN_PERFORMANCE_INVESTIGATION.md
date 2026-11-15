@@ -139,27 +139,27 @@
 
 ### E20 · SourceCounters 补采失败：Python 环境问题，不是同步指标（2026-11-15）
 
-- learner/Codex 提交并推送失败现场，run \`manual_sync_source_20261115T113129Z\`，Git commit \`c41e1be8d3c6774c729c5bcaec52a5bd4abd9807\`。目标仍为 A4000/SM86、Main N8192/K8，采集命令使用 \`--section SourceCounters --section LaunchStats\`、原 G2 的单 kernel 过滤/Replay/时钟缓存等设置。
-- **实核原始文件**：\`runs/p3_c04_s05_performance/b2_evidence/manual_sync_source_20261115T113129Z/ncu.log\` 在 \`gpu_target.py:38 import torch\` 处报 \`ModuleNotFoundError: No module named 'torch'\`，NCU application exit code **1**。原始 \`ncu/readback.json\` 将 collection 标为 \`FAILED\`，所有 PC Sampling 值为 \`null\`/\`MISSING\`，未生成 \`report.ncu-rep\` 等导出。**Kernel 尚未启动；没有任何可用于同步归因的新性能数据**。
-- 这是 **实验环境就绪性** 的 blocker，不是 \`SourceCounters\` 指标不可用，更不能得出 Barrier Stall 为零或同步不重要。未自动重试，保留原失败目录不可覆盖。
-- 下次由 learner 决定何时恢复机械采集；先让 Codex 做**只读环境预检**：确认本机当前 GPU/NCU 和真实可用 Python 解释器，验证 \`python -c 'import torch; print(torch.__version__)'\`，对照上次成功环境，确认原运行脚本和源码身份，再以新 run_id 单次重试并保存原文。除非明确授权，不自动运行/推送第二次 GPU 采集。
-- 成功采集后才进入 learner 亲自读 \`SourceCounters\`/SASS 中 Barrier、Short Scoreboard、MIO Stall 的样本分布，检查同步点与前序 producer 的竞争解释；采样数量不是精准耗时。
+- learner/Codex 提交并推送失败现场，run `manual_sync_source_20261115T113129Z`，Git commit `c41e1be8d3c6774c729c5bcaec52a5bd4abd9807`。目标仍为 A4000/SM86、Main N8192/K8，采集命令使用 `--section SourceCounters --section LaunchStats`、原 G2 的单 kernel 过滤/Replay/时钟缓存等设置。
+- **实核原始文件**：`runs/p3_c04_s05_performance/b2_evidence/manual_sync_source_20261115T113129Z/ncu.log` 在 `gpu_target.py:38 import torch` 处报 `ModuleNotFoundError: No module named 'torch'`，NCU application exit code **1**。原始 `ncu/readback.json` 将 collection 标为 `FAILED`，所有 PC Sampling 值为 `null`/`MISSING`，未生成 `report.ncu-rep` 等导出。**Kernel 尚未启动；没有任何可用于同步归因的新性能数据**。
+- 这是 **实验环境就绪性** 的 blocker，不是 `SourceCounters` 指标不可用，更不能得出 Barrier Stall 为零或同步不重要。未自动重试，保留原失败目录不可覆盖。
+- 下次由 learner 决定何时恢复机械采集；先让 Codex 做**只读环境预检**：确认本机当前 GPU/NCU 和真实可用 Python 解释器，验证 `python -c 'import torch; print(torch.__version__)'`，对照上次成功环境，确认原运行脚本和源码身份，再以新 run_id 单次重试并保存原文。除非明确授权，不自动运行/推送第二次 GPU 采集。
+- 成功采集后才进入 learner 亲自读 `SourceCounters`/SASS 中 Barrier、Short Scoreboard、MIO Stall 的样本分布，检查同步点与前序 producer 的竞争解释；采样数量不是精准耗时。
 
 ## 3. 案件恢复卡：B1 同步/依赖（截至 2026-11-15）
 
 **核心现象**：A4000 Main N8192/K8 热 Graph ~1.839 ms；Scheduler No Eligible 42.32%。DRAM 峰值利用 ~19.8%，不支持显存带宽饱和；LDGSTS 与 LDSM 的动态指令**数量**和 PTX 控制流闭合，但这**不排除** Shared/MIO 服务成本、重复工作或指令依赖。
 
-**learner 已确定的方向**：优先查同步/依赖，保留片上 IO 压力作为竞争解释。已有汇总 Barrier≈3.246、MIO≈2.649、Short Scoreboard≈2.525（均非时间百分比）；PTX 每个有效 Block 迭代静态有 9 个 \`bar.sync\`，但没有证明谁导致耗时。
+**learner 已确定的方向**：优先查同步/依赖，保留片上 IO 压力作为竞争解释。已有汇总 Barrier≈3.246、MIO≈2.649、Short Scoreboard≈2.525（均非时间百分比）；PTX 每个有效 Block 迭代静态有 9 个 `bar.sync`，但没有证明谁导致耗时。
 
 **下一层要区分**：H1 频繁 CTA 同步/跨 Warp 协作本身影响就绪；H2 之前的 Shared/MIO/其他生产者工作让部分 Warp 晚到，同步只是观察等待的位置。希望通过 PC/SASS Stall Sampling 定位热点，仍需再用代码路径和必要对照验证因果关系。
 
-**当前真实 blocker**：\`manual_sync_source_20261115T113129Z\` exit 1；所用 \`.venv/bin/python\` 无法导入 \`torch\`。无 \`ncu-rep\`、无 PC 样本，**本次未产生新的性能证据**。下一步先修复/核查运行解释器，必要时重新采集 SourceCounters。新采集应保持相同 Kernel 和配置、独立目录、原样归档；先做可用环境预检，再由 learner 授权 Codex 执行。
+**当前真实 blocker**：`manual_sync_source_20261115T113129Z` exit 1；所用 `.venv/bin/python` 无法导入 `torch`。无 `ncu-rep`、无 PC 样本，**本次未产生新的性能证据**。下一步先修复/核查运行解释器，必要时重新采集 SourceCounters。新采集应保持相同 Kernel 和配置、独立目录、原样归档；先做可用环境预检，再由 learner 授权 Codex 执行。
 
 **教学方式**：完整分析链由 learner 逐步掌握；coach 依真实卡点补机制解释、指标口径、证据选择方法或 GUI/CLI 导航。详见 [CUDA 调查手册](../CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md)。本记录保存案情，不复制教学协议。
 
 ## 4. 本案留下的两个关键教学教训
 
-- **计数闭合不是性能归因**：已解释 \`cp.async\`、\`ldmatrix\` 的动态数量，不等于证明其执行高效；实际 Inst、Request、Wavefront、Stall 需分别按计量合同解释。发现不闭合时由 learner 从原始 Tooltip/源码建立证据，而不是 coach 强行补出故事。
+- **计数闭合不是性能归因**：已解释 `cp.async`、`ldmatrix` 的动态数量，不等于证明其执行高效；实际 Inst、Request、Wavefront、Stall 需分别按计量合同解释。发现不闭合时由 learner 从原始 Tooltip/源码建立证据，而不是 coach 强行补出故事。
 - **保留 learner 的调查主导权**：这次最有效的环节是 learner 自己提出「选块数→预期指令→比较 NCU→推测预取→读 PTX 核实」，并在 L1/L2 统计口径不一致时坚持查 Tooltip。coach 的偏差是过早宣称解释完成、被新显眼指标带偏、提前宣布潜在根因，或反过来只给字段让 learner 自己猜。日后按需教学，下一步永远从**现象/Best Guess 与新证据的信息增量**推出，而非机械扫表。详细流程不在本案重复，统一以 [CUDA 调查手册](../CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md) 为准。
 
 ## 5. 原始材料
