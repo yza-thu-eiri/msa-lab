@@ -103,6 +103,15 @@
 - 对应 learner 破案逻辑：先推断必要工作量，再区分 PTX/SASS 运行的已选块 K/V 搬运与预取管线的 prologue/epilogue/zero-fill、分支执行边界；只在验证同口径计数后评价开销。建议下一步检查这些正好多出的 16 warp inst/CTA 在编译控制流何处产生，并与 mask 下实际 Sector 区分，不另起无关假设。
 - 教学修正：先前把 `Ksel=8` 简化最大 64 warp-inst/CTA 当硬上界是错误表述；正确上限只针对逻辑有效 Tile 的简化模型。**切勿把理论数据字节数等同于硬件 instr / requests / sectors**。
 
+### E16 · 实测 16 Warp Instr/CTA 固定差额与 PTX 软件流水线完全闭合（2026-11-15）
+
+- learner 第一时间独立指出“这不就对上预取了？”，coach 随后**逐段核实原始 N8192/K8 Main PTX 控制流**；之前 E15 的“可能来自预取”现已从解释性假设提升为**受 PTX 控制流和 NCU 全局计数交叉支持的具体机制**。
+- **prologue** PTX 209/221/256/265 共有 4 条静态 `cp.async.cg.shared.global`，各自紧跟 `commit_group`。前两条受 `valid_count>0` 控制有效读取字节数，后两条受 `valid_count>1` 控制；`selp` 使无效部分 `src-size=0`，并非跳过整条指令；4 warps/CTA → **固定 16 warp instructions/CTA**。
+- **steady-state loop** `$L__BB0_2`（PTX 385/389 起），每轮 PTX 653/663 两条 `cp.async`、每条各一 `commit_group`；前瞻读取的有效字节由 `%p17 = (iteration_index < valid_count-2)` 控制，循环结束通过 `%p31=(valid_count!=rd58)` 回跳；对有效 `valid_count>=1`，loop 执行 `valid_count` 次，每次 2 条/线程、4 warps → **每有效块 8 warp instructions**。
+- 全体 Warp Instructions 模型 `ΣCTA(16 + 8*valid_count)=16×32768 + 8×260352=2,607,104`，**和 NCU Global Load→Shared Store 的 2,607,104 instructions 完全一致**。该匹配解释了 **指令工作量为何比此前简单模型多 25.17%**；不能把全部 524,288 warp inst 写成已证实的额外 Global 读取字节/DRAM 流量，因 dummy `cp.async` 的 src-size=0 会 zero-fill。
+- **精确的机制是固定两轮先行预取 + 主循环每轮执行一次两轮前瞻的 `cp.async`，末尾两轮虽没有有效 K/V 仍执行 zero-fill 形式的指令**。两个额外 K/V Tile 等价的 Warp 指令开销不表示它们全部搬运了真实 K/V 数据。
+- **该阶段只完成数量与机制归因，不等于根因性能判定**：需要核对 SASS 是否保留这些指令以及 stall/控制变量实验，才能说额外指令占用了多少 LSU、是否应优化。对算法有效数据和底层 requests/sectors 应分别核算。
+
 ## 3. 下一步只细化 B2，不横向扩展假设
 
 待区分的 B2 子解释：
