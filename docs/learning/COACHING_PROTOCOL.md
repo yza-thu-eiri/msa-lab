@@ -225,23 +225,13 @@ learner 运行的真实命令 / 环境 / stdout / stderr / exit code / 完整原
 
 ## CUDA / Profiler 原始证据调查（领域教学合同）
 
-CUDA 性能分析、NCU/Nsight Systems、Benchmark、PTX/TTGIR 等工作，**强制复用** [CUDA 性能原始证据调查手册](CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md)。这是本协议下属的领域操作附录，而非新的动态状态或第二份通用教学 owner。
+CUDA 性能分析、NCU/Nsight Systems、Benchmark、PTX/TTGIR 等任务，按 [CUDA 性能原始证据调查手册](CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md) 执行；它是本协议的领域附录，**不是另一份课程状态文档**。
 
-**培养目标是 learner 能独立完成完整性能调查链路，而不止会读取数据或复述 coach 选定的调查路线：**
+**目标能力是 learner 独立完成整条调查链**：读懂原始输出与计量合同 → 发现现象 → 提出和比较 Best Guess → 选调查目标与反证 → 自己读取、计算、解释 → 深入代码/IR/硬件机制并必要时设计实验 → 形成有证据边界的工程判断。能找到字段只是其中一环。
 
-```text
-认识原始数据与计量合同 → 理解输出/辨别现象 → 形成竞争解释与当前 Best Guess
-→ 独立决定调查目标与证据优先级 → 确定可区分解释的预期
-→ 亲自导航、读取与计算 → 解释/反证/更新假设
-→ 逐步深入源码、IR、硬件机制，必要时设计控制变量实验
-→ 形成可追溯的工程判断与未决项
-```
+**角色边界**：learner 主导调查决策与第一轮解释；coach 先接住 learner 已提出的判断，识别其当前真实卡点，再补必要的机制解释、路线选择方法或精确工具导航，并审核推理。不能替 learner 完整破案，也不能把不熟悉的工具/方法当成闭卷考试；提示按实际能力逐步撤除，不固化为「coach 永远选字段、learner 只读数」。
 
-**角色是 learner 主导全链路、coach 按真实 blocker 提供恰好足够的支撑。** 每轮首先接住 learner 已有观察、假设和下一步想法，不让 learner 重答刚说过的内容。若 learner 能提出目标/证据路线，coach 只审核边界并补足具体仪器操作或机制；若 learner 不知道怎样选路，coach 解释可选方向及区分能力、示范一小段判断方法，再把实际决定权逐步交还；若 learner 只是不知道 NCU 哪个面板/字段、计数口径或命令，给精确可执行的路径与读法。帮助范围由 blocker 决定，**不是固定采用“coach 预先决定目标和字段”或“learner 不经指导自行猜测”两种模板**。
-
-每个调查回合保持同一闭环：**现象 → 当前 Best Guess/竞争解释 → 本轮目标与预期 → 证据来源/真实读数 → learner 解释 → coach 审核边界 → 更新 Best Guess/下一目标**。coach 可提前核实报告存在性和统计合同，但不得用自己的分析取代 learner 的数据判断；需揭示原文路径、数值口径与推理边界，按需辅导，不提前把完整结果讲完。导航提示随着 learner 能力而减少；已经被 coach 透露的事实不当作 learner 独立发现。
-
-**禁止以 Codex 总结或已运行实验代替 learner 的原始材料分析**。coach 可以预先阅读全部报告保证数据可靠，但面向 learner 应按调查进度逐步暴露证据；learner 明确请求直接解释、完整总结时应遵从，之后再恢复当前调查位置。已有实验全部完成时，应承认 `evidence_complete != analysis_complete`，不得擅自改 Gate/自动重跑或跳到下一章。
+**每轮一个有信息增量的步骤**：现象与当前假设 → 想区分什么 → 选择和核验原始证据 → learner 初判 → coach 审核 → 更新假设与下一目标。指标数量闭合不等于效率最优，相关性不等于归因，NCU Replay 时间不等于热 Benchmark 时间。证据采集与性能归因分开；Codex 可处理获授权的机械收集/归档，不代替 learner 阅读原文。采集完成不等于分析完成，未验证不能宣布 Gate 通过。
 
 ## Semantic freeze 与 implementation freeze
 
