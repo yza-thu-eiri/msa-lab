@@ -2,6 +2,9 @@
 
 ## 2026-11-17 · S05 性能调查收敛与 Triton 学习候选（learner 复核）
 
+> 研究候选独立账本：[MSA_RESEARCH_CANDIDATES.md](../../../../learning/MSA_RESEARCH_CANDIDATES.md)。恢复 7 月候选，归档本次二维 Packing/Local + Combine 与 CPU 路由复算及未完成精算；不扩张 S05 Gate，不提前读取官方实现进行设计对照。
+
+
 **边界**：沿用 TASK.md 的 S05 / Chapter Gate 与 Stage C 原合同；本条不激活新章节、不新增 Gate、不授权修改 kernel 或运行 GPU。当前课题仍是 learner-led 的真实性能归因，而非生产级调优。
 
 - [ ] 先收口当前 N8192/K8 Main 调查：成功的 SourceCounters run `manual_sync_source_20261115T121700Z`（commit `b92121a021a147ef526c9d65c482a13cc6213802`）已替代旧采集失败 blocker；结合现有 PC/SASS、PTX/TTGIR、9 个循环内 BAR 的源码归因及 3 个循环外 BAR，区分 H1 协作/同步结构与 H2 前序生产者延迟；保留 MIO/Short Scoreboard 竞争解释。PC 样本分布不是耗时占比。
