@@ -1,5 +1,15 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-17 · S05 性能调查收敛与 Triton 学习候选（learner 复核）
+
+**边界**：沿用 TASK.md 的 S05 / Chapter Gate 与 Stage C 原合同；本条不激活新章节、不新增 Gate、不授权修改 kernel 或运行 GPU。当前课题仍是 learner-led 的真实性能归因，而非生产级调优。
+
+- [ ] 先收口当前 N8192/K8 Main 调查：成功的 SourceCounters run `manual_sync_source_20261115T121700Z`（commit `b92121a021a147ef526c9d65c482a13cc6213802`）已替代旧采集失败 blocker；结合现有 PC/SASS、PTX/TTGIR、9 个循环内 BAR 的源码归因及 3 个循环外 BAR，区分 H1 协作/同步结构与 H2 前序生产者延迟；保留 MIO/Short Scoreboard 竞争解释。PC 样本分布不是耗时占比。
+- [ ] 由 learner 选择一项最小的、可区分竞争解释的证据或对照（必要时单一参数消融，另行授权）；明确预测、反证、correctness、可比计时和资源变化。不要为了减少 BAR 数量而扩展为全配置调参。若现有证据已足够完成原学习目标，记录未证事项并复盘 Gate；不强求优化成功。
+- [ ] 后置学习候选（建议 C05 GQA 物理复用与 Sparse Main 深化时按实际任务纳入）：普通 Triton Tile/num_warps、编译 Layout 与 convert_layout、num_stages/循环流水线、寄存器/Shared Memory 与资源权衡、受控参数搜索。以实际 Sparse Main 小步 patch 和证据验证为主，不开平行课程，不预设完整学习矩阵。S05 仅补足下一项调查所需的最小知识。
+- [ ] 深层优化作为条件性 backlog：独立 reduction scratch 分配、Warp 沿有效 Query 行划分、QK→PV Fragment 兼容、K/V 预取与 buffer 生命周期。优先尝试普通 Triton；只有其表达能力被实际证据证明受限时才考虑 Gluon、编译器修改或 CUDA。以上均非 S05 Gate 前置。
+- [ ] 最终收口：审查六配置 Main/Dense/Joint 总账、原章节 Gate 六项和 S04 尚待归档的原始证据；learner 自述因果链与未证边界后才决定是否关闭 C04。动态状态仍由 CURRENT_STATE.md 单独维护，本条不改课程状态。
+
 ## 2026-11-14 · Stage B2 unattended batch collection integration
 
 - [x] 在原始 `learn/phase3` checkout Fast-forward 到远端 `5dc8eda`；同步前后保留用户的 S04 staged evidence、`.vscode/settings.json` 和两个 backup。
