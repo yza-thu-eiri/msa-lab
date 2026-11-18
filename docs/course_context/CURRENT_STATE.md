@@ -7,11 +7,11 @@ learning_branch: learn/phase3
 hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
-active_chapter: P3-C04
-active_task: docs/course_context/courses/phase3/C04/HANDOFF.md
-active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: 2026-11-18 P3-C04 S01–S05 实际学习成果已完成七阶段复盘；四组 correctness raw run、六配置五对象 GPU benchmark、理论账本、N8192/K8 编译资源/NCU/SourceCounters 与独立架构推演均已审查。原 Chapter Gate 技术证据达到当前目标，最终 learner 确认待完成，见 C04/HANDOFF.md（非 PASS 声明）。R02/R05 研究候选及因果可见机会归一化 CPU 描述性统计已归档；不增加 C04 前置，不启动新 GPU、修改 Kernel 或阅读官方实现。下一步仅确认 Gate 与收口，再按需准备 C05，不自动激活。
-status: p3_c04_gate_evidence_review_ready_learner_confirmation_pending
+active_chapter: null
+active_task: null
+active_planning: null
+current_checkpoint: 2026-11-18 P3-C04 Chapter Gate PASS，learner 已明确确认完整复盘与收口。S01–S05 技术证据、个人学习能力与行为复盘、后续知识消费者和研究候选均已归档；C04 baseline/planning 冻结。当前章间，下一章 P3-C05（GQA physical reuse）待备课、尚未激活。唯一恢复入口 courses/phase3/C04/HANDOFF.md；不重跑历史 GPU 实验、不自动开展优化。
+status: p3_c04_complete_and_reviewed_between_chapters
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -32,11 +32,14 @@ p2_gate: complete_and_reviewed
 p3_c01: complete_and_reviewed
 p3_c02: complete_and_reviewed
 p3_c03: complete_and_reviewed
+p3_c04: complete_and_reviewed
 forward_half: closed
 flashattention_algorithm_bridge: complete_initial
 ```
 
 本文件是动态学习状态的唯一真源，不承担逐次实验历史。课程批准不等于 chapter 完成。
+
+2026-11-18 C04 Gate PASS：learner 在完成全部七阶段复盘后明确确认收口。详见 [C04 HANDOFF](courses/phase3/C04/HANDOFF.md)、[Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)、[Learner Curriculum Profile](LEARNER_CURRICULUM_PROFILE.md)。当前处于章间，C05 尚未准备或激活；下方旧进度均为历史记录。
 
 2026-11-11：learner 在网页会话中正式启动 P3-C04 S01。该单元聚焦 C03→C04 系统链路与 CTA ownership；未写 Kernel、未运行 GPU。
 2026-11-11 S01 Review 收口并启动 S02。Intra-CTA Parallelism 嵌入 S02 机制设计、S03 实现、S05 IR/资源调查，不新增章节/Gate。
