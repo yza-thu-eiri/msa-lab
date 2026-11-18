@@ -1,5 +1,11 @@
 # P3-C04 Progress
 
+## 2026-11-18 · Chapter Gate 正式关闭（PASS）
+
+- learner 明确认可七阶段完整技术复盘及原 TASK 六项验收结论，并要求记录个人能力短板和行为后关闭 C04；[HANDOFF](HANDOFF.md) 为稳定收口入口。
+- 归档个人能力/真实行为、导师摩擦、后续训练动作到 [C04 Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md) 与 [Learner Curriculum Profile](../../../LEARNER_CURRICULUM_PROFILE.md)。不将短期理解当长期独立保持证据。
+- 冻结 C04 baseline 与 planning workspace；不重跑 GPU、不修改 learner-owned Kernel / Oracle / raw evidence、不开展新优化或官方设计对照。C05 下一步待备课，不自动激活。
+
 ## 2026-11-18 · 七阶段完整复盘与验收审查
 
 - Learner 要求回顾全部实际学习内容而非只压缩至原 TASK：Ownership、Tensor Dataflow、实现与 Oracle、Benchmark 与算量、GPU 执行机制、指令级性能调查、架构推演七阶段均已讨论完毕。静态 Head 归属与动态 per-token/group Support 的区别由 learner 自述确认。
