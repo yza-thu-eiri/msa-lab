@@ -299,18 +299,18 @@ P4 先学习增量推理与状态管理；P5-C01 reverse metadata 后，真正�
 - 为什么 `D_i = dO_i · O_i` 使 softmax backward 可局部化；
 - `dQ` 与 `dK / dV` 的累加方向。
 
-尚未证明：
+当时（算法 bridge 收口时）尚未证明：
 
 - Triton/CUDA implementation correctness；
 - A4000 上真实 IO / occupancy / kernel performance；
 - sparse selected-block execution 的 locality；
 - production backward scheduling。
 
-这些证据留给后续 performance phase。
+2026-11-18 更新：P3-C02 已完成 learner-owned dense FA2 forward 与 A4000 IR/资源/性能比较；P3-C04 已完成 group-fused sparse forward、动态 producer 集成与代表性性能调查。实际证据及边界分别见 [C02 HANDOFF](../course_context/courses/phase3/C02/HANDOFF.md) 与 [C04 HANDOFF](../course_context/courses/phase3/C04/HANDOFF.md)。上述历史未证列表不再表示当前进度；主动结构优化留 P3-C05、hybrid 集成留 P3-C06、GPU sparse backward 留 P5-C02。仍不宣称任意 shape、dtype 或 production 性能。
 
 ## Resume rule
 
-后续进入 Phase 3 时，不再重新从 FlashAttention 公式起点教学。
+后续调用 FlashAttention 机制时，不再重新从公式起点教学；复用已完成的 GPU evidence。
 
 默认从：
 

@@ -41,7 +41,7 @@
 | R06 | 实验设计、最小反事实、证据边界及停止规则 | A | P2-C06/C07 有多轮实际假设修订和调查证据 | 两个指标冲突时，提出至少两个可区分解释和一个控制变量实验 | 所有 P3–P7 实验 |
 | R07 | Coverage / mass / logit margin / NLL：不同层面的功能后果 | A | P2-C06 paired/token/mass-Oracle 审计；延迟待测 | Coverage 相近而 NLL 不同，怎样定位 support、输出与 logits 的差异？ | P3-C03/C06；模型回访 R |
 | R08 | 多层 FF/SF/FS/SS 的局部误差、累计误差和非加性交互 | B | C07 两层干预与 population audit 已完成；深模型未证明 | 说明同权重四模式比较的价值；I 的正负号不能单独证明什么？ | 模型回访 R；P4/P6 系统级诊断 |
-| FA01 | FlashAttention online softmax m/l/acc、跨 tile rescale 与重算思路 | A | 已完成算法 bridge；尚未做 GPU execution 迁移 | 两块 score tile 合并时，如何保持正确全局 softmax 分母和累积输出？ | P3-C02/C04；P5-C02 |
+| FA01 | FlashAttention online softmax m/l/acc、跨 tile rescale 与重算思路 | A | 算法 bridge 后已在 P3-C02 Dense FA2、P3-C04 Sparse Main 亲手实现并通过相应测试；独立迁移和延迟保持不由历史 Gate 自动证明 | 两块 score tile 合并时，如何保持正确全局 softmax 分母和累积输出？ | P3-C02/C04；P5-C02 |
 
 **C 类只保留索引**：torch.where/flatten 等零散语法，Profiler 的完整 option 表，各次 C06/C07 训练的全部参数/数值/step，历史 checkpoint 哈希，以及未作为后续消费者的微小实现细节。无法回忆 C 类内容不视为学习失败；需要时查原文档、代码或 trace。
 

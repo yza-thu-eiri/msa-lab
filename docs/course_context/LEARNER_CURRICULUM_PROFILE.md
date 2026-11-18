@@ -99,12 +99,13 @@ First establish:
 
 ```text
 given input
--> learner/coach jointly derive semantic intermediate states
+-> learner first proposes semantic intermediate states
+-> coach reviews and offers minimal support at actual blockers
 -> required output
 ```
 
 不要先把预制的多层分解或完整实现布局直接交给 learner。先明确输入、输出、
-不变量和下游用途，再通过提问与共同推导决定中间步骤。分解达成共识后，才按需
+不变量和下游用途，再由 learner 先独立提出中间步骤；coach 审查并按真实 blocker 提问或补足。分解达成共识后，才按需
 建立 scaffold 或函数边界；learner 可以一次实现一个或多个有意义的部分。
 
 ### If a genuinely new engineering/tool domain appears
@@ -171,9 +172,8 @@ Large chapter dependencies should follow the natural conceptual/system pipeline.
 
 Within a chapter, checkpoints may be smaller when they represent coherent and independently understandable stages.
 
-进入 module/chapter 时，默认先给出输入、输出、语义合同和下游消费者，并和
-learner 一起推导完整数据流与 semantic intermediates；不要直接给出预先设计好
-的多层布局。learner 必须参与这一较高层设计过程。分解经双方确认后，再给出
+进入 module/chapter 时，默认先给出问题、约束、必要背景、输入、输出、语义合同和下游消费者，
+由 learner 先提出完整数据流与 semantic intermediates，再由 coach 审查、质疑、在真实 blocker 处补足；不要直接给出预先设计好的多层布局。learner 必须主导这一较高层设计过程。分解经双方确认后，再给出
 当前完整、内聚的 scaffold，使 learner 能一次看到 public interface、共同确定的
 数据流、最终输出位置和所有 checkpoint。checkpoint 用于定位、讲解、验证与
 review，不得被设计成强制的顺序实现闸门。learner 可以按自己的熟练度选择逐段
@@ -277,7 +277,7 @@ reconstruction/promotion”的模式，而不是要求 learner 在不了解 mode
 
 对已有 baseline 的正确支持方式是：保留它用于差分、回归与恢复，不代写其替代品；
 让 learner 为每个核心机制亲写一个 hand evidence 或 semantic Oracle，Codex 只补充
-重复性 test matrix 和运行脚手架。这个偏好适用于后续 P2–P4，但不授权重写已冻结的
+重复性 test matrix 和运行脚手架。这个偏好适用于后续 P2–P7，但不授权重写已冻结的
 learner-owned Phase 1/P2 References。
 
 Before designing or revising a phase/chapter, review the curriculum across multiple dimensions rather than applying one rule mechanically.
@@ -323,7 +323,7 @@ C06 中已反复展现的数据阅读、假设修订和证据边界判断应作�
 
 learner 认可在继续 P3–P7 主线时建立简单、持续的知识保持机制，不接受“P1/P2 复习一次就算永久掌握”，也不希望在每个 Phase 结束时按历史阶段逐章重学。试行：新章相关旧知识 5–10 分钟无提示冷启动、学习活跃周约 20 分钟滚动抽检、Phase 结束 45–60 分钟跨阶段迁移；通过旧机制在新工程任务中的真实复用提高保持。只对数学/Tensor/ownership 等关键能力保持长期独立提取；API 和实验历史数字按需查阅。错因分提取不足与机制/迁移缺口，不因简单 API 遗忘重教整章。
 
-这些是**已确认的课程试行规则，不是该机制已经有效或 learner 已经长期记牢的实证结论**。知识优先级和历史证据见 `docs/learning/KNOWLEDGE_RETENTION_MATRIX.md`；执行规则由 `docs/learning/COACHING_PROTOCOL.md` 唯一维护。经过 P3 实际使用后再评价是否调整频率、负担或是否值得准备离线 PDF 题册。
+这些是 2026-10-29 的**历史试行安排，不是该机制已经有效或 learner 已经长期记牢的实证结论**。2026-11-18 已取消固定时长与按小时触发的教学约束；保留自然复用、轻量抽检和阶段迁移，当前规则以 Coaching Protocol 为准。知识优先级和历史证据见 `docs/learning/KNOWLEDGE_RETENTION_MATRIX.md`；执行规则由 `docs/learning/COACHING_PROTOCOL.md` 唯一维护。经过 P3 实际使用后再评价是否调整频率、负担或是否值得准备离线 PDF 题册。
 
 ### 2026-11-18 P3-C04 收口后的能力与行为观察
 

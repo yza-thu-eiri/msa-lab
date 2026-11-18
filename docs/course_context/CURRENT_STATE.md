@@ -82,7 +82,7 @@ Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔�
 | 范围 | 已有结果 / 边界 |
 |---|---|
 | P1 | support、masked/gathered Main、fixed-selection backward 已冻结；透明 Reference 非性能目标 |
-| P3-C04 S03 | learner-owned Sparse Main 在 n34/G2 与 n256/G8 varying-support Fixture 上 O/LSE parity PASS；仅 fixed Host metadata correctness，性能与真实 C03 集成未验证 |
+| P3-C04（Gate PASS） | learner-owned group-fused Sparse Main；S03 n34/G2、n256/G8 fixed-support O/LSE parity，S04 真实 C03 producer 与 full-support 对照通过，S05 六组规模/稀疏度基准与 NCU/IR/SASS 证据已复盘；仅限测试合同，未验证结构性优化、训练集成与 GPU backward。详见 [C04 Handoff](courses/phase3/C04/HANDOFF.md) |
 | C01–C05 | Index/Selection、routing KL detach/ownership、FULL/SPARSE mode、one-layer exact resume 已闭环 |
 | C06-A/B1 | 固定语料与划分、Dense baseline、共同 Main anchor、可选单层替换和 optimizer ownership |
 | B2/B2.5 | FULL-only 训练及 frozen-Main、LR、seed、FP32 replay、fixed batch、rotating microbatch 调查收束 |

@@ -147,7 +147,7 @@ Algorithm -> Tensor -> Operator -> Hardware
 
 Tensor decomposition 不清
 -> 明确 input / output / shape / invariant
--> 共同推导 semantic intermediates
+-> learner 先独立提出 semantic intermediates，coach 针对真实 blocker 引导、审查与补足
 
 高层模块关系不清
 -> 回到 producer / consumer / ownership

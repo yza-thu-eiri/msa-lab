@@ -446,4 +446,4 @@ Phase 2 不实现：
 
 这些属于后续 mature execution / production-mapping 阶段，届时应保留 transparent Reference 作为 Oracle 并做 parity。
 
-FlashAttention bridge 已完成的是算法准备，不是上述 deferred implementation 本身；当前没有 Triton/CUDA correctness 或 A4000 performance 证据。
+FlashAttention bridge 在 P2 收口时完成的是算法准备，不是上述 deferred implementation 本身。当时尚无 Triton/CUDA correctness 或 A4000 kernel performance 证据。2026-11-18 更新：P3-C02–C04 已完成对应 forward GPU 实现及测量，实际范围见 [课程总纲](AI_INFRA_CURRICULUM.md) 与 C02/C03/C04 Handoff；GPU backward 留 P5。
