@@ -325,6 +325,16 @@ learner 认可在继续 P3–P5 主线时建立简单、持续的知识保持机
 
 这些是**已确认的课程试行规则，不是该机制已经有效或 learner 已经长期记牢的实证结论**。知识优先级和历史证据见 `docs/learning/KNOWLEDGE_RETENTION_MATRIX.md`；执行规则由 `docs/learning/COACHING_PROTOCOL.md` 唯一维护。经过 P3 实际使用后再评价是否调整频率、负担或是否值得准备离线 PDF 题册。
 
+### 2026-11-18 P3-C04 收口后的能力与行为观察
+
+**当前技能约束（随实践更新，不固化为性格）**：数学理解领先于 Tensor→Triton 表达流畅度。改变 ownership 后对轴、stride、mask、online state 的重建还需提高自动化程度；已经亲手完成 Sparse Main 并通过 fixed/dynamic/full-support GPU 正确性。不能因此推定陌生 Kernel 独立实现速度或跨周保持。C05 的训练重点是普通 Triton 物理布局/复用与单一受控 patch 的完整优化闭环；C06/P4 在真实新任务中恢复 shape 和 ownership，而非重讲整章。
+
+**有效且应复用的行为**：learner 对统计分母、单位、计数集合和数学 support 语义敏感；会主动算理论基线（cp.async 固定差额→预取→PTX 核实），会质疑不恰当实验（Full Support 不验证 Selection、独立计时），会从执行机制回到架构与 IO 成本（KV-outer、partial merge、causal exposure、packing）。应由 learner 先提出调查目标和 best guess，导师指明原始文件/视图/统计合同，learner 先解释，再比较竞争假设。独立完成新问题的指标定位与证据采集仍待练习。
+
+**稳定偏好与失败模式**：用户确认“一次一个完整机制/阶段”，要求保留完整因果深度，允许打断，不因小 API 遗忘或题面含糊强迫反复答题。S05 的真实问题引出了高价值扩展，却未及时收口；learner 明确要求非阻塞主题后置至具体消费者，已学内容完整复盘而非删除。导师负责主动管理范围，扩展先征求同意。官方实现比较应在自主设计冻结后再经 learner 确认，不提前泄露答案。历史 elapsed calendar 不冒充实际学习小时。操作规则由 COACHING_PROTOCOL 唯一维护。
+
+**下次复用入口**：[C04 Learner Notes / 个人能力与行为复盘](../learning/phase3/C04_LEARNER_NOTES.md)、[C04 Gate Handoff](courses/phase3/C04/HANDOFF.md)。本条为本章观察，不是新的课程 Gate 或强制全量复习清单。
+
 This profile should evolve after every major learning phase.
 
 New observations should be classified as one of:
