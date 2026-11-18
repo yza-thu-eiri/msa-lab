@@ -1,4 +1,4 @@
-# P3-C04 Learner Notes · S01–S03
+# P3-C04 Learner Notes · S01–S05 与扩展复盘
 
 > 本文件是 learner 的精炼复习入口，不是逐轮聊天记录。S01/S02 机制说明保留其学习时原貌；S03 已有真实 GPU correctness 证据。详细错误诊断与闭卷复习见 [C04 S03 Error Review](C04_S03_LEARNER_ERROR_REVIEW.md)，进度以 `docs/course_context/CURRENT_STATE.md` 为准。
 
@@ -129,7 +129,7 @@ N=34、block_size=16，共 3 个数学 Block。该 Fixture 覆盖不同 Query su
 ## S05 · 性能测量与物理执行（11-13 至 11-18）
 
 - Event/Host/Graph 的边界；Graph 预记录提交，不等于 fusion；cache eviction attempt 不等于已证 cold；频率与执行顺序干扰曾使相同 Main 的轮间中位数从 1521 到 752us。最终 10s 同对象预热、独立进程、3×20 样本、每样本10次 graph replay，接受探索性 baseline，不宣称严格锁频/生产级。Joint 独立测量，不用三个分段 medians 求和代替。
-- N8192/K8 锚点：L=260352 selected block iterations；Dense 有效274.911 GF、Main 有效8.028 GF、Main Tile17.062 GF、Index17.180 GF；Joint 名义 Dot 比例8.03x，实际 Joint 3.835ms / Dense5.464ms=1.425x 加速（Dense/Joint）。Main1.839ms；N8192/K32 Main6.610ms、Joint10.078ms 对 Dense5.480ms 慢。算术量比例不是性能上界；Selection/IO/reduction 等非 Dot 另计。六配置见原始成本账本。
+- N8192/K8 锚点：L=260352 selected block iterations；Dense 有效274.911 GF、Main 有效8.028 GF、Main Tile17.062 GF、Index17.180 GF；Joint 名义 Dot 比例8.03x，实际 Dense5.464ms / Joint3.835ms=1.425x 加速。Main1.839ms；N8192/K32 Main6.610ms、Joint10.078ms 对 Dense5.480ms 慢。算术量比例不是性能上界；Selection/IO/reduction 等非 Dot 另计。六配置见原始成本账本。
 - GPU 执行：CTA resident 不等于 instruction issued；SM86 48SM、4 scheduler/SM、4 warps/CTA、64 regs/thread、10752B dynamic shared；8CTA/SM、理论 occupancy66.67%/achieved65.94%，active7.91、eligible1.55、No Eligible42.32%。ILP/TLP 隐藏 latency；不同 pipeline peak 百分比不能相加或当时间份额。L1TEX/LSU约79%、DRAM19.83%、HMMA10.08% 指向调查片上路径而非直接宣称 DRAM bandwidth bound。
 - Warp-level m16n8k16 MMA/ldmatrix fragment；blocked layout [4,1] vs MMA [1,4]，逻辑 Tensor 不等于线程数；当前 Score 16x16 的精确复制映射仍未完全恢复。num_stages=3 与 K/V 双缓冲不矛盾；shared 2K+2V+Q+512B scratch。RAW 等待读、WAR 保护旧消费者、WAW 保护写序。
 - 真实计数合同：Inst→Request→Sector/Wavefront 分开；跨表 LDGSTS 不能重复相加，cache 命中计数不同阶段不可直接闭合。cp.async 16C+8L=2607104，LDSM 8*4*L=8331264、其中 Q 半数；BAR 4(9L+3C)=9765888。计数闭合不等于没有优化空间。
