@@ -119,6 +119,29 @@ N=34、block_size=16，共 3 个数学 Block。该 Fixture 覆盖不同 Query su
 - 最重要的复习点不是再手写整个 Kernel，而是能脱离代码重建：固定 Query Token 时 M 轴是 Query Heads；Slot→Block→Token 的索引；Load Mask 的 0 与 Score Mask 的 `-inf`；空 Head 的 `m_safe/l_safe`；`alpha[:,None]` 的广播；O 与 LSE 的不同 Shape。
 - **学习问题必须入 Git**：具体错误与成因、导师引入的混乱、R1–R8 闭卷题、复习间隔和评分口径均在 [S03 Error Review](C04_S03_LEARNER_ERROR_REVIEW.md)，不能只留在对话里。
 
-## 当前证据边界与下次入口
+## S04 · 动态集成与数值验证（2026-11-13，11-18 复盘）
 
-S01/S02 设计已完成，S03 固定支持集 **correctness PASS**。但真实 C03 producer 的动态集成、`B>1`、full-support 对 Dense、Profiler/TTGIR/PTX/资源与性能均未验收；C04 Chapter Gate 未通过。2026-11-13 的 R1/R3/R4 已复习并记录到 [S03 Error Review](C04_S03_LEARNER_ERROR_REVIEW.md)，其中 R4 无提示 PASS；S04 已启动设计，但尚无 B>1 或真实 C03 动态集成的 GPU 正确性证据。当前从 [S04 Start Card](../../course_context/courses/phase3/C04/S04_START_CARD.md) 与 [task_plan](../../course_context/courses/phase3/C04/task_plan.md) 继续。
+- 固定 Support 先隔离 Main，再将 C03 真实 GPU producer 接入；Masked Dense 与 Gathered Sparse 两份冻结 Oracle 路径不同，但共同依赖支持合同，不是绝对正确性证明。
+- Case E B2/N34 动态 metadata，Case F full-support N34/K3 恢复 Dense causal mask；后者独立验证 Main，不能证明 Selection。原始 run 已推送并回读，exit0、O/LSE mismatch 0；E 最大绝对误差 4.878e-4 / 4.768e-7；F 4.563e-4 / 2.384e-7。原始证据见 [C04 Handoff](../../course_context/courses/phase3/C04/HANDOFF.md)。
+- 相对误差在 reference 接近零时不稳定；atol+rtol*abs(ref) 与最大相对误差不可混同。FP16 P/O 与 FP32 state/LSE 路径不同，不能要求 bitwise equality。当前合同 2e-2 不是最优容差证明。
+- 11-18 learner 重新澄清：静态的是 hq→hkv 归属，动态的是 (b,q,hkv)→block_ids；每个 token 有全部 Hq heads；同组同 token 共享 support，跨 token/组不保证。Learner 已自行复述此区分。
+
+## S05 · 性能测量与物理执行（11-13 至 11-18）
+
+- Event/Host/Graph 的边界；Graph 预记录提交，不等于 fusion；cache eviction attempt 不等于已证 cold；频率与执行顺序干扰曾使相同 Main 的轮间中位数从 1521 到 752us。最终 10s 同对象预热、独立进程、3×20 样本、每样本10次 graph replay，接受探索性 baseline，不宣称严格锁频/生产级。Joint 独立测量，不用三个分段 medians 求和代替。
+- N8192/K8 锚点：L=260352 selected block iterations；Dense 有效274.911 GF、Main 有效8.028 GF、Main Tile17.062 GF、Index17.180 GF；Joint 名义 Dot 比例8.03x，实际 Joint 3.835ms / Dense5.464ms=1.425x 加速（Dense/Joint）。Main1.839ms；N8192/K32 Main6.610ms、Joint10.078ms 对 Dense5.480ms 慢。算术量比例不是性能上界；Selection/IO/reduction 等非 Dot 另计。六配置见原始成本账本。
+- GPU 执行：CTA resident 不等于 instruction issued；SM86 48SM、4 scheduler/SM、4 warps/CTA、64 regs/thread、10752B dynamic shared；8CTA/SM、理论 occupancy66.67%/achieved65.94%，active7.91、eligible1.55、No Eligible42.32%。ILP/TLP 隐藏 latency；不同 pipeline peak 百分比不能相加或当时间份额。L1TEX/LSU约79%、DRAM19.83%、HMMA10.08% 指向调查片上路径而非直接宣称 DRAM bandwidth bound。
+- Warp-level m16n8k16 MMA/ldmatrix fragment；blocked layout [4,1] vs MMA [1,4]，逻辑 Tensor 不等于线程数；当前 Score 16x16 的精确复制映射仍未完全恢复。num_stages=3 与 K/V 双缓冲不矛盾；shared 2K+2V+Q+512B scratch。RAW 等待读、WAR 保护旧消费者、WAW 保护写序。
+- 真实计数合同：Inst→Request→Sector/Wavefront 分开；跨表 LDGSTS 不能重复相加，cache 命中计数不同阶段不可直接闭合。cp.async 16C+8L=2607104，LDSM 8*4*L=8331264、其中 Q 半数；BAR 4(9L+3C)=9765888。计数闭合不等于没有优化空间。
+- SourceCounters 成功 run manual_sync_source_20261115T121700Z：All121074、Not-issued45621；Barrier28593/11656、MIO21963/15008、shortSB23158/10404。Max/Sum跨warp RAW约52.57% Barrier samples，scratch/buffer WAR约24.45%。MIO top5 LDS/LDSM/SHFL/STS/BAR 81.8% NI；LDSM→HMMA、SHFL→FMNMX、P/V→HMMA 点击实际 SASS PC 可恢复依赖。Actual/Ideal shared wavefront一致，削弱 excessive bank conflicts 假设。注意 predicated-off LDS、deferred barrier 后续PC、采样与 replay 的边界；不能将样本解释为 exact wall time。H1/H2 未经消融区分。参见 [性能调查](C04_S05_MAIN_PERFORMANCE_INVESTIGATION.md) 与 [Handoff](../../course_context/courses/phase3/C04/HANDOFF.md)。
+- Learner 的实际调查价值：从 selected-block 数推导 cp.async 计数、发现固定差额、提出预取解释、读 PTX 核实；坚持区分 tooltip 口径而非扫指标；提出按 M 重排 Warp 计算和 KV-outer 的数据交换代价。导师曾过早归因/扩展范围，已将渐进收敛写入教学协议。
+
+## S05 扩展推演 · 归档而不作为 Gate
+
+- Q-outer完整输出 owner，K/V 重复；KV-outer reverse worklist 将 r 个同 K 的 Q group 拼 M=rG，潜在 M64/[4,1] 局部 row reduction；需要 Partial O/LSE workspace + combine。对不交叠 supports，LSE=logsumexp(LSE_i)，O=sum(exp(LSE_i-LSE)*O_i)；原始 m/l/acc 亦可合并。精度、空状态及精确 edge cover 是必要合同。
+- CPU 快照 N8192/K8：260352 edges，其中 local32768；M64全 support 填充97.28%；紧凑 FP16 主 IO 1081→925.43 MiB，未计 LSE/metadata/cache/调度；FP32 partial 可逆转。二维 packing、Local+Combine fusion、因果位置归一化的路由诊断详见 [研究账本](../MSA_RESEARCH_CANDIDATES.md)；没有实现或 GPU 性能证据，不提前查看官方方案。
+- 后续消费：C05 普通 Triton Tile/warp/layout/stages/资源与受控优化；C06 前后向接入；P4-C01 reverse metadata/task packing，P4-C02 backward ownership，后续研究回访上述候选。只按未来实际问题恢复，不将全部延期项当成前置。
+
+## 当前证据边界与下次入口（2026-11-18）
+
+七个技术复盘阶段已覆盖全部实际学习内容；S01–S05 原任务证据满足建议验收，最终 Chapter Gate 需 learner 明确确认。见 [Handoff / Gate review](../../course_context/courses/phase3/C04/HANDOFF.md)。无新增 GPU 实验、无 Kernel/Oracle 修改、尚未启动 C05；不要求先实现 KV-outer、Backward 或 proof of optimal bottleneck。延迟保持/陌生任务的独立迁移仍须后续实践检验。
