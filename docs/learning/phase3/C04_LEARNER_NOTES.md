@@ -144,4 +144,34 @@ N=34、block_size=16，共 3 个数学 Block。该 Fixture 覆盖不同 Query su
 
 ## 当前证据边界与下次入口（2026-11-18）
 
-七个技术复盘阶段已覆盖全部实际学习内容；S01–S05 原任务证据满足建议验收，最终 Chapter Gate 需 learner 明确确认。见 [Handoff / Gate review](../../course_context/courses/phase3/C04/HANDOFF.md)。无新增 GPU 实验、无 Kernel/Oracle 修改、尚未启动 C05；不要求先实现 KV-outer、Backward 或 proof of optimal bottleneck。延迟保持/陌生任务的独立迁移仍须后续实践检验。
+七个技术复盘阶段已覆盖全部实际学习内容；S01–S05 原任务证据满足建议验收，2026-11-18 learner 明确认可验收结论并确认 Chapter Gate 收口。见 [Handoff / Gate review](../../course_context/courses/phase3/C04/HANDOFF.md)。无新增 GPU 实验、无 Kernel/Oracle 修改、尚未启动 C05；不要求先实现 KV-outer、Backward 或 proof of optimal bottleneck。延迟保持/陌生任务的独立迁移仍须后续实践检验。
+
+## C04 个人能力与学习行为复盘（2026-11-18，learner 确认收口）
+
+这是本章实际观察，不是人格定型、独立考试成绩或长期保持证明。细粒度错误仍以 [S03 Error Review](C04_S03_LEARNER_ERROR_REVIEW.md) 为准；性能证据以 [调查记录](C04_S05_MAIN_PERFORMANCE_INVESTIGATION.md) 和原始 run 为准。
+
+### 优先弥补的能力
+
+| 优先级 / 问题 | 真实表现与当前边界 | 后续动作 / 消费节点 |
+|---|---|---|
+| P0 数学到 Tensor/代码映射不够自动化 | 曾把 Dense 的 M=token 迁移到固定 token 的 Main，混淆 d_model/head_dim、pid 解码、全局合法 Head 与本 CTA owner；slot/block/token、stride、广播、causal/tail 分别有错误。11-18 主动重新区分 static head mapping 和 dynamic support，说明必须以新 owner 恢复轴语义。R3 首答存在两处错误但 learner 说明看错题、自我确认后放行，非二次独立作答。 | C05/C06/P4 每次改变 owner 时先写全局轴/固定轴/展开轴/输出 writer；自然消费者处用一个短陌生 shape 无提示重建，不重复整章。 |
+| P0 算法状态提取与 Triton 表达熟练度 | m/l/acc、alpha 符号、历史 max、空行安全及广播曾错；R4 无提示正确，S03 Kernel 已亲写并 GPU 验证。range/arange、dtype、命名、stride 笔误是不同层次问题。当前不能由一次实现证明可快速独立重写陌生 Kernel。 | C05 小步 learner-owned patch：先约束 shape/状态，再给最小 API，先编译/窄测试；P4 在 backward 中用同一方法。 |
+| P1 Profiler/IR 独立读证据尚不熟练 | 能读本案中真实 PTX/SASS 并做指令计数推理；仍需导师引导定位文件、列定义、物理布局和部分指令。曾卡在 Request/Sector/Wavefront/Other、L1 hit/miss 合同、不同 Stall 口径。不能据本案熟悉度推定陌生 Kernel 独立诊断能力。 | C05 由 learner 先选一个问题、原始指标和预期观察；再查文档/源码核对，练习从新配置的 TTGIR/PTX 自主定位。关键是层级、单位和分母，不背所有计数器及历史数字。 |
+| P1 优化闭环尚未形成 | 已提出 Q fragment hoist、M 轴 Warp 分工、KV-outer、2D packing 与 Local fusion；现有证据仅为机制归因/静态成本，不是优化后的测量。 | C05 只推进一个受控小 patch，先预测指标与资源反作用、保持语义、测前后并记录反证；不要求优化一定加速。 |
+| P1 渐进收敛与提取 | S05 扩展为片上机制、编译器与架构研究，多天才收束；learner 明确要求避免每个分支当场解完、保留后续节点，同时要求完整复盘已学内容。实际专注小时未统计。 | 按已确认 coaching protocol 管理范围；每阶段形成机制/证据/未证边界；非阻塞项记录到未来消费者。短期复盘不是跨周保持证据。 |
+
+### 应继续强化的行为（有真实案例）
+
+- 先追问“对象/单位/统计集合是什么”，不接受术语或 profiler 红色提示充当解释；曾要求核对 L1/TEX tooltip 和 Other residual，发现不能把全部 Other 归于 LDSM。
+- 先有独立预期，再看观测；以 L=260352 推导 cp.async 数量，发现每 CTA 固定多16 Warp 指令并提出流水线预取解释，随后用 PTX 闭合。这是本案 learner-led 调查中最有迁移价值的实例。
+- 发现证据不支持原假设时修订调查方向；DRAM 未饱和不等于无访存问题；无 excessive wavefront 不等于无服务等待；MIO/Short SB/Barrier 可共存但不能从聚合采样推导唯一因果份额。
+- 对测试范围主动质疑：Full Support 恢复 Dense 不能证明 Selection 正确；要求分开测 Index/Selection/Main/Joint；反对把分段 medians 或不稳的热状态当作端到端结论。
+- 习惯从结构与所有权寻找改进：按 M 轴重排任务、反转 routing、主动计算 partial state IO 及 causal exposure 对热点的影响。研究想法应保留 exact cover、数值、backward、调度和新颖性约束，不把 CPU packing 当 GPU speedup。
+- 优先一段完整因果链，允许 learner 自主打断；不接受过碎、无输入的题目或直接替代 learner 判断的摘要。原始证据优先，但不是让 learner 无指导盲读陌生 IR。
+- 希望先独立推演设计再对照官方代码；此前导师提前披露部分实现，属教学边界问题，不计入 learner 缺陷。后续官方对照需明确授权。
+
+### Coach 与 learner 的责任边界
+
+导师曾在题目/变量命名未锁定、Mask 解释未对齐真实代码、过早给完整答案或结论、泛化指标口径以及默认向深层研究扩展时引入额外摩擦。不得将这些全部归因于 learner 基础薄弱。后续保持统一命名与明确题面，先给调查对象/可读位置/判断口径而非答案，范围控制由 coach 主动负责。已确认原则见 [COACHING_PROTOCOL](../COACHING_PROTOCOL.md)。
+
+本章评价：具备在指导下完成真实 Sparse Forward 开发、证据驱动调查与架构成本推演的能力；尚未证明无辅助陌生 Kernel 诊断、可重复的优化闭环、长期冷启动保持、生产级执行或完整训练系统能力。上述差距不构成原 C04 Gate blocker。
