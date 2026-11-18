@@ -1,6 +1,8 @@
 # P3-C04 S05 · Main 性能调查与学习记录
 
-> 2026-11-14；分支 `learn/phase3`；调查中，**不是性能归因结论，也不改变 C04 Gate/课程状态**。  
+> 收口补记（2026-11-18）：C04 Gate 已获 learner 确认。后续 SourceCounters 已成功采集 `manual_sync_source_20261115T121700Z`，替代下文历史采集失败/待补证的状态；具体 PC/依赖、计数闭合、未证边界和延期优化以 [C04 HANDOFF](../../course_context/courses/phase3/C04/HANDOFF.md) 及 [Learner Notes](C04_LEARNER_NOTES.md) 为准。本文件保留原始调查过程，不再作为活跃调查任务。
+>
+> 2026-11-14；分支 `learn/phase3`；以下为调查中的历史记录，**不能单独作为最终性能归因或当前课程状态**。  
 > 本文件是短小的、可持续更新的调查案卷；不复制原始 NCU 报告，也不替代 [CUDA 原始证据调查手册](../CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md)。
 
 ## 1. 案件与第一层假设（先宽泛覆盖，再沿证据收敛）
