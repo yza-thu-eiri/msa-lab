@@ -1,5 +1,9 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-18 · 七阶段复盘与 Gate 收口审查
+
+原定 S01–S05 学习和扩展技术复盘均已覆盖；原 TASK 六项 Gate 的证据审查已就绪，最终 learner 明确确认仍待完成。唯一恢复入口：[HANDOFF / Gate Review](HANDOFF.md)；精炼复习：[C04 Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md)。下方历史调查计划仅保留工作轨迹，不再作为当前执行清单。不重跑采集、不开展额外消融、不修改 Kernel，不自动激活 C05。动态状态仍由 CURRENT_STATE.md 维护；后续知识与研究候选按 Handoff 指定消费者恢复。
+
 ## 2026-11-18 · 最终 Gate Review（当前唯一入口）
 
 已完成全部七个技术复盘阶段、S04 原始证据复核、成功 SourceCounters 指令级归因及研究候选归档。当前 [HANDOFF.md](HANDOFF.md) 是最终验收入口；原 TASK 六项证据达到本章目标，等待 learner 确认收口。无需新增 GPU 实验、受控消融、完整 batch 采集或进一步优化；不启动 C05。延期项目及 R05b 因果可见机会归一化诊断见 handoff 和研究账本。下方各历史执行计划保留作追溯，不再作为待办任务。
