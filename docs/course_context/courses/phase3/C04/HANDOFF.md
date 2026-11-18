@@ -1,6 +1,6 @@
 # P3-C04 · Sparse Main Forward — Chapter Gate Review / Handoff
 
-2026-11-18. **Evidence review: READY; final learner confirmation pending.** This is the stable closure review and C05 handoff candidate, not an activation of C05. Dynamic authority: [CURRENT_STATE](../../../CURRENT_STATE.md). No new GPU experiment, Kernel/Oracle changes, or official implementation review in the closure round.
+2026-11-18. **Gate: PASS; 2026-11-18 learner explicitly accepted the review and requested closure.** This is the stable C04 closure and C05 handoff, not an activation of C05. Dynamic authority: [CURRENT_STATE](../../../CURRENT_STATE.md). No new GPU experiment, Kernel/Oracle changes, or official implementation review in the closure round.
 
 ## 1. Actual deliverable and scope
 
@@ -18,7 +18,7 @@
 | Ownership | Learner design/implementation and 11-18 restatement: fixed head mapping vs dynamic route; unique O/LSE owner, state, masks | Satisfied |
 | Integration | Actual C03→C04 B2/N34 E, full causal support F independent of selection; raw directories checked | Satisfied (forward only) |
 | Performance evidence | Six N/Ksel cases × five independent objects, raw samples and warmup/Graph protocol, theoretical ledger, representative NCU+IR+SASS | Satisfied for exploratory baseline and mechanism investigation |
-| Learning evidence | Learner-owned implementation, learner-led cp.async count/producer inference, counter-scope review and KV-outer cost reasoning; 7 technical review stages completed | Ready; final learner confirmation required |
+| Learning evidence | Learner-owned implementation, learner-led cp.async count/producer inference, counter-scope review and KV-outer cost reasoning; 7 technical review stages completed | Satisfied; learner confirmed closure 2026-11-18 |
 
 S03 raw runs: [n34](../../../../../runs/p3_c04_sparse_main_learner/20261112_223457_IImccs), [n256](../../../../../runs/p3_c04_sparse_main_learner/20261112_223640_nPTz5c); S04: [E](../../../../../runs/p3_c04_sparse_main_learner/s04_20261113_160517_real_c03_to_c04_1JhA15), [F](../../../../../runs/p3_c04_sparse_main_learner/s04_20261113_160628_full_support_to_dense_JjRgLz). O max absolute errors about 3.25e-4/3.32e-4/4.88e-4/4.56e-4; LSE about 4.77e-7/4.77e-7/4.77e-7/2.38e-7. Tolerance 2e-2, not bitwise parity or proof of optimal tolerance. Full-support test checks Main, not selection correctness.
 
@@ -45,4 +45,4 @@ Research ideas and bounded CPU routing results in [research candidates](../../..
 
 S01–S04 completed in first three days (11-11 to 11-13); S05 expanded into instruction diagnostics, execution mechanisms, and research design. Calendar dates not measured learning hours. Actual learning value high, but scope discipline failed to stop at adequate evidence. [Coaching protocol](../../../../learning/COACHING_PROTOCOL.md) updated to one problem at a time, milestone closure, deferred issues assigned to future consumers, explicit learner permission before non-blocking extensions.
 
-Final status requires learner acceptance of evidence/knowledge boundary and closure, not another GPU or compulsory optimization. After confirmation, mark C04 complete, prepare C05 on current chapter scope and existing evidence, no activation until agreed. Do not execute stale Stage B collection plans or reopen C04 to fix unrelated research issues.
+Learner confirmed the evidence/knowledge boundary and requested closing C04 on 2026-11-18. No additional GPU run or optimization is required. C04 planning workspace and verified baseline are frozen as evidence; C05 is the next chapter to prepare, not active. Personal capability and behavior observations are recorded in [Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md#c04-个人能力与学习行为复盘2026-11-18learner-确认收口) and [Learner Curriculum Profile](../../../LEARNER_CURRICULUM_PROFILE.md). Do not execute stale Stage B collection plans or reopen C04 to fix unrelated research issues.
