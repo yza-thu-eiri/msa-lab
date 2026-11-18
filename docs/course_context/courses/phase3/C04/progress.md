@@ -1,5 +1,11 @@
 # P3-C04 Progress
 
+## 2026-11-18 · 七阶段完整复盘与验收审查
+
+- Learner 要求回顾全部实际学习内容而非只压缩至原 TASK：Ownership、Tensor Dataflow、实现与 Oracle、Benchmark 与算量、GPU 执行机制、指令级性能调查、架构推演七阶段均已讨论完毕。静态 Head 归属与动态 per-token/group Support 的区别由 learner 自述确认。
+- 原 TASK 六项证据逐项核对，见 [HANDOFF / Gate Review](HANDOFF.md)；S04 E/F 原始日志已可访问，成功 SourceCounters 已替代历史失败 blocker。学习证据及未决边界保留在 [C04 Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md)。
+- 本轮不新增 GPU 运行、Kernel/Oracle 变更或优化实验；延期项分配至 C05/C06/P4 及研究账本。最终 learner 明确确认之前，CURRENT_STATE 不改为完成、不激活下一章。
+
 ## 2026-11-14 · Stage B2 unattended batch collection integration started
 
 - learner 要求先同步 `5dc8ed` 后继续；已在原始 Local checkout 的 `learn/phase3` 用 `git merge --ff-only` 完成，并由正常 `git fetch origin learn/phase3` 回读：HEAD 和远端均为 `5dc8eda`。
