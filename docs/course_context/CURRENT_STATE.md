@@ -8,10 +8,10 @@ hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
 active_chapter: P3-C04
-active_task: docs/course_context/courses/phase3/C04/S05_ISOLATED_START_CARD.md
+active_task: docs/course_context/courses/phase3/C04/HANDOFF.md
 active_planning: docs/course_context/courses/phase3/C04/task_plan.md
-current_checkpoint: 2026-11-13 P3-C04 S05 Stage B全部六配置×五对象GPU数据已归档；按learner要求进一步基于真实Index/Selection/Main kernel、六份GPU Metadata整数支持集统计与独立进程计时，建立全部六Case的理论Dense/Index/Sparse Main有效QKPV/Main Tile名义Dot运算量、Selection Top-k比较代理、Job CTA数量，以及理想算术倍率vs实测加速比。报告docs/course_context/courses/phase3/C04/S05_THEORETICAL_WORK_AND_HEADROOM.md，29列六行CSV和纯Python stdlib可复算脚本theory_cost_model.py已写入Git（无GPU运行）。关键N8192/K8: Dense274.911GF/Index17.180GF/Main有效8.028GF/Main Tile17.062GF/Joint名义Dot34.242GF，理想Main有效34.24×、Joint名义Dot等吞吐参考8.03×、实际Joint1.425×；N8192/K32: Dense274.911GF/Index17.180GF/Main有效32.816GF/Main Tile66.639GF/Joint名义Dot83.819GF，理想Main有效8.38×、Joint名义Dot3.28×、实测Joint0.544×。所有算术倍率都未包含Selection比较/访存/softmax等，不是可达到的性能上限。下一轮先由learner审核/手推这些结果，再决定Stage C的一个最小TTGIR/PTX/寄存器/必要NCU证据；Stage C ready_not_active、S05/C04 Chapter Gate pending，禁止额外GPU矩阵、未经授权Kernel优化。
-status: p3_c04_s05_six_case_theoretical_cost_model_archived_learner_review_pending
+current_checkpoint: 2026-11-18 P3-C04 S01–S05 实际学习成果已完成七阶段复盘；四组 correctness raw run、六配置五对象 GPU benchmark、理论账本、N8192/K8 编译资源/NCU/SourceCounters 与独立架构推演均已审查。原 Chapter Gate 技术证据达到当前目标，最终 learner 确认待完成，见 C04/HANDOFF.md（非 PASS 声明）。R02/R05 研究候选及因果可见机会归一化 CPU 描述性统计已归档；不增加 C04 前置，不启动新 GPU、修改 Kernel 或阅读官方实现。下一步仅确认 Gate 与收口，再按需准备 C05，不自动激活。
+status: p3_c04_gate_evidence_review_ready_learner_confirmation_pending
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
