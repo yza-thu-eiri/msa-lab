@@ -2,7 +2,7 @@
 
 ## 目标
 
-本仓库用于从透明、可解释的 correctness Reference 逐步学习并推进到更成熟的 MSA 系统实现。
+本仓库以 MSA 为初始工程载体，培养能主导 Infra 侧技术设计与 Algorithm–Infra Co-design 的研究者；正式课程顺序、阶段能力与验收范围唯一以 [AI_INFRA_CURRICULUM](docs/learning/AI_INFRA_CURRICULUM.md) 为准。2026-11-18 起旧 P4/P5 编号依总纲映射解释，不作为新任务激活依据。
 
 默认目标不是让 Codex 尽快代写，而是让 learner 能解释：
 
@@ -49,7 +49,7 @@ docs/course_context/LEARNER_CURRICULUM_PROFILE.md
 ```text
 理解问题
 -> 建立系统心智模型
--> learner 参与架构与 Tensor 设计
+-> learner 主导架构、Tensor 设计与问题拆解
 -> learner 实现核心机制
 -> 用 evidence 定位问题
 -> 复盘设计与 production 映射
@@ -99,14 +99,7 @@ Mathematics
 不能只停留在 API 用法或局部代码。需要持续关注 computational complexity、memory movement、
 Tensor lifetime、parallelism、GPU execution 与 kernel design，并解释这些约束为什么会塑造系统设计。
 
-默认不重复讲授 learner 已经掌握的 linear algebra、attention mathematics、backward propagation、PyTorch 等基础；**但知识经历时间间隔后，不得假定工程名称与缩写仍然记得**。先用人话恢复当前情境与变量意义，只有发现真正的机制缺口才深入回补基础。当前学习主线是：
-
-```text
-Dense Attention
--> GQA
--> Sparse Attention
--> Efficient Attention kernels
-```
+默认不重复讲授 learner 已经掌握的 linear algebra、attention mathematics、backward propagation、PyTorch 等基础；**但知识经历时间间隔后，不得假定工程名称与缩写仍然记得**。先用人话恢复当前情境与变量意义，只有发现真正的机制缺口才深入回补基础。初始 MSA 学习链从 Dense/GQA 到 Sparse Attention GPU kernel；后续唯一正式执行顺序是 P3 GPU Kernel → P4 Inference & State → P5 Full Execution & Training → P6 Runtime → P7 Distributed & Co-design，各阶段按课程总纲收口验收。
 
 讨论和实现都应保留：
 
@@ -169,11 +162,11 @@ Tensor decomposition 不清
 
 不要因为 learner 不记得某个 PyTorch API，就重新讲整章算法。
 
-### 高层设计必须让 learner 参与
+### 核心问题分析、设计与拆解由 learner 主导
 
 对于新的、非平凡的 learner-owned 核心代码，不要一上来给出完整函数树、文件拆分或最终实现。
 
-默认先共同完成：
+默认先由 learner 提出以下设计，coach 按真实 blocker 补足必要知识并审查：
 
 ```text
 system goal
@@ -182,7 +175,7 @@ system goal
 -> interface boundaries
 ```
 
-learner 应参与判断：
+learner 应先自主判断：
 
 * 这个能力属于系统哪一层；
 * 谁是 producer，谁是 consumer；
@@ -191,7 +184,7 @@ learner 应参与判断：
 * 哪些 frozen Reference 应保持为 Oracle；
 * 是否值得 recompute，而不是为了复用内部量扩大接口。
 
-只有上述设计达成共识后，才进入 semantic decomposition 和具体实现。
+上述设计达成共识后，由 learner 先提出 semantic decomposition 与核心实现，允许试错；coach 不预先给出拆解答案，详见 COACHING_PROTOCOL。
 
 ### Review 与证据风格
 

@@ -106,7 +106,7 @@ for (b,q,hkv): Q_group[G,D], selected K/V [M,D] (M 每行可变)
 ### 4. 仍未决定 / S02 唯一切入点
 
 - **未定**：实际 BLOCK_N/循环打包方式、warp 数和布局、dtype/容差、一个完整合法 tiny fixture、host/kernel 签名、完全无效 tile 的安全更新、最终性能优劣。
-- **延后**：多 Query 合并/union、KV-outer/reverse worklist、跨 CTA Split-K、优化式 GQA 数据复用/流水线。P3-C05 深入物理 group reuse，P4-C01 学 reverse metadata/worklist；不将这些变成 C04-S01 前置。
+- **延后**：多 Query 合并/union、KV-outer/reverse worklist、跨 CTA Split-K、优化式 GQA 数据复用/流水线。P3-C05 深入物理 group reuse，原 P4-C01（新版 P5-C01）学 reverse metadata/worklist；不将这些变成 C04-S01 前置。
 - S02 下一步：同一个 tiny fixture 上手算 metadata slot→block→token→K/V 地址、causal/tail/padding masks、G 个 head 的状态与输出 ownership；确认后才制定单 Kernel/单 Host。没有运行 GPU、写 Kernel、测性能或确认 S01 Gate。
 
 ## 2026-11-11 · S01 Review 确认与 S02 教学关注点

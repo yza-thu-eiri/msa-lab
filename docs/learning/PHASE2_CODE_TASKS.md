@@ -357,7 +357,7 @@ Training on short text is not proof of long-context routing usefulness or kernel
 4. 冻结模型、样本、support、训练轨迹和精度敏感案例交给 P3。
 
 结束条件：有可解释的层间证据和真实训练轨迹，不要求性能获胜，不以有限 loss smoke
-代替两层功能验证。回访 R 在 P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做。
+代替两层功能验证。回访 R 在 P3-C06 后测完整训练成本，可承受即做，否则 P5-C02 后于 P5-C03 执行。
 详细合同见 [训练到执行阶段计划](P2_TRAINING_TO_P3_PLAN.md)。
 未来章未激活前不创建空 planning workspace。
 
@@ -407,12 +407,16 @@ Phase 3
   不把 dataset 变化与 backend 变化混在一起
 
 Phase 4
-  继续以 synthetic tensor / frozen tiny smoke 为主
-  目的：metadata、scheduling、backward、production mapping
+  KV cache、prefill/decode 与动态内存、非连续 attention
+  目的：状态语义与推理执行；不以语料扩张为前提
 
 Phase 5
-  KV cache、prefill/decode、请求轨迹与双卡通信
-  目的：从执行机制走向推理系统；不以语料扩张为前提
+  继续以 synthetic tensor / frozen tiny smoke 为主，随后真实训练回访
+  目的：metadata、backward、完整训练 backend 与诊断
+
+Phase 6–7
+  请求轨迹、持续输入、task graph、双卡/分布式与状态迁移
+  目的：系统执行与跨设备协同；具体范围见 AI_INFRA_CURRICULUM.md
 
 后续可选真实训练项目（A4000 / 验收后的 A6000）
   FineWeb-Edu / FineWeb-Edu-Dedup 等现代公开预训练语料的受控子集

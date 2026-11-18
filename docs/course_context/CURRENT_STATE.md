@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: null
 active_task: null
 active_planning: null
-current_checkpoint: 2026-11-18 P3-C04 Chapter Gate PASS，learner 已明确确认完整复盘与收口。S01–S05 技术证据、个人学习能力与行为复盘、后续知识消费者和研究候选均已归档；C04 baseline/planning 冻结。当前章间，下一章 P3-C05（GQA physical reuse）待备课、尚未激活。唯一恢复入口 courses/phase3/C04/HANDOFF.md；不重跑历史 GPU 实验、不自动开展优化。
+current_checkpoint: 2026-11-18 P3-C04 Chapter Gate PASS，learner 已明确确认完整复盘与收口。S01–S05 技术证据、个人学习能力与行为复盘、后续知识消费者和研究候选均已归档；C04 baseline/planning 冻结。当前章间，下一章 P3-C05（Kernel Design & Physical Optimization，含 GQA 复用）待备课、尚未激活。唯一恢复入口 courses/phase3/C04/HANDOFF.md；不重跑历史 GPU 实验、不自动开展优化。
 status: p3_c04_complete_and_reviewed_between_chapters
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
@@ -68,34 +68,14 @@ Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔�
 
 ## 已确认路线与当前位置
 
-2026-10-20 learner 确认渐进扩展路线，并授权课程与当前状态提交推送：
+2026-11-18 learner 确认重构未来路线：P3-C05 → C06 → P3 Gate → P4 Inference & State Management → P5 Full Algorithm Execution & Training → P6 Execution Systems & Runtime → P7 Distributed Systems & Co-design。正式课程、章顺序、验收范围和旧编号映射以 [AI_INFRA_CURRICULUM](../learning/AI_INFRA_CURRICULUM.md) 为唯一真源；[长期路线](../learning/LONG_TERM_ROADMAP.md) 仅导航。C04 已通过，当前章间，C05 仍待备课，未授权启动或修改 core。各 Phase 不按旧编号激活。此前路线和逐次学习状态见基准 commit dbe2d49 及下列历史证据。
 
-```text
-P2 C01–C05 已完成
-→ C06 单层诊断与真实切换已完成；深入入口按条件重开
-→ C07 最小两层交互已完成
-→ Gate P2 已通过（冻结交接点）
-→ P3-C01 CS149 引导式并行计算与 GPU 执行（Gate 已通过，证据已复核）
-→ P3-C02 Triton Program/Tile、Reduction 与 Dense FA2 Forward（S01–S05 与 Gate 已完成，交接冻结）
-→ P3-C03 Index score→causal BlockMax→Selection 成本链（Gate 已通过，见 C03 HANDOFF）
-→ P3-C04 Fixed-Support Sparse Main Forward（当前进行：S03 fixed-support correctness 已归档，尚未激活 S04 动态集成）→ P3-C05 GQA 物理复用与后续 Sparse Main 深化 → P3-C06 hybrid autograd
-→ P4 sparse metadata/backward/task graph/受限 runtime
-→ P5 推理系统与双卡
-```
+正式模型回访 R：P3-C06 后先测成本，可承受即做，否则 P5-C02 后于 P5-C03 执行；[P2→P3 交接](../learning/P2_TRAINING_TO_P3_PLAN.md)。独立训练工程可提前实践并以证据抵扣，不改变主线 active 状态。共享双卡 A6000 已验证登录和设备，每轮须检查环境、占用与拓扑。
 
-四层传播、FULL/SPARSE 续训与完整 no-warmup 从 P2 硬门槛迁到正式回访 R：
-P3-C06 后测完整训练成本，可承受即做，否则 P4-C02 后做，不得无声延期。
-P3-C01 理论、本地 GPU 实践和 Gate 已完成并复核；2026-11-01 learner 明确授权开始 P3-C02，S01 已完成 Program/Tile 执行模型、learner-run `partial_sum` 数值核对与 TTGIR/PTX 核心路径解释，S02 已完成 learner-owned Tail Mask Kernel 与 PyTorch exact parity，S03 已完成 learner-owned 两阶段 sum 与六个边界形状回归。S01–S03 raw run 已纳入版本管理；S03 收口提交 `d50235a` 已推送并从远端核验。2026-11-03 learner 起初接受 S04-A 隔离 LSE / S04-B 完整 Forward 的拆分，看到实际接口后明确改为从 `Q/K/V` 开始实现一个完整最小 Dense FA2 Forward；隔离 LSE 脚本保留为可选诊断，不再是前置实现关卡。2026-11-04 learner 已完成核心 Dense FA2 Forward；A4000 raw run 覆盖基线、五个边界形状和 late-max 重标定稳定性，O/LSE 均与独立 PyTorch Reference 对齐，S04 correctness 因而收口。2026-11-05 S05 已取得 4/8-Warp 编译资源、受控 correctness/timing 与定向 NCU 原始证据，并完成第一次引导式机制归因；C02 Gate 于 2026-11-05 完成复盘并由 learner 确认通过。P3-C03 S03/S04/S05 工程证据与 learner Gate 复核均已完成，C03 正式关闭。该历史快照之后，C04 于 2026-11-11 启动。共享双卡 A6000 登录与设备已验证；
-每次使用仍须检查占用、P2P/NVLink 拓扑和项目环境，不改写既有 A4000 证据边界。
-
-- 跨阶段导航：[长期路线](../learning/LONG_TERM_ROADMAP.md)
-- 详细课程与取舍：[AI Infra 课程](../learning/AI_INFRA_CURRICULUM.md)
-- P2 合同：[Phase 2](../learning/PHASE2_CODE_TASKS.md)
-- 下一实验与回访合同：[P2→P3 交接](../learning/P2_TRAINING_TO_P3_PLAN.md)
-- 已关闭的 P3-C01：[Gate 与章节交接](courses/phase3/C01/HANDOFF.md) · [联合章节总结](../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)
-- **已关闭的 P3-C02**：[Gate 与交接](courses/phase3/C02/HANDOFF.md) · [联合章节复习](../learning/phase3/C02_CHAPTER_REVIEW.md)
-- **已关闭 P3-C03**：[Gate 结论、证据与 C04 交接](courses/phase3/C03/HANDOFF.md) · [历史章节任务](courses/phase3/C03/TASK.md)
-- **当前 P3-C04 · S05 Stage A 设计/脚手架准备（S04 计算正确性已审查、原始归档待核验）**：[S05 Design](courses/phase3/C04/S05_BENCHMARK_DESIGN.md) · [S05 Codex Handoff](courses/phase3/C04/S05_CODEX_HANDOFF.md) · [S04 历史 Start Card](courses/phase3/C04/S04_START_CARD.md) · [S03 历史 Handoff](courses/phase3/C04/S03_CODEX_HANDOFF.md) · [章节合同与 Gate](courses/phase3/C04/TASK.md) · [下次学习入口](courses/phase3/C04/task_plan.md) · [S01–S03 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md) · [S03 错误复盘与复习卡](../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md)
+- 已关闭 P3-C01：[Handoff](courses/phase3/C01/HANDOFF.md)
+- 已关闭 P3-C02：[Handoff](courses/phase3/C02/HANDOFF.md)
+- 已关闭 P3-C03：[Handoff](courses/phase3/C03/HANDOFF.md)
+- 已关闭 P3-C04：[Handoff](courses/phase3/C04/HANDOFF.md)（唯一当前恢复入口）
 
 ## 已有证据：不要重新从头排查
 

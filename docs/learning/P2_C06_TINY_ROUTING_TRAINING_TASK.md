@@ -227,5 +227,5 @@ Gate P2 还需新 C07 的最小两层交互证据；C06 关闭不等于整个 Ph
 
 Do not touch frozen C01–C05 semantics absent a proven regression. No custom Triton/CUDA kernel,
 reverse CSR/worklist scheduling, fused backward, large-scale tokenizer/dataset infra or FineWeb
-pretraining in this chapter. Phase 3/4 own kernel/runtime; Phase 5 owns inference/distributed learning.
+pretraining in this chapter. Historical phase allocation superseded on 2026-11-18: P3 owns GPU forward/hybrid, P4 inference state, P5 full backward/training, P6 runtime, P7 distributed/co-design (see AI_INFRA_CURRICULUM.md).
 更大规模训练/CPT 是后续项目选项，见 `AI_INFRA_CURRICULUM.md`。

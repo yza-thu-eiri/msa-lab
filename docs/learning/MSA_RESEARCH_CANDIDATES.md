@@ -55,11 +55,11 @@
 
 ## 5. 阶段定位
 
-P3-C04 S05 当前仍按原 TASK/Stage C/Gate 收口；本研究账本不是 C04 前置。C05 及后续在 learner 确认时选择一个带来可测量小改进的方向。最低研究成果是可复现正确、端到端计入额外成本的对照与机制解释（负结果也诚实归档）；不以达到官方性能或大型重构为条件。
+历史记录：C04 S05 按原 TASK 收口，2026-11-18 Gate PASS；本账本不构成 C04 的再验收前置。C05 及后续按 [新版总纲](AI_INFRA_CURRICULUM.md) 与 learner 确认选择真实可检验的候选，不要求正向收益，也不自动升级任意候选为必修。最低研究成果是可复现正确、端到端计入额外成本的对照与机制解释（负结果也诚实归档）；不以达到官方性能或大型重构为条件。
 
 ## 6. 2026-11-18 · R05b Causal-exposure-normalized routing diagnostics（learner 提议）
 
-状态：CPU DESCRIPTIVE PILOT / RESEARCH BACKLOG，非训练正则化，不修改选块；不进入 C04 Gate。消费节点：P4-C01 reverse metadata/workload characterization 后，或完整前后向完成后的真实模型 routing 研究复访。先固定 scope 再决定是否实验。
+状态：CPU DESCRIPTIVE PILOT / RESEARCH BACKLOG，非训练正则化，不修改选块；不进入 C04 Gate。消费节点：P5-C01 reverse metadata/workload characterization 后，或完整前后向完成后的真实模型 routing 研究复访。先固定 scope 再决定是否实验。
 
 - 去除 forced local；对 Query 所属数学块 j，历史候选 j 个、预算 min(7,j)。均匀无放回零假设下每候选概率 p_j=min(7,j)/j；每 head 的第 b 块期望 mu_b=16*sum_{j=b+1..511} p_j。实际 c_b/mu_b 观察相对热度，mu=0 不定义，低期望桶不作异常排序；保留绝对负载 c_b 供系统调度。不是独立 Bernoulli 显著性检验。
 - 2026-11-18 只读 CPU 原快照复算（SHA256 与 §3 一致）：四 head 的 nonlocal 总数 227584 等于期望。位置四等分实际 135570/56985/27520/7509；期望 135215.9/57287.8/27282.8/7797.4，比例 1.0026/0.9947/1.0087/0.9630。

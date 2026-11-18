@@ -1,6 +1,6 @@
 # Hybrid Training contract draft
 
-This is a design contract, not an implementation in seed v0.1.
+Historical seed v0.1 design draft, not the current implementation/task contract. The transparent fixed-support manual backward now exists from P1; the current P3-C06 hybrid and P5-C02/C03 GPU backward/integration contracts are governed by [canonical curriculum](learning/AI_INFRA_CURRICULUM.md) and the active TASK.
 
 ## Warmup mode
 
@@ -46,7 +46,7 @@ GPU forward outputs
 → ordinary/manual autograd gradients
 ```
 
-Phase 4 replaces the opaque part with a manual PyTorch fixed-support backward Reference.
+The original plan proposed a manual PyTorch fixed-support backward; that reference was built in P1. New P5-C02/C03 implement and integrate the GPU backward, not another copy of the reference.
 
 ## Saved state
 

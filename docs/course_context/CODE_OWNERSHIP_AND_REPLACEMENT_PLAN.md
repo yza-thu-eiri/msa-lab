@@ -10,7 +10,7 @@ docs/course_context/CURRENT_STATE.md
 
 ## 长期目标
 
-learner 的长期目标不是只会调用现有训练框架，而是在 active learner path 中亲自理解并实现会改变以下语义的非平凡 runtime：
+learner 的长期目标是主导 Infra 侧技术设计与 Algorithm–Infra Co-design，而非只会调用现有框架。在 active learner path 中亲自分析、拆解、实现并验证会改变以下语义的核心机制：
 
 ```text
 model
@@ -18,6 +18,8 @@ attention
 routing
 training state
 GPU execution
+inference state / KV cache
+execution scheduling / distributed state
 ```
 
 初始 dense seed 与 frozen References 作为稳定 baseline / differential Oracle 保留；完成一次学习练习不等于自动替换 active runtime。
@@ -63,7 +65,10 @@ seed active baseline
 - routing task / metric semantics / training main path；
 - Index/Main GPU kernels；
 - Hybrid Autograd；
-- reverse metadata / worklists / fused backward scheduling。
+- reverse metadata / worklists / GPU backward scheduling；
+- incremental inference / paged state / stateful attention；
+- request lifecycle / scheduler / task graph / 代表性 runtime；
+- distributed computation / state movement 的核心设计与代表性实现。
 
 ### Mechanical support
 
@@ -106,12 +111,14 @@ seed active baseline
 | Index BlockMax GPU kernel | Phase 3 |
 | group-reuse sparse Main GPU execution | Phase 3 |
 | Hybrid Autograd integration | Phase 3 |
-| reverse metadata / worklists / slot/combine | Phase 4 |
-| production/fused sparse backward scheduling | Phase 4 |
-| 固定 task graph / lowering / 受限 persistent runtime | Phase 4，对应 task 激活后 |
-| KV cache / 请求调度 / 双卡通信与 DP/TP | Phase 5，对应 task 激活后 |
+| incremental inference / KV cache / paged memory / stateful attention | Phase 4，对应 task 激活后 |
+| reverse metadata / worklists / slot/combine | Phase 5-C01 |
+| GPU sparse backward / complete training backend | Phase 5-C02/C03 |
+| 单卡训练系统与诊断 | Phase 5-C04（独立训练实践可提前，证据抵扣） |
+| 请求调度 / streaming / task graph / lowering / 受限 runtime | Phase 6，对应 task 激活后 |
+| 分布式训练 / 推理 / 跨设备状态迁移 / co-design | Phase 7，对应 task 激活后；独立已授权真实项目可提前 |
 
-2026-10-20 经 learner 确认扩展为跨层 AI Systems 路线，详见
+2026-11-18 经 learner 确认修订为 P3–P7 线性主题路线，详见
 `docs/learning/AI_INFRA_CURRICULUM.md`。课程规划不授权提前实现 future core；
 通用编译器、完整 serving 和 GPU OS 不作为必修实现。
 
@@ -139,4 +146,4 @@ semantic freeze != permanent implementation freeze
 
 ## Phase boundary principle
 
-不要在早期文档中预填未来 kernel API 或 scheduling 答案。Phase 3 / Phase 4 的具体接口必须等真实 task / consumer 出现后，再按 architecture -> data flow -> interface 的设计流程共同确定。
+不要在早期文档中预填未来 kernel API 或 scheduling 答案。未来各 Phase 的具体接口必须等真实 task / consumer 出现后，再按 architecture -> data flow -> interface 的设计流程共同确定。

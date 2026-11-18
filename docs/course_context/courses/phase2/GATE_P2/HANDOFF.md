@@ -77,10 +77,10 @@ pair counts remain different evidence types.
 ## Deferred but owned
 
 - Four-layer propagation, fair warmup/no-warmup, and train/held-out aligned recovery curves belong to
-  model revisit R after P3-C06 cost measurement, or after P4-C02 if backward remains too expensive.
+  model revisit R after P3-C06 cost measurement, or in P5-C03 after P5-C02 if backward remains too expensive (old P4-C02; 2026-11-18 route mapping).
 - Width/depth scaling, didx/top-k sweeps, full FP32 training/logits, long-context language ability,
   additional seeds and CPT are research openings, not silent P3 prerequisites.
-- Mature sparse metadata/backward/runtime and serving/distributed behavior remain P4/P5 responsibilities.
+- Mature sparse metadata/backward, runtime, inference state and distributed behavior remain future responsibilities (new P5, P6, P4 and P7 respectively; see [curriculum](../../../../learning/AI_INFRA_CURRICULUM.md)).
 
 ## Reproducibility boundary
 

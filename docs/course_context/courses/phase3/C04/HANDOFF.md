@@ -33,10 +33,10 @@ S03 raw runs: [n34](../../../../../runs/p3_c04_sparse_main_learner/20261112_2234
 
 | Consumer | Deferred learning / research |
 |---|---|
-| P3-C05 | ordinary Triton GQA physical reuse, Tile/num_warps, layout/convert_layout, stages, register/shared and controlled small patches; use current compiled evidence rather than relearn from zero. Candidate register Q retention, M-axis warp organization, scratch/PV layout only when needed; avoid all-at-once tuning |
+| P3-C05 | Kernel Design & Physical Optimization, including GQA reuse comparison; ordinary Triton physical reuse, Tile/num_warps, layout/convert_layout, stages, register/shared and controlled small patches; use current compiled evidence rather than relearn from zero. Candidate register Q retention, M-axis warp organization, scratch/PV layout only when needed; avoid all-at-once tuning |
 | P3-C06 | Forward integration and hybrid autograd/gradient path, training closure per original task |
-| P4-C01 | Reverse metadata / worklist and deterministic edge ownership; revisit KV-outer and causal exposure route diagnostics only if useful |
-| P4-C02 | Sparse backward dQ/dK/dV ownership, recomputation/accumulation, implications of forward partitions |
+| P5-C01 (old P4-C01) | Reverse metadata / worklist and deterministic edge ownership; revisit KV-outer and causal exposure route diagnostics only if useful |
+| P5-C02 (old P4-C02) | Sparse backward dQ/dK/dV ownership, recomputation/accumulation, implications of forward partitions |
 | Later research after core knowledge | R02a pair packing, R02b local+combine, R05a heterogeneous worklist, R05b normalized routing; full IO/metadata/compute/precision/cache ledger, trained routing, end-to-end including backward, novelty check only after learner freezes own design |
 
 Research ideas and bounded CPU routing results in [research candidates](../../../../learning/MSA_RESEARCH_CANDIDATES.md). No implementation or measured speedup for KV-outer/pairs/fusion; no official code comparison authorized yet.
@@ -46,3 +46,5 @@ Research ideas and bounded CPU routing results in [research candidates](../../..
 S01–S04 completed in first three days (11-11 to 11-13); S05 expanded into instruction diagnostics, execution mechanisms, and research design. Calendar dates not measured learning hours. Actual learning value high, but scope discipline failed to stop at adequate evidence. [Coaching protocol](../../../../learning/COACHING_PROTOCOL.md) updated to one problem at a time, milestone closure, deferred issues assigned to future consumers, explicit learner permission before non-blocking extensions.
 
 Learner confirmed the evidence/knowledge boundary and requested closing C04 on 2026-11-18. No additional GPU run or optimization is required. C04 planning workspace and verified baseline are frozen as evidence; C05 is the next chapter to prepare, not active. Personal capability and behavior observations are recorded in [Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md#c04-个人能力与学习行为复盘2026-11-18learner-确认收口) and [Learner Curriculum Profile](../../../LEARNER_CURRICULUM_PROFILE.md). Do not execute stale Stage B collection plans or reopen C04 to fix unrelated research issues.
+
+2026-11-18 curriculum routing annotation: the historical evidence and Gate verdict above are unchanged. New P4 is Inference & State Management; former P4-C01/C02 consumers are now P5-C01/C02. The authoritative sequence and mapping are in [AI Infra curriculum](../../../../learning/AI_INFRA_CURRICULUM.md). No C05 activation or optimization evidence is implied.

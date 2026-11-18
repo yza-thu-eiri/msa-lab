@@ -1,10 +1,3 @@
-# Phase 3 learning surface
+# GPU kernel learning surface
 
-No Triton MSA kernels are included in the seed.
-
-Later targets:
-
-- fused Index Score + causal BlockMax;
-- per-head Q-outer bridge;
-- head-tiled or full group-fused Q-outer;
-- Hybrid Autograd integration.
+Historical seed targets were Index Score / causal BlockMax, a per-head bridge, group-fused Q-outer, and hybrid integration. P3-C03/C04 have since built learner-owned Index/Selection and group-fused Sparse Main experiments under `runs/`. This directory is a future integration surface; completed experiments are not automatically promoted. P3-C05 completes the physical-reuse comparison and structural optimization; C06 integrates the hybrid training path, P4 introduces stateful attention, P5 GPU backward. See [canonical curriculum](../../../docs/learning/AI_INFRA_CURRICULUM.md) and CURRENT_STATE; do not infer implemented API or task activation from this roadmap.

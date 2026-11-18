@@ -2,7 +2,7 @@
 
 `msa_lab` is a learner-first MiniMax Sparse Attention reproduction and learning repository. It grows from a verified dense causal GQA baseline to transparent sparse-attention References, learned routing/training semantics, and later production-oriented GPU execution.
 
-The learner owns the central reasoning and participates meaningfully in implementation. The repository keeps transparent correctness Oracles even when later phases introduce more mature execution paths.
+The learner owns problem analysis, architecture, decomposition and core implementation. The wider goal is research-led Algorithm–Infra Co-design across GPU execution, state management, training, runtime and distributed systems. The canonical sequential P3–P7 curriculum and historical ID mapping are in [AI_INFRA_CURRICULUM](docs/learning/AI_INFRA_CURRICULUM.md); [LONG_TERM_ROADMAP](docs/learning/LONG_TERM_ROADMAP.md) is navigation only. The repository keeps transparent correctness Oracles even when later phases introduce more mature execution paths.
 
 ## Branch model
 

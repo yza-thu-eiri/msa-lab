@@ -1,6 +1,6 @@
 # A4000 Kernel scope and resource-budget draft
 
-This is the pre-Phase-3 feasibility envelope, not a final configuration.
+Historical pre-Phase-3 feasibility envelope, not a final configuration or current scope/time budget. Verified C04 actual baseline and evidence are in [C04 Handoff](course_context/courses/phase3/C04/HANDOFF.md). Current C05 scope and later paged/decode work are governed by [canonical curriculum](learning/AI_INFRA_CURRICULUM.md) and active TASK; the candidate envelope below must not override them.
 
 ## Mandatory semantic target
 

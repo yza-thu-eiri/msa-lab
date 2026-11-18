@@ -1,6 +1,6 @@
 # Scale Readiness core appendix
 
-This remains part of the core route even though Phase 5 is optional.
+Historical early scale-readiness draft. Under the 2026-11-18 [canonical curriculum](learning/AI_INFRA_CURRICULUM.md), distributed foundations belong to P7; context-parallel MSA design questions below remain valuable reference material, not an additional fixed Gate contract.
 
 ## Design questions
 
@@ -14,7 +14,7 @@ This remains part of the core route even though Phase 5 is optional.
 - What failures cause collective mismatch or stale routing state?
 - What benchmark proves scaling rather than only more total throughput?
 
-## Minimum artifact at Gate 4
+## Historical proposed scale-readiness artifact (not the new P4 Gate)
 
 A design note covering:
 

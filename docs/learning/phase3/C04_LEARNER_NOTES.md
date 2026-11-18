@@ -140,7 +140,7 @@ N=34、block_size=16，共 3 个数学 Block。该 Fixture 覆盖不同 Query su
 
 - Q-outer完整输出 owner，K/V 重复；KV-outer reverse worklist 将 r 个同 K 的 Q group 拼 M=rG，潜在 M64/[4,1] 局部 row reduction；需要 Partial O/LSE workspace + combine。对不交叠 supports，LSE=logsumexp(LSE_i)，O=sum(exp(LSE_i-LSE)*O_i)；原始 m/l/acc 亦可合并。精度、空状态及精确 edge cover 是必要合同。
 - CPU 快照 N8192/K8：260352 edges，其中 local32768；M64全 support 填充97.28%；紧凑 FP16 主 IO 1081→925.43 MiB，未计 LSE/metadata/cache/调度；FP32 partial 可逆转。二维 packing、Local+Combine fusion、因果位置归一化的路由诊断详见 [研究账本](../MSA_RESEARCH_CANDIDATES.md)；没有实现或 GPU 性能证据，不提前查看官方方案。
-- 后续消费：C05 普通 Triton Tile/warp/layout/stages/资源与受控优化；C06 前后向接入；P4-C01 reverse metadata/task packing，P4-C02 backward ownership，后续研究回访上述候选。只按未来实际问题恢复，不将全部延期项当成前置。
+- 后续消费：C05 普通 Triton Tile/warp/layout/stages/资源与受控优化；C06 前后向接入；P5-C01 reverse metadata/task packing，P5-C02 backward ownership（2026-11-18 新编号，原 P4-C01/C02），后续研究回访上述候选。只按未来实际问题恢复，不将全部延期项当成前置。
 
 ## 当前证据边界与下次入口（2026-11-18）
 

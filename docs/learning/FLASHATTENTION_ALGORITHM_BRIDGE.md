@@ -261,23 +261,9 @@ m / l / acc
 
 真正新增的问题是 sparse metadata、irregular load、causal/valid support 与 locality。
 
-### P3-C05 — group-fused Main
+### P3-C05 — Kernel Design & Physical Optimization
 
-进入 GQA group fusion：
-
-```text
-one selected K/V tile
--> shared across G query heads
--> each Q head maintains independent m / l / acc
-```
-
-重点转为：
-
-- K/V reuse；
-- GQA mapping；
-- per-head running state；
-- memory locality；
-- fused execution ownership。
+原设计把 group-fused Main 放在 C05；实际 C04 已采用同组 query heads 共用 selected K/V tile、各自维护 m/l/acc 的路径，并通过 fixed/dynamic/full-support 范围内的验证。C05 不重复该实现：在冻结 C04 基线上补齐明确的 GQA 复用配对证据，并由 learner 自主拆解、设计和实现结构性优化，验证 O/LSE、物理执行、资源、延迟及归因。具体 patch 在备课/设计中确定，不预设收益。正式范围见 [课程总纲](AI_INFRA_CURRICULUM.md)。
 
 ### P3-C06 — Hybrid Autograd
 
@@ -288,9 +274,9 @@ one selected K/V tile
 - 第一版允许 reference / PyTorch backward 作为 correctness bridge；
 - 不提前要求完整 production backward kernel。
 
-### Later custom backward
+### P5-C02 — Later custom GPU backward
 
-真正进入手写 sparse backward 时，再展开：
+P4 先学习增量推理与状态管理；P5-C01 reverse metadata 后，真正进入手写 sparse backward 时，再展开：
 
 - selected-support reconstruction；
 - GQA gradient ownership；
