@@ -1,5 +1,10 @@
 # P3-C04 · Execution Plan
 
+## 2026-11-18 · 最终 Gate Review（当前唯一入口）
+
+已完成全部七个技术复盘阶段、S04 原始证据复核、成功 SourceCounters 指令级归因及研究候选归档。当前 [HANDOFF.md](HANDOFF.md) 是最终验收入口；原 TASK 六项证据达到本章目标，等待 learner 确认收口。无需新增 GPU 实验、受控消融、完整 batch 采集或进一步优化；不启动 C05。延期项目及 R05b 因果可见机会归一化诊断见 handoff 和研究账本。下方各历史执行计划保留作追溯，不再作为待办任务。
+
+
 ## 2026-11-17 · S05 性能调查收敛与 Triton 学习候选（learner 复核）
 
 > 研究候选独立账本：[MSA_RESEARCH_CANDIDATES.md](../../../../learning/MSA_RESEARCH_CANDIDATES.md)。恢复 7 月候选，归档本次二维 Packing/Local + Combine 与 CPU 路由复算及未完成精算；不扩张 S05 Gate，不提前读取官方实现进行设计对照。
