@@ -17,13 +17,13 @@ C04 已经实现 group-fused Q-outer Main，并完成正确性、真实 routing 
 - C04 当前基线：一个 CTA 拥有 (b,q,hkv)，M 为组内 Query Head，K/V tile 共享；FP16 Q/K/V，FP32 online state/LSE，FP16 P→PV/O；名义 M16/N16/D64/4 warps。数学 block_size 与物理 N tile 目前重合，改变 tile 时必须审查 token 映射和覆盖，不能悄悄改变数学 block。
 - 在独立 C05 learner-owned 路径实践；具体源码位置、Host 接口、测试脚手架在 S01/S02 由 learner 设计后确认。不得改写冻结 C04 baseline、Reference、C03 producer 或原始 runs；不预建核心实现。
 - 先从普通 Triton 的 program/grid、逻辑 shape/tile、num_warps、load/loop/state 生命周期、num_stages 与自动 lowering 入手。区分可直接控制、间接影响、需由编译证据确认的物理行为；不把源码一次 load、逻辑复用或理论 bytes 当成物理 fragment 留存、实际流量或实测收益。API 按版本和实际用途核对。
-- 核心机制由 learner 分析、设计、拆解、实现和调试；coach 教必要背景、审查预测、给最小 API 例子，不先代写架构/函数树。原始 GPU/Profiler 实验默认 learner 执行并先读、先解释，随后共同归因。
+- Coach 先按 [S01 Start Card](S01_START_CARD.md) 的 Teaching Progression 建立新增机制与可用控制手段，再由 learner 主导核心分析、设计、拆解、实现和调试；审查预测、按实际 blocker 补知识，不先代写目标架构/函数树。原始 GPU/Profiler 实验默认 learner 执行并先读、先解释，随后共同归因。
 
 ## 3. Study Units
 
 | Unit | 新增学习问题 | 收口产物 |
 |---|---|---|
-| S01 Kernel Control & Reuse Design | 理解普通 Triton 控制边界；自主提出相同问题下的高/低复用对照、owner、数据流、物理预测及反证 | 设计与预测、最小比较方案；不写 Kernel、不跑 GPU |
+| S01 Kernel Control & Reuse Design | 先学习普通 Triton 主动物理控制的新增机制（非 C04 重讲）；建立必要知识后自主提出相同问题下的高/低复用对照、owner、数据流、物理预测及反证 | 设计与预测、最小比较方案；不写 Kernel、不跑 GPU |
 | S02 Learner-owned Reuse Implementation | 自己将新组织映射为 shape/stride/mask/状态/写回，调试与正确性核验 | 独立 C05 实现及独立 Oracle 证据 |
 | S03 Reuse Performance Investigation | 对照 CTA 数量、有效/名义工作量、访问、编译布局/资源与真实性能；不把混杂变化误认为单一因果 | GQA physical reuse 对照案例（Milestone A） |
 | S04 Structural Optimization Design & Implementation | 由 learner 选择一个真实现象，独立提出结构性修改及可证伪预测，亲手实现并验证 | 结构性变体和正确性证据 |

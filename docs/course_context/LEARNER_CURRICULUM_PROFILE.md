@@ -70,76 +70,11 @@ The course should distinguish at least:
 
 进入新 Chapter 要说清相对上一章保留/改变了什么、为什么需要新模块、下游谁消费结果，但不应在每一轮重述课程全貌。概念本身复杂时允许深入全面讲解，不以人为限字数回避基础问题；用户只问局部 API 时直接回答。
 
-## 4. Learner-first implementation: revised meaning
+## 4. Learner-first 与数学到代码
 
-Learner-first is valuable, but it does **not** mean blank-page-first.
+Learner 通常能提前理解数学和目标，却可能因 Tensor 表达、API 或陌生工具无法从 blank page 实现。对于实际已懂的机制，独立提出语义中间状态和架构有较高价值；对于新机制，应先由 coach 主动讲授，提供足以迁移的例子，而不是在尚未学会时要求自主猜测。Phase 1 Profiler 和 P3-C02 IR 学习是需要真正新领域教学而非一串 API 的典型案例。
 
-The learner should own the central reasoning and should participate meaningfully in the final implementation. The amount of scaffolding should adapt to the actual blocker.
-
-### If algorithm, tensor decomposition, and APIs are known
-
-The learner should implement directly and receive narrow review.
-
-### If the algorithm is understood but the APIs are not
-
-Bridge the gap explicitly:
-
-```text
-algorithm
--> required tensor operations
--> minimal PyTorch API examples
--> learner combines them into the module
-```
-
-Do not re-teach the algorithm merely because the learner does not remember an API.
-
-### If the algorithm is understood but implementation decomposition is unclear
-
-First establish:
-
-```text
-given input
--> learner first proposes semantic intermediate states
--> coach reviews and offers minimal support at actual blockers
--> required output
-```
-
-不要先把预制的多层分解或完整实现布局直接交给 learner。先明确输入、输出、
-不变量和下游用途，再由 learner 先独立提出中间步骤；coach 审查并按真实 blocker 提问或补足。分解达成共识后，才按需
-建立 scaffold 或函数边界；learner 可以一次实现一个或多个有意义的部分。
-
-### If a genuinely new engineering/tool domain appears
-
-Provide a short entry ramp before integrating it into the main project:
-
-```text
-what problem this domain solves
--> minimal mental model
--> minimal working example
--> use it inside the project
-```
-
-Phase 1 Profiler work is the primary example of why a whole new domain should not be treated as a handful of new function parameters.
-
-## 5. Mathematics-to-code correspondence
-
-For mathematically structured code such as attention backward, KL construction, routing scores, or reductions, it is useful for the learner to build the correspondence progressively rather than receiving the full implementation at once.
-
-A productive pattern is:
-
-```text
-one mathematical step
--> identify current tensors and shapes
--> identify desired output tensor
--> choose/learn the required PyTorch operation
--> implement
--> verify
--> move to the next mathematical step
-```
-
-This preserves learner ownership while keeping the search space manageable.
-
-The purpose is not to fragment every module into tiny exercises. The whole module and its end goal must be visible before entering these local correspondences.
+有效的数学到代码方法是把一个数学步骤与当前/目标 Tensor、shape/axis、操作/API 和实际验证对应起来；完整模块和最终消费者始终可见。任务拆解和 scaffold 的执行细节由 [COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md) 唯一维护。
 
 ## 6. Learning-oriented code comments
 
@@ -168,45 +103,9 @@ After an important implementation checkpoint, a short learner-driven annotation 
 
 ## 7. Chapter and checkpoint granularity
 
-Large chapter dependencies should follow the natural conceptual/system pipeline. Do not create a new chapter for each helper function, API, or algebraic substep.
+大型章节按自然系统依赖推进；一个 helper 或 API 不应单独构成课程。Learner 更适合一次学习完整的机制阶段、看见完整模块及消费者、允许中途追问。细粒度 checkpoint 是定位卡点和验收的辅助，不用来人为阻断完整实现；不得因讲义/输出长度删减必要内容。缺少新概念背景时，应先给必要的完整教学，再交给 learner 主导设计，不默认以任务或测验为开场。
 
-Within a chapter, checkpoints may be smaller when they represent coherent and independently understandable stages.
-
-进入 module/chapter 时，默认先给出问题、约束、必要背景、输入、输出、语义合同和下游消费者，
-由 learner 先提出完整数据流与 semantic intermediates，再由 coach 审查、质疑、在真实 blocker 处补足；不要直接给出预先设计好的多层布局。learner 必须主导这一较高层设计过程。分解经双方确认后，再给出
-当前完整、内聚的 scaffold，使 learner 能一次看到 public interface、共同确定的
-数据流、最终输出位置和所有 checkpoint。checkpoint 用于定位、讲解、验证与
-review，不得被设计成强制的顺序实现闸门。learner 可以按自己的熟练度选择逐段
-实现、合并多个 checkpoint 实现，或一次完成全部 scaffold。
-
-不要用多个顺序性的 `NotImplementedError` 或临时返回值人为阻止强 learner
-直接完成整个模块。scaffold 应完整但不代写核心计算：提供 shape、语义目标、
-区域和 TODO，具体实现仍由 learner 完成。
-
-The preferred balance is:
-
-- avoid overly fragmented work that hides the whole system;
-- avoid oversized checkpoints that combine several new concepts, unfamiliar APIs, and new engineering domains at once;
-- preserve a visible whole-module design while allowing local implementation progress.
-
-Phase 1 C01-C03 generally achieved a good balance. C04 showed that a large mathematical chapter can work if internal correspondence is staged well. C05 showed that several new tool/domain concepts can make a technically valid chapter feel much steeper than expected.
-
-## 8. New-domain and tooling ramp
-
-When a chapter introduces a truly new domain, distinguish it from learning a single new API.
-
-Examples of possible new domains include:
-
-- profiler/timeline analysis;
-- optimizer and training-state machinery;
-- checkpoint/resume semantics;
-- data cursor and RNG reproducibility;
-- distributed execution;
-- kernel programming.
-
-A new domain should normally start from the problem it solves and a minimal mental model. Advanced options, metrics, or configuration should be introduced when a concrete question requires them rather than all at once.
-
-Tools and metrics should be problem-driven. A large catalog is less useful than a diagnostic path from question to the next relevant view or metric.
+Phase 1 C01–C03 平衡较好；C04 的数学到 Tensor 对应需要有序推进；C05 Profiler 引入多个新工具/领域时，技术上合理的任务仍可能具有很高学习门槛。工具学习应由真实问题驱动，以可理解的示例和因果解释连接实际任务，避免配置项和计数器目录式教学。
 
 ## 9. Evidence-driven learning
 
@@ -343,6 +242,10 @@ learner 认可在继续 P3–P7 主线时建立简单、持续的知识保持机
 - Gate 提前明确必须验收的能力范围，具体题目和条件根据真实进展在验收前确定；不接受纯定性判定，也不提前冻结远期详细指标。取消刚性时间预算，以真实学习价值和目标证据控制范围。历史事实可因证据纠错，主线有实质偏差时果断修订。
 
 以上是明确确认的目标/偏好，不是新的个人能力实测结论。执行规则和课程范围分别见 COACHING_PROTOCOL 与 AI_INFRA_CURRICULUM。
+
+### 2026-11-19 C05-S01 教学入口反馈
+
+Learner 明确指出启动提示词没有起到引导学习的作用，并认可将教学设计与工程/验收设计分开：备课必须确定真正新增的知识和因果推进，coach 先教会必要机制及控制手段，之后才要求自主设计与实践。一次完整机制阶段、非任务清单或术语目录。已读/已讲不自动证明掌握，不对 S01 完成度作未经确认的推定。该条是教学设计反馈；不是新个人能力缺陷或 Gate，具体执行集中于 COACHING_PROTOCOL 与对应 Start Card。
 
 This profile should evolve after every major learning phase.
 
