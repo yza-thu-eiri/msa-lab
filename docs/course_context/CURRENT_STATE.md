@@ -7,12 +7,12 @@ learning_branch: learn/phase3
 hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
-active_chapter: null
-active_task: null
-active_planning: null
-current_checkpoint: 2026-11-18 P3-C04 Chapter Gate PASS，learner 已明确确认完整复盘与收口。S01–S05 技术证据、个人学习能力与行为复盘、后续知识消费者和研究候选均已归档；C04 baseline/planning 冻结。2026-11-19 C05-S00 备课经 learner 确认，P3-C05（Kernel Design & Physical Optimization，含 GQA 复用）已准备、尚未激活。启动入口 courses/phase3/C05/S01_START_CARD.md；C04 历史恢复见 courses/phase3/C04/HANDOFF.md。不重跑历史 GPU 实验、不自动开展优化。
-status: p3_c05_prepared_not_active
-prepared_next_chapter: P3-C05
+active_chapter: P3-C05
+active_task: docs/course_context/courses/phase3/C05/S01_START_CARD.md
+active_planning: docs/course_context/courses/phase3/C05/
+current_checkpoint: 2026-11-19 learner 明确授权正式启动 P3-C05-S01 Kernel Control & Reuse Design；C04 Gate PASS 与 baseline 冻结，S00 备课已完成。S01 聚焦普通 Triton 物理控制边界与 learner-led GQA 复用对照设计；未完成设计、未写 Kernel、未运行 GPU，不启动 S02。
+status: p3_c05_s01_active
+prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
 p2_c02: complete
@@ -41,7 +41,9 @@ flashattention_algorithm_bridge: complete_initial
 
 2026-11-18 C04 Gate PASS：learner 在完成全部七阶段复盘后明确确认收口。详见 [C04 HANDOFF](courses/phase3/C04/HANDOFF.md)、[Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)、[Learner Curriculum Profile](LEARNER_CURRICULUM_PROFILE.md)。该日处于章间，C05 尚未准备或激活；下方旧进度均为历史记录。
 
-2026-11-19 C05-S00 备课经 learner 确认完成：[TASK](courses/phase3/C05/TASK.md)、[task_plan](courses/phase3/C05/task_plan.md)、[S01 Start Card](courses/phase3/C05/S01_START_CARD.md)。当前 C05 已准备、仍未激活。只有 learner 在新对话明确启动 S01 后设置 active_chapter/task/planning；不自动启动代码或实验。
+2026-11-19 C05-S00 备课经 learner 确认完成：[TASK](courses/phase3/C05/TASK.md)、[task_plan](courses/phase3/C05/task_plan.md)、[S01 Start Card](courses/phase3/C05/S01_START_CARD.md)。当时 C05 已准备、尚未激活。
+
+2026-11-19 learner 已在新对话明确授权正式启动 C05-S01；仅激活学习状态与设计教学，不修改 Kernel、不运行 GPU、不自动启动 S02。
 
 2026-11-11：learner 在网页会话中正式启动 P3-C04 S01。该单元聚焦 C03→C04 系统链路与 CTA ownership；未写 Kernel、未运行 GPU。
 2026-11-11 S01 Review 收口并启动 S02。Intra-CTA Parallelism 嵌入 S02 机制设计、S03 实现、S05 IR/资源调查，不新增章节/Gate。
@@ -70,7 +72,7 @@ Phase 2 历史动作与证据留在 C06 progress/findings 和 Router 调查笔�
 
 ## 已确认路线与当前位置
 
-2026-11-18 learner 确认重构未来路线：P3-C05 → C06 → P3 Gate → P4 Inference & State Management → P5 Full Algorithm Execution & Training → P6 Execution Systems & Runtime → P7 Distributed Systems & Co-design。正式课程、章顺序、验收范围和旧编号映射以 [AI_INFRA_CURRICULUM](../learning/AI_INFRA_CURRICULUM.md) 为唯一真源；[长期路线](../learning/LONG_TERM_ROADMAP.md) 仅导航。C04 已通过；2026-11-19 C05 已备课，当前仍在章间，未授权启动或修改 core。各 Phase 不按旧编号激活。此前路线和逐次学习状态见基准 commit dbe2d49 及下列历史证据。
+2026-11-18 learner 确认重构未来路线：P3-C05 → C06 → P3 Gate → P4 Inference & State Management → P5 Full Algorithm Execution & Training → P6 Execution Systems & Runtime → P7 Distributed Systems & Co-design。正式课程、章顺序、验收范围和旧编号映射以 [AI_INFRA_CURRICULUM](../learning/AI_INFRA_CURRICULUM.md) 为唯一真源；[长期路线](../learning/LONG_TERM_ROADMAP.md) 仅导航。C04 已通过；2026-11-19 C05 已备课并经 learner 授权启动 S01；尚未授权修改 core 或运行 GPU。各 Phase 不按旧编号激活。此前路线和逐次学习状态见基准 commit dbe2d49 及下列历史证据。
 
 正式模型回访 R：P3-C06 后先测成本，可承受即做，否则 P5-C02 后于 P5-C03 执行；[P2→P3 交接](../learning/P2_TRAINING_TO_P3_PLAN.md)。独立训练工程可提前实践并以证据抵扣，不改变主线 active 状态。共享双卡 A6000 已验证登录和设备，每轮须检查环境、占用与拓扑。
 
