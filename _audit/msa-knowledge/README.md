@@ -6,7 +6,7 @@
 - 审计产物分支：`audit/msa-knowledge-20261119`
 - 正式学习分支：`learn/phase3`（课程 authority；始终独立读取最新远端 HEAD）
 - R1/R2 证据基准：`20c819d26d78f6195e6554db5968bed59306c960`
-- 当前审计状态：R1 完成；R2 92 项机制/195 文件；R3 教学承接已产出 44 条矩阵和 66 源残余分组审查（技术残余工程核验待 R4，非穷尽）；下一轮 R4。R3 正式 HEAD：30a03c751590f88d86da14ac001e875ecd20dbfd。
+- 当前审计状态：R1 完成；R2 92 项机制/195 文件；R3 教学承接 44 条与 66 源残余；R4 工程/证据分组核查已产出（保留 raw、残余、官方/外部证据未核实边界，非穷尽）；下一轮 R5。R4 正式 HEAD：30a03c751590f88d86da14ac001e875ecd20dbfd。
 - 此处不是 CURRENT_STATE，不激活任何课程任务，不新增正式 Gate。
 
 ## 继续入口
@@ -15,7 +15,7 @@
 
 > 继续 MSA 历史知识资产审计。读取 yza-thu-eiri/msa-lab 的 audit/msa-knowledge-20261119 分支中 _audit/msa-knowledge/README.md，按其 NEXT_ROUND 入口执行，完成后将本轮产物及下一轮启动 Prompt 写回同一临时目录。
 
-NEXT_ROUND: R4 → [MSA_R4_start_prompt.md](MSA_R4_start_prompt.md)
+NEXT_ROUND: R5 → [MSA_R5_start_prompt.md](MSA_R5_start_prompt.md)
 
 先按 Prompt 核对正式学习分支最新 HEAD 和 Git 权威文档。R3 已确认原始 ZIP 可读取。历史原始日期为 2026-07-26 的 ZIP 仍在本 ChatGPT 项目的固定附件中；如不可读取，不推断、不重新生成历史证据。没有重复复制原始 ZIP 到本临时目录。
 
@@ -34,7 +34,13 @@ NEXT_ROUND: R4 → [MSA_R4_start_prompt.md](MSA_R4_start_prompt.md)
 | [MSA_R3_teaching_matrix.csv](MSA_R3_teaching_matrix.csv) | 逐机制教学承接与未来消费者 |
 | [MSA_R3_residual_source_review.csv](MSA_R3_residual_source_review.csv) | 66 源分组定性审查及残余边界 |
 | [MSA_R3_report.md](MSA_R3_report.md) | 教学结论、真实能力证据、复习入口、决策 |
-| [MSA_R4_start_prompt.md](MSA_R4_start_prompt.md) | 下一轮工程/证据核查合同 |
+| [MSA_R4_start_prompt.md](MSA_R4_start_prompt.md) | R4 工程/证据原合同（历史） |
+| [MSA_R4_engineering_matrix.csv](MSA_R4_engineering_matrix.csv) | 工程 claim、固定路径、owner/证据/缺口 |
+| [MSA_R4_raw_evidence_inventory.csv](MSA_R4_raw_evidence_inventory.csv) | 路径/blob SHA、存在与内容读取分开 |
+| [MSA_R4_c04_benchmark_check.csv](MSA_R4_c04_benchmark_check.csv) | 六组 Dense/Joint raw medians 独立复算 |
+| [MSA_R4_residual_delta.csv](MSA_R4_residual_delta.csv) | 66 源技术残余增量等级及 open |
+| [MSA_R4_report.md](MSA_R4_report.md) | R4 结论、K23 纠偏与未证事项 |
+| [MSA_R5_start_prompt.md](MSA_R5_start_prompt.md) | R5 迁移方案/最小 diff 合同 |
 
 R2 关键建议（待 learner 确认而非正式课程合同）：保留 Integrated Forward Analog 与 Stable Combine Gradient；Sparse KL LSE Fusion 机制必须理解、专用 kernel 条件化；通用分布式必修、MSA 专项条件化；Dense→MSA CPT 继续作为研究候选。另：R2 矩阵 K23 的论文引用应进一步精确到附录 B.2 与 C.3，原始 CSV 保留不改；66 文件残余必须在 R3–R6 核实，不能宣称穷尽。
 
@@ -52,3 +58,6 @@ R2 关键建议（待 learner 确认而非正式课程合同）：保留 Integra
 原始文件名中由下载产生的 `(1)` 已去除，内容不变。输入文件的 Git blob SHA 已逐一与原件校验一致。
 
 R3 关键结论：C01 已有联合 review，S01–S07 个人证据粒度有限；P2 当前树未找到独立 retrospective，已有技术 Handoff / findings；不补造个人学习史。保留 integrated forward analog 和 split-gradient 提案、KL LSE 机制及独立非 MSA autograd 教学桥；旧 Gate/Hint 编号/模板与派单不恢复。R3 仅教学审计，未逐条复核所有历史剩余技术条款、raw、源码和论文 K23；R4 接续。R3 教学提案不改正式课程。
+
+
+R4 增量：C01 raw 20261031_215115_6701 远端可读；C04 六配置 Joint/Dense 720 原始样本重算一致；P2 checkpoint 权重未出现在固定正式 tree，哈希记录不等于权重验证；K23 正式定位 paper B.2/C.3 已读；实际 C04 standalone GPU forward 尚未接 model training。R4 未穷尽历史分支、原始 raw/IR/NCU 二进制、旧审计全文、外部独立项目或官方历史接口；R5/R6 逐项维持未证/open，尤其 integrated forward analog 和 split gradient 不得因 P1 unsplit 而杠掉。正式课程不改。
