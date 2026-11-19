@@ -6,7 +6,7 @@
 - 审计产物分支：`audit/msa-knowledge-20261119`
 - 正式学习分支：`learn/phase3`（课程 authority；始终独立读取最新远端 HEAD）
 - R1/R2 证据基准：`20c819d26d78f6195e6554db5968bed59306c960`
-- 当前审计状态：R1 完成；R2 92 项机制/195 文件；R3 教学承接 44 条与 66 源残余；R4 工程/证据分组核查已产出（保留 raw、残余、官方/外部证据未核实边界，非穷尽）；R5 已产出 130 主键处置矩阵、66 open 残余、最小 owner diff 与 D1–D7 决策提案；R6 已产出初步一致性矩阵、残余证据及审批草案；下一轮 R6_FOLLOWUP（未批准正式迁移）。R4 正式 HEAD：30a03c751590f88d86da14ac001e875ecd20dbfd。
+- 当前审计状态：R1 完成；R2 92 项机制/195 文件；R3 教学承接 44 条与 66 源残余；R4 工程/证据分组核查已产出（保留 raw、残余、官方/外部证据未核实边界，非穷尽）；R5 已产出 130 主键处置矩阵、66 open 残余、最小 owner diff 与 D1–D7 决策提案；R6 已产出初步一致性矩阵、残余证据及审批草案；R6_FOLLOWUP 已完成限定核查；下一轮 LEARNER_APPROVAL（未批准正式迁移）。R4 正式 HEAD：30a03c751590f88d86da14ac001e875ecd20dbfd。
 - 此处不是 CURRENT_STATE，不激活任何课程任务，不新增正式 Gate。
 
 ## 继续入口
@@ -15,7 +15,7 @@
 
 > 继续 MSA 历史知识资产审计。读取 yza-thu-eiri/msa-lab 的 audit/msa-knowledge-20261119 分支中 _audit/msa-knowledge/README.md，按其 NEXT_ROUND 入口执行，完成后将本轮产物及下一轮启动 Prompt 写回同一临时目录。
 
-NEXT_ROUND: R6_FOLLOWUP → [MSA_R6_followup_start_prompt.md](MSA_R6_followup_start_prompt.md)
+NEXT_ROUND: LEARNER_APPROVAL → [MSA_LEARNER_APPROVAL_start_prompt.md](MSA_LEARNER_APPROVAL_start_prompt.md)
 
 先按 Prompt 核对正式学习分支最新 HEAD 和 Git 权威文档。R3 已确认原始 ZIP 可读取。历史原始日期为 2026-07-26 的 ZIP 仍在本 ChatGPT 项目的固定附件中；如不可读取，不推断、不重新生成历史证据。没有重复复制原始 ZIP 到本临时目录。
 
@@ -52,6 +52,12 @@ NEXT_ROUND: R6_FOLLOWUP → [MSA_R6_followup_start_prompt.md](MSA_R6_followup_st
 | [MSA_R6_report.md](MSA_R6_report.md) | 本轮结果、实际证据级别与缺口 |
 | [MSA_R6_followup_start_prompt.md](MSA_R6_followup_start_prompt.md) | 剩余实质检查与最终审批准备 |
 
+| [MSA_R6_followup_residual_delta.csv](MSA_R6_followup_residual_delta.csv) | 剩余29源逐项读取、SHA及机制处置 |
+| [MSA_R6_followup_owner_delta.csv](MSA_R6_followup_owner_delta.csv) | 130条 owner/机制/工程证据关联增量 |
+| [MSA_R6_followup_report.md](MSA_R6_followup_report.md) | 实质缺口关闭及非阻塞验证债务 |
+| [MSA_R6_final_approval_packet.md](MSA_R6_final_approval_packet.md) | D1–D7 最终分组审批、拟议文字及验证/回滚 |
+| [MSA_LEARNER_APPROVAL_start_prompt.md](MSA_LEARNER_APPROVAL_start_prompt.md) | 下一轮审批合同；继续不等于批准 |
+
 R2 关键建议（待 learner 确认而非正式课程合同）：保留 Integrated Forward Analog 与 Stable Combine Gradient；Sparse KL LSE Fusion 机制必须理解、专用 kernel 条件化；通用分布式必修、MSA 专项条件化；Dense→MSA CPT 继续作为研究候选。另：R2 矩阵 K23 的论文引用应进一步精确到附录 B.2 与 C.3，原始 CSV 保留不改；66 文件残余必须在 R3–R6 核实，不能宣称穷尽。
 
 ## 审计写入与交接
@@ -75,3 +81,5 @@ R4 增量：C01 raw 20261031_215115_6701 远端可读；C04 六配置 Joint/Dens
 R5 增量：正式 HEAD 与 R4 相同。130 主键无重复；61 最小增补关联行、47 已承接、8 条件研究、2 待证、12 冷档（非独立补丁数）。保留全部 66 open 残余，R4 2682 raw 行按等级 2449/180/45/8，未在 R5 新复算。提出 D1–D7：integrated forward/grad、KL LSE、C06/P4 合同、分布式、CPT、教学证据、治理。仅提案；R6 需逐项核对原文、路径/编号/证据/残余，CURRENT_STATE 冷移未做逐段裁定。未审完全部历史断言、历史分支、raw/IR/NCU/weight、官方或独立项目，不声称穷尽。不改正式课程或任何 active task。
 
 R6 增量：正式 HEAD 与 R5 相同。130主键、195路径集合、62/42片段台账、44教学ID、31工程组关联、66残余路径、2682等级与固定ref均重新解析检查。13本地附件SHA256和ZIP CRC复核，与R1一致；远端归档字节未核。66源中30全文优先筛查、7 SHA关联已读原件、29未全文复查。R6未重新运行/复算R4 raw，未提升证据等级。D1/D2保留，D3/D4去重，D5 CPT维持独立候选，D6补真实入口，D7 state不删；前代总纲、29残余、具体每条owner、C06个人证据和state独特事实需在限定follow-up核查；非审批关键raw债务不得无限扩大。本轮仅产出审批草案，未达LEARNER_APPROVAL，不改正式学习状态或源代码。
+
+R6_FOLLOWUP 增量：29余源逐一读取并对照R1 SHA；66残余共59实际文本/结构读取、7 SHA关联；未确证K93+。130行 owner 关联细化，K23/K-08/K60/K87标部分或未来条件；31工程组、2682路径等级不变，不宣称逐条重新执行。前代总纲固定ref已读，C06 learner实际行证补入最终包，C04证据链接固定正式ref。独立Infra只证rank identity及副作用，DDP不抵扣；integrated analog无同等实施证据，不抵扣；远端归档ZIP字节返回空，未验，删除前必须实证。CURRENT_STATE全部178行原样保留（零diff）。剩余raw/官方/分支/权重/外部证据均不升等级。**进入 LEARNER_APPROVAL，不实施迁移；审批与实际正式写操作须 learner 另明确授权。**
