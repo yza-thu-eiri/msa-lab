@@ -163,7 +163,7 @@ CURRENT_STATE.active_planning/
 
 ChatGPT 项目只保留轻量启动说明和按需技术参考；实时教学合同由 `yza-thu-eiri/msa-lab` 当前学习分支的 Git 文件维护。新对话先核对最新分支和 CURRENT_STATE（不得把 main 当学习进度），再按 AGENTS、COACHING_PROTOCOL、active TASK/Start Card 和真实学习记录恢复，直接开始必要教学。路线以 AI_INFRA_CURRICULUM 为准，章间只准备不自动激活。无法访问 Git 时说明缺少的文件，请 learner 提供当前版本；不得回退到旧课表推定状态。
 
-2026-07-26 的项目 ZIP（00_SETUP、01_ALWAYS_ACTIVE、旧 P1–P5 packets、04_LOCAL_CODEX、05_COVERAGE_AUDIT、06_FULL_COURSE_ARCHIVE 等）及旧 manifest/README 是历史课程快照，不是当前课程、教学、权限或状态来源。原始数学、论文、历史资料可按需查阅，旧路径、任务、Gate、Codex 代跑/代写、合并/tag 与编号均不得覆盖当前合同。建议从项目主动知识中移出这些旧课程控制包，离线保存，不删除历史证据；论文可单独保留。新项目说明只指向上述 Git 真源，不复制完整课表和动态进度。
+2026-07-26 的项目 ZIP（00_SETUP、01_ALWAYS_ACTIVE、旧 P1–P5 packets、04_LOCAL_CODEX、05_COVERAGE_AUDIT、06_FULL_COURSE_ARCHIVE 等）及旧 manifest/README 是历史课程快照，不是当前课程、教学、权限或状态来源。原始数学、论文、历史资料可按需查阅，旧路径、任务、Gate、Codex 代跑/代写、合并/tag 与编号均不得覆盖当前合同。建议从项目主动知识中移出这些旧课程控制包，离线保存，不删除历史证据；论文可单独保留。新项目说明只指向上述 Git 真源，不复制完整课表和动态进度。 现用可复制入口：[PROJECT_INSTRUCTIONS](PROJECT_INSTRUCTIONS.md)；旧项目归档及校验入口：[2026-07-26 历史资料](../archive/chatgpt-project/2026-07-26/README.md)。
 
 ## 5. External / intentionally untracked state
 
