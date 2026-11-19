@@ -10,7 +10,9 @@ Fresh clone：
 git clone git@github.com:yza-thu-eiri/msa-lab.git
 cd msa-lab
 git fetch --prune origin
-git switch --track -c learn/phase2 origin/learn/phase2
+# 先读 origin/learn/phase3 的 CURRENT_STATE，核实当前学习分支
+# 经 learner 确认后才选择对应分支；以下为当前分支的示例
+git switch --track -c learn/phase3 origin/learn/phase3
 git branch --show-current
 ```
 
@@ -18,8 +20,11 @@ Existing checkout：
 
 ```bash
 git fetch --prune origin
-git switch learn/phase2
-git pull --ff-only origin learn/phase2
+git branch --show-current
+git status --short --branch
+# 核实工作目录、当前状态与 learner 授权，禁止自动切换分支
+# 以下仅在已位于所确认的 learn/phase3 且允许同步时执行
+git pull --ff-only origin learn/phase3
 ```
 
 当前学习分支与 chapter 状态一律以：
@@ -154,6 +159,12 @@ CURRENT_STATE.active_planning/
 
 `planning-with-files` 会优先解析 `CURRENT_STATE.md` 中的 `active_planning`；只有项目未声明 planning workspace 时才退回 project root。
 
+### ChatGPT 项目入口与历史附件
+
+ChatGPT 项目只保留轻量启动说明和按需技术参考；实时教学合同由 `yza-thu-eiri/msa-lab` 当前学习分支的 Git 文件维护。新对话先核对最新分支和 CURRENT_STATE（不得把 main 当学习进度），再按 AGENTS、COACHING_PROTOCOL、active TASK/Start Card 和真实学习记录恢复，直接开始必要教学。路线以 AI_INFRA_CURRICULUM 为准，章间只准备不自动激活。无法访问 Git 时说明缺少的文件，请 learner 提供当前版本；不得回退到旧课表推定状态。
+
+2026-07-26 的项目 ZIP（00_SETUP、01_ALWAYS_ACTIVE、旧 P1–P5 packets、04_LOCAL_CODEX、05_COVERAGE_AUDIT、06_FULL_COURSE_ARCHIVE 等）及旧 manifest/README 是历史课程快照，不是当前课程、教学、权限或状态来源。原始数学、论文、历史资料可按需查阅，旧路径、任务、Gate、Codex 代跑/代写、合并/tag 与编号均不得覆盖当前合同。建议从项目主动知识中移出这些旧课程控制包，离线保存，不删除历史证据；论文可单独保留。新项目说明只指向上述 Git 真源，不复制完整课表和动态进度。
+
 ## 5. External / intentionally untracked state
 
 不要提交或跨机器复制：
@@ -161,7 +172,7 @@ CURRENT_STATE.active_planning/
 - `.venv/`；
 - credentials、SSH keys、connector authorization、user-level Codex config；
 - 大型 profiler trace JSON；
-- `runs/`、checkpoints、model weights 与 `.gitignore` 排除的 runtime evidence。
+- checkpoints、model weights 与 `.gitignore` 明确排除的 runtime evidence；已跟踪的 `runs/` 原始证据按现有归档合同保留，不将整个目录视为 untracked。
 
 ## 6. Fast recovery check
 
