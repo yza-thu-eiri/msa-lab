@@ -1,0 +1,2 @@
+# LEARNER_APPROVAL
+读取本目录 README、MSA_R6_final_approval_packet.md、MSA_R6_followup_report.md；核对正式 learn/phase3 最新 HEAD 与 Git 权威文件。向 learner 呈现 D1–D7 分组的实际拟议变更、保留项、风险及批准/拒绝/修改选择，突出 D7 的 CURRENT_STATE 零 diff。继续入口本身不构成批准。若 learner 未明确批准，不编辑正式课程，不实施迁移，不合并或删除分支，不激活任务/代跑GPU。若另行批准，先按批准范围生成正式 owner 最小文档 patch 并按包验证；任何范围变化另行确认。未证 raw、archive bytes、official snapshot、独立DDP 不标 PASS；在删除前验证归档实际字节；用户另行确认才删除临时分支。将 learner 决议、下一轮入口与真实 commit 写回本临时目录。
