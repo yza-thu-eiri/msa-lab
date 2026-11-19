@@ -1,0 +1,6 @@
+# R6 follow-up · 余量关闭与最终审批准备
+恢复 _audit/msa-knowledge/README.md；R6 基准正式 HEAD 30a03c751590f88d86da14ac001e875ecd20dbfd。先重新确认正式最新 HEAD 与 AGENTS/CURRENT_STATE/总纲，若改变则明确增量。只写同一临时审计分支目录；不执行任何正式迁移、GPU/test/官方目标答案、删除或merge。
+1. 读 MSA_R6_consistency_matrix.csv、residual_disposition.csv、approval_packet_draft.md、state_review.md 与 report；逐条复查 29 个 OPEN_R5_GROUP_REVIEW_ONLY 原件（实际附件可读），尤其 ORIGINAL_COVERAGE_MATRIX、原 03_COVERAGE_MATRIX、剩余部署 gate/索引/导航/旧执行模型。若内容完全相同用 R1 SHA 链，但不得把已读同名不同内容当已读；分类实际读取程度、独特技术条款、对应 K/owner/触发；有新增 K93+ 单独登记，否则阐明机制覆盖证据。原R1–R5不覆盖。
+2. R6 matrix 的130行是语义分组+机械关联；核具体每个行的证据/owner、47个“已承接”是否真有具体语义 owner（retention只索引），R3/R4不映射显式理由。K23 纠偏要落实真正消费owner。检查 R4 all 31 groups、2682 raw 台账等级，不从 tree 推定字节；优先补改变审批的实际证据，包括历史 analog、远端 archive bytes、独立DDP实际路径；其他保留按需债务。未授权官方答案不读。
+3. 固定读取 dbe2d49d87bc86fd48020b17492c581b9c638a3c 的旧总纲原文，核三代映射的不一致；逐 owner 比对审批文字，C06个人复盘取证限定真实 learner 行为，C04 dated raw 路径不可依赖临时 ref。STATE 压缩单独裁定，按原178行逐句/段引用和所有独特事实；若不足就将“不删除”作为可批准结论，不反复拖延核心审批。
+4. 最终输出 R6 delta、final approval packet（切分 D1–D7，明确需改与不改、实际可应用文字/原文锚点、验证与反向patch；保留所有证据未证边界），更新README。非阻塞的工程证据债务不能冒充PASS，也不要无限扩大审计。仅实质知识/迁移风险已解决时 NEXT_ROUND=LEARNER_APPROVAL；否则具体列阻塞并限定下一步。正式迁移仍需learner独立授权。返回真实commit SHA。
