@@ -6,7 +6,7 @@
 - 审计产物分支：`audit/msa-knowledge-20261119`
 - 正式学习分支：`learn/phase3`（课程 authority；始终独立读取最新远端 HEAD）
 - R1/R2 证据基准：`20c819d26d78f6195e6554db5968bed59306c960`
-- 当前审计状态：R1 完成；R2 主要技术机制已审计（92 项，195 文件追踪，66 文件尚未完成独立知识项映射）；下一轮 R3。
+- 当前审计状态：R1 完成；R2 92 项机制/195 文件；R3 教学承接已产出 44 条矩阵和 66 源残余分组审查（技术残余工程核验待 R4，非穷尽）；下一轮 R4。R3 正式 HEAD：30a03c751590f88d86da14ac001e875ecd20dbfd。
 - 此处不是 CURRENT_STATE，不激活任何课程任务，不新增正式 Gate。
 
 ## 继续入口
@@ -15,9 +15,9 @@
 
 > 继续 MSA 历史知识资产审计。读取 yza-thu-eiri/msa-lab 的 audit/msa-knowledge-20261119 分支中 _audit/msa-knowledge/README.md，按其 NEXT_ROUND 入口执行，完成后将本轮产物及下一轮启动 Prompt 写回同一临时目录。
 
-NEXT_ROUND: R3 → [MSA_R3_start_prompt.md](MSA_R3_start_prompt.md)
+NEXT_ROUND: R4 → [MSA_R4_start_prompt.md](MSA_R4_start_prompt.md)
 
-先按 Prompt 核对正式学习分支最新 HEAD 和 Git 权威文档。历史原始日期为 2026-07-26 的 ZIP 仍在本 ChatGPT 项目的固定附件中；如不可读取，不推断、不重新生成历史证据。没有重复复制原始 ZIP 到本临时目录。
+先按 Prompt 核对正式学习分支最新 HEAD 和 Git 权威文档。R3 已确认原始 ZIP 可读取。历史原始日期为 2026-07-26 的 ZIP 仍在本 ChatGPT 项目的固定附件中；如不可读取，不推断、不重新生成历史证据。没有重复复制原始 ZIP 到本临时目录。
 
 ## 已有输入
 
@@ -30,7 +30,11 @@ NEXT_ROUND: R3 → [MSA_R3_start_prompt.md](MSA_R3_start_prompt.md)
 | [MSA_R2_knowledge_matrix.csv](MSA_R2_knowledge_matrix.csv) | 92 条机制/合同审计记录 |
 | [MSA_R2_source_trace.csv](MSA_R2_source_trace.csv) | 源文件覆盖与残余边界 |
 | [MSA_R2_current_sources.csv](MSA_R2_current_sources.csv) | 对应现行固定 SHA 的来源 |
-| [MSA_R3_start_prompt.md](MSA_R3_start_prompt.md) | 下一轮独立任务合同 |
+| [MSA_R3_start_prompt.md](MSA_R3_start_prompt.md) | R3 原任务合同（历史） |
+| [MSA_R3_teaching_matrix.csv](MSA_R3_teaching_matrix.csv) | 逐机制教学承接与未来消费者 |
+| [MSA_R3_residual_source_review.csv](MSA_R3_residual_source_review.csv) | 66 源分组定性审查及残余边界 |
+| [MSA_R3_report.md](MSA_R3_report.md) | 教学结论、真实能力证据、复习入口、决策 |
+| [MSA_R4_start_prompt.md](MSA_R4_start_prompt.md) | 下一轮工程/证据核查合同 |
 
 R2 关键建议（待 learner 确认而非正式课程合同）：保留 Integrated Forward Analog 与 Stable Combine Gradient；Sparse KL LSE Fusion 机制必须理解、专用 kernel 条件化；通用分布式必修、MSA 专项条件化；Dense→MSA CPT 继续作为研究候选。另：R2 矩阵 K23 的论文引用应进一步精确到附录 B.2 与 C.3，原始 CSV 保留不改；66 文件残余必须在 R3–R6 核实，不能宣称穷尽。
 
@@ -46,3 +50,5 @@ R2 关键建议（待 learner 确认而非正式课程合同）：保留 Integra
 5. 全部审计与经批准的最终知识迁移完成、核验通过后，再经 learner 确认删除临时分支；不把此分支整体合并进学习分支。删除分支不保证物理抹除 Git 历史对象。
 
 原始文件名中由下载产生的 `(1)` 已去除，内容不变。输入文件的 Git blob SHA 已逐一与原件校验一致。
+
+R3 关键结论：C01 已有联合 review，S01–S07 个人证据粒度有限；P2 当前树未找到独立 retrospective，已有技术 Handoff / findings；不补造个人学习史。保留 integrated forward analog 和 split-gradient 提案、KL LSE 机制及独立非 MSA autograd 教学桥；旧 Gate/Hint 编号/模板与派单不恢复。R3 仅教学审计，未逐条复核所有历史剩余技术条款、raw、源码和论文 K23；R4 接续。R3 教学提案不改正式课程。
