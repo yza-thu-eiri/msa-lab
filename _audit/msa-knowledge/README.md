@@ -1,0 +1,48 @@
+# MSA 历史知识资产审计 · 临时工作区
+
+**恢复入口：本文件。**
+
+- 仓库：`yza-thu-eiri/msa-lab`
+- 审计产物分支：`audit/msa-knowledge-20261119`
+- 正式学习分支：`learn/phase3`（课程 authority；始终独立读取最新远端 HEAD）
+- R1/R2 证据基准：`20c819d26d78f6195e6554db5968bed59306c960`
+- 当前审计状态：R1 完成；R2 主要技术机制已审计（92 项，195 文件追踪，66 文件尚未完成独立知识项映射）；下一轮 R3。
+- 此处不是 CURRENT_STATE，不激活任何课程任务，不新增正式 Gate。
+
+## 继续入口
+
+新开项目内对话只需说：
+
+> 继续 MSA 历史知识资产审计。读取 yza-thu-eiri/msa-lab 的 audit/msa-knowledge-20261119 分支中 _audit/msa-knowledge/README.md，按其 NEXT_ROUND 入口执行，完成后将本轮产物及下一轮启动 Prompt 写回同一临时目录。
+
+NEXT_ROUND: R3 → [MSA_R3_start_prompt.md](MSA_R3_start_prompt.md)
+
+先按 Prompt 核对正式学习分支最新 HEAD 和 Git 权威文档。历史原始日期为 2026-07-26 的 ZIP 仍在本 ChatGPT 项目的固定附件中；如不可读取，不推断、不重新生成历史证据。没有重复复制原始 ZIP 到本临时目录。
+
+## 已有输入
+
+| 文件 | 职责 |
+|---|---|
+| [MSA_R1_inventory.csv](MSA_R1_inventory.csv) | 195 个叶文件、原始路径和 SHA-256 |
+| [MSA_R1_inventory_readme.md](MSA_R1_inventory_readme.md) | Round 1 盘点边界 |
+| [MSA_R1_section_map.csv](MSA_R1_section_map.csv) | 派生段与原始 owner 映射 |
+| [MSA_R1_issue_register.md](MSA_R1_issue_register.md) | 38 项问题及后续责任 |
+| [MSA_R2_knowledge_matrix.csv](MSA_R2_knowledge_matrix.csv) | 92 条机制/合同审计记录 |
+| [MSA_R2_source_trace.csv](MSA_R2_source_trace.csv) | 源文件覆盖与残余边界 |
+| [MSA_R2_current_sources.csv](MSA_R2_current_sources.csv) | 对应现行固定 SHA 的来源 |
+| [MSA_R3_start_prompt.md](MSA_R3_start_prompt.md) | 下一轮独立任务合同 |
+
+R2 关键建议（待 learner 确认而非正式课程合同）：保留 Integrated Forward Analog 与 Stable Combine Gradient；Sparse KL LSE Fusion 机制必须理解、专用 kernel 条件化；通用分布式必修、MSA 专项条件化；Dense→MSA CPT 继续作为研究候选。另：R2 矩阵 K23 的论文引用应进一步精确到附录 B.2 与 C.3，原始 CSV 保留不改；66 文件残余必须在 R3–R6 核实，不能宣称穷尽。
+
+## 审计写入与交接
+
+每轮审计仍对正式课程、源码、历史证据只读。用户已授权将阶段产物及下一轮 Prompt 写入**本临时分支、本目录**；这不授权修改正式课表、CURRENT_STATE、learner-owned/frozen source、激活任务、代跑 GPU 或提前阅读目标官方答案。原 Prompt 中“只读/不改库”特指正式课程及源码；临时审计产物是唯一写入例外。
+
+每轮完成后：
+1. 将本轮原始矩阵、台账、结论及下一轮独立 Prompt 放在此目录，不覆盖既有原始证据。
+2. 更新本 README 的当前审计状态、NEXT_ROUND、产物链接以及尚未核实事项。
+3. 返回真实 commit SHA 与最短继续口令；之后的对话不要求 learner 重复上传阶段产物。
+4. R3 教学承接 → R4 工程/证据 → R5 迁移方案 → R6 一致性审计。实际迁移正式课程需要 learner 另行确认，不在本临时分支自动完成。
+5. 全部审计与经批准的最终知识迁移完成、核验通过后，再经 learner 确认删除临时分支；不把此分支整体合并进学习分支。删除分支不保证物理抹除 Git 历史对象。
+
+原始文件名中由下载产生的 `(1)` 已去除，内容不变。输入文件的 Git blob SHA 已逐一与原件校验一致。

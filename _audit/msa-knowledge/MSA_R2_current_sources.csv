@@ -1,0 +1,24 @@
+﻿ID,固定版本路径,URL,本轮读取范围
+CUR,docs/learning/AI_INFRA_CURRICULUM.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/learning/AI_INFRA_CURRICULUM.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+RET,docs/learning/KNOWLEDGE_RETENTION_MATRIX.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/learning/KNOWLEDGE_RETENTION_MATRIX.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+RC,docs/learning/MSA_RESEARCH_CANDIDATES.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/learning/MSA_RESEARCH_CANDIDATES.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+P1,docs/course_context/PHASE1_SUMMARY.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/PHASE1_SUMMARY.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+P2,docs/course_context/courses/phase2/GATE_P2/HANDOFF.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+C01,docs/course_context/courses/phase3/C01/HANDOFF.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/courses/phase3/C01/HANDOFF.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+C02,docs/course_context/courses/phase3/C02/HANDOFF.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/courses/phase3/C02/HANDOFF.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+C03,docs/course_context/courses/phase3/C03/HANDOFF.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/courses/phase3/C03/HANDOFF.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+C04,docs/course_context/courses/phase3/C04/HANDOFF.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/courses/phase3/C04/HANDOFF.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+KL,src/msa_lab/reference/routing_kl.py,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/src/msa_lab/reference/routing_kl.py,读取源码并检查关键函数；未执行
+SEL,src/msa_lab/reference/selection.py,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/src/msa_lab/reference/selection.py,读取源码并检查关键函数；未执行
+SUP,src/msa_lab/contracts/support.py,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/src/msa_lab/contracts/support.py,读取源码并检查关键函数；未执行
+MAIN,runs/p3_c04_sparse_main_learner/sparse_main_experiment.py,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/runs/p3_c04_sparse_main_learner/sparse_main_experiment.py,读取源码并检查关键函数；未执行
+PLAN,docs/learning/P2_TRAINING_TO_P3_PLAN.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/learning/P2_TRAINING_TO_P3_PLAN.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+COACH,docs/learning/COACHING_PROTOCOL.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/learning/COACHING_PROTOCOL.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+S01,docs/course_context/courses/phase3/C05/S01_START_CARD.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/courses/phase3/C05/S01_START_CARD.md,定点正文/关键段落；未逐个追踪所有 raw outputs
+authority/review,AGENTS.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/AGENTS.md,关键段落
+authority/review,docs/course_context/CURRENT_STATE.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/CURRENT_STATE.md,关键段落
+authority/review,docs/course_context/PROJECT_INSTRUCTIONS.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/PROJECT_INSTRUCTIONS.md,关键段落
+authority/review,docs/course_context/courses/phase3/C04/TASK.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/course_context/courses/phase3/C04/TASK.md,关键段落
+authority/review,docs/learning/phase3/C02_CHAPTER_REVIEW.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/learning/phase3/C02_CHAPTER_REVIEW.md,关键段落
+authority/review,docs/learning/phase3/C04_LEARNER_NOTES.md,https://github.com/yza-thu-eiri/msa-lab/blob/20c819d26d78f6195e6554db5968bed59306c960/docs/learning/phase3/C04_LEARNER_NOTES.md,关键段落
+predecessor,docs/learning/AI_INFRA_CURRICULUM.md,https://github.com/yza-thu-eiri/msa-lab/blob/dbe2d49d87bc86fd48020b17492c581b9c638a3c/docs/learning/AI_INFRA_CURRICULUM.md,章节处置与推荐路线、深度地图
