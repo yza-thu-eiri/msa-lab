@@ -226,7 +226,7 @@ learner 认可在继续 P3–P7 主线时建立简单、持续的知识保持机
 
 ### 2026-11-18 P3-C04 收口后的能力与行为观察
 
-**当前技能约束（随实践更新，不固化为性格）**：数学理解领先于 Tensor→Triton 表达流畅度。改变 ownership 后对轴、stride、mask、online state 的重建还需提高自动化程度；已经亲手完成 Sparse Main 并通过 fixed/dynamic/full-support GPU 正确性。不能因此推定陌生 Kernel 独立实现速度或跨周保持。C05 的训练重点是普通 Triton 物理布局/复用与单一受控 patch 的完整优化闭环；C06/P4 在真实新任务中恢复 shape 和 ownership，而非重讲整章。
+**当前技能约束（随实践更新，不固化为性格）**：数学理解领先于 Tensor→Triton 表达流畅度。改变 ownership 后对轴、stride、mask、online state 的重建还需提高自动化程度；已经亲手完成 Sparse Main 并通过 fixed/dynamic/full-support GPU 正确性。不能因此推定陌生 Kernel 独立实现速度或跨周保持。C05 的训练重点是普通 Triton 物理布局/复用与单一受控 patch 的完整优化闭环；C06、P4-C03 与 P5-C02 在真实新任务中恢复 shape 和 ownership，而非重讲整章。
 
 **有效且应复用的行为**：learner 对统计分母、单位、计数集合和数学 support 语义敏感；会主动算理论基线（cp.async 固定差额→预取→PTX 核实），会质疑不恰当实验（Full Support 不验证 Selection、独立计时），会从执行机制回到架构与 IO 成本（KV-outer、partial merge、causal exposure、packing）。应由 learner 先提出调查目标和 best guess，导师指明原始文件/视图/统计合同，learner 先解释，再比较竞争假设。独立完成新问题的指标定位与证据采集仍待练习。
 
@@ -246,6 +246,10 @@ learner 认可在继续 P3–P7 主线时建立简单、持续的知识保持机
 ### 2026-11-19 C05-S01 教学入口反馈
 
 Learner 明确指出启动提示词没有起到引导学习的作用，并认可将教学设计与工程/验收设计分开：备课必须确定真正新增的知识和因果推进，coach 先教会必要机制及控制手段，之后才要求自主设计与实践。先讲清内聚机制、非任务清单或术语目录。同日实际启动 S01 时，learner 指出整段 A 一次性输出导致追问和回查困难，明确要求分轮讲授、保留机制深度；不重新引入碎片化问答或固定篇幅。已读/已讲不自动证明掌握，不对 S01 完成度作未经确认的推定。该条是教学设计反馈；不是新个人能力缺陷或 Gate，具体执行集中于 COACHING_PROTOCOL 与对应 Start Card。
+
+### 2026-11-20 引导式互动与迁移指针
+
+针对新 ownership 下 Math→Tensor/Axis/State 迁移的不稳定与此前讲授/提示摩擦，采用主动建构、受控变式及最小充分支架；放行旧题仅表示继续。具体执行规则见 [COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md)，本条不构成教学效果已验证或跨周保持结论。
 
 This profile should evolve after every major learning phase.
 

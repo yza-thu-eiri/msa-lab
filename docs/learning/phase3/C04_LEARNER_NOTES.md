@@ -154,8 +154,8 @@ N=34、block_size=16，共 3 个数学 Block。该 Fixture 覆盖不同 Query su
 
 | 优先级 / 问题 | 真实表现与当前边界 | 后续动作 / 消费节点 |
 |---|---|---|
-| P0 数学到 Tensor/代码映射不够自动化 | 曾把 Dense 的 M=token 迁移到固定 token 的 Main，混淆 d_model/head_dim、pid 解码、全局合法 Head 与本 CTA owner；slot/block/token、stride、广播、causal/tail 分别有错误。11-18 主动重新区分 static head mapping 和 dynamic support，说明必须以新 owner 恢复轴语义。R3 首答存在两处错误但 learner 说明看错题、自我确认后放行，非二次独立作答。 | C05/C06/P4 每次改变 owner 时先写全局轴/固定轴/展开轴/输出 writer；自然消费者处用一个短陌生 shape 无提示重建，不重复整章。 |
-| P0 算法状态提取与 Triton 表达熟练度 | m/l/acc、alpha 符号、历史 max、空行安全及广播曾错；R4 无提示正确，S03 Kernel 已亲写并 GPU 验证。range/arange、dtype、命名、stride 笔误是不同层次问题。当前不能由一次实现证明可快速独立重写陌生 Kernel。 | C05 小步 learner-owned patch：先约束 shape/状态，再给最小 API，先编译/窄测试；P4 在 backward 中用同一方法。 |
+| P0 数学到 Tensor/代码映射不够自动化 | 曾把 Dense 的 M=token 迁移到固定 token 的 Main，混淆 d_model/head_dim、pid 解码、全局合法 Head 与本 CTA owner；slot/block/token、stride、广播、causal/tail 分别有错误。11-18 主动重新区分 static head mapping 和 dynamic support，说明必须以新 owner 恢复轴语义。R3 首答存在两处错误但 learner 说明看错题、自我确认后放行，非二次独立作答。 | C05/C06、P4-C03、P5-C02 等实际 ownership 变化时先用四行语义契约重建全局轴/固定轴/展开轴/有效性及写回（含合法 partial/reducer）；自然消费者处用受控变式无提示重建，不重复整章。 |
+| P0 算法状态提取与 Triton 表达熟练度 | m/l/acc、alpha 符号、历史 max、空行安全及广播曾错；R4 无提示正确，S03 Kernel 已亲写并 GPU 验证。range/arange、dtype、命名、stride 笔误是不同层次问题。当前不能由一次实现证明可快速独立重写陌生 Kernel。 | C05 小步 learner-owned patch：先约束 shape/状态，再给最小 API，先编译/窄测试；P5-C02 在 backward 中用同一方法。 |
 | P1 Profiler/IR 独立读证据尚不熟练 | 能读本案中真实 PTX/SASS 并做指令计数推理；仍需导师引导定位文件、列定义、物理布局和部分指令。曾卡在 Request/Sector/Wavefront/Other、L1 hit/miss 合同、不同 Stall 口径。不能据本案熟悉度推定陌生 Kernel 独立诊断能力。 | C05 由 learner 先选一个问题、原始指标和预期观察；再查文档/源码核对，练习从新配置的 TTGIR/PTX 自主定位。关键是层级、单位和分母，不背所有计数器及历史数字。 |
 | P1 优化闭环尚未形成 | 已提出 Q fragment hoist、M 轴 Warp 分工、KV-outer、2D packing 与 Local fusion；现有证据仅为机制归因/静态成本，不是优化后的测量。 | C05 只推进一个受控小 patch，先预测指标与资源反作用、保持语义、测前后并记录反证；不要求优化一定加速。 |
 | P1 渐进收敛与提取 | S05 扩展为片上机制、编译器与架构研究，多天才收束；learner 明确要求避免每个分支当场解完、保留后续节点，同时要求完整复盘已学内容。实际专注小时未统计。 | 按已确认 coaching protocol 管理范围；每阶段形成机制/证据/未证边界；非阻塞项记录到未来消费者。短期复盘不是跨周保持证据。 |

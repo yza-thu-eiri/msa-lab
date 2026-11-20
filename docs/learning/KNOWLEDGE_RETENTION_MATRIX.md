@@ -25,7 +25,7 @@
 | F03 | masked-dense Oracle 与 gathered selected-only Main 的同语义、不同工作路径 | A | P1 等价性验收；曾能解释两条路径 | 同一 fixed support 为什么 O/LSE 应一致？哪个路径能作独立 Oracle？ | P3-C04；P5-C02 |
 | F04 | Attention backward：dV/dP/dS/dQ/dK、GQA 共享、跨 query scatter-add | A | P1 manual backward 数值验收；全局写回 ownership 曾脆弱 | 固定一组 Q[G,D]、K/V[M,D]，重建反向计算和原 token 梯度累加 | P3-C06；P5-C02 |
 | F05 | LSE 的 softmax 数值状态、输出和可选可微路径 | A | P1 实现与测试通过；角色区别曾脆弱 | LSE 在重建概率、输出与 grad_lse 三种场景分别干什么？ | P3-C02/C04/C06；P4-C03；P5-C02 |
-| F06 | FLOPs/bytes/arithmetic intensity 与数学稀疏性、物理 IO 复用的区别 | A | 曾多次主动解释 | FLOPs 降低为何仍可能更慢？数学 GQA sharing 为什么不保证数据未复制？ | P3-C01/C05；P6-C04 |
+| F06 | FLOPs/bytes/arithmetic intensity 与数学稀疏性、物理 IO 复用的区别 | A | 曾多次主动解释；C04 learner 主动参与理论/物理 IO 归因，Q 重复 LDSM 说明逻辑复用不等于物理留存（见 [C04 Handoff](../course_context/courses/phase3/C04/HANDOFF.md)、[Learner Notes](phase3/C04_LEARNER_NOTES.md)）；独立陌生配置优化与跨周保持未证 | FLOPs 降低为何仍可能更慢？数学 GQA sharing 为什么不保证数据未复制？ | P3-C01/C05；P6-C04 |
 | F07 | CUDA Event / Profiler / timeline 的证据边界与归因路径 | A | 主要概念曾能解释；独立定位视图与指标曾脆弱 | 遇到 sparse latency 高，按 host、sync、launch、memory、kernel 次序提出最窄测量 | P3-C01；后续所有性能实验 |
 | F08 | Dense GQA、attention module、TransformerBlock、TinyLM 的参数及接口所有权 | B | F0–F3 learner candidate 重建完成；延迟待测 | 从输入 token 到 logits 追踪参数拥有者与临时 Tensor | P3-C06；P4-C01 |
 
@@ -68,18 +68,18 @@
 
 P3–P7 学到的新知识不自动逐章节加入 A 类。只有在**阶段总结时**，从真正有后续消费者的机制中选取少量（初始参考每 Phase 3–6 项）追加到本矩阵；缺少长期价值的知识放 B/C，不重复已有机制。重点是例如 P3 的 Work/Span、GPU 并行执行、tile/数值状态、memory/occupancy、kernel correctness 及其系统取舍，是否能在 P4/P5 重新迁移；这些目前仅是未来候选，**不是已完成或已通过的状态**。
 
-新增条目仍只记录 ID、语义目标、历史学习证据、无提示变形题与下游消费者。Phase 摘要和真实复习结果决定后来是否提升、合并或降级，不能因 Phase 增多把周抽检从 20 分钟不断扩张。
+新增条目仍只记录 ID、语义目标、历史学习证据、无提示变形题与下游消费者。Phase 摘要和真实复习结果决定后来是否提升、合并或降级，不因 Phase 增多而机械延长滚动抽检，优先实际薄弱点与自然消费者（固定时长已于 2026-11-18 取消）。
 
-## 5. 复习结果写在哪里
+## 6. 复习结果写在哪里
 
 - **学习现场**：依照 [COACHING_PROTOCOL](COACHING_PROTOCOL.md) 的轻量提取规则。若当前章节有 progress 文件，仅为**有信息增益的**复习写一行：日期 / 知识 ID / 冷启动表现（绿、黄、红）/ 第一处遗漏 / 下次复用位置；无需每次创建文档，也不以测试题数量充当进度。
 - **Phase 完成**：在正常 Phase Summary / handoff 增加一个简短段落，归纳跨阶段抽检到的稳固能力、未消除缺口与未来复用位置。原本的 correctness/performance Gate 仍由自身证据判定。
 - **本矩阵**：仅在正式修改知识重要性、章节关系或长期历史证据时更新；**不保存逐次复习流水，也不成为第二个 CURRENT_STATE**。
-- 若没有已激活的 planning/progress，不为复习预建文件或改变 P3 的未激活状态。一次性 P1/P2 掌握度抽检属于可选诊断，不是开启 P3 的前置硬门槛。
+- 若没有已激活的 planning/progress，不为复习预建文件或改变当前章节的激活状态。P1/P2 掌握度抽检属于可选诊断，不是推进当前章节的前置硬门槛。
 
-## 6. 待实测、不可先宣称已掌握
+## 7. 待实测、不可先宣称已掌握
 
-A 项目前没有一项能够仅凭仓库记录宣称“经过多周延迟提取仍稳定”。首次真实冷启动后再区分：
+A 项（当前 14 项；另 3 项为 B 类）目前没有一项能够仅凭仓库记录宣称“经过多周延迟提取仍稳定”。首次真实冷启动后再区分：
 - **绿**：不看原文即可独立给出正确机制或迁移解答，拉长复习间隔；
 - **黄**：有遗忘，小提示后恢复，优先进入下次周复习；
 - **红**：有提示仍不能重建或迁移，补相应机制，不重复全部章节。
