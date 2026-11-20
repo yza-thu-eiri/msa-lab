@@ -1,0 +1,98 @@
+diff --git a/docs/learning/AI_INFRA_CURRICULUM.md b/docs/learning/AI_INFRA_CURRICULUM.md
+--- a/docs/learning/AI_INFRA_CURRICULUM.md
++++ b/docs/learning/AI_INFRA_CURRICULUM.md
+@@ -68,7 +68,7 @@
+ | Chapter / 前置 | 核心问题与新增能力 | Learner 核心实践与证据边界 |
+ |---|---|---|
+ | C05；C04 | 如何控制 GQA 物理复用、布局、数据生命周期与资源？ | 以冻结 C04 group-fused baseline 为载体，补非复用或明确较低复用配对；主动提出并实现非平凡计算/数据组织 patch，预判物理变化、校验 O/LSE、测延迟和资源、读编译/Profiler 证据并决定取舍；尽量共用实验，不要求全部候选或速度收益，理论 bytes 不冒充实测流量。普通 Triton 起步，不重复 GPU 理论，不提前给官方实现答案。 |
+-| C06；C05 | 自定义 GPU forward 如何进入训练？saved state/recompute、梯度与 fallback ownership | 亲手设计 hybrid autograd 并接冻结可信 backward；验证梯度、短更新轨迹、冻结模型 NLL/分布、训练状态/恢复、fallback；分别记 forward 与完整 step 成本。不提前实现生产 GPU backward。 |
++| C06；C05 | 自定义 GPU forward 如何进入训练？saved state/recompute、梯度与 fallback ownership | 亲手设计 hybrid autograd 并接冻结可信 backward；验证梯度、短更新轨迹、冻结模型 NLL/分布、训练状态/恢复、fallback；分别记 forward 与完整 step 成本。用实际模型路径的正/负 dispatch 证据核 GPU forward 消费及不支持路径显式 fallback/拒绝；以非目标 worked example 引入 autograd ctx/save/recompute，与 trainer checkpoint 区分。实际启用 CUDA FP16 前修复 [completed-step 合同 Bug](../course_context/courses/phase2/C05/findings.md#2026-11-20--cuda-fp16-completed-step-合同待修)。不提前实现生产 GPU backward。 |
+ 
+ **P3 Gate 验收范围**：算法→Tensor→Tile/CTA ownership 与地址/mask；核心 Triton 设计、拆解、实现和调试；compiler/物理执行与资源取舍；自主结构性优化的原始证据和归因；独立 Oracle、数值合同、公平高效 dense baseline（报告 support/shape 与边界）；Custom Operator/Autograd 与训练集成。工程产物为可信的 Sparse GPU Forward、优化案例及 Hybrid Training Backend。C04 已是第一份可积累的算子案例；C06 后才能宣称 hybrid 训练，不冒称高速 backward。
+ 
+@@ -78,9 +78,9 @@
+ 
+ | Chapter / 前置 | 核心问题与新增能力 | Learner 核心实践与证据边界 |
+ |---|---|---|
+-| C01；P3 | 增量计算为何等价？Prefill/Decode、RoPE/position、cache append、shape/cost | 自主设计 cache 接口，逐层实现 cached prefill/decode，验证 chunk/逐步 logits，与 uncached oracle 对照；区分 prefill/decode 时间、显存、带宽及计算。 |
++| C01；P3 | 增量计算为何等价？Prefill/Decode、RoPE/position、cache append、shape/cost | 自主设计 cache 接口，逐层实现 cached prefill/decode，验证 chunk/逐步 logits，与 uncached oracle 对照；明确 Nq/Nk、logical q/k position 与 RoPE offset，位置不由物理 slot 推断；区分 prefill/decode 时间、显存、带宽及计算。 |
+ | C02；C01 | 动态 KV 如何分配、寻址、共享、增长、释放？logical/physical mapping、page table、allocator、ownership | 实现最小 pool、block table、allocate/append/free 与状态不变量；交错请求、容量不足和回收测试；了解 prefix sharing/refcount/COW，代表性共享机制按消费者深化。 |
+-| C03；C02+P3 | Kernel 如何直接消费非连续物理页？ | 自主设计并实现 paged/stateful attention，不能靠全量连续 KV 物化冒充直接消费；随机 page 映射、位置/mask 与独立 oracle，报告容量/实际流量/时延及资源。对照主流推理框架实际调用链，按实际扩展点实践。 |
++| C03；C02+P3 | Kernel 如何直接消费非连续物理页？ | 自主设计并实现 paged/stateful attention，不能靠全量连续 KV 物化冒充直接消费；随机 page 映射、位置/mask 与独立 oracle；明确 Dqk/Dv 独立轴及支持范围，若支持不同 Dv 则独立验收；报告容量/实际流量/时延及资源。对照主流推理框架实际调用链，按实际扩展点实践。 |
+ 
+ **P4 Gate 验收范围**：增量数学与执行、position/mask；动态分配/寻址/增长/复用/释放；状态所有权、共享与生命周期；非连续状态直接消费及核心实现；推理性能/内存账本；自主组织完整状态系统与诊断。交付 Mini KV Inference Backend，作为 KV 压缩/检索、长期信息评价与 P6 调度的实验基础。不能宣称完整 serving 或跨模型 KV 已解决。
+ 
+@@ -90,11 +90,13 @@
+ 
+ | Chapter / 前置 | 核心问题与新增能力 | Learner 核心实践与证据边界 |
+ |---|---|---|
+-| C01；P3，P4 数据组织经验 | 谁消费 K/V？reverse metadata、count/scan/scatter、packed worklist、irregular load | 设计并实现 reverse map 与确定性边覆盖；uniform/hot-block、无遗漏/重复，记构建/复用成本和工作量分布。为 backward 真实消费者服务，非通用 allocator。 |
+-| C02；C01+P1 backward+P3 hybrid | 梯度并发如何获得写入 ownership？recompute、atomics、partial/slot/combine | 自主拆解并实现可信 GPU dQ/dK/dV；固定 support 梯度与 GQA accumulation、竞争热点、support 外梯度、临时内存；至少有代表性 ownership 对照，判断完整 step 影响。不要求最优 kernel。 |
+-| C03；C02 | 怎样从 hybrid 迁移到完整 GPU backend？ | 接入真实模型/训练框架，验证 forward/backward、梯度归属、数值精度、训练状态/恢复及模型行为；计完整 train/eval 成本、fallback 与适用边界；完成正式模型回访 R（若已完成则复用）。 |
++| C01；P3，P4 数据组织经验 | 谁消费 K/V？reverse metadata、count/scan/scatter、packed worklist、irregular load | 设计并实现 reverse map 与确定性边覆盖；uniform/hot-block、工作量分布。以代表性实际消费者实现 reverse → worklist → chunked partial O/LSE → stable combine 的完整 forward 链，验证有效 support exact cover 与独立 O/LSE Oracle 等价，计构建、复用、执行及 workspace 成本；等价实证可复用。为实际 forward/backward 消费者服务，非通用 allocator。 |
++| C02；C01+P1 backward+P3 hybrid | 梯度并发如何获得写入 ownership？recompute、atomics、partial/slot/combine | 自主拆解并实现可信 GPU dQ/dK/dV；固定 support 梯度与 GQA accumulation、竞争热点、support 外梯度、临时内存；至少有代表性 ownership 对照，判断完整 step 影响；验证含 grad_lse 的稳定 split/unsplit 梯度等价，区分 partial combine 反传与 dKV 并发写回归约。不要求最优 kernel。 |
++| C03；C02 | 怎样从 hybrid 迁移到完整 GPU backend？ | 接入真实模型/训练框架，验证 forward/backward、梯度归属、数值精度、训练状态/恢复及模型行为；计完整 train/eval 成本、fallback 与适用边界；完成正式模型回访 R（若已完成则复用）。同有效 support 下精确重建 Main per-head 与 Index selected-support 的 score/LSE 概率（teacher 先逐 head softmax 再平均），明确 valid reduction 与梯度归属；专用 KL kernel/persistent 仅在真实瓶颈与适配硬件时深化。 |
+ | C04；C03 或独立证据 | 真实训练系统如何运行、测量与诊断？ | 使用现有框架完成或核验单卡训练、精度/显存/activation、梯度累积、checkpoint/resume、性能和故障调查；不重造已有 trainer/DDP。独立训练项目抵扣要求源码/命令/实测和 learner 实际贡献，缺失部分补齐。 |
+ 
++P5 必修机制的历史原件按需恢复：[V1.5 历史归档索引](../archive/chatgpt-project/2026-07-26/README.md) 中 `02_PHASE_PACKETS_P4.zip` 的 P4-C01–C06 与 `11_PHASE4_SUPPORT_BUNDLE.md`；以本总纲为准，不恢复旧 Gate；研究变体另见 R02/R05。
++
+ **P5 Gate 验收范围**：不规则 metadata 与负载；梯度数学→执行依赖；并发写入 ownership、归约/原子与状态重算；完整可信 GPU 前后向；训练接口、梯度/精度/状态和模型行为；完整 step 成本；实际模型回访和研究结论。交付 Trainable Sparse Attention Backend 及实际训练工程证据。
+ 
+ **正式模型回访 R（来自 P2，不取消）**：P3-C06 后先测完整 train/eval 成本，可承受即完成四层传播、FULL/SPARSE 续训与公平 no-warmup；否则 P5-C02 GPU backward 可用后于 P5-C03 完成。严格沿用 [P2 交接](P2_TRAINING_TO_P3_PLAN.md) 的六模式、同 anchor/数据/token 预算、warmup 成本、逐层统计等合同；不声称 forward 加速即训练加速。若真实环境阻塞，记录阻塞和恢复条件，不能将未执行标为通过或无声延期。
+@@ -118,7 +120,7 @@
+ 
+ | Chapter / 前置 | 核心问题与新增能力 | Learner 核心实践与证据边界 |
+ |---|---|---|
+-| C01；P5/P6 | DP/分片与 collective 为何有收益或代价？ | 使用实际 DDP、FSDP 等框架实践 global batch、梯度、参数/optimizer state、通信/计算、显存、checkpoint 和 failure；查拓扑与实际设备，已独立完成者做证据抵扣。不自造 NCCL/FSDP。 |
++| C01；P5/P6 | DP/分片与 collective 为何有收益或代价？ | 使用实际 DDP、FSDP 等框架实践 global batch、梯度、参数/optimizer state、通信/计算、显存、checkpoint 和 failure；明确 rank ownership、全局有效分母下的 metrics reduction、per-rank RNG/data cursor 与恢复，区分全局/本地 batch；查拓扑与实际设备，已独立完成者做证据抵扣。不自造 NCCL/FSDP。 |
+ | C02；C01+P4 | TP/分片如何影响推理？ | 手推并实现或验证代表性双卡 TP 分解、数值同步和延迟/通信；理解 PP/CP、模型/KV 划分与适用场景；不要求全方案集群复刻。 |
+ | C03；C02 | 状态何时、怎样跨设备移动？ | 代表性 KV offload/transfer 实践，区分序列化、传输、恢复和后续计算；检查逻辑位置、数值、生命周期、失败/恢复和通信成本。跨模型语义兼容不是普通 transfer。 |
+ | C04；C03 | 如何从 Infra 约束参与算法设计与系统整合？ | 从真实研究问题出发，learner 主导 Infra 侧设计、比较算法形式/计算状态通信代价、完成代表性实现与质量/性能联合实验；结合实际框架扩展点及前序成果。不要求原创突破或生产上线。 |
+@@ -167,7 +169,7 @@
+ | 原 P3 后独立训练实践 | P5-C04/P7-C01，对独立项目可提前实施并抵扣 |
+ | 模型回访 R | P3-C06 先测成本，可承受即做，否则 P5-C03（P5-C02 后） |
+ 
+-历史 TASK/Gate/Handoff 是当时事实，不是新版执行 authority。旧编号不用于新目录/激活；只修改实际未来消费者引用或附版本映射，不重写 raw evidence，并保持已有 task/source 路径可追溯。
++2026-07-26 V1.5 原始五阶段与上表前代路线不是同一版本；三代语义对照及原件路径见 [历史归档索引](../archive/chatgpt-project/2026-07-26/README.md)。历史 TASK/Gate/Handoff 是当时事实，不是新版执行 authority。旧编号不用于新目录/激活；只修改实际未来消费者引用或附版本映射，不重写 raw evidence，并保持已有 task/source 路径可追溯。
+ 
+ ## 8. 长期公开技术对照材料（历史研究来源继续保留）
+ 
+diff --git a/docs/learning/MSA_RESEARCH_CANDIDATES.md b/docs/learning/MSA_RESEARCH_CANDIDATES.md
+--- a/docs/learning/MSA_RESEARCH_CANDIDATES.md
++++ b/docs/learning/MSA_RESEARCH_CANDIDATES.md
+@@ -11,7 +11,7 @@
+ | R01 | Hierarchical / compressed Index | 减少全上下文 Index 扫描 |
+ | R02 | Cluster-local / hierarchical Combine | 尽可能避免 Partial State 全局物化 |
+ | R03 | Selected-support KL 盲区 | 研究未选中重要支持的训练信号 |
+-| R04 | Communication-aware distributed routing | 降低跨设备数据与状态通信 |
++| R04 | Communication-aware distributed routing | 降低跨设备数据与状态通信；真实跨 rank 路由需求下研究 remote-selected-block 请求、全局 LM/KL 有效分母与 routing metrics，非通用分布式必修的替代 |
+ | R05 | Hot/cold hybrid kernel | 不同稀疏结构采用不同计算模式 |
+ | R06 | Adaptive k / block size | 稀疏度、选择粒度、物理效率权衡 |
+ | R07 | Partial-ready asynchronous Combine | 降低状态准备与合并之间的等待 |
+@@ -57,6 +57,11 @@
+ 
+ 历史记录：C04 S05 按原 TASK 收口，2026-11-18 Gate PASS；本账本不构成 C04 的再验收前置。C05 及后续按 [新版总纲](AI_INFRA_CURRICULUM.md) 与 learner 确认选择真实可检验的候选，不要求正向收益，也不自动升级任意候选为必修。最低研究成果是可复现正确、端到端计入额外成本的对照与机制解释（负结果也诚实归档）；不以达到官方性能或大型重构为条件。
+ 
++### 2026-11-20 · 历史独立候选与论文 provenance
++
++- **Dense→MSA continual pretraining (CPT)**：2026-07-26 V1.5 的旧 P2-C07 独立研究候选；旧 Main 权重复用、新 Index 初始化、checkpoint schema、转换前后同 anchor/公平训练对照与完整成本。是否实施由实际研究消费者决定，不是现在 C07 多层回访，也不替代正式模型回访 R（四层传播与公平 FULL/SPARSE/no-warmup）。原件路径见 [历史归档索引](../archive/chatgpt-project/2026-07-26/README.md)。
++- **K23 历史 Index value-head**：R4 直读的 MSA paper v2（`2606.13392v2`，归档 `01_ALWAYS_ACTIVE.zip!/01_ALWAYS_ACTIVE/MSA_PAPER_2606.13392v2.pdf`，SHA-256 `595d4411649dc9cd6b4eac16585cfe57bd456f6d4b1cd8e02cd33e96ef7c2fe5`），Appendix B.2 pp.23–24 Eq.17–19/Fig.7（step-zero pilot：LM-only additive Oidx、KL-only、LM+KL），C.3 pp.29–30 Table 6（warmup 后 with/no-value 消融，结果混合；不构成系统性退化证据）。实验条件及梯度监督不同，不能互推；最终效率考虑移除 value head，不要求复建旧实现。作为 P5-C03 / R 的历史来源，不能代替当前模型实证或最新官方实现核对。
++
+ ## 6. 2026-11-18 · R05b Causal-exposure-normalized routing diagnostics（learner 提议）
+ 
+ 状态：CPU DESCRIPTIVE PILOT / RESEARCH BACKLOG，非训练正则化，不修改选块；不进入 C04 Gate。消费节点：P5-C01 reverse metadata/workload characterization 后，或完整前后向完成后的真实模型 routing 研究复访。先固定 scope 再决定是否实验。
+diff --git a/docs/course_context/courses/phase2/C05/findings.md b/docs/course_context/courses/phase2/C05/findings.md
+--- a/docs/course_context/courses/phase2/C05/findings.md
++++ b/docs/course_context/courses/phase2/C05/findings.md
+@@ -162,3 +162,11 @@
+ 当前 `index_dim/block_size/top_k` 仍是 one-layer attention 构造参数，不在正式 ModelConfig；
+ 因此本章证明相同 one-layer 构造合同下的 exact resume。等 C06 出现真实 MSA model consumer
+ 时，再决定这些字段如何进入完整模型配置与 resume compatibility。
++
++## 2026-11-20 — CUDA FP16 completed-step 合同待修
++
++**静态源码确认的潜伏 Bug，实际使用 CUDA FP16 前必须处理；尚无本次 overflow 实测，也不推翻原 P2 正常 safe-point 证据。** 原不变量仍为 `global_step = completed optimizer steps`（见上文）；不能因实现缺陷静默改成 attempt 计数。固定源码基准 [30a03c7 engine](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/src/msa_lab/training/engine.py#L354-L411)：FP16 GradScaler 可在 finite loss、non-finite gradient 时跳过 optimizer 更新；现 scheduler.step、global_step++、tokens_seen 无条件执行。例：warmup=100，已完成99次，第100次尝试跳步，代码反而转 SPARSE。原 scheduler 是常数 LambdaLR，历史 LR 损坏未证。
++
++- **状态与事件合同**：优先维持成功更新语义，明确 attempts/processed tokens/data cursor 与更新、scheduler、mode 的关系；fixed-pool 索引（L287–292）、target/while（L239–249）、eval/log/checkpoint（L481–488、535–565）均消费 global_step。只门控 ++ 会导致失败尝试重复触发周期事件（包括 step0），或重复数据组。成功更新周期事件只随真实推进触发，attempt/failure 另标。L321–332 的 forward 前置 routing diagnostics 会额外走 [Main/Index 重算](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/src/msa_lab/model/msa_attention.py#L225-L243)；重试的 pre-update 指标应匹配真实成功 attempt 的 batch/状态，必要重算如实计成本，不缓存失败批次冒充成功指标。若改变为 post-update 诊断须区分时间切面。连续 skip 应有有界失败退出/attempt budget，允许正常 scale recovery，不伪报达到目标、不覆盖最后安全 checkpoint。
++- **持久化与兼容**：[checkpoint.py](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/src/msa_lab/training/checkpoint.py) 的完整 load 与 weights-only initialize 均硬校验 schema=2；[state.py](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/src/msa_lab/training/state.py) 直接用 dict 构造 TrainerState。[config.py](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/src/msa_lab/config.py#L224-L260) 区分 trajectory-semantic 与 operational 字段。分开结构能读、状态语义正确、exact-resume 轨迹兼容三层；新/旧 schema、默认字段或 extras 不自动保证后两层。明确无 AMP skip 的 legacy 可按原更新推进迁移；无法证明 skip-free 的旧 FP16 checkpoint，其成功步数不能凭默认值补造，应拒绝无证 exact resume 或按明确合同仅初始化权重；有足够独立证据才做精确迁移。weights-only 继续保持新 optimizer/step/RNG，不混作 resume。若宣称评估轨迹也 exact，当前独立 eval_generator（engine L194–195/512）未见于保存 payload，需限定或恢复其状态。
++- **未来实际消费者 P3-C06 或首次启用 CUDA FP16**：优先修复原合同，若选择其他时钟 policy 必须明确修订合同与兼容策略。实际最小验证为正常更新→有限 loss 非有限 grad 的 skip→recovery（含 warmup 边界、step0/周期边界及失败后成功的诊断），比对参数/optimizer/scaler/scheduler、mode、实际数据和计数、日志/eval/ckpt 与中断恢复；验证旧/新读取入口、拒绝不兼容状态与有界失败退出。不要以 scaler.step 返回 None 判 skip。具体实现、阈值和测试在真正消费时 learner 设计；若只用 BF16/FP32，不阻塞无关主线，不宣称 FP16 已支持。
