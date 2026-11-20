@@ -1,0 +1,202 @@
+diff --git a/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md b/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md
+--- a/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md
++++ b/docs/course_context/courses/phase2/GATE_P2/HANDOFF.md
+@@ -82,10 +82,24 @@
+   additional seeds and CPT are research openings, not silent P3 prerequisites.
+ - Mature sparse metadata/backward, runtime, inference state and distributed behavior remain future responsibilities (new P5, P6, P4 and P7 respectively; see [curriculum](../../../../learning/AI_INFRA_CURRICULUM.md)).
+ 
+-## Reproducibility boundary
++## Learner retrospective — 2026-11-20 historical evidence index
+ 
++以下为历史技术记录和可定位个人行为，不新增 Gate、补造对话或重判当前保持。P2 章内技术合同本身不等同于 learner 无提示掌握：
++
++- C04 [findings](../C04/findings.md)：逐行 Gather 到 Tensor、empty/all-empty reduction 与 teacher / attention 输入双 detach（固定原文 L117、169–170、184）；C05 [findings](../C05/findings.md)：completed-step、数据 cursor、构造后恢复 RNG 与 mode 重建（原 L137–164）。保留为 C06/P5 的真实技术消费者；记录不足以证明两章全实现均由 learner 独立完成。
++- C06 [findings](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/course_context/courses/phase2/C06/findings.md#L437-L444)：learner 建立 mass loss → attention output → norm → centered logits → target-token NTP 的因果读取顺序，区分 residual dilution 与 cancellation；[L518–526](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/course_context/courses/phase2/C06/findings.md#L518-L526) 记录 mass-Oracle 是 coverage 上界而非 NTP 上界及主动收口；[L678–685](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/course_context/courses/phase2/C06/findings.md#L678-L685) 记录选择共同20k anchor、每5 step 追踪 support identity 而非原 endpoint 直接 +900。实际 [progress](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/course_context/courses/phase2/C06/progress.md) L118–119、153–158、230–232 另记录 learner 实现 tokenizer/sampler 与 contiguous split、实际 hand-case 及运行至5000 step。这些是实际行为，不能据此推断整套系统无辅助实现。
++- C07 [findings](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/course_context/courses/phase2/C07/findings.md) L53–66/89–108/142–163：learner 纠正双层均 dual-path MSA（同权重四种执行态），要求 time-to-final-SS-convergence 计入中间阶段成本，拒绝未经证据确定稳定阈值；hindsight checkpoint 只是粗估，非全局最优 oracle。模型回访 R 复用原反事实逻辑与公平预算，不重做全部历史实验。
++
++仅把上述明确个人行为作为后续独立迁移的锚点；没有完整逐轮原文或跨周独立复测的部分保持 UNKNOWN。
++
++## Reproducibility boundary (historical snapshot, 2026-10-29)
++
+ Phase 2 source, tests, configs, scripts and documentation are preserved in local closure commit
+ `2371cda` (`feat: close phase 2 routing training loop`). It has not been pushed. Local runs/checkpoints
+ have not been verified as remotely backed up. PDF exports were intentionally excluded because they have
+ not yet been rerendered with the final Gate review. The remaining handoff risk is therefore remote source
+ and experiment-artifact preservation, not an unidentified dirty source snapshot.
++
++**2026-11-20 dated update（R4 定点核查）**：正式 P2 closure source/config/tests/scripts/docs 的 `2371cda` / `2f4f205` 已于 2026-10-30 核实推送（见 [历史状态](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/course_context/CURRENT_STATE.md#L131-L139)）。固定正式 ref `30a03c751590f88d86da14ac001e875ecd20dbfd` 可读 [C06 paired metrics](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/c06_c_historical_paired_audit/historical_paired_metrics.json)、[C07 preparation manifest](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/c07_prepared/preparation_manifest.json)、[population summary](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/c07_prepared/population_interaction_summary.json)，7-checkpoint × 4 batch JSON 在固定 tree 中有路径记录；不是全量 raw/权重备份证明。上述 checkpoint 权重 bytes 在该审计范围未见/未读，原 SHA 记录保留，不能判定永久丢失；77 tests 是当时 Gate 报告，未在本次复跑或复验 stdout。PDF 历史排除原因不变。
++
++历史 0.1× decay run 并非安全停止：最后周期 checkpoint step 290000、日志到291740、无 final checkpoint、退出原因未确认。恢复时参见 [Router training diagnostic playbook](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L350-L366) 与原 [非安全停止注记](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md#L1090-L1099)，不能把日志末步当成已保存 anchor。此事实不属于当前进程状态。
+diff --git a/docs/learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md b/docs/learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md
+--- a/docs/learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md
++++ b/docs/learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md
+@@ -4,6 +4,10 @@
+ > 内容依据当时网页端解释/反馈整理；“理解了”只指当场能跟上机制，**不等于独立编码、GPU 实测或跨周无提示保持已经证明**。
+ > 正式知识范围见 [课程索引](00_GUIDED_STUDY_INDEX.md)，系统讲解见 [教学讲义](02_S01_TO_S09_TEACHING_NOTES.md)。Phase 结束时再依已有 `PHASE1_SUMMARY` 与 `PHASE1_LEARNING_RETROSPECTIVE` 的方式，提炼稳定机制和长期脆弱点，而不是复制这里的每一行。
+ 
++## S01–S07：按需恢复入口（2026-11-20）
++
++联合 [Chapter Review](06_CHAPTER_REVIEW.md) §2A–C、§3 已将这段机制连接到实际消费者。S01 仅有 W=20、Span=10、P=4 下界10、较粗任务实际12的 H 级历史摘要；S02–S05 不补造独立答题史。S06/S07 及后续 GPU 对照用真实 coalescing 反例恢复：L1 sectors/request 放大8×，而此配置下 L2/DRAM 与 warm-run Event 不呈8×放大；不推定新 attention 访存结果。演算/讲授见原 [S01–S09 讲义](02_S01_TO_S09_TEACHING_NOTES.md)，原始设计与运行过程见 [C01 findings](../../../course_context/courses/phase3/C01/findings.md) / [progress](../../../course_context/courses/phase3/C01/progress.md)。这些是冷复习入口，不是新增已通过独立能力或预设回考。
++
+ ## S08 — Reduction / Scan（2026-10-30，当场机制学习已结束）
+ 
+ ### 这节课建立的模型
+diff --git a/docs/learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md b/docs/learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md
+--- a/docs/learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md
++++ b/docs/learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md
+@@ -1,6 +1,6 @@
+ # P3-C01 联合章节总结｜从并行程序到 GPU 实际成本
+ 
+-> **状态与用途**：P3-C01 于 **2026-11-01** 完成原章节 Gate，当前课程状态见 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md)。这份总结把 **GPT 网页中的机制学习**和 **Codex 本地的代码、测量与调试**连接起来，帮助隔月回来时恢复分析方法。它不是第二套 S01–S09 讲义，不代替 [S08–S09 真实学习笔记](05_LEARNER_NOTES.md)、[GPU 证据](../../../../evidence/p3_c01_coalescing_ncu.md) 或 [W07 深度稿（历史形成于 S09/Gate 之前）](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/integration-staging/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md)。
++> **状态与用途**：P3-C01 于 **2026-11-01** 完成原章节 Gate，当前课程状态见 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md)。这份总结把 **GPT 网页中的机制学习**和 **Codex 本地的代码、测量与调试**连接起来，帮助隔月回来时恢复分析方法。它不是第二套 S01–S09 讲义，不代替 [S08–S09 真实学习笔记](05_LEARNER_NOTES.md)、[GPU 证据](../../../../evidence/p3_c01_coalescing_ncu.md) 或 [W07 深度稿（历史形成于 S09/Gate 之前）](https://github.com/yza-thu-eiri/msa-lab/blob/371e5ff0614ab5f90fba251c62a9807a045e1689/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md)。
+ >
+ > **读法**：先看下面的机制线和实测反例；只在想复原公式、代码或实验环境时打开对应原文。不把“AI 解释过”或“Codex 运行过”自动写成 learner 已能无提示独立重建，更不把当日 Gate 当跨周记忆测试。
+ 
+@@ -23,7 +23,7 @@
+ - 任务不可再拆、任务分配不均、同步/调度成本，都会使真实运行时间高于下界。把任务分细可能改善分配，也可能增加管理成本。
+ - MSA 中同一个 query 的 Index 部分可以并行算多个 score tile，**但选出最终 block IDs 之后，Main 才能可靠读取相应 K/V**。提前运行 Main 不叫优化，而是改变了依赖关系。
+ 
+-**真实 GPT 学习痕迹（仅有历史检索摘要）**：2026-10-29 的 S01 留有 `W=20`、`Span=10`、4 个处理器、理论下界 10、较粗任务实际 12 的推理和纠正记录；讨论重点是“下界为什么不一定达到”及“改粒度能否减少处理器等待”。来源为 [W08 事件 E048（H 级历史摘要）](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/w08-gpt-dialogs/docs/knowledge/workstreams/W08/EVENT_LEDGER.md)。**缺完整消息原文**，所以只保留可核的事件范围，不补造具体独立答题全过程；S02–S07 也不据教学讲义推定逐单元答题已经通过。
++**真实 GPT 学习痕迹（仅有历史检索摘要）**：2026-10-29 的 S01 留有 `W=20`、`Span=10`、4 个处理器、理论下界 10、较粗任务实际 12 的推理和纠正记录；讨论重点是“下界为什么不一定达到”及“改粒度能否减少处理器等待”。来源为 [W08 事件 E048（H 级历史摘要）](https://github.com/yza-thu-eiri/msa-lab/blob/371e5ff0614ab5f90fba251c62a9807a045e1689/docs/knowledge/workstreams/W08/EVENT_LEDGER.md)。**缺完整消息原文**，所以只保留可核的事件范围，不补造具体独立答题全过程；S02–S07 也不据教学讲义推定逐单元答题已经通过。
+ 
+ ### B. 算对一行不等于所有线程合起来算对（S07–S08）
+ 
+@@ -31,7 +31,7 @@
+ - Reduction 把多个部分结果汇总给指定线程；Scan 则把前面所有元素的总和分配到各个位置，能为变长输出确定互不重叠的写入区间。
+ - Hillis–Steele Scan 每轮必须统一读取**上一轮**的值，再更新本轮值；若用同一共享数组，读旧值和写新值之间、下一轮开始之前都要做好块内同步。Blelloch 需要先保存各子区间总和，再将前缀向下分发；其 Work 与 Hillis–Steele 不同，**更少加法并不自动更快**。
+ 
+-**真实 GPT 学习痕迹**：S08 笔记记录了把 `partial[warp_id]` 误认为硬件自动提供、误解 `__syncthreads()` 为“同步后同时运行”、对另一个数组做 inclusive→exclusive 右移的依赖误判，以及 Blelloch Down-sweep 中旧左区间和的来源。这些属于**当场学习记录**；代码例和复杂度估算不是实测或独立编写高性能 Scan 的证明。详细过程见 [S08 learner notes](05_LEARNER_NOTES.md) 和 [W07 §1–5](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/integration-staging/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md)。
++**真实 GPT 学习痕迹**：S08 笔记记录了把 `partial[warp_id]` 误认为硬件自动提供、误解 `__syncthreads()` 为“同步后同时运行”、对另一个数组做 inclusive→exclusive 右移的依赖误判，以及 Blelloch Down-sweep 中旧左区间和的来源。这些属于**当场学习记录**；代码例和复杂度估算不是实测或独立编写高性能 Scan 的证明。详细过程见 [S08 learner notes](05_LEARNER_NOTES.md) 和 [W07 §1–5](https://github.com/yza-thu-eiri/msa-lab/blob/371e5ff0614ab5f90fba251c62a9807a045e1689/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md)。
+ 
+ ### C. 数学计算少，不等于 GPU 真实成本少（S06–S07、S09）
+ 
+@@ -62,7 +62,7 @@
+ 
+ 一个 Warp 有 32 个线程，每个线程读取 4 字节。第一种相邻线程读相邻地址；第二种相邻读地址相距 `32×4=128` 字节。**两种输出本来就不同**，所以必须分别拿自己的正确答案核对，不能要求两个输出数组完全相等。
+ 
+-本地 Codex 的 [findings](https://github.com/yza-thu-eiri/msa-lab/blob/learn/phase3/findings.md) 记录 learner 已参与地址映射推演，进一步澄清了**“两个正确的不同输出”**这一实验合同。脚本由本地工作流完成并有真实运行结果；现有记录**不能证明 learner 独立从零完成整份 CUDA 实现**。
++本地 Codex 的 [findings](../../../course_context/courses/phase3/C01/findings.md) 记录 learner 已参与地址映射推演，进一步澄清了**“两个正确的不同输出”**这一实验合同。脚本由本地工作流完成并有真实运行结果；现有记录**不能证明 learner 独立从零完成整份 CUDA 实现**。
+ 
+ ### 再看数学预测与实测哪里不同
+ 
+@@ -78,7 +78,7 @@
+ 
+ **为什么这样？** 跨步版的一次 Warp 请求触及很多分散的 sector，但后续 Warp 又访问到相同数据块内的其他元素，使先前进入 L1 的数据得到利用。因此本次测到的 L1 **请求量**增多，并不意味着每次都需要去 L2 或显存重新读。它只证明**这个 tile 顺序、数据规模、内存系统下**的实际情况；换成 Attention K/V 的布局、换调度或换缓存条件，结论未必相同。
+ 
+-**数据来源与边界**：[A4000 原始样本汇总和 Nsight Compute 指标](../../../../evidence/p3_c01_coalescing_ncu.md)；[CUDA/NVRTC 实验代码](../../../../benchmarks/gpu/coalescing_probe.py)；[可生成独立原始运行目录的脚本](../../../../benchmarks/gpu/run_coalescing_probe.sh)。正式 raw run ID：`20261031_215115_6701`，位于本地 Git 忽略的 `runs/` 中，**尚未因本次 Git 推送而自动远程备份**。上述事件是已归档的 Codex 真实实验结果，不是网页推理、GPU 重跑或跨机器复现。
++**数据来源与边界**：[A4000 原始样本汇总和 Nsight Compute 指标](../../../../evidence/p3_c01_coalescing_ncu.md)；[CUDA/NVRTC 实验代码](../../../../benchmarks/gpu/coalescing_probe.py)；[可生成独立原始运行目录的脚本](../../../../benchmarks/gpu/run_coalescing_probe.sh)。正式 raw run ID：`20261031_215115_6701`，位于本地 Git 忽略的 `runs/` 中，**当时尚未因该次 Git 推送而自动远程备份**。2026-11-20 dated update：R4 已在固定正式 ref 读到 [该 run 的 event/ncu/status](https://github.com/yza-thu-eiri/msa-lab/tree/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/p3_c01_coalescing/20261031_215115_6701)；并非全量 runs 或 P1 Chrome trace 的远端验证。上述事件是已归档的 Codex 真实实验结果，不是网页推理、GPU 重跑或跨机器复现。
+ 
+ ### 为什么没有拿 Profiler 的运行时长去减 CUDA Event？
+ 
+@@ -91,8 +91,8 @@
+ | **章节工程 Gate** | 本地记录显示正确性、Event、Nsight Compute 数据已完成复核，learner 确认于 2026-11-01 关闭 | 不代表代码已经达到生产性能 |
+ | **GPT 理论学习** | S01–S09 按课程覆盖；S08、S09 留有具体当场问题与修正模型，S01 有有限历史事件摘要 | 不冒充 S02–S07 的完整独立答题记录或跨周稳定记忆 |
+ | **Codex 本地实践** | 学员参与地址/正确性合同，真实 GPU 运行并核对结果；脚本与工具输出有证据索引 | 不把 Codex 的代码、调试和测量自动归属为学员独立实现 |
+-| **历史原始资产** | Git 有可追溯的总结报告、脚本、数值；本地 run ID 明确 | 不假装被忽略的 `runs/` 已远程备份 |
+-| **C02 的预备能力** | 有 Work/Span、线程结果所有权、访存/缓存、成本归因等已讲授与当场实践基础 | 还未实现/验证 Triton online softmax 或生产 Sparse Main；C02 仍未激活 |
++| **历史原始资产** | Git 有可追溯的总结报告、脚本、数值；本地 run ID 明确 | 2026-11-20 仅指定 C01 run 的 raw 文本得到远端核查；其余 `runs/` / P1 trace 不作全量备份声明 |
++| **C02 的预备能力** | 有 Work/Span、线程结果所有权、访存/缓存、成本归因等已讲授与当场实践基础 | 截至 2026-11-01 原 review 当时尚未实现/验证 Triton online softmax 或 Sparse Main，C02 尚未激活；不以该历史截面判断当前掌握 |
+ 
+ ## 5. 将来不用重读本章：在这些真实任务里恢复就够了
+ 
+@@ -101,7 +101,7 @@
+ - **第一次建立 online softmax 流程时**：结合 [FlashAttention 既有桥接笔记](../../KNOWLEDGE_RETENTION_MATRIX.md) 的 `FA01`，追踪归一化状态和每个输出行的合并依赖。此前懂得 Scan 并不等于已经完成这一实现。
+ - **第一次发现 Kernel 比预期慢时**：先明确测量边界；再分清 host 发射/同步、实际设备 kernel、L1 请求、L2/DRAM、寄存器占用与 Warp 等待，找**第一个可以用真实指标验证的猜想**。
+ 
+-以上是**后续自然使用场景**，不是现在必须加考四次，更不要求为了本章重启 W01–W07 归档工程。当前课程仍停在 `P3-C01 complete / P3-C02 planned_not_active`。
++以上是**后续自然使用场景**，不是现在必须加考四次，更不要求为了本章重启 W01–W07 归档工程。上述为 2026-11-01 原收口状态 `P3-C01 complete / P3-C02 planned_not_active`；现行进度只读 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md)。
+ 
+ ## 6. 原文入口（只读需要的那份）
+ 
+@@ -109,7 +109,7 @@
+ |---|---|
+ | 学什么、各 S 的理论推导 | [课程索引](00_GUIDED_STUDY_INDEX.md) → [S01–S09 讲义](02_S01_TO_S09_TEACHING_NOTES.md) |
+ | GPT 阶段真实难点与纠正 | [Learner Notes](05_LEARNER_NOTES.md)（S08/S09 有详细记录；S01–S07 不倒填） |
+-| S08 Reduction/Scan 深推、线程屏障 | [W07 V2 Main（S09 前历史稿）](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/integration-staging/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md) |
++| S08 Reduction/Scan 深推、线程屏障 | [W07 V2 Main（S09 前历史稿）](https://github.com/yza-thu-eiri/msa-lab/blob/371e5ff0614ab5f90fba251c62a9807a045e1689/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md) |
+ | 真正 GPU 测量结果 | [P3-C01 A4000 evidence](../../../../evidence/p3_c01_coalescing_ncu.md) |
+ | 实验实现和重现入口 | [GPU benchmark README](../../../../benchmarks/gpu/README.md) |
+ | 阶段闭环、未证事项与 C02 边界 | [C01 HANDOFF](../../../course_context/courses/phase3/C01/HANDOFF.md) |
+diff --git a/docs/course_context/courses/phase3/C01/HANDOFF.md b/docs/course_context/courses/phase3/C01/HANDOFF.md
+--- a/docs/course_context/courses/phase3/C01/HANDOFF.md
++++ b/docs/course_context/courses/phase3/C01/HANDOFF.md
+@@ -4,7 +4,7 @@
+ 
+ **目标分支：** `learn/phase3`
+ 
+-**章节状态：** P3-C01 Gate 已通过并关闭；C02 仍为 `planned_not_active`。本文件现为关闭与恢复入口；动态进度唯一 authority 是 [CURRENT_STATE](../../../CURRENT_STATE.md)。
++**原收口状态（2026-11-01）：** P3-C01 Gate 已通过并关闭；当时 C02 为 `planned_not_active`。本文件现为关闭与恢复入口；动态进度唯一 authority 是 [CURRENT_STATE](../../../CURRENT_STATE.md)。
+ 
+ ## 关闭结论
+ 
+@@ -14,8 +14,10 @@
+ - 历史 P1-C05 Reference trace 用于说明 Host-driven tiny kernels、DtoH 与同步的完整 callable 成本；未与本次单 kernel Event/ncu duration 做跨边界减法。
+ - 证据详情：[P3-C01 coalescing evidence](../../../../../evidence/p3_c01_coalescing_ncu.md)；真实学习难点：[C01 learner notes](../../../../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)；**跨 GPT/Codex 的长期复习入口**：[C01 联合章节总结](../../../../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)。
+ 
+-本章不证明完整 attention K/V 访问会有相同 cache reuse，不证明 production sparse kernel 性能，也不把当场理解写成跨周保持。raw runs 在 Git 忽略的本地 `runs/` 中，尚未自动远程备份。
++本章不证明完整 attention K/V 访问会有相同 cache reuse，不证明 production sparse kernel 性能，也不把当场理解写成跨周保持。原收口时 raw runs 在 Git 忽略的本地 `runs/` 中，尚未自动远程备份。
+ 
++**2026-11-20 dated update**：R4 在固定正式 ref 读到 [20261031_215115_6701 raw run](https://github.com/yza-thu-eiri/msa-lab/tree/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/p3_c01_coalescing/20261031_215115_6701) 的 event.log、ncu_contiguous.log、ncu_stride32.log 和 status.txt，已有中位数/L1-L2-DRAM 证据边界不变；不宣称全量 runs 或 P1 Chrome trace 已远端归档。原根目录实验记录现归位至本章 [findings](findings.md) / [progress](progress.md)，原字节保留，为已关闭章历史而非当前任务。
++
+ ## 实验前交接（历史记录）
+ 
+ ## Codex 接手先做
+diff --git a/docs/course_context/courses/phase3/C04/HANDOFF.md b/docs/course_context/courses/phase3/C04/HANDOFF.md
+--- a/docs/course_context/courses/phase3/C04/HANDOFF.md
++++ b/docs/course_context/courses/phase3/C04/HANDOFF.md
+@@ -29,6 +29,10 @@
+ - L=260352 loop iterations, cp.async 2607104, LDSM8331264 (half Q), BAR9765888 warp instructions. Nine inner barriers: K/V ready, max/sum partial+final shared reduction, scratch reuse, P layout, V buffer reuse. Counts close with compiled control flow; cannot infer time from counts. Successful PC Sampling all121074 / NI45621. Barrier/MIO/short scoreboard concentrated on actual reduction, layout, operand prep and dependency PCs. Source wavefront actual=ideal weakens excess bank-conflict hypothesis. H1 frequent collaboration and H2 arrival skew/producer delay not independently causally isolated; no absolute bottleneck or speedup promise.
+ - [Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md), [S03 errors](../../../../learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md), [performance learning record](../../../../learning/phase3/C04_S05_MAIN_PERFORMANCE_INVESTIGATION.md). Review covered ownership/dataflow/implementation, benchmark, GPU execution, instruction attribution, independent architecture exploration. Preserve original failed and successful evidence; old performance investigation notes retain the historical capture-failure snapshot, now superseded by successful SourceCounters.
+ 
++**2026-11-20 evidence index (R4 historical recheck)**：固定正式 ref 中六配置 Joint/Dense 共 12 份 `raw_samples.json`、每对象60样本（720），此前 R4 重算中位数与原六组审查一致。路径共用 [isolated runs](https://github.com/yza-thu-eiri/msa-lab/tree/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/p3_c04_s05_performance) 的以下目录（各 `results/{joint,dense}/raw_samples.json`）：1024/K8 `stage_a_20261113_222720_isolated_EOSO5r`、4096/K8 `stage_a_20261113_220228_isolated_9yzrZM`、8192/K8 `stage_a_20261113_231843_isolated_zsMGin`、1024/K32 `stage_a_20261113_225207_isolated_VxSQhB`、4096/K32 `stage_a_20261113_230137_isolated_hTyJQb`、8192/K32 `stage_a_20261113_233716_isolated_2PWfcN`。N4096/K8 的约1.7%差异不作稳健优势；hot same-address Graph replay 非 cold/request/train；未重算三个 component 样本或复验全部 IR/NCU，未锁定频率。原 [actual six-case review](S05_B8_N8192_K32_BENCHMARK_REVIEW.md) 与 ledger 继续保存全表。
++
++历史失败与个人复习边界（供当下状态摘要引用）：[C04 progress/findings](progress.md) 保存 S01–S05 过程；N1024 首次 native exit139 未知根因（[exit status](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/p3_c04_s05_performance/stage_a_20261113_191907_n1024_preflight_VdeuTb/exit_code.txt)），第二次 preflight exit0 不证明稳定性或性能。S04 E/F 当时本地 raw 记录，R4 读到上述两组 stdout/stderr，不提升为全量远端归档。[11-13 R1/R3/R4 复习原证据](https://github.com/yza-thu-eiri/msa-lab/blob/30a03c751590f88d86da14ac001e875ecd20dbfd/docs/learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md#L285-L310)：R1 语义正确（物理 Tile 术语经说明）；R3 首答两处错误，learner 自报看错并要求放行，未独立复验；R4 次日无提示正确。三者都不是跨周稳定保持。历史 pending 与运行命令不是当前执行指令。
++
+ ## 4. Deferred items by actual consumer (not new gates)
+ 
+ | Consumer | Deferred learning / research |
+@@ -45,6 +49,6 @@
+ 
+ S01–S04 completed in first three days (11-11 to 11-13); S05 expanded into instruction diagnostics, execution mechanisms, and research design. Calendar dates not measured learning hours. Actual learning value high, but scope discipline failed to stop at adequate evidence. [Coaching protocol](../../../../learning/COACHING_PROTOCOL.md) updated to one problem at a time, milestone closure, deferred issues assigned to future consumers, explicit learner permission before non-blocking extensions.
+ 
+-Learner confirmed the evidence/knowledge boundary and requested closing C04 on 2026-11-18. No additional GPU run or optimization is required. C04 planning workspace and verified baseline are frozen as evidence; C05 is the next chapter to prepare, not active. Personal capability and behavior observations are recorded in [Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md#c04-个人能力与学习行为复盘2026-11-18learner-确认收口) and [Learner Curriculum Profile](../../../LEARNER_CURRICULUM_PROFILE.md). Do not execute stale Stage B collection plans or reopen C04 to fix unrelated research issues.
++Learner confirmed the evidence/knowledge boundary and requested closing C04 on 2026-11-18. No additional GPU run or optimization is required. C04 planning workspace and verified baseline are frozen as evidence; C05 was the next chapter to prepare, not active at the 2026-11-18 closure; current state is governed only by CURRENT_STATE. Personal capability and behavior observations are recorded in [Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md#c04-个人能力与学习行为复盘2026-11-18learner-确认收口) and [Learner Curriculum Profile](../../../LEARNER_CURRICULUM_PROFILE.md). Do not execute stale Stage B collection plans or reopen C04 to fix unrelated research issues.
+ 
+ 2026-11-18 curriculum routing annotation: the historical evidence and Gate verdict above are unchanged. New P4 is Inference & State Management; former P4-C01/C02 consumers are now P5-C01/C02. The authoritative sequence and mapping are in [AI Infra curriculum](../../../../learning/AI_INFRA_CURRICULUM.md). No C05 activation or optimization evidence is implied.
+diff --git a/docs/archive/chatgpt-project/2026-07-26/README.md b/docs/archive/chatgpt-project/2026-07-26/README.md
+--- a/docs/archive/chatgpt-project/2026-07-26/README.md
++++ b/docs/archive/chatgpt-project/2026-07-26/README.md
+@@ -12,3 +12,25 @@
+ ```
+ 
+ 若需核验全部原始成员，可解压至独立临时目录，将 `ORIGINAL_FILES_SHA256SUMS.txt` 复制入该目录后执行 `sha256sum -c ORIGINAL_FILES_SHA256SUMS.txt`。不将解压的旧指令加入当前项目的主动知识。
++
++## 历史三代编号语义对照（非执行计划）
++
++中间版本见 [dbe2d49 旧总纲](https://github.com/yza-thu-eiri/msa-lab/blob/dbe2d49d87bc86fd48020b17492c581b9c638a3c/docs/learning/AI_INFRA_CURRICULUM.md)；现行唯一[课程总纲](../../../learning/AI_INFRA_CURRICULUM.md) 的 §7 映射该版，而非直接映射 7 月 V1.5。下表只为准确找回历史原件。
++
++| 2026-07 V1.5 | dbe2d49 前代总纲 | 现行承接（语义，不激活旧任务） |
++|---|---|---|
++| P2-C07 optional CPT | P2-C07 多层回访语境 | CPT 独立研究候选；正式回访 R 单独保留 |
++| P3-C04 per-head / C05 group-fused / C06 hybrid / C07 tuning | P3-C04 fixed/dynamic；C05 reuse；C06 hybrid | P3-C04–06；真实消费者决定调优 |
++| P4-C01 reverse / C02 worklist / C03 skew chunk / C04 stable combine | P4-C01 reverse/worklist；C02 backward | P5-C01–03；同等实际 P4-C03 消费者可复用 |
++| P4-C05 backward / C06 KL LSE | P4-C02 backward；后续 runtime | P1 冻结梯度语义；P5-C02 GPU backward / C03 KL，专用核按实际 P6-C04 瓶颈深化 |
++| P4-C07 production mapping / E01 小k | P4-C03–05 DAG/persistent/fusion | P6 runtime / P7-C04 框架整合；小k 按候选 |
++| 旧 optional P5 陌生实现迁移 | P5 decode/scheduler/TP/papers | P4 cache、P5 完整训练、P6 runtime、P7 distributed/真实框架 |
++
++## V1.5 原件导航（外层 ZIP 中的原始附件与内部相对路径）
++
++- `02_PHASE_PACKETS_P2.zip!/P2/08_P2-C07_OPTIONAL_CPT.md`：旧 CPT。
++- `02_PHASE_PACKETS_P4.zip!/P4/`：`02_P4-C01_QKV_OUTER_REVERSE_CSR.md`、`03_P4-C02_WORKLIST_GATHER.md`、`04_P4-C03_CHUNKING_SCHEDULING.md`、`05_P4-C04_PARTIAL_STABLE_COMBINE.md`、`06_P4-C05_MANUAL_BACKWARD.md`、`07_P4-C06_KL_LSE_FUSION.md`、`11_PHASE4_SUPPORT_BUNDLE.md`。原 `10_GATE_P4.md` 是历史验收，不是现行 Gate。
++- `01_ALWAYS_ACTIVE.zip!/01_ALWAYS_ACTIVE/MSA_PAPER_2606.13392v2.pdf`：旧论文快照，用于历史引文的精确版本核查。
++- `06_FULL_COURSE_ARCHIVE_LOCAL_ONLY.zip` 内 `MSA课程_V1.5_学习者全程模拟审计版.zip`，其 `msa_course_skeleton_v1_5/` 中的 `00_MASTER_INDEX.md`、`03_COVERAGE_MATRIX.md`、`manifest/course_manifest.json`、`phase4_support/QKV_OUTER_IO_AND_COMBINE.md`、`execution_readiness/PHASE4_MINIMAL_PRODUCTION_ANALOG.md` 和 `gates/GATE-P4.md` 用于历史对照。图示 P3 五章与 V1.5 manifest 七章为旧版本差异，不擅自改原件。
++
++2026-11-20 审查已核上述本地原件入口与清单；远端外层 ZIP 实际 bytes/CRC 和13成员 SHA 仍需从真实正式 checkout 校验。不可据路径存在或清单推定可恢复，更不因此删除历史原件。
+diff --git a/findings.md b/docs/course_context/courses/phase3/C01/findings.md
+similarity index 100%
+rename from findings.md
+rename to docs/course_context/courses/phase3/C01/findings.md
+diff --git a/progress.md b/docs/course_context/courses/phase3/C01/progress.md
+similarity index 100%
+rename from progress.md
+rename to docs/course_context/courses/phase3/C01/progress.md
