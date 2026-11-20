@@ -105,3 +105,7 @@ R6_FOLLOWUP 增量：29余源逐一读取并对照R1 SHA；66残余共59实际�
 - Gemini 本轮 6 项修改经独立原文核验均纳入；FP16 前置诊断不能冒充成功步号，朴素门控导致重复事件、schema2 resume 与 weights-only 初始化均需明确兼容；旧 FP16 历史计数不可凭默认值补造，实际启用前解决、约束有界退出。此为源码静态审查，未实测。
 - COACHING 最终附录 13 处替换，397→385 行、16136→16065 字符（删除孤立小节的文本 dry-run；有链接时修链或短指针 fallback），补已知机制深化及术语统一。P5-C01 不重复 Phase Gate。
 - NEXT_ROUND 仍 LEARNER_APPROVAL；启动提示已同步最终裁定。无新路线分歧，不再开启审计轮；经 learner 批准直接 Wave0/1 docs-only 实施；Wave2 校验及删分支另授权。正式分支未改。
+
+## 最终实施分工
+
+[模型主责与工作包分配](MSA_IMPLEMENTATION_WORK_ALLOCATION_20261120.md)：Gemini 主责 G1 教学与 G2 热状态/历史治理；GPT 主责 P1 技术课程合同与 P2 证据恢复；本地 Codex 负责实际应用/机械验收及 Wave2。G1 优先，P2 落点明确后 G2 收口。每份正式文件唯一 owner，其他模型仅定点复核。此分工不构成实施授权，NEXT_ROUND 仍 LEARNER_APPROVAL。
