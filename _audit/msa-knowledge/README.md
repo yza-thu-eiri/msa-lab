@@ -15,7 +15,7 @@
 
 > 继续 MSA 历史知识资产审计。读取 yza-thu-eiri/msa-lab 的 audit/msa-knowledge-20261119 分支中 _audit/msa-knowledge/README.md，按其 NEXT_ROUND 入口执行，完成后将本轮产物及下一轮启动 Prompt 写回同一临时目录。
 
-NEXT_ROUND: V_LOCAL_APPLY_G1_P1_P2 → [MSA_G1_P1_P2_EXECUTION_HANDOFF_20261120.md](MSA_G1_P1_P2_EXECUTION_HANDOFF_20261120.md)
+NEXT_ROUND: G2_GEMINI_PATCH → [MSA_G2_START_20261120.md](MSA_G2_START_20261120.md)
 
 先按 Prompt 核对正式学习分支最新 HEAD 和 Git 权威文档。R3 已确认原始 ZIP 可读取。历史原始日期为 2026-07-26 的 ZIP 仍在本 ChatGPT 项目的固定附件中；如不可读取，不推断、不重新生成历史证据。没有重复复制原始 ZIP 到本临时目录。
 
@@ -117,3 +117,7 @@ Learner 明确要求“复核 Gemini 已交付的 G1 Patch，然后执行 P1、P
 ## 2026-11-20 · 最终实施验收关闭
 
 Gemini 对 a3fbd19 独立验收 G1/P1 PASS、P2 三处小修；GPT 核原 R4 inventory 和固定原文后全部修复（P2 commit 7d3077b，blob 9ecdffd766653b78681165c8eb09d11f54e19844）。P2 15 hunks 与 2 pure renames 再次通过精确基准模拟。最新 [交接单](MSA_G1_P1_P2_EXECUTION_HANDOFF_20261120.md) 包含验收记录和新 blob；NEXT_ROUND 不变，直接由 Codex 应用，G2 待实际 P2 落位。无需新审计轮，正式分支未改。
+
+## 2026-11-20 · G1/P1/P2 正式落位，解除 G2 依赖
+
+Codex 报告实际应用/验收/分包提交/推送完成；GPT 独立回读正式 tip bb88956f8b54419ba18baaacaa704bf27d95eed8 及三包 compare（8/3/8 paths，+127/-68）、STATE 与两个纯 rename blob、C04/P2 正式证据承接均符合预期。G2 执行入口：[G2 Gemini 接力](MSA_G2_START_20261120.md)。已完成三包不再重审或应用；待 G2 patch 定点验收后由 Codex 正式实施。Wave2 ZIP 校验和删除仍待执行与授权；保留本地已有未提交内容。
