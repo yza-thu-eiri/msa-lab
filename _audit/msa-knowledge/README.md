@@ -15,7 +15,7 @@
 
 > 继续 MSA 历史知识资产审计。读取 yza-thu-eiri/msa-lab 的 audit/msa-knowledge-20261119 分支中 _audit/msa-knowledge/README.md，按其 NEXT_ROUND 入口执行，完成后将本轮产物及下一轮启动 Prompt 写回同一临时目录。
 
-NEXT_ROUND: V_LOCAL_APPLY_G2 → [MSA_G2_FINAL_REVIEW_20261120.md](MSA_G2_FINAL_REVIEW_20261120.md)
+NEXT_ROUND: CLOSED → [MSA_AUDIT_CLOSURE_20261120.md](MSA_AUDIT_CLOSURE_20261120.md)
 
 先按 Prompt 核对正式学习分支最新 HEAD 和 Git 权威文档。R3 已确认原始 ZIP 可读取。历史原始日期为 2026-07-26 的 ZIP 仍在本 ChatGPT 项目的固定附件中；如不可读取，不推断、不重新生成历史证据。没有重复复制原始 ZIP 到本临时目录。
 
@@ -125,3 +125,7 @@ Codex 报告实际应用/验收/分包提交/推送完成；GPT 独立回读正�
 ## 2026-11-20 · G2 最终定点验收关闭
 
 Gemini G2 原交付 b43bd1d 已独立核 patch SHA256、原/候选7/7 full-index blobs 与8 hunks。四处最小措辞修正（Gate/备份不混、R3自述、C06重开指针、P1保持待验），最终 patch [G2_VERIFIED_20261120.patch](G2_VERIFIED_20261120.patch)，blob 7de9056088b5d841c0b62defd0b4dc1c904f51dc。7文件 +36/-118，STATE 177→85行含YAML，YAML原字节未变。唯一后续入口 [G2 最终验收与实施](MSA_G2_FINAL_REVIEW_20261120.md)；待 Codex 真实 apply/验收/提交/回读，不重开审计，不直接 merge 原审计分支；正式分支 bb88956 未改。Wave2 验证及另行删除批准未完成。
+
+## 2026-11-20 · 全部整改正式关闭
+
+[最终收口记录](MSA_AUDIT_CLOSURE_20261120.md)：learn/phase3@58817a7f8406fb4c838852acf8a0d9ba879f2a79，G1/P1/P2/G2 全部正式实施，7/7 G2目标blob和YAML独立回读匹配；Wave2 Codex 实际 ZIP 外层SHA/CRC/成员13/13通过，GPT回读metadata与清单；本审计 CLOSED。临时ref未删除，integration-staging/W08保留，audit refs的归档tag与可选清理另授权，不作为学习或整改前置。平台说明手动同步待 learner 确认，当前真实学习入口 C05-S01。
