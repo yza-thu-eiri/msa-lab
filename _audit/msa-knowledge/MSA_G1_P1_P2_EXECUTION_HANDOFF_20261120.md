@@ -9,9 +9,13 @@
 | G1 默认 | [G1_VERIFIED_20261120.patch](G1_VERIFIED_20261120.patch) | 8 文件，21 hunks，+44/-46 | blob b869134c85a7d6d2a278977da3d7c1109ef0c91b |
 | G1 保留锚点备选 | [G1_VERIFIED_KEEP_BLOCKER_ANCHOR_20261120.patch](G1_VERIFIED_KEEP_BLOCKER_ANCHOR_20261120.patch) | 同8文件，21 hunks，+45/-43 | blob 0507e711fcee8d1e90194d8a8ae5c56790fbaecf |
 | P1 | [P1_TECHNICAL_CONTRACTS_20261120.patch](P1_TECHNICAL_CONTRACTS_20261120.patch) | 3 文件，8 hunks，+24/-9 | blob 070ff3ac641fc964358ad7a7f621916b7129547c |
-| P2 | [P2_HISTORICAL_EVIDENCE_20261120.patch](P2_HISTORICAL_EVIDENCE_20261120.patch) | 6 文档编辑+2个100% rename，15 hunks，+59/-13 | blob e5a3576724ac1b83e7b3b2bbff212bf526d807a4 |
+| P2 | [P2_HISTORICAL_EVIDENCE_20261120.patch](P2_HISTORICAL_EVIDENCE_20261120.patch) | 6 文档编辑+2个100% rename，15 hunks，+59/-13 | blob 9ecdffd766653b78681165c8eb09d11f54e19844 |
 
 G1 默认和备选**二选一**，不可叠用。3 个实际工作包合计 17 个内容改动文件、另 2 个原文零字节改动迁移；19 个原始文件路径的所有权互斥，含 rename 新路径也是互斥。以上行数由 readback 解析；native git --stat 的 rename 展示以真实结果为准。GPT 已对四份远端 patch 逐一重新读取原 blob，模拟重放 Unified Diff，校验所有旧行/new offsets/hunk counts 与新增行末空白；不是在真实 checkout 运行 git apply/check。历史正负证据取自 R1–R6 已核原文，不重跑历史实验。
+
+## Gemini 最终实施验收（2026-11-20）
+
+Gemini 对 a3fbd19 四份实际 Patch 独立核验：G1 两版 PASS、P1 PASS、P2 conditional PASS（1 Medium + 2 Low）、G2 前置 PASS（仍待实际落位）。已核实并接受三处修正，仅 P2 中三条新增行改变：[修复提交 7d3077b](https://github.com/yza-thu-eiri/msa-lab/commit/7d3077b6723b995d795c597fc38d23eb0d1ee250)。S04 E/F 指回 §2, 分清当时未推送、固定树已有、R4 实读范围；R4 原 inventory 两组各15项（各1项 REMOTE_TEXT_READ，其余14项 tree-only）支持此判断，不宣称逐件哈希复验。两处固定来源范围收窄至 CURRENT_STATE L131–132、Router playbook L354–360。P2 新 blob 已回读，15 hunks + 2纯rename 的基准精确应用模拟重新通过；G1/P1 blob 不变。三条审查意见全部关闭，不再开启交叉复审。Codex 使用本交接单最新 ref，不使用旧 a3fbd19 P2。真实本地 apply/grep/验收仍待执行。
 
 ## G1 定点 Review disposition
 
@@ -26,7 +30,7 @@ P1 修改总纲（D1-D4、P5按需恢复指针、三代入口），研究候选�
 P2 修改：
 - P2 Gate HANDOFF：真实 learner retrospective，明确 C04/C05 技术合同≠个人独立实证；C06 真实推理/代码/运行，C07 dual-path/公平 T2C/hindsight 证据；dated P2 远端局部 raw 记录与 0.1× decay checkpoint 边界。
 - C01 Learner Notes/Chapter Review/HANDOFF：S01–07 按需恢复，4处 W07/W08 链统一固定 371e5ff；修根 findings 引用；原 C02 尚未激活/本地备份说法标历史，R4 只读到指定 raw。根 findings.md、progress.md 原 blob 分别 c704cb114f9b4496271bee6a48dbd4e8f708a71b、e362c0139d4ac18f9238edb1cb7973d864302ccb；新目标 C01 内对应文件在正式 ref 返回404，patch 表示纯 rename（无内容改动）。全树其它引用由 V 实查并修链，不伪称穷尽。
-- C04 HANDOFF：720个 Joint/Dense 原始样本路径及 R4 复算边界；R1/R3/R4真实个人证据和 native exit139 目标指针，R3非二次独立复验，R4次日正证，跨周 UNKNOWN；S04 E/F 局部 stdout 而非全量备份证明。
+- C04 HANDOFF：720个 Joint/Dense 原始样本路径及 R4 复算边界；R1/R3/R4真实个人证据和 native exit139 目标指针，R3非二次独立复验，R4次日正证，跨周 UNKNOWN；S04 E/F 在正式固定树已跟踪，R4 实读两组 stdout，其余成员仅 tree-only，未逐文件复验。
 - Archive README：三代编号与精确 ZIP 内部路径；ARCHIVE ONLY，不变成教学入口。外层远端 ZIP 实际 bytes/CRC 与13件 SHA 未验。
 
 ## V（本地 Codex）直接执行入口
