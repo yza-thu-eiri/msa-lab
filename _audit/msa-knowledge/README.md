@@ -113,3 +113,7 @@ R6_FOLLOWUP 增量：29余源逐一读取并对照R1 SHA；66残余共59实际�
 ## 2026-11-20 · 实施交付已启动
 
 Learner 明确要求“复核 Gemini 已交付的 G1 Patch，然后执行 P1、P2”。按实际成果复用 G1 八文件，不重分工。唯一执行入口：[G1/P1/P2 实施交付与 V 接力](MSA_G1_P1_P2_EXECUTION_HANDOFF_20261120.md)。4份远端 patch 已回读并通过精确基准逐行模拟；G1 两份二选一；P1三文档、P2六文档+两纯rename。正式 learn/phase3 保持 30a03c7，均待 Codex 原 checkout 实际 apply/grep/验收，不能称已正式落位。Gemini G2 待 P2 实际落位后执行。无新审计轮。旧审批段落作为历史保留，执行按新入口。
+
+## 2026-11-20 · 最终实施验收关闭
+
+Gemini 对 a3fbd19 独立验收 G1/P1 PASS、P2 三处小修；GPT 核原 R4 inventory 和固定原文后全部修复（P2 commit 7d3077b，blob 9ecdffd766653b78681165c8eb09d11f54e19844）。P2 15 hunks 与 2 pure renames 再次通过精确基准模拟。最新 [交接单](MSA_G1_P1_P2_EXECUTION_HANDOFF_20261120.md) 包含验收记录和新 blob；NEXT_ROUND 不变，直接由 Codex 应用，G2 待实际 P2 落位。无需新审计轮，正式分支未改。
