@@ -1,6 +1,6 @@
 # P3-C01 联合章节总结｜从并行程序到 GPU 实际成本
 
-> **状态与用途**：P3-C01 于 **2026-11-01** 完成原章节 Gate，当前课程状态见 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md)。这份总结把 **GPT 网页中的机制学习**和 **Codex 本地的代码、测量与调试**连接起来，帮助隔月回来时恢复分析方法。它不是第二套 S01–S09 讲义，不代替 [S08–S09 真实学习笔记](05_LEARNER_NOTES.md)、[GPU 证据](../../../../evidence/p3_c01_coalescing_ncu.md) 或 [W07 深度稿（历史形成于 S09/Gate 之前）](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/integration-staging/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md)。
+> **状态与用途**：P3-C01 于 **2026-11-01** 完成原章节 Gate，当前课程状态见 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md)。这份总结把 **GPT 网页中的机制学习**和 **Codex 本地的代码、测量与调试**连接起来，帮助隔月回来时恢复分析方法。它不是第二套 S01–S09 讲义，不代替 [S08–S09 真实学习笔记](05_LEARNER_NOTES.md)、[GPU 证据](../../../../evidence/p3_c01_coalescing_ncu.md) 或 [W07 深度稿（历史形成于 S09/Gate 之前）](https://github.com/yza-thu-eiri/msa-lab/blob/371e5ff0614ab5f90fba251c62a9807a045e1689/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md)。
 >
 > **读法**：先看下面的机制线和实测反例；只在想复原公式、代码或实验环境时打开对应原文。不把“AI 解释过”或“Codex 运行过”自动写成 learner 已能无提示独立重建，更不把当日 Gate 当跨周记忆测试。
 
@@ -23,7 +23,7 @@
 - 任务不可再拆、任务分配不均、同步/调度成本，都会使真实运行时间高于下界。把任务分细可能改善分配，也可能增加管理成本。
 - MSA 中同一个 query 的 Index 部分可以并行算多个 score tile，**但选出最终 block IDs 之后，Main 才能可靠读取相应 K/V**。提前运行 Main 不叫优化，而是改变了依赖关系。
 
-**真实 GPT 学习痕迹（仅有历史检索摘要）**：2026-10-29 的 S01 留有 `W=20`、`Span=10`、4 个处理器、理论下界 10、较粗任务实际 12 的推理和纠正记录；讨论重点是“下界为什么不一定达到”及“改粒度能否减少处理器等待”。来源为 [W08 事件 E048（H 级历史摘要）](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/w08-gpt-dialogs/docs/knowledge/workstreams/W08/EVENT_LEDGER.md)。**缺完整消息原文**，所以只保留可核的事件范围，不补造具体独立答题全过程；S02–S07 也不据教学讲义推定逐单元答题已经通过。
+**真实 GPT 学习痕迹（仅有历史检索摘要）**：2026-10-29 的 S01 留有 `W=20`、`Span=10`、4 个处理器、理论下界 10、较粗任务实际 12 的推理和纠正记录；讨论重点是“下界为什么不一定达到”及“改粒度能否减少处理器等待”。来源为 [W08 事件 E048（H 级历史摘要）](https://github.com/yza-thu-eiri/msa-lab/blob/371e5ff0614ab5f90fba251c62a9807a045e1689/docs/knowledge/workstreams/W08/EVENT_LEDGER.md)。**缺完整消息原文**，所以只保留可核的事件范围，不补造具体独立答题全过程；S02–S07 也不据教学讲义推定逐单元答题已经通过。
 
 ### B. 算对一行不等于所有线程合起来算对（S07–S08）
 
@@ -31,7 +31,7 @@
 - Reduction 把多个部分结果汇总给指定线程；Scan 则把前面所有元素的总和分配到各个位置，能为变长输出确定互不重叠的写入区间。
 - Hillis–Steele Scan 每轮必须统一读取**上一轮**的值，再更新本轮值；若用同一共享数组，读旧值和写新值之间、下一轮开始之前都要做好块内同步。Blelloch 需要先保存各子区间总和，再将前缀向下分发；其 Work 与 Hillis–Steele 不同，**更少加法并不自动更快**。
 
-**真实 GPT 学习痕迹**：S08 笔记记录了把 `partial[warp_id]` 误认为硬件自动提供、误解 `__syncthreads()` 为“同步后同时运行”、对另一个数组做 inclusive→exclusive 右移的依赖误判，以及 Blelloch Down-sweep 中旧左区间和的来源。这些属于**当场学习记录**；代码例和复杂度估算不是实测或独立编写高性能 Scan 的证明。详细过程见 [S08 learner notes](05_LEARNER_NOTES.md) 和 [W07 §1–5](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/integration-staging/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md)。
+**真实 GPT 学习痕迹**：S08 笔记记录了把 `partial[warp_id]` 误认为硬件自动提供、误解 `__syncthreads()` 为“同步后同时运行”、对另一个数组做 inclusive→exclusive 右移的依赖误判，以及 Blelloch Down-sweep 中旧左区间和的来源。这些属于**当场学习记录**；代码例和复杂度估算不是实测或独立编写高性能 Scan 的证明。详细过程见 [S08 learner notes](05_LEARNER_NOTES.md) 和 [W07 §1–5](https://github.com/yza-thu-eiri/msa-lab/blob/371e5ff0614ab5f90fba251c62a9807a045e1689/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md)。
 
 ### C. 数学计算少，不等于 GPU 真实成本少（S06–S07、S09）
 
@@ -62,7 +62,7 @@
 
 一个 Warp 有 32 个线程，每个线程读取 4 字节。第一种相邻线程读相邻地址；第二种相邻读地址相距 `32×4=128` 字节。**两种输出本来就不同**，所以必须分别拿自己的正确答案核对，不能要求两个输出数组完全相等。
 
-本地 Codex 的 [findings](https://github.com/yza-thu-eiri/msa-lab/blob/learn/phase3/findings.md) 记录 learner 已参与地址映射推演，进一步澄清了**“两个正确的不同输出”**这一实验合同。脚本由本地工作流完成并有真实运行结果；现有记录**不能证明 learner 独立从零完成整份 CUDA 实现**。
+本地 Codex 的 [findings](../../../course_context/courses/phase3/C01/findings.md) 记录 learner 已参与地址映射推演，进一步澄清了**“两个正确的不同输出”**这一实验合同。脚本由本地工作流完成并有真实运行结果；现有记录**不能证明 learner 独立从零完成整份 CUDA 实现**。
 
 ### 再看数学预测与实测哪里不同
 
@@ -78,7 +78,7 @@
 
 **为什么这样？** 跨步版的一次 Warp 请求触及很多分散的 sector，但后续 Warp 又访问到相同数据块内的其他元素，使先前进入 L1 的数据得到利用。因此本次测到的 L1 **请求量**增多，并不意味着每次都需要去 L2 或显存重新读。它只证明**这个 tile 顺序、数据规模、内存系统下**的实际情况；换成 Attention K/V 的布局、换调度或换缓存条件，结论未必相同。
 
-**数据来源与边界**：[A4000 原始样本汇总和 Nsight Compute 指标](../../../../evidence/p3_c01_coalescing_ncu.md)；[CUDA/NVRTC 实验代码](../../../../benchmarks/gpu/coalescing_probe.py)；[可生成独立原始运行目录的脚本](../../../../benchmarks/gpu/run_coalescing_probe.sh)。正式 raw run ID：`20261031_215115_6701`，位于本地 Git 忽略的 `runs/` 中，**尚未因本次 Git 推送而自动远程备份**。上述事件是已归档的 Codex 真实实验结果，不是网页推理、GPU 重跑或跨机器复现。
+**数据来源与边界**：[A4000 原始样本汇总和 Nsight Compute 指标](../../../../evidence/p3_c01_coalescing_ncu.md)；[CUDA/NVRTC 实验代码](../../../../benchmarks/gpu/coalescing_probe.py)；[可生成独立原始运行目录的脚本](../../../../benchmarks/gpu/run_coalescing_probe.sh)。正式 raw run ID：`20261031_215115_6701`，位于本地 Git 忽略的 `runs/` 中，**当时尚未因该次 Git 推送而自动远程备份**。2026-11-20 dated update：R4 已在固定正式 ref 读到 [该 run 的 event/ncu/status](https://github.com/yza-thu-eiri/msa-lab/tree/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/p3_c01_coalescing/20261031_215115_6701)；并非全量 runs 或 P1 Chrome trace 的远端验证。上述事件是已归档的 Codex 真实实验结果，不是网页推理、GPU 重跑或跨机器复现。
 
 ### 为什么没有拿 Profiler 的运行时长去减 CUDA Event？
 
@@ -91,8 +91,8 @@
 | **章节工程 Gate** | 本地记录显示正确性、Event、Nsight Compute 数据已完成复核，learner 确认于 2026-11-01 关闭 | 不代表代码已经达到生产性能 |
 | **GPT 理论学习** | S01–S09 按课程覆盖；S08、S09 留有具体当场问题与修正模型，S01 有有限历史事件摘要 | 不冒充 S02–S07 的完整独立答题记录或跨周稳定记忆 |
 | **Codex 本地实践** | 学员参与地址/正确性合同，真实 GPU 运行并核对结果；脚本与工具输出有证据索引 | 不把 Codex 的代码、调试和测量自动归属为学员独立实现 |
-| **历史原始资产** | Git 有可追溯的总结报告、脚本、数值；本地 run ID 明确 | 不假装被忽略的 `runs/` 已远程备份 |
-| **C02 的预备能力** | 有 Work/Span、线程结果所有权、访存/缓存、成本归因等已讲授与当场实践基础 | 还未实现/验证 Triton online softmax 或生产 Sparse Main；C02 仍未激活 |
+| **历史原始资产** | Git 有可追溯的总结报告、脚本、数值；本地 run ID 明确 | 2026-11-20 仅指定 C01 run 的 raw 文本得到远端核查；其余 `runs/` / P1 trace 不作全量备份声明 |
+| **C02 的预备能力** | 有 Work/Span、线程结果所有权、访存/缓存、成本归因等已讲授与当场实践基础 | 截至 2026-11-01 原 review 当时尚未实现/验证 Triton online softmax 或 Sparse Main，C02 尚未激活；不以该历史截面判断当前掌握 |
 
 ## 5. 将来不用重读本章：在这些真实任务里恢复就够了
 
@@ -101,7 +101,7 @@
 - **第一次建立 online softmax 流程时**：结合 [FlashAttention 既有桥接笔记](../../KNOWLEDGE_RETENTION_MATRIX.md) 的 `FA01`，追踪归一化状态和每个输出行的合并依赖。此前懂得 Scan 并不等于已经完成这一实现。
 - **第一次发现 Kernel 比预期慢时**：先明确测量边界；再分清 host 发射/同步、实际设备 kernel、L1 请求、L2/DRAM、寄存器占用与 Warp 等待，找**第一个可以用真实指标验证的猜想**。
 
-以上是**后续自然使用场景**，不是现在必须加考四次，更不要求为了本章重启 W01–W07 归档工程。当前课程仍停在 `P3-C01 complete / P3-C02 planned_not_active`。
+以上是**后续自然使用场景**，不是现在必须加考四次，更不要求为了本章重启 W01–W07 归档工程。上述为 2026-11-01 原收口状态 `P3-C01 complete / P3-C02 planned_not_active`；现行进度只读 [CURRENT_STATE](../../../course_context/CURRENT_STATE.md)。
 
 ## 6. 原文入口（只读需要的那份）
 
@@ -109,7 +109,7 @@
 |---|---|
 | 学什么、各 S 的理论推导 | [课程索引](00_GUIDED_STUDY_INDEX.md) → [S01–S09 讲义](02_S01_TO_S09_TEACHING_NOTES.md) |
 | GPT 阶段真实难点与纠正 | [Learner Notes](05_LEARNER_NOTES.md)（S08/S09 有详细记录；S01–S07 不倒填） |
-| S08 Reduction/Scan 深推、线程屏障 | [W07 V2 Main（S09 前历史稿）](https://github.com/yza-thu-eiri/msa-lab/blob/knowledge/integration-staging/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md) |
+| S08 Reduction/Scan 深推、线程屏障 | [W07 V2 Main（S09 前历史稿）](https://github.com/yza-thu-eiri/msa-lab/blob/371e5ff0614ab5f90fba251c62a9807a045e1689/docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md) |
 | 真正 GPU 测量结果 | [P3-C01 A4000 evidence](../../../../evidence/p3_c01_coalescing_ncu.md) |
 | 实验实现和重现入口 | [GPU benchmark README](../../../../benchmarks/gpu/README.md) |
 | 阶段闭环、未证事项与 C02 边界 | [C01 HANDOFF](../../../course_context/courses/phase3/C01/HANDOFF.md) |

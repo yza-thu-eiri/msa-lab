@@ -4,7 +4,7 @@
 
 **目标分支：** `learn/phase3`
 
-**章节状态：** P3-C01 Gate 已通过并关闭；C02 仍为 `planned_not_active`。本文件现为关闭与恢复入口；动态进度唯一 authority 是 [CURRENT_STATE](../../../CURRENT_STATE.md)。
+**原收口状态（2026-11-01）：** P3-C01 Gate 已通过并关闭；当时 C02 为 `planned_not_active`。本文件现为关闭与恢复入口；动态进度唯一 authority 是 [CURRENT_STATE](../../../CURRENT_STATE.md)。
 
 ## 关闭结论
 
@@ -14,7 +14,9 @@
 - 历史 P1-C05 Reference trace 用于说明 Host-driven tiny kernels、DtoH 与同步的完整 callable 成本；未与本次单 kernel Event/ncu duration 做跨边界减法。
 - 证据详情：[P3-C01 coalescing evidence](../../../../../evidence/p3_c01_coalescing_ncu.md)；真实学习难点：[C01 learner notes](../../../../learning/phase3/C01_CS149_GUIDED/05_LEARNER_NOTES.md)；**跨 GPT/Codex 的长期复习入口**：[C01 联合章节总结](../../../../learning/phase3/C01_CS149_GUIDED/06_CHAPTER_REVIEW.md)。
 
-本章不证明完整 attention K/V 访问会有相同 cache reuse，不证明 production sparse kernel 性能，也不把当场理解写成跨周保持。raw runs 在 Git 忽略的本地 `runs/` 中，尚未自动远程备份。
+本章不证明完整 attention K/V 访问会有相同 cache reuse，不证明 production sparse kernel 性能，也不把当场理解写成跨周保持。原收口时 raw runs 在 Git 忽略的本地 `runs/` 中，尚未自动远程备份。
+
+**2026-11-20 dated update**：R4 在固定正式 ref 读到 [20261031_215115_6701 raw run](https://github.com/yza-thu-eiri/msa-lab/tree/30a03c751590f88d86da14ac001e875ecd20dbfd/runs/p3_c01_coalescing/20261031_215115_6701) 的 event.log、ncu_contiguous.log、ncu_stride32.log 和 status.txt，已有中位数/L1-L2-DRAM 证据边界不变；不宣称全量 runs 或 P1 Chrome trace 已远端归档。原根目录实验记录现归位至本章 [findings](findings.md) / [progress](progress.md)，原字节保留，为已关闭章历史而非当前任务。
 
 ## 实验前交接（历史记录）
 

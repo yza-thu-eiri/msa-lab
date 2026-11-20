@@ -4,6 +4,10 @@
 > 内容依据当时网页端解释/反馈整理；“理解了”只指当场能跟上机制，**不等于独立编码、GPU 实测或跨周无提示保持已经证明**。
 > 正式知识范围见 [课程索引](00_GUIDED_STUDY_INDEX.md)，系统讲解见 [教学讲义](02_S01_TO_S09_TEACHING_NOTES.md)。Phase 结束时再依已有 `PHASE1_SUMMARY` 与 `PHASE1_LEARNING_RETROSPECTIVE` 的方式，提炼稳定机制和长期脆弱点，而不是复制这里的每一行。
 
+## S01–S07：按需恢复入口（2026-11-20）
+
+联合 [Chapter Review](06_CHAPTER_REVIEW.md) §2A–C、§3 已将这段机制连接到实际消费者。S01 仅有 W=20、Span=10、P=4 下界10、较粗任务实际12的 H 级历史摘要；S02–S05 不补造独立答题史。S06/S07 及后续 GPU 对照用真实 coalescing 反例恢复：L1 sectors/request 放大8×，而此配置下 L2/DRAM 与 warm-run Event 不呈8×放大；不推定新 attention 访存结果。演算/讲授见原 [S01–S09 讲义](02_S01_TO_S09_TEACHING_NOTES.md)，原始设计与运行过程见 [C01 findings](../../../course_context/courses/phase3/C01/findings.md) / [progress](../../../course_context/courses/phase3/C01/progress.md)。这些是冷复习入口，不是新增已通过独立能力或预设回考。
+
 ## S08 — Reduction / Scan（2026-10-30，当场机制学习已结束）
 
 ### 这节课建立的模型
