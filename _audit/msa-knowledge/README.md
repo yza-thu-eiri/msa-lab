@@ -98,3 +98,10 @@ R6_FOLLOWUP 增量：29余源逐一读取并对照R1 SHA；66残余共59实际�
 
 - [Gemini 第二轮独立裁定与可实施联动草案](MSA_GEMINI_CONVERGENCE_REVIEW_20261120.md)：A1–A4/B1–B4 重新核验；采纳删瞬时端口、总纲P5恢复指针、FP16 completed-step 潜伏合同Bug、W07/W08固定链接统一（W08十个路径 10/10 blob相同，但commit/history不同）、有条件默认预测与约两次局部止损、课堂去法务化、可选第二导师。附12处固定原文替换dry-run与场景检查；未正式实施。
 - 此稿修订先前两回应中的分歧，原件保留。D1–D7其余共识不回滚。正式 NEXT_ROUND 仍 LEARNER_APPROVAL；审批应以此收敛意见及已接受共识为准，Wave2删除仍另明确授权。
+
+## 2026-11-20 · 最终收敛核验（审计封板，等待实施审批）
+
+**当前唯一审批入口：[最终收敛核验与实施审批单](MSA_FINAL_CONVERGENCE_APPROVAL_20261120.md)。** 前述 R6 及三份复审稿保留为历史来源，不按旧草案恢复 STATE 全文件零 diff 或无默认预测的教学模式。
+- Gemini 本轮 6 项修改经独立原文核验均纳入；FP16 前置诊断不能冒充成功步号，朴素门控导致重复事件、schema2 resume 与 weights-only 初始化均需明确兼容；旧 FP16 历史计数不可凭默认值补造，实际启用前解决、约束有界退出。此为源码静态审查，未实测。
+- COACHING 最终附录 13 处替换，397→385 行、16136→16065 字符（删除孤立小节的文本 dry-run；有链接时修链或短指针 fallback），补已知机制深化及术语统一。P5-C01 不重复 Phase Gate。
+- NEXT_ROUND 仍 LEARNER_APPROVAL；启动提示已同步最终裁定。无新路线分歧，不再开启审计轮；经 learner 批准直接 Wave0/1 docs-only 实施；Wave2 校验及删分支另授权。正式分支未改。
