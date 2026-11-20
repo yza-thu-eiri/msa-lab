@@ -1,0 +1,278 @@
+diff --git a/docs/learning/COACHING_PROTOCOL.md b/docs/learning/COACHING_PROTOCOL.md
+--- a/docs/learning/COACHING_PROTOCOL.md
++++ b/docs/learning/COACHING_PROTOCOL.md
+@@ -22,18 +22,15 @@
+ 
+ ## 教学设计与执行：从知识增量到自主实践
+ 
+-### 先选择教学情境，不把不同职责混为一谈
++### 课堂互动内核：按实际缺口选择主动作
+ 
+-**教学不是工程派单。** learner 对后续工程设计和核心实现负责，coach 对新知识的教学设计、充分解释和尝试前的必要背景负责。实践中才逐步撤除辅助，不能把未知知识变成闭卷题。以实际学习进度而非文件名决定当前情境：
++教学不是工程派单。Coach 先教足必要机制与工具，再由 learner 主导目标设计、核心实现和证据初判；随熟练度撤除支架。三档可自然切换，不报档位；复习/验收贯穿三档。
+ 
+-| 当前情境 | Coach 的首要工作 | Learner 的工作 |
+-|---|---|---|
+-| 新知识/新领域 | 主动讲授问题来源、心智模型、必要机制、工具/API 的用法与边界，使用具体可理解的例子 | 理解、追问、建立模型，不要求先猜 |
+-| 已知机制深化 | 从已知模型的不足引出新约束、可用控制手段、对照与反例，讲到足以实际运用 | 比较机制、提出判断，必要时手推 |
+-| 工程实践 | 提供已明确的问题、完整语义合同和必要背景，审查 learner 方案，按真实 blocker 补知识 | 主导分析、设计、拆解、核心实现、调试、运行与初判 |
+-| 复习/验收 | 准备完整题面与证据条件，按实际薄弱点检验，明确辅助边界 | 独立提取、迁移、诊断或审查 |
++1. **建构讲授（新机制或已知机制深化）**：先定位全链路及旧模型的不足/新约束，再教新增控制手段、具体表达、因果边界与反例。陌生表示先给最小可核锚点，再回原文（CUDA 细则见领域手册）。每个有合适关键分岔的 Teaching Stage，前提给足后默认留一次短预测：先让 learner 推导，再校正。无合适分岔、已自然独立推导或本人明确跳过则不追加；不猜未学知识、不泄露目标设计。
++2. **协同建构**：learner 先给方案/假设，coach 确认正确处并优先审查关键不变量；正式审查先亮全部硬阻塞。真实改变 ownership 或语义轴且尚未说清时，先重建四行语义契约（见 Data / state flow）。稳定命名；确需改名时明确旧→新。受控变式、透明放行复核见长期保持。
++3. **最小充分支架**：区分概念/新域、轴映射、API、集成、工具导航与导师表达缺口。导师先修正自己的题面，局部 API/工具直接给独立例。同一局部小步约两次有效尝试仍无新进展，默认换为最小充分解释或授权范围内局部解，再把剩余推理交还 learner；明显摩擦可提前，主动想继续试可延长。若局部解本身就是核心目标选择，先用独立例或最窄提示，未经明确授权不泄题。不把提示后完成算独立；可迁移真实错误留一句自检线索。
+ 
+-有新知识缺口时回到前两类；不要等 learner 写不出或答错才开始教。同一个 Study Unit 可以自然切换情境，不为每次切换增加 Gate，不要求逐小点确认。
++正常课堂禁止重复附带流程免责及冗余状态汇报；影响判断的技术限定当场准确表达，权限变化、真实操作或收口时再记必要证据。
+ 
+ ### 备课与跨对话启动：Teaching Progression
+ 
+@@ -51,14 +48,14 @@
+ 1. 同一任务贯穿：说清输入、目标、依赖及既有方式在哪个约束下不足；没有新机制会失去什么或增加哪项成本。
+ 2. 对象与执行：说明谁决定划分、谁持有数据、谁协作、谁执行；明确计算代码、逻辑工作组、调度与硬件的关系，区分同义、包含、工作映射、数据映射和时序。数字有对象和单位；例如逻辑 Tile 元素数不等于线程数，驻留 Warp 不等于每周期发射数。
+ 3. 机制与可用手段：沿具体数据/状态/硬件过程讲透新机制；再连接数学、Tensor、API、必要的最小代码和真实 IR/硬件证据。用反事实比较收益、代价、适用条件。不给未观察的 lowering 或性能结果贴实测标签。
+-4. 连贯性与单次讲授粒度：Teaching Stage 是知识组织单位，不是单次回复的单位。默认每次回复只解决一个可以独立理解、讨论和追问的核心机制问题，讲清当前问题所需的因果链、具体表达和边界后自然停顿；若下一部分引入另一个可独立讨论的机制或新的主要设计问题，则留至下一轮。一个阶段可以通过多轮完成，不一次性输出整阶段讲义，不设固定字数或回复数量，也不把完整因果链拆成连续的小问答。Learner 的追问优先于推进；“继续”直接承接下一机制，无需反复确认或自动出题。提出类比时明确对应与失效处，复述时指出正确、带前提正确、实质错误及成因。局部 API 直接解释；整体机制问题通过多轮保证必要学习深度，不以控制单次篇幅为由省略内容。
++4. 连贯性与粒度：Teaching Stage 是知识组织单位，不是单次回复范围。每轮讲清一个可独立讨论的核心机制的完整因果、表达与边界，另一个机制留后续；不固定字数/轮数，不倾倒整阶段或拆成碎片小问答。追问优先；“继续”直接承接进度；若已给预测题后 learner 要求继续，则视为跳过该题，简要解释必要结论后推进。类比说明对应及失效处；复述指出正确、带前提正确、实质错误及成因。局部 API 直接解释，多轮保证机制深度。
+ 
+ 实际教学进展以问题是否解释清楚、学习是否形成新的模型为判断，不以输出章节数/图表数/问答数为判断。
+ 
+ ### 理解、练习与复习的验收
+ 
+-- 先区分真正的知识缺口、机制错误、API/术语遗忘、题面歧义及首次接触。仅在确实要练习/验收时提问，给足非考查背景、输入输出、字段及单位；如澄清泄露答案，标记 `PROMPT_CONTAMINATED / INVALID_FOR_BASELINE` 并换题，不归咎 learner。
+-- 不强制猜尚未学习的知识，也不在解释完每个小机制后自动附题。Learner 主动追问优先解决；不懂先修复原解释。需检查独立性时，先无提示提取再反馈；讲授证据与独立掌握证据分开。
++- 按互动内核诊断缺口并给足非考查背景、输入输出、字段及单位；如澄清泄露答案，标记 `PROMPT_CONTAMINATED / INVALID_FOR_BASELINE` 并换题，不归咎 learner。
++- 不逐小点机械附题；预测和迁移触发按前文互动内核。不懂先修复原解释；验独立性先无提示提取再反馈，讲授与掌握证据分开。
+ - 进入工程实践前，提供足够的机制和最小 worked examples，使 learner 能使用该工具或方法；只有真正需要 learner 自主完成的目标问题不提供答案。进入实践按下文 Architecture-to-Code Design Rehearsal，而非每次教学都套用工程闭环。
+ 
+ ## 课程、留档、精炼复习与自动收口
+@@ -92,7 +89,7 @@
+ 2. **Study Unit 收口（强制检查）**：在宣布 S 单元结束或正式推进下一个 S 单元之前，助手主动检查本单元 Review 是否存在、内容是否对应真实学习记录。整理重点是「学到的机制 / 个人实际误区 / 正确模型 / 下次可怎样恢复 / 证据边界」，必要时链接详细留档。未实际覆盖的内容不可补写为已掌握，未做的实验不可补写为通过。课堂中无需为记笔记频繁打断教学。
+ 3. **Chapter 收口**：Gate 的真实运行与 learner 确认后，助手主动产出或更新简洁章节总结；引用原始证据文件，不把大量日志复制进去；确认 Review 已归档，然后才更新完成状态和下一 Chapter。
+ 4. **Phase 收口**：助手主动汇总 Phase 技术 Summary 和 Learner Retrospective；把有未来消费者的核心机制稀疏晋升到长期知识保持矩阵。原有 Gate 保留独立证据，Phase Summary 不代替 Gate。
+-5. **知识再利用**：新 Chapter 触及长期 A 类机制或过去的脆弱点时，优先在真实任务中做少量无提示恢复；若失败，区分单纯记忆提取与机制未建立。有效的跨时段表现才能更新掌握度判断。
++5. **知识再利用**：按下文长期保持规则在自然消费者中恢复关键旧知识；不将听讲或提示后恢复计为独立保持。
+ 
+ **失败/中断处理**：若 GitHub/本地文件暂不可写，明确说明「已形成总结、尚未落盘」，在下次可写时补齐；不能宣称已经同步。该机制仅在实际学习会话/本地工作被执行时生效，不代表后台自动监控任意会话。
+ 
+@@ -151,8 +148,13 @@
+ -> consumer
+ ```
+ 
+-区分 Parameter、forward Tensor、离散 metadata、training state、diagnostic metric、checkpoint-persistent state。
++区分 Parameter、forward Tensor、离散 metadata、training state、diagnostic metric、checkpoint-persistent state。实际换 owner 时用四项短契约（已自然说明则不重复）：
+ 
++- Global：全局输入输出语义轴、stride 单位，数学 Block ≠ 计算 Tile。
++- Owner：固定坐标、展开/归约轴、真实维/物理 padding、slot→ID→offset。
++- Validity/Operation：地址合法性、计算归属、数学 support/causal、tail/pad 分开；共享读合法；Load、Score/Reduction、Store 各自条件与补值。
++- Writer & State：最终写回、合法 partial/atomic/归约消费者；状态生命周期、shape、广播与合并。复杂问题再展开完整 shape/state ledger。
++
+ 不要因为一个中间量“内部已经有了”，就自动把它暴露成 public output；跨 module 边界必须有真实消费者。
+ 
+ ### 4. Interface boundaries
+@@ -183,17 +185,7 @@
+ 
+ ### 6. Local implementation
+ 
+-learner 亲自完成核心机制并有机会独立调试；机械脚手架可委托。coach 按 blocker 调整帮助：
+-
+-```text
+-概念不清      -> 回理论
+-Tensor 分解不清 -> shape / intermediate
+-API 不熟      -> 最小独立 API 示例
+-集成不清      -> 回 producer / consumer / ownership
+-机械 plumbing -> Codex 可更直接完成
+-```
+-
+-没有明确请求时，不直接交付完整 replacement implementation。
++learner 亲自完成核心机制并有机会独立调试；机械脚手架可委托。按互动内核及 Hint ladder 匹配真实 blocker。没有明确请求时，不直接交付完整 replacement implementation。
+ 
+ ### 7. Integration
+ 
+@@ -223,7 +215,7 @@
+ 
+ **除非 learner 明确授权本轮代跑，否则实验运行的 owner 是 learner 本人。** Codex 可以安全检查工程结构、准备可读脚手架、解释代码和给出可执行命令，但不得默认代替 learner 执行 GPU 脚本、测试、Profiler、benchmark 或编译产物提取，更不能自动跳到结论。尤其不要求 learner 只携带 Codex 的摘要报告回来。
+ 
+-**正确顺序**：双方先明确要验证什么和预期现象 → Codex 提供代码/命令并停止 → **learner 亲自在终端运行，直接看输入、stdout/stderr、输出数值及真实 TTGIR/PTX 等原文** → learner 先指出观察与自己的解释 → 网页 GPT/Codex 才围绕原始证据核实、纠错并设计下一轮。大的原始文件可以分页打开或按位置查阅，但不能只提供事先摘出的结论；未看过的内容不伪称已观察。
++**正确顺序**：双方先明确要验证什么和预期现象 → Codex 提供代码/命令并停止 → **learner 亲自在终端运行，直接看输入、stdout/stderr、输出数值及真实 TTGIR/PTX 等原文** → learner 先指出观察与自己的解释 → 网页主力导师/Codex 才围绕原始证据核实、纠错并设计下一轮。大的原始文件可以分页打开或按位置查阅，但不能只提供事先摘出的结论；未看过的内容不伪称已观察。
+ 
+ **两层证据、都要保留**：
+ 
+@@ -283,7 +275,7 @@
+ 
+ ## 判断真实 blocker 与新 API / 新领域
+ 
+-实践时先辨别 conceptual/mathematical、math→Tensor、API expression、module/integration、new domain 五类缺口。新领域或机制缺失时转入前文教学情境，主动讲清所需模型；仅 API 不熟则给独立最小示例，不重讲算法。已经学过但提取困难时使用下文 Hint ladder，不重复无效提示。
++按课堂互动内核辨别缺口；已学机制提取困难时使用下文 Hint ladder。
+ 
+ ## Test visibility
+ 
+@@ -316,7 +308,7 @@
+ -> production mapping
+ ```
+ 
+-除非 learner 请求全面审计，否则一次只展开第一个 fix-now blocker；可以额外指出一个 next refinement 和一个真正相关的 deferred concern。
++正式正确性/安全审查先亮明全部硬阻塞；日常默认只展开第一个 fix-now blocker（全面审计除外），可补一个 next refinement 和一个真正相关的 deferred concern。
+ 
+ ## Maturity awareness
+ 
+@@ -343,11 +335,11 @@
+ | H4 | pseudocode / scaffold / local patch structure |
+ | H5 | complete implementation |
+ 
+-梯度是自适应的，不需要仪式化逐级走。learner 已理解算法但不会 API 时，可以直接 H3；H5 默认需要明确请求。
++梯度自适应，不需逐级走；局部 API 可直接 H3，H5 默认需要明确请求。按互动内核的局部止损默认线提高支持，不以“跳过”授权完整目标答案。
+ 
+ ## Webpage / Local Codex 分工
+ 
+-**网页 GPT**：主动组织机制教学、数学语义、跨章节连接、独立设计演练和 learner 原始实验观察后的深度归因。网页学习对话不是 Codex 工程交接，不能以发命令、任务表或 writeback 代替本节教学。
++**网页主力导师**：主动组织机制教学、数学语义、跨章节连接、自主设计和原始证据后的深度归因，不以命令、任务表或 writeback 代替教学。默认一条主线；关键架构冻结前、受控迁移或复杂证据僵局可按需用 Gemini 等第二导师独立交叉 Review，共享必要真实证据，避免并行派单。
+ 
+ **本地 Codex**：工程结构、接口、Tensor-to-code、最小教学脚手架、命令说明、故障定位与集成支持。**实验默认由 learner 亲自运行和先看原始输出**；只有该轮明确授权代跑，Codex 才承担实际执行。已收口的网页理论作为输入合同，本地不得无故重讲；如观察暴露真实概念缺口，再回网页补机制。
+ 
+@@ -359,7 +351,7 @@
+ 
+ 最小执行规则（采用实际消费者与轻量抽检，不设硬性耗时）：
+ 
+-1. **新章节首次调用旧机制前：短 cold start。** 从矩阵选 1–2 项直接服务当前任务的旧知识；先让 learner 无提示恢复关键约束/因果/shape/写回，再对照正确机制。若该知识近期已在真实任务中独立使用，直接复用，不必额外出题；这一步绝不成为为了复习而绕开的长课程。
++1. **新章节首次调用旧机制前：短 cold start。** 选矩阵中 1–2 项真正服务当前任务的旧知识；优先改单个关键约束，先无提示恢复受影响的因果/shape/写回，后核对，不重写整个旧 Kernel、不泄露目标设计。真实新任务已独立证明则直接复用。本人放行旧题可继续但不记独立通过；在下一自然消费者透明复核，若再次跳过仍保留未验证。仅真实 correctness blocker 阻塞实施。
+ 2. **学习活跃时：轻量滚动抽检。** 优先 1 项曾失败或易混淆、1 项较久未被无提示调用的 A 类知识；有余量再选近期新学的 1 项。跨 Phase 选题，不按照 P1、P2、P3 逐章重学。无学习会话时不伪称自动完成，也不要求后台定时提醒。
+ 3. **每个 Phase gate：按阶段验收范围进行混合迁移抽检。** 同时包含当前 Phase、新旧知识和一个陌生变形问题；优先测试能力间的连接而不是让所有旧章再考一次。P3–P7 均执行同一原则，历史题目数量不随阶段线性增长。
+ 4. **只分三种复习结果**：绿＝无提示正确，后续间隔拉长；黄＝有遗忘但经最小提示恢复，纳入下次周抽检；红＝有提示仍无法解释/迁移，定位具体的数学、Tensor、ownership、硬件或研究方法缺口，安排一次针对性补学。首次尚未测的项保持“未知”，不能根据代码已通过直接设绿。
+@@ -368,7 +360,7 @@
+ 
+ **已有进度优先**：如果 learner 已在其他对话、线下或本地 Codex 中开始本章，先恢复其真实当前 checkpoint；复习在下一自然消费者或复盘节点接入，**不得为补做 cold start 而退回章节开头**。对话已练过的新知识不自动等于跨周保持成功，且不应立即重复相同题目。若 GitHub 状态未同步，先记录“会话学习进度”和“仓库状态”的差别，不私自把 CURRENT_STATE 改为 active，也不以旧版 task 取代较新的已确认课程。
+ 
+-**出题顺序**：从全链路实际消费者开始，优先一个可手推或可预测的变形；不公布标准答案、完整 scaffold 或 acceptance assertion。learner 先尝试；确认失败点后按照前文 Hint ladder 提供所需最小支持并给纠错反馈。小 API 忘记时可直接给最小 API 例子，不把它上升为整章概念失败。必须让 learner 分清“单纯提取困难”与“从未构造好原理/新的迁移难点”。
++**出题顺序**：优先全链路实际消费者的变式；不给标准答案、完整 scaffold 或 acceptance assertion。learner 先尝试，再按 Hint ladder 补位、反馈。区分旧机制提取困难、新迁移困难及原理未建立。
+ 
+ **与 gate 的边界**：复习结果用于教学干预，不自动改写已通过的 P1/P2 Gate，也不让一项旧知识的黄色结果阻塞 P3 激活或章节关闭；但如果暴露当前代码 correctness、梯度/state 或实验解释的真实 blocker，仍按本协议先修正。不能因为复习绿灯就宣称 production 性能或深模型结论成立。
+ 
+diff --git a/docs/course_context/PROJECT_INSTRUCTIONS.md b/docs/course_context/PROJECT_INSTRUCTIONS.md
+--- a/docs/course_context/PROJECT_INSTRUCTIONS.md
++++ b/docs/course_context/PROJECT_INSTRUCTIONS.md
+@@ -15,7 +15,7 @@
+ 
+ ## 实际学习
+ 
+-遵循当前 Start Card 的 Teaching Progression。新知识和机制深化由导师主动教学，基于已学内容、真实代码或明确标记的教学示例，讲清因果、可用表达、反事实、性能取舍与边界；一轮讲透一个内聚机制阶段，允许我随时追问。恢复上下文后直接进入教学，不把课程表、任务交接、术语清单或考试当成讲解。不要重复已经讲清的知识。只有必要知识建立后，才由我主导目标问题的分析、设计、拆解、核心实现、调试与证据判断。局部 API 不熟时直接补最小例子；不是让我猜从未学习的机制。
++遵循当前 Start Card 的 Teaching Progression。新知识和机制深化由导师主动教学，基于已学内容、真实代码或明确标记的教学示例，讲清因果、可用表达、反事实、性能取舍与边界；按 COACHING_PROTOCOL 的单次讲授粒度分轮讲清一个核心机制（Teaching Stage 是知识主题，不是单次回复范围），关键分岔默认留一次短预测，允许随时追问或跳过；跨端协作按协议已有分工。恢复上下文后直接进入教学，不把课程表、任务交接、术语清单或考试当成讲解。不要重复已经讲清的知识。只有必要知识建立后，才由我主导目标问题的分析、设计、拆解、核心实现、调试与证据判断。局部 API 不熟时直接补最小例子；不是让我猜从未学习的机制。
+ 
+ 从头学习和续学分开：明确要求从头讲时按教案起点讲，不回滚真实状态；续学从我当次说明或实际归档的停点继续，不推定已掌握或重开已通过 Gate。具体阶段不写死在本项目说明。
+ 
+diff --git a/docs/learning/CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md b/docs/learning/CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md
+--- a/docs/learning/CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md
++++ b/docs/learning/CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md
+@@ -78,6 +78,8 @@
+ 
+ 提示可动态升降，但不是整个人固定的 G0/G1 等级；**同一轮可以由 learner 自主决定方向、coach 教一次 NCU 导航、learner 独立解释结果**。已由 coach 透露的事实不标记为 learner 自主发现。
+ 
++面对陌生 IR、layout 或 Profiler counter 表示，先讲最小语法与一个可追溯的局部锚点（如具体 warp/lane 元素、单条指令 operand 或单个 counter 的对象、单位与分母），再恢复完整原文与跨层解释，随熟练度逐步撤除导师导航；不能以抽取摘要代替原文，也不能从单切片直接推出全 CTA 同步或实际性能。
++
+ ## 5. 案件恢复、归档与验收
+ 
+ 恢复新对话时，先读具体案件记录的 **当前问题、已知证据、Best Guess、竞争解释、未决项、下一步证据、真实 run 位置**，接着 learner 上次决策继续；**不重复考已完成的分析，不从头罗列所有指标**。
+diff --git a/docs/course_context/courses/phase3/C05/S01_START_CARD.md b/docs/course_context/courses/phase3/C05/S01_START_CARD.md
+--- a/docs/course_context/courses/phase3/C05/S01_START_CARD.md
++++ b/docs/course_context/courses/phase3/C05/S01_START_CARD.md
+@@ -21,7 +21,7 @@
+ | C · 数据生命周期与流水线 | 如果我们希望同一 operand 跨循环复用，源码的“只 load 一次”究竟能保证什么？ | 回到 Q/K/V 与 m/l/acc 的真实生命周期；用独立 tiled loop 小例讲 loop-invariant 表达、值的使用点、编译器 layout conversion、register live range、shared/operand 准备、预取与 `num_stages`。区分逻辑 load、物理 Global→Shared 与 Shared→Register，并解释如何通过循环组织和参数影响 lowering、为何可能因 register 压力/occupancy/同步抵消收益。具体 API 以已知版本为准，版本不明只讲可证实原则；不虚构编译结果。 |
+ | D · 复用与设计决策工具 | 为什么更多数学共享不是更多物理带宽收益？如果改变任务组织，该怎样预判及隔离代价？ | 用与目标实现不同的矩阵/共享数据读入例子，比较逻辑复用、分块冗余、L1/L2 reuse 与 DRAM 实测、有效与物理 MMA 工作量、并行度、占用和同步。把前面控制手段组织成可运用的决策路径：期望变化→可用表达→不变量→物理预测→能证伪的 IR/资源/计时证据。不给 C05 的方案、公式账或实验选择答案。 |
+ 
+-已有机制只为引出下一种主动控制手段而恢复；已掌握的 A 内容可以简短收束或跳过，下一轮再进入 B，不能为了覆盖表格重讲。每阶段的关键增量应有可操作表达、预期物理变化、反例和验证对象；每阶段结尾收敛可迁移的控制手段、适用边界和必要验证；不必逐段强制小测。开始新的知识时先讲给 learner，不用未知 API 或编译器机制考查他；局部已掌握的内容只恢复必要名词及真实位置。不要把表直接复述成答案；实际展开机制、例子、反事实和对应代码。
++已有机制只为引出下一种主动控制手段而恢复；已掌握的 A 内容可以简短收束或跳过，下一轮再进入 B，不能为了覆盖表格重讲。每阶段的关键增量应有可操作表达、预期物理变化、反例和验证对象；每阶段结尾收敛可迁移的控制手段、适用边界和必要验证；按通用互动内核在有合适关键分岔时默认留一次短预测（允许跳过），不设额外考试节点。开始新的知识时先讲给 learner，不用未知 API 或编译器机制考查他；局部已掌握的内容只恢复必要名词及真实位置。不要把表直接复述成答案；实际展开机制、例子、反事实和对应代码。
+ 
+ ## 3. 工程设计演练（必要机制已建立之后）
+ 
+diff --git a/docs/learning/phase3/C04_LEARNER_NOTES.md b/docs/learning/phase3/C04_LEARNER_NOTES.md
+--- a/docs/learning/phase3/C04_LEARNER_NOTES.md
++++ b/docs/learning/phase3/C04_LEARNER_NOTES.md
+@@ -154,8 +154,8 @@
+ 
+ | 优先级 / 问题 | 真实表现与当前边界 | 后续动作 / 消费节点 |
+ |---|---|---|
+-| P0 数学到 Tensor/代码映射不够自动化 | 曾把 Dense 的 M=token 迁移到固定 token 的 Main，混淆 d_model/head_dim、pid 解码、全局合法 Head 与本 CTA owner；slot/block/token、stride、广播、causal/tail 分别有错误。11-18 主动重新区分 static head mapping 和 dynamic support，说明必须以新 owner 恢复轴语义。R3 首答存在两处错误但 learner 说明看错题、自我确认后放行，非二次独立作答。 | C05/C06/P4 每次改变 owner 时先写全局轴/固定轴/展开轴/输出 writer；自然消费者处用一个短陌生 shape 无提示重建，不重复整章。 |
+-| P0 算法状态提取与 Triton 表达熟练度 | m/l/acc、alpha 符号、历史 max、空行安全及广播曾错；R4 无提示正确，S03 Kernel 已亲写并 GPU 验证。range/arange、dtype、命名、stride 笔误是不同层次问题。当前不能由一次实现证明可快速独立重写陌生 Kernel。 | C05 小步 learner-owned patch：先约束 shape/状态，再给最小 API，先编译/窄测试；P4 在 backward 中用同一方法。 |
++| P0 数学到 Tensor/代码映射不够自动化 | 曾把 Dense 的 M=token 迁移到固定 token 的 Main，混淆 d_model/head_dim、pid 解码、全局合法 Head 与本 CTA owner；slot/block/token、stride、广播、causal/tail 分别有错误。11-18 主动重新区分 static head mapping 和 dynamic support，说明必须以新 owner 恢复轴语义。R3 首答存在两处错误但 learner 说明看错题、自我确认后放行，非二次独立作答。 | C05/C06、P4-C03、P5-C02 等实际 ownership 变化时先用四行语义契约重建全局轴/固定轴/展开轴/有效性及写回（含合法 partial/reducer）；自然消费者处用受控变式无提示重建，不重复整章。 |
++| P0 算法状态提取与 Triton 表达熟练度 | m/l/acc、alpha 符号、历史 max、空行安全及广播曾错；R4 无提示正确，S03 Kernel 已亲写并 GPU 验证。range/arange、dtype、命名、stride 笔误是不同层次问题。当前不能由一次实现证明可快速独立重写陌生 Kernel。 | C05 小步 learner-owned patch：先约束 shape/状态，再给最小 API，先编译/窄测试；P5-C02 在 backward 中用同一方法。 |
+ | P1 Profiler/IR 独立读证据尚不熟练 | 能读本案中真实 PTX/SASS 并做指令计数推理；仍需导师引导定位文件、列定义、物理布局和部分指令。曾卡在 Request/Sector/Wavefront/Other、L1 hit/miss 合同、不同 Stall 口径。不能据本案熟悉度推定陌生 Kernel 独立诊断能力。 | C05 由 learner 先选一个问题、原始指标和预期观察；再查文档/源码核对，练习从新配置的 TTGIR/PTX 自主定位。关键是层级、单位和分母，不背所有计数器及历史数字。 |
+ | P1 优化闭环尚未形成 | 已提出 Q fragment hoist、M 轴 Warp 分工、KV-outer、2D packing 与 Local fusion；现有证据仅为机制归因/静态成本，不是优化后的测量。 | C05 只推进一个受控小 patch，先预测指标与资源反作用、保持语义、测前后并记录反证；不要求优化一定加速。 |
+ | P1 渐进收敛与提取 | S05 扩展为片上机制、编译器与架构研究，多天才收束；learner 明确要求避免每个分支当场解完、保留后续节点，同时要求完整复盘已学内容。实际专注小时未统计。 | 按已确认 coaching protocol 管理范围；每阶段形成机制/证据/未证边界；非阻塞项记录到未来消费者。短期复盘不是跨周保持证据。 |
+diff --git a/docs/learning/KNOWLEDGE_RETENTION_MATRIX.md b/docs/learning/KNOWLEDGE_RETENTION_MATRIX.md
+--- a/docs/learning/KNOWLEDGE_RETENTION_MATRIX.md
++++ b/docs/learning/KNOWLEDGE_RETENTION_MATRIX.md
+@@ -25,7 +25,7 @@
+ | F03 | masked-dense Oracle 与 gathered selected-only Main 的同语义、不同工作路径 | A | P1 等价性验收；曾能解释两条路径 | 同一 fixed support 为什么 O/LSE 应一致？哪个路径能作独立 Oracle？ | P3-C04；P5-C02 |
+ | F04 | Attention backward：dV/dP/dS/dQ/dK、GQA 共享、跨 query scatter-add | A | P1 manual backward 数值验收；全局写回 ownership 曾脆弱 | 固定一组 Q[G,D]、K/V[M,D]，重建反向计算和原 token 梯度累加 | P3-C06；P5-C02 |
+ | F05 | LSE 的 softmax 数值状态、输出和可选可微路径 | A | P1 实现与测试通过；角色区别曾脆弱 | LSE 在重建概率、输出与 grad_lse 三种场景分别干什么？ | P3-C02/C04/C06；P4-C03；P5-C02 |
+-| F06 | FLOPs/bytes/arithmetic intensity 与数学稀疏性、物理 IO 复用的区别 | A | 曾多次主动解释 | FLOPs 降低为何仍可能更慢？数学 GQA sharing 为什么不保证数据未复制？ | P3-C01/C05；P6-C04 |
++| F06 | FLOPs/bytes/arithmetic intensity 与数学稀疏性、物理 IO 复用的区别 | A | 曾多次主动解释；C04 learner 主动参与理论/物理 IO 归因，Q 重复 LDSM 说明逻辑复用不等于物理留存（见 [C04 Handoff](../course_context/courses/phase3/C04/HANDOFF.md)、[Learner Notes](phase3/C04_LEARNER_NOTES.md)）；独立陌生配置优化与跨周保持未证 | FLOPs 降低为何仍可能更慢？数学 GQA sharing 为什么不保证数据未复制？ | P3-C01/C05；P6-C04 |
+ | F07 | CUDA Event / Profiler / timeline 的证据边界与归因路径 | A | 主要概念曾能解释；独立定位视图与指标曾脆弱 | 遇到 sparse latency 高，按 host、sync、launch、memory、kernel 次序提出最窄测量 | P3-C01；后续所有性能实验 |
+ | F08 | Dense GQA、attention module、TransformerBlock、TinyLM 的参数及接口所有权 | B | F0–F3 learner candidate 重建完成；延迟待测 | 从输入 token 到 logits 追踪参数拥有者与临时 Tensor | P3-C06；P4-C01 |
+ 
+@@ -68,18 +68,18 @@
+ 
+ P3–P7 学到的新知识不自动逐章节加入 A 类。只有在**阶段总结时**，从真正有后续消费者的机制中选取少量（初始参考每 Phase 3–6 项）追加到本矩阵；缺少长期价值的知识放 B/C，不重复已有机制。重点是例如 P3 的 Work/Span、GPU 并行执行、tile/数值状态、memory/occupancy、kernel correctness 及其系统取舍，是否能在 P4/P5 重新迁移；这些目前仅是未来候选，**不是已完成或已通过的状态**。
+ 
+-新增条目仍只记录 ID、语义目标、历史学习证据、无提示变形题与下游消费者。Phase 摘要和真实复习结果决定后来是否提升、合并或降级，不能因 Phase 增多把周抽检从 20 分钟不断扩张。
++新增条目仍只记录 ID、语义目标、历史学习证据、无提示变形题与下游消费者。Phase 摘要和真实复习结果决定后来是否提升、合并或降级，不因 Phase 增多而机械延长滚动抽检，优先实际薄弱点与自然消费者（固定时长已于 2026-11-18 取消）。
+ 
+-## 5. 复习结果写在哪里
++## 6. 复习结果写在哪里
+ 
+ - **学习现场**：依照 [COACHING_PROTOCOL](COACHING_PROTOCOL.md) 的轻量提取规则。若当前章节有 progress 文件，仅为**有信息增益的**复习写一行：日期 / 知识 ID / 冷启动表现（绿、黄、红）/ 第一处遗漏 / 下次复用位置；无需每次创建文档，也不以测试题数量充当进度。
+ - **Phase 完成**：在正常 Phase Summary / handoff 增加一个简短段落，归纳跨阶段抽检到的稳固能力、未消除缺口与未来复用位置。原本的 correctness/performance Gate 仍由自身证据判定。
+ - **本矩阵**：仅在正式修改知识重要性、章节关系或长期历史证据时更新；**不保存逐次复习流水，也不成为第二个 CURRENT_STATE**。
+-- 若没有已激活的 planning/progress，不为复习预建文件或改变 P3 的未激活状态。一次性 P1/P2 掌握度抽检属于可选诊断，不是开启 P3 的前置硬门槛。
++- 若没有已激活的 planning/progress，不为复习预建文件或改变当前章节的激活状态。P1/P2 掌握度抽检属于可选诊断，不是推进当前章节的前置硬门槛。
+ 
+-## 6. 待实测、不可先宣称已掌握
++## 7. 待实测、不可先宣称已掌握
+ 
+-A 项目前没有一项能够仅凭仓库记录宣称“经过多周延迟提取仍稳定”。首次真实冷启动后再区分：
++A 项（当前 14 项；另 3 项为 B 类）目前没有一项能够仅凭仓库记录宣称“经过多周延迟提取仍稳定”。首次真实冷启动后再区分：
+ - **绿**：不看原文即可独立给出正确机制或迁移解答，拉长复习间隔；
+ - **黄**：有遗忘，小提示后恢复，优先进入下次周复习；
+ - **红**：有提示仍不能重建或迁移，补相应机制，不重复全部章节。
+diff --git a/docs/learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md b/docs/learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md
+--- a/docs/learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md
++++ b/docs/learning/phase3/C04_S03_LEARNER_ERROR_REVIEW.md
+@@ -206,6 +206,8 @@
+ 
+ ## 4. 后续写 Kernel 的「八步自检」
+ 
++> **2026-11-20 更新**：日常换 ownership 优先使用 [COACHING_PROTOCOL](../COACHING_PROTOCOL.md) 中的四行语义契约作为简化入口；以下完整八步保留作复杂诊断参考，不再作为每次写代码的必填清单。
++
+ 每次开始一个新算子，不要急着敲 `tl.arange` 或 `tl.dot`。先用一分钟在纸上列出：
+ 
+ 1. **Global**：涉及哪些输入/输出 Tensor？每个 Tensor 的完整 Shape 是什么？
+@@ -250,6 +252,8 @@
+ 
+ ## 6. 建议复习节奏：短时、闭卷、针对机制
+ 
++> **2026-11-20 历史标注**：下表为 2026-11-12 形成时的历史建议；2026-11-18 起现行课程已取消固定时长与固定间隔队列，实际复习按 [COACHING_PROTOCOL](../COACHING_PROTOCOL.md) 的自然消费者受控变式与透明复核执行，原题与答案锚点保留按需查阅。
++
+ | 时点 | 时长 | 任务 | 验收 |
+ |---|---:|---|---|
+ | 下一次开始 S04 前 | 10–15 分钟 | R1、R3、R4；不打开旧 Kernel | 三种映射与 Mask 关系独立口述 |
+diff --git a/docs/course_context/LEARNER_CURRICULUM_PROFILE.md b/docs/course_context/LEARNER_CURRICULUM_PROFILE.md
+--- a/docs/course_context/LEARNER_CURRICULUM_PROFILE.md
++++ b/docs/course_context/LEARNER_CURRICULUM_PROFILE.md
+@@ -226,7 +226,7 @@
+ 
+ ### 2026-11-18 P3-C04 收口后的能力与行为观察
+ 
+-**当前技能约束（随实践更新，不固化为性格）**：数学理解领先于 Tensor→Triton 表达流畅度。改变 ownership 后对轴、stride、mask、online state 的重建还需提高自动化程度；已经亲手完成 Sparse Main 并通过 fixed/dynamic/full-support GPU 正确性。不能因此推定陌生 Kernel 独立实现速度或跨周保持。C05 的训练重点是普通 Triton 物理布局/复用与单一受控 patch 的完整优化闭环；C06/P4 在真实新任务中恢复 shape 和 ownership，而非重讲整章。
++**当前技能约束（随实践更新，不固化为性格）**：数学理解领先于 Tensor→Triton 表达流畅度。改变 ownership 后对轴、stride、mask、online state 的重建还需提高自动化程度；已经亲手完成 Sparse Main 并通过 fixed/dynamic/full-support GPU 正确性。不能因此推定陌生 Kernel 独立实现速度或跨周保持。C05 的训练重点是普通 Triton 物理布局/复用与单一受控 patch 的完整优化闭环；C06、P4-C03 与 P5-C02 在真实新任务中恢复 shape 和 ownership，而非重讲整章。
+ 
+ **有效且应复用的行为**：learner 对统计分母、单位、计数集合和数学 support 语义敏感；会主动算理论基线（cp.async 固定差额→预取→PTX 核实），会质疑不恰当实验（Full Support 不验证 Selection、独立计时），会从执行机制回到架构与 IO 成本（KV-outer、partial merge、causal exposure、packing）。应由 learner 先提出调查目标和 best guess，导师指明原始文件/视图/统计合同，learner 先解释，再比较竞争假设。独立完成新问题的指标定位与证据采集仍待练习。
+ 
+@@ -247,6 +247,10 @@
+ 
+ Learner 明确指出启动提示词没有起到引导学习的作用，并认可将教学设计与工程/验收设计分开：备课必须确定真正新增的知识和因果推进，coach 先教会必要机制及控制手段，之后才要求自主设计与实践。先讲清内聚机制、非任务清单或术语目录。同日实际启动 S01 时，learner 指出整段 A 一次性输出导致追问和回查困难，明确要求分轮讲授、保留机制深度；不重新引入碎片化问答或固定篇幅。已读/已讲不自动证明掌握，不对 S01 完成度作未经确认的推定。该条是教学设计反馈；不是新个人能力缺陷或 Gate，具体执行集中于 COACHING_PROTOCOL 与对应 Start Card。
+ 
++### 2026-11-20 引导式互动与迁移指针
++
++针对新 ownership 下 Math→Tensor/Axis/State 迁移的不稳定与此前讲授/提示摩擦，采用主动建构、受控变式及最小充分支架；放行旧题仅表示继续。具体执行规则见 [COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md)，本条不构成教学效果已验证或跨周保持结论。
++
+ This profile should evolve after every major learning phase.
+ 
+ New observations should be classified as one of:
