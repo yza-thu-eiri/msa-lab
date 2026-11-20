@@ -60,7 +60,7 @@
 
 ### G06｜C01 联合 Review：接受且加强链接耐久性
 
-真实链接 4 个指向历史知识分支：L3/34/112 W07，L26 W08；另 L65 指当前 learn/phase3 根 findings。L81 raw 未备份，L104 当前仍 C01 complete/C02 planned_not_active，L94 再次保留未备份边界。这些数值与旧时态在本文件的历史性质中可解释，但不是今天的状态。保留历史日期，L81/94 附现行已核定范围、L104 改“当时……；当前只读 CURRENT_STATE”；C01 HANDOFF L7 同样加“关闭时”。
+真实链接 4 个指向历史知识分支：L3/34/112 W07，L26 W08；另 L65 指当前 learn/phase3 根 findings。L81 raw 未备份，L94 再次保留未备份边界，L95/C02 的预备能力与 L104 仍写 C01 complete/C02 planned_not_active。这些数值与旧时态在本文件的历史性质中可解释，但不是今天的状态。保留历史日期，L81/94 附现行已核定范围、L95/L104 改“当时……；当前只读 CURRENT_STATE”；C01 HANDOFF L7 同样加“关闭时”。
 
 已直接读取固定 commit 的目标文件：W07 `371e5ff0614ab5f90fba251c62a9807a045e1689` 下 `docs/knowledge/workstreams/W07/V2_MAIN_REVIEW.md`（blob09aaabe6f5189344e975d767b94b932810e931ac）；W08 `1a57a7150de3d029eab54a66243a21ace8edfc69` 下 `docs/knowledge/workstreams/W08/EVENT_LEDGER.md`（blob78b7ab6a51337b72102f4a4f8155fde1b8a348b1）。改固定 SHA 并标 historical/摘要证据来源。注意 SHA URL 只能解决分支名移动/更名，不能保证未有可达引用的 commit 将来不被 GC。建议 Gemini 的 integration-staging 冷存保留；W08 如有清理需求，先确保固定 ref 可达或把必要历史摘录/来源证据冷存至正式 retained owner。不能只固定 SHA 就承诺删一切分支。当前不需要对 W08/P3 过去对话重新取证。
 
@@ -83,14 +83,14 @@ P2 Gate HANDOFF L85–92 明写 local closure commit 未 push；当前 STATE L13
 ### D1｜接受瘦身；必须保证真实 split-forward 消费者及 gradient 不被削弱
 
 原问题不在于要求“特定 production analog”，而在于现总纲P5-C01 L93只有 reverse map/edge cover、P5-C02 L94 的 partial/slot/combine 是梯度 ownership 的备选；这并不能推出存在一条真正执行的 split-forward O/LSE combine 链。冻结 P1 unsplit backward 和 paper候选也不能抵扣。Gemini 的两句契约保留了要害，但“验证”可能退化为阅读/手算或孤立测试。建议最终短句：
-- P5-C01：“设计并实现代表性真实消费者，串联 reverse/worklist→分块工作→partial O/LSE→stable combine，验证有效 support exact cover 与独立 Oracle 等价；已有等价实证可复用。”
+- P5-C01：“设计并实现代表性真实消费者，串联 reverse/worklist→分块工作→partial O/LSE→stable combine，验证有效 support exact cover 与独立 Oracle O/LSE 等价，计入 metadata/workspace/完整执行成本；已有等价实证可复用。”
 - P5-C02：“验证含 grad_lse 的 split/unsplit 梯度等价，区分 forward partial combine 的反传与 dKV 并发写回归约。” P5-C03 已有完整训练，不重复段落；需确认所承诺 backend 的完整成本含这条实际执行路径（若选不同等价实现明确支持范围）。
  
 为何保留：若局部 O_i 已归一、L_i 是同一行分区的自然对数 LSE，L=logsumexp_i L_i，w_i=exp(L_i−L)，O=Σw_i O_i。给定 g=dO、u=dL，局部 dO_i=w_i g、dL_i=w_i[g·(O_i−O)+u]；这不是 dKV 对共享地址的 scatter/add。重复 edge 会改变分布；漏 edge 使输出错误；空分区和全空行需分开处理；slot重排、累积dtype、padding/重复读、构建及部分状态 workspace 等属于必要的实际验证维度，不是必须指定API及tile。公式用于审议，不提前将目标实现泄露到 C05 教学。详细恢复入口放入既有历史档案 README 的“P5 chapter prep”指向 V1.5 phase4_support/QKV_OUTER_IO_AND_COMBINE.md、execution_readiness/PHASE4_MINIMAL_PRODUCTION_ANALOG.md、GATE-P4.md 和正式 research candidates R02/R05，并注明由总纲决定必做、旧Gate不生效。这样瘦身不会使 D1 变成下一次考古。
 
 ### D2｜接受瘦身，精确机制必须是同支持集的数学合同
 
-推荐：“掌握同有效 support 下 Main per-head LSE、Index selected LSE 的精确 KL 概率重建与梯度所有权；专用 KL kernel/persistent 仅实测瓶颈、适配工具链时深化。” LSE不是 logits 的替代品；必须有 token logits 或可信 recompute。同支持集每头的 exp(score−LSE)，然后 mean over GQA heads 得 teacher，Index per-block LSE 在互不重叠的 selected tokens / 相同mask scale下 logsumexp 得归一因子；BlockMax 无法替代。teacher detach、shared-input detach、valid row mean/layer aggregation 已有 P2 事实但不是 fusion 证据。备课使用旧 KL LSE 章及 R4 K16–19 的实际 P2 reference、未来 P5-C03；静态 forward chunk与动态领取不是同一个承诺。把准确归一、空行、极端值、同support scalar/gradient parity作为备课恢复条件入冷索引，不在总纲写固定检查表。D2 不使 specialized GPU KL 实现变硬gate；可信完整 GPU 训练仍是现主线要求。
+推荐：“掌握同有效 support 下 Main per-head LSE、Index selected LSE 的精确 KL 概率重建、有效支持 reduction 与梯度所有权；专用 KL kernel/persistent 仅实测瓶颈、适配工具链时深化。” LSE不是 logits 的替代品；必须有 token logits 或可信 recompute。同支持集每头的 exp(score−LSE)，然后 mean over GQA heads 得 teacher，Index per-block LSE 在互不重叠的 selected tokens / 相同mask scale下 logsumexp 得归一因子；BlockMax 无法替代。teacher detach、shared-input detach、valid row mean/layer aggregation 已有 P2 事实但不是 fusion 证据。备课使用旧 KL LSE 章及 R4 K16–19 的实际 P2 reference、未来 P5-C03；静态 forward chunk与动态领取不是同一个承诺。把准确归一、空行、极端值、同support scalar/gradient parity作为备课恢复条件入冷索引，不在总纲写固定检查表。D2 不使 specialized GPU KL 实现变硬gate；可信完整 GPU 训练仍是现主线要求。
 
 ### D3｜采纳，增加实际源码语义边界（不能轻率修 Bug）
 
@@ -109,7 +109,7 @@ P7-C01 L121 已有 global batch、梯度、state/checkpoint、failure；增加�
 
 ### D6｜接受拆分，与下一节四条教学修改合并；拒绝增加通用记录字段
 
-P2 retrospective（C04 gather/empty/two detaches、C05 state、C06真实行为、C07 dual path/T2C/阈值纠正）和 C01 S01–07真实证据入口按 R6 最终包保留，补 G06/G09，不能把历史摘要当无提示通过。C04 六组数据已有报告，避免重新复制长表。原拟通用“fault→最窄反证→修复→新代价→迁移”和 scope→call map→marker→negative→rollback 等作为未来特定实际调查的可选恢复提示，不变成每章额外字段；Coaching L83–99、L222–249 与 curriculum L141 已有真实证据和收口约束。三源 paper/public/local 来源在真实对照里不可混合，这个要求已存在，不复写。D6 的实际教学增益来自后文四条，不来自记录量。
+P2 retrospective（C04 gather/empty/two detaches、C05 state、C06真实行为（findings L437–444、518–526、678–685；progress L118–119、153–158、230–232，分别支持质量传播判断、mass-Oracle 边界、共同 anchor 轨迹设计及实际实现/训练），C07 dual path/T2C/阈值纠正（findings L53、89–108、157））和 C01 S01–07真实证据入口按 R6 最终包保留，补 G06/G09，不能把历史摘要当无提示通过。C04 六组数据已有报告，避免重新复制长表。原拟通用“fault→最窄反证→修复→新代价→迁移”和 scope→call map→marker→negative→rollback 等作为未来特定实际调查的可选恢复提示，不变成每章额外字段；Coaching L83–99、L222–249 与 curriculum L141 已有真实证据和收口约束。三源 paper/public/local 来源在真实对照里不可混合，这个要求已存在，不复写。D6 的实际教学增益来自后文四条，不来自记录量。
 
 ### D7｜接受修订（尤其 G02）；压缩总纲中的三代映射
 
@@ -128,18 +128,18 @@ P2 retrospective（C04 gather/empty/two detaches、C05 state、C06真实行为�
 ### T2 单 Lane 极小切片：接受，但限定“空间/布局新表示”，按证据逐步撤除指导
 
 raw-first != blind-first 已由 C02 learner notes L43–60、Profile L219 验证为有效的即时学习改进；不是已验证每种 IR 都必须从一条 Lane 开始。对 blocked layout 真实元素可追踪到指定 warp/lane/元素（必要时先说语法/layout类型）；对 MMA 类型不能直接套 blocked 映射，若具体架构/fragment映射未知就明示未知，采用真实指令 operand/逻辑 tile/warp级片段与可观察 evidence。PTX虚拟寄存器不等物理reg；单lane不能证明跨warp归约或barrier安全，后续扩到warp/CTA、完整IR与原始资源证据。Profiler 不一定存在 lane 维度，先讲一个真实 counter 的对象、单位、分母。 
-建议在 Coaching L237或领域raw调查段补：“陌生IR/layout/Profiler表示，先说明最小语法和一个可追溯的局部锚点（如具体 warp/lane 的元素/一次load、一个operand或一个counter），再进入完整原文与跨层解释；随熟练度撤除导师导航。不能把抽取摘要代替原文或以单切片推出全局性能。”
+建议优先在 CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK.md 既有按需补位段补下句，Coaching L241–247 已有领域指针，通用协议不重复细则；若需通用原则，仅加短语：“陌生IR/layout/Profiler表示，先说明最小语法和一个可追溯的局部锚点（如具体 warp/lane 的元素/一次load、一个operand或一个counter），再进入完整原文与跨层解释；随熟练度撤除导师导航。不能把抽取摘要代替原文或以单切片推出全局性能。”
 这是主动教学支持，不是 coach 永远选字段，更不是提前给 C05 目标答案。
 
 ### T3 关键预测点：接受方法，反对固定‘连续2–3次继续’自动出题
 
 用户明确偏好连贯机制学习、必要知识先教、不要把一节拆成多次问答。连续说继续既可能表示理解也可能只是希望完成因果链；它不是学习失败证据。预测点有价值的条件：必要机制/约束已给，learner 即将用它作实际设计或存在一个足以改变结论的反直觉分岔。例如在已学 block/warp资源后，给出明确SM86上限、每CTA线程、regs/shared与粒度条件，让 learner 预测哪项bound会先变、什么需要实测；如果约束不足，回答“不足以确定”是正确，不预设num_warps越低越好。不能用未讲授 compiler规则考人，不用同日听讲替代延迟提取。建议合并 Coaching L54/61：
-“在已有机制即将进入关键设计分岔、且 learner 尚未独立应用时，提供足够输入做一次低成本反事实预测，随后解释/校正；不按回复次数触发，不自动附题，追问优先。独立预测、带提示恢复与仅听讲分别记证据。”
+“在已有机制即将进入关键设计分岔、且 learner 尚未独立应用时，提供足够输入做一次低成本反事实预测，随后解释/校正；不按回复次数触发，不自动附题，追问优先，learner 明确继续或跳过时不将预测变为强制门槛。独立预测、带提示恢复与仅听讲分别记证据。”
 既避免听懂错觉，也不与新版单次讲授规则打架。未来以 C05 真实设计复用中 learner 自主解释是否提高为判据，不加新的考试或量化评分。
 
 ### T4 局部卡壳止损 + 自检句：部分接受，保留核心实现权限边界
 
-已有 Hint ladder L335–346 明确 H0–H5、自适应、H5需显式请求；L286 “不重复无效提示”；L70 不设僵硬小时阈值。对同一局部卡点反复尝试2–3次或明显摩擦可以作为诊断信号，不能自动授权 H5 或整个目标算法实现。先区分缺新知识（直接讲）、API（H3独立例）、known concept提取（H1/H2）、真实设计缺口（只提示最窄不变量）；必要时给该局部最小答案，并让 learner 独立重建下一步链路，不要求马上再次考试。若短板涉及本节核心自主设计，不替 learner 整体分解，而用非目标 worked example 或经 learner 明示提高支撑；区分帮过与独立完成。对有复用意义的真实错误，收口记录一句可操作自检，比如“先标 M 是哪条全局轴，再写 arange”和“核对 global-valid 与 CTA ownership 而非把二者混同”；普通 typo 或已解决 API 不逐条归档。题面模糊/导师错误先修教学，而非归责 learner。拟将上述一句原则加到 Hint 梯度处，复用已有 Review 的真实卡点字段，不再加日志字段。
+已有 Hint ladder L335–346 明确 H0–H5、自适应、H5需显式请求；L286 “不重复无效提示”；L70 不设僵硬小时阈值。对同一局部卡点反复尝试2–3次或明显摩擦可以作为诊断信号，不能自动授权 H5 或整个目标算法实现。先区分缺新知识（直接讲）、API（H3独立例）、known concept提取（H1/H2）、真实设计缺口（只提示最窄不变量）；必要时给该局部最小答案，并让 learner 独立重建下一步链路，不要求马上再次考试。若短板涉及本节核心自主设计，不经 learner 授权就不替其整体分解，而用非目标 worked example 或经 learner 明示提高支撑；区分帮过与独立完成。对有复用意义的真实错误，收口记录一句可操作自检，比如“先标 M 是哪条全局轴，再写 arange”和“核对 global-valid 与 CTA ownership 而非把二者混同”；普通 typo 或已解决 API 不逐条归档。题面模糊/导师错误先修教学，而非归责 learner。拟将上述一句原则加到 Hint 梯度处，复用已有 Review 的真实卡点字段，不再加日志字段。
 
 四条共同验收方式：不测“讲得更少/更快”或每次30秒；看真实 C05 操作中是否能在明确语义后独立产生轴/owner模型、提出可证伪资源/IO预测、找到并解释 raw 证据、及时跨过局部 API blocker、仍保持核心设计权。尚缺独立迁移证据，应用并不等于规则有效性已经证明；章内实际反馈调整，不新增Gate、不回滚当前S01。
 
@@ -147,7 +147,7 @@ raw-first != blind-first 已由 C02 learner notes L43–60、Profile L219 验证
 
 接受三波次，不增加 R7/R8；本文件即对 Gemini 的反馈，不等待全库审计。区别：**本轮 learner 仅授权把回应写入审计库，不是批准 Wave0/1/2**；不得把 Gemini 的“批准”当 learner 的审批。
 
-- Wave0（可单独先授权）：G01一处粒度修订；T1–4合并到 Coaching 既有段落，不另建教学章；G04/G05语义/编号/旧时长和 F06证据。复核 C05 Start Card 不随改动重写、无再激活/重讲；平台项目说明由用户同步。用户若优先继续学习，可仅修G01，其他不阻塞。
+- Wave0（可单独先授权）：G01一处粒度修订；T1–4合并到 Coaching / 现有 CUDA 领域 playbook 的相应 owner 段落，不另建教学章；G04/G05语义/编号/旧时长和 F06证据。复核 C05 Start Card 不随改动重写、无再激活/重讲；平台项目说明由用户同步。用户若优先继续学习，可仅修G01，其他不阻塞。
 - Wave1（一次独立 docs-only 变更/PR，用户批准后）：D1/D2/D3/D4/D5短契约、D6/D7及G02/03/06–09。落地前确认最新 HEAD 和本地 checkout 边界，不新建未授权 worktree/切分支。尽量只用现有 owner；历史 archive README 追加一个精炼三代索引＋备课/证据指针，不复制 130行台账或未来 TASK。明文验收：git diff --check；`src/`、`tests/`、历史raw、learner owned源均零修改（包括不以 README 修改打破本轮范围）；STATE YAML byte-identical、current语义/激活权限不变；检查所有变动链接（不仅抽查）及根历史文件移动逐字节一致、新路径存在、所有活跃引用切换；历史证据状态带 dated caveat；批复过的必做能力不被瘦身遗漏，若发现冲突停止该段而非扩大范围。若 SHA 单向引用不具备可达性则保留冷分支或搬必要证据。文件删除/压缩以可定位内容为条件，保留可逆 patch。无需 GPU/pytest 来证明 docs-only；不能声称这些运行已通过。
 - Wave2：现 archive ref 的 ZIP connector 返回空 base64；在明确正式 checkout/实际远端版本后，执行 Gemini 给的 `sha256sum -c ARCHIVE_SHA256SUMS.txt` 与 `unzip -t MSA_LEGACY_PROJECT_ARCHIVE_2026-07-26.zip`，另将ZIP提取至独立临时目录执行 `sha256sum -c ORIGINAL_FILES_SHA256SUMS.txt` 核实13原件，与 R1/R6一致。外层hash/CRC不替代成员 SHA。先确认批准的知识/独特审计结论和稳定索引已实际迁入正式路径，审计响应/审批决议可永久定位、未迁移债务有owner；最后另经用户明确同意才删 audit 分支。integration-staging 按冷存保留，不 merge；W08 固定链接保留可达性。不要删本地唯一原件、无备份权重或其他 knowledge 分支。90行用作软健康信号，不硬卡；Chapter Gate后及时把已关闭历史细节归原owner，STATE只留恢复所需，按真实消费者检索即可。
 
