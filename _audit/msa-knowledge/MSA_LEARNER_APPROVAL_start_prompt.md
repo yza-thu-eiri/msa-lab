@@ -1,2 +1,3 @@
-# LEARNER_APPROVAL
-读取本目录 README、MSA_R6_final_approval_packet.md、MSA_R6_followup_report.md；核对正式 learn/phase3 最新 HEAD 与 Git 权威文件。向 learner 呈现 D1–D7 分组的实际拟议变更、保留项、风险及批准/拒绝/修改选择，突出 D7 的 CURRENT_STATE 零 diff。继续入口本身不构成批准。若 learner 未明确批准，不编辑正式课程，不实施迁移，不合并或删除分支，不激活任务/代跑GPU。若另行批准，先按批准范围生成正式 owner 最小文档 patch 并按包验证；任何范围变化另行确认。未证 raw、archive bytes、official snapshot、独立DDP 不标 PASS；在删除前验证归档实际字节；用户另行确认才删除临时分支。将 learner 决议、下一轮入口与真实 commit 写回本临时目录。
+# LEARNER_APPROVAL · 已完成交叉复审的最终入口
+先读本目录 README 和 [最终收敛核验与实施审批单](MSA_FINAL_CONVERGENCE_APPROVAL_20261120.md)，再按该文件引用的 9a292f3 收敛案、两份复审与 R6 原审批包补足确需的技术条款。冲突时以最新最终收敛决议为准：D7 为 STATE 正文受控折叠及旧端口删除、YAML/权限/真实进度零变，不采用旧 R6 的全文件零 diff；FP16 潜伏合同 Bug 仅做文档注记，使用前实际解决；教学采用最终 13 处联动及适用默认预测/止损。核对正式 learn/phase3 最新 HEAD 与 Git 权威文件。
+向 learner 呈现 Wave0 和 Wave1 的具体变更及批准范围；若 learner 已明确批准相应范围，直接执行最小正式 docs-only diff、验收并回读，避免重复确认或重开全库审计。继续入口本身不构成批准。未批准则不修改正式分支。Wave2 先验证正式 checkout 原档 ZIP 外层 SHA、CRC、13成员 SHA 及长期 owner/ref 可达性；删除 audit 或旧 W08 分支需另明确同意，保留 integration-staging，禁止扩大为全库清理。记录实际 learner 决议、真实提交、实际验证/剩余债务和下一步。旧 raw、权重、FP16实测、跨周保持等未证事项不升级证据。
