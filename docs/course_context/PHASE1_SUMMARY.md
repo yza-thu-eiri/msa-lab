@@ -1,5 +1,7 @@
 # PHASE1 SUMMARY
 
+> **FROZEN PHASE HANDOFF（2026-11-20 治理注记）**：本文件保存 Phase 1 当时的技术结论、证据和未证边界，不是当前动态状态或待执行 checklist；正文不因后续 P2/P3 完成而倒填。当前路线与 active task 只读 [CURRENT_STATE](CURRENT_STATE.md) 和 [正式课程](../learning/AI_INFRA_CURRICULUM.md)，个人学习行为、能力边界及保持待验事项另见 [Phase 1 Learning Retrospective](PHASE1_LEARNING_RETROSPECTIVE.md)。
+
 ## 学会了什么
 
 1. 建立并冻结 `raw block selection -> effective causal token support -> Main execution` 的语义边界；raw block metadata 与 causal 后的 token support 不再混用。

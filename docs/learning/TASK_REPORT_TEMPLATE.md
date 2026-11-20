@@ -1,5 +1,7 @@
 # Learning Task Report
 
+> **HISTORICAL OPTIONAL TEMPLATE（2026-11-20 标记）**：全树没有活跃文档依赖本模板；它保留为旧任务报告样例，不是默认必填表、第二套进度系统或 Chapter/Gate 验收合同。当前记录应复用章内 `findings.md` / `progress.md`、Learner Notes 与 Handoff，并遵循 [COACHING_PROTOCOL](COACHING_PROTOCOL.md) 的证据和收口规则。以下空项不代表尚未完成的课程 TODO。
+
 ## Position
 
 - branch:

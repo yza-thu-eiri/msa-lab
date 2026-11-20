@@ -1,5 +1,7 @@
 # Documentation Consolidation Plan
 
+> **HISTORICAL / SUPERSEDED PLAN（2026-11-20 标记）**：这是 `learn/phase2` 时期的一次性 control-plane 整理计划，保留为治理决策来源，不是当前执行入口、动态状态或仍待逐项完成的 checklist。其单一 authority、冷存历史与不改 learner-owned runtime 的原则已进入 [AGENTS](../../AGENTS.md)、[CURRENT_STATE](CURRENT_STATE.md) 与 [COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md)；下文的 C04、文件处置和 commit 顺序只描述当时方案，不得覆盖当前正式树，也不因未勾选而认定当前工作未完成。
+
 ## Purpose
 
 This plan controls the one-time consolidation of the MSA learning repository documentation on `learn/phase2`.

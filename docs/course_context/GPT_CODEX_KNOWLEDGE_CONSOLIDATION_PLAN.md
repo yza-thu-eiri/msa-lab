@@ -1,6 +1,6 @@
 # GPT × Codex 知识沉淀与跨端交接：一次性整理计划
 
-> 状态：**PROPOSED / 待实施**。2026-10-30 制定。该文件是一次性整改的任务与验收清单，**不是第二套课程表、动态 CURRENT_STATE 或强制新增 Gate**。
+> **HISTORICAL / SUPERSEDED PLAN（2026-11-20 标记）**：本页是 2026-10-30 的一次性整理提案，保留为 Archive / Review / 跨端交接规则的历史来源；不是当前执行入口、动态 `CURRENT_STATE`、第二套课程或强制 Gate。下方未勾选 T1–T7 保留原样，不表示它们仍是待办，也不把后续资料倒填为当时已完成。现行 owner 为 [正式课程](../learning/AI_INFRA_CURRICULUM.md)、[CURRENT_STATE](CURRENT_STATE.md)、[COACHING_PROTOCOL](../learning/COACHING_PROTOCOL.md)、各章 Handoff/Notes 与 Git 证据。
 >
 > 工作分支：`learn/phase3`。已有历史整理方案见 `DOCUMENTATION_CONSOLIDATION_PLAN.md`（P2 时代的 control-plane 清理）；本计划继承其「单一 authority / 旧资料冷存 / 不改 learner-owned 源码」原则，不重新执行已完成工作。
 

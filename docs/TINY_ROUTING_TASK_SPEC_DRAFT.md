@@ -1,5 +1,7 @@
 # Tiny routing task specification draft
 
+> **HISTORICAL DRAFT（2026-11-20 标记）**：这是 Phase 2 启动前的 synthetic retrieval 设想，不是当前任务、默认训练配方或动态课程 authority。早期“单一 remote anchor”只保留为按需诊断候选；实际 P2 训练合同、正负证据和未证边界以 [P2 Gate Handoff](course_context/courses/phase2/GATE_P2/HANDOFF.md) 与 [Router 调查笔记](learning/ROUTER_TRAINING_DIAGNOSTIC_PLAYBOOK.md) 为准。下列 scale/checklist 未因后续课程完成而自动视为已实施。
+
 The task is prepared before Phase 2 but implemented only after the learning surface is declared.
 
 ## Purpose
