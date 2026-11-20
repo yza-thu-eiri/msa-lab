@@ -189,7 +189,7 @@ diff --git a/docs/archive/chatgpt-project/2026-07-26/README.md b/docs/archive/ch
 +- `02_PHASE_PACKETS_P2.zip!/P2/08_P2-C07_OPTIONAL_CPT.md`：旧 CPT。
 +- `02_PHASE_PACKETS_P4.zip!/P4/`：`02_P4-C01_QKV_OUTER_REVERSE_CSR.md`、`03_P4-C02_WORKLIST_GATHER.md`、`04_P4-C03_CHUNKING_SCHEDULING.md`、`05_P4-C04_PARTIAL_STABLE_COMBINE.md`、`06_P4-C05_MANUAL_BACKWARD.md`、`07_P4-C06_KL_LSE_FUSION.md`、`11_PHASE4_SUPPORT_BUNDLE.md`。原 `10_GATE_P4.md` 是历史验收，不是现行 Gate。
 +- `01_ALWAYS_ACTIVE.zip!/01_ALWAYS_ACTIVE/MSA_PAPER_2606.13392v2.pdf`：旧论文快照，用于历史引文的精确版本核查。
-+- `06_FULL_COURSE_ARCHIVE_LOCAL_ONLY.zip` 内 `MSA课程_V1.5_学习者全程模拟审计版.zip`，其 `msa_course_skeleton_v1_5/` 中的 `00_MASTER_INDEX.md`、`03_COVERAGE_MATRIX.md`、`manifest/course_manifest.json`、`phase4_support/QKV_OUTER_IO_AND_COMBINE.md`、`execution_readiness/PHASE4_MINIMAL_PRODUCTION_ANALOG.md` 和 `gates/GATE-P4.md` 用于历史对照。图示 P3 五章与 V1.5 manifest 七章为旧版本差异，不擅自改原件。
++- `06_FULL_COURSE_ARCHIVE_LOCAL_ONLY.zip!/06_FULL_COURSE_ARCHIVE_LOCAL_ONLY/MSA课程_V1.5_学习者全程模拟审计版.zip`，其 `msa_course_skeleton_v1_5/` 中的 `00_MASTER_INDEX.md`、`03_COVERAGE_MATRIX.md`、`manifest/course_manifest.json`、`phase4_support/QKV_OUTER_IO_AND_COMBINE.md`、`execution_readiness/PHASE4_MINIMAL_PRODUCTION_ANALOG.md` 和 `gates/GATE-P4.md` 用于历史对照。图示 P3 五章与 V1.5 manifest 七章为旧版本差异，不擅自改原件。
 +
 +2026-11-20 审查已核上述本地原件入口与清单；远端外层 ZIP 实际 bytes/CRC 和13成员 SHA 仍需从真实正式 checkout 校验。不可据路径存在或清单推定可恢复，更不因此删除历史原件。
 diff --git a/findings.md b/docs/course_context/courses/phase3/C01/findings.md
