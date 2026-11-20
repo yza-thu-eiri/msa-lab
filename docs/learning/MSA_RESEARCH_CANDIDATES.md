@@ -11,7 +11,7 @@
 | R01 | Hierarchical / compressed Index | 减少全上下文 Index 扫描 |
 | R02 | Cluster-local / hierarchical Combine | 尽可能避免 Partial State 全局物化 |
 | R03 | Selected-support KL 盲区 | 研究未选中重要支持的训练信号 |
-| R04 | Communication-aware distributed routing | 降低跨设备数据与状态通信 |
+| R04 | Communication-aware distributed routing | 降低跨设备数据与状态通信；真实跨 rank 路由需求下研究 remote-selected-block 请求、全局 LM/KL 有效分母与 routing metrics，非通用分布式必修的替代 |
 | R05 | Hot/cold hybrid kernel | 不同稀疏结构采用不同计算模式 |
 | R06 | Adaptive k / block size | 稀疏度、选择粒度、物理效率权衡 |
 | R07 | Partial-ready asynchronous Combine | 降低状态准备与合并之间的等待 |
@@ -56,6 +56,11 @@
 ## 5. 阶段定位
 
 历史记录：C04 S05 按原 TASK 收口，2026-11-18 Gate PASS；本账本不构成 C04 的再验收前置。C05 及后续按 [新版总纲](AI_INFRA_CURRICULUM.md) 与 learner 确认选择真实可检验的候选，不要求正向收益，也不自动升级任意候选为必修。最低研究成果是可复现正确、端到端计入额外成本的对照与机制解释（负结果也诚实归档）；不以达到官方性能或大型重构为条件。
+
+### 2026-11-20 · 历史独立候选与论文 provenance
+
+- **Dense→MSA continual pretraining (CPT)**：2026-07-26 V1.5 的旧 P2-C07 独立研究候选；旧 Main 权重复用、新 Index 初始化、checkpoint schema、转换前后同 anchor/公平训练对照与完整成本。是否实施由实际研究消费者决定，不是现在 C07 多层回访，也不替代正式模型回访 R（四层传播与公平 FULL/SPARSE/no-warmup）。原件路径见 [历史归档索引](../archive/chatgpt-project/2026-07-26/README.md)。
+- **K23 历史 Index value-head**：R4 直读的 MSA paper v2（`2606.13392v2`，归档 `01_ALWAYS_ACTIVE.zip!/01_ALWAYS_ACTIVE/MSA_PAPER_2606.13392v2.pdf`，SHA-256 `595d4411649dc9cd6b4eac16585cfe57bd456f6d4b1cd8e02cd33e96ef7c2fe5`），Appendix B.2 pp.23–24 Eq.17–19/Fig.7（step-zero pilot：LM-only additive Oidx、KL-only、LM+KL），C.3 pp.29–30 Table 6（warmup 后 with/no-value 消融，结果混合；不构成系统性退化证据）。实验条件及梯度监督不同，不能互推；最终效率考虑移除 value head，不要求复建旧实现。作为 P5-C03 / R 的历史来源，不能代替当前模型实证或最新官方实现核对。
 
 ## 6. 2026-11-18 · R05b Causal-exposure-normalized routing diagnostics（learner 提议）
 

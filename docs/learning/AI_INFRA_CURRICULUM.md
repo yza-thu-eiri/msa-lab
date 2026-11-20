@@ -68,7 +68,7 @@ Phase 是内聚工程主题，Chapter 是可以独立收口的能力单元；交
 | Chapter / 前置 | 核心问题与新增能力 | Learner 核心实践与证据边界 |
 |---|---|---|
 | C05；C04 | 如何控制 GQA 物理复用、布局、数据生命周期与资源？ | 以冻结 C04 group-fused baseline 为载体，补非复用或明确较低复用配对；主动提出并实现非平凡计算/数据组织 patch，预判物理变化、校验 O/LSE、测延迟和资源、读编译/Profiler 证据并决定取舍；尽量共用实验，不要求全部候选或速度收益，理论 bytes 不冒充实测流量。普通 Triton 起步，不重复 GPU 理论，不提前给官方实现答案。 |
-| C06；C05 | 自定义 GPU forward 如何进入训练？saved state/recompute、梯度与 fallback ownership | 亲手设计 hybrid autograd 并接冻结可信 backward；验证梯度、短更新轨迹、冻结模型 NLL/分布、训练状态/恢复、fallback；分别记 forward 与完整 step 成本。不提前实现生产 GPU backward。 |
+| C06；C05 | 自定义 GPU forward 如何进入训练？saved state/recompute、梯度与 fallback ownership | 亲手设计 hybrid autograd 并接冻结可信 backward；验证梯度、短更新轨迹、冻结模型 NLL/分布、训练状态/恢复、fallback；分别记 forward 与完整 step 成本。用实际模型路径的正/负 dispatch 证据核 GPU forward 消费、不支持路径显式 fallback/拒绝与 rollback；以非目标 worked example 引入 autograd ctx/save/recompute/gradcheck，与 trainer checkpoint 区分。实际启用 CUDA FP16 前修复 [completed-step 合同 Bug](../course_context/courses/phase2/C05/findings.md)。不提前实现生产 GPU backward。 |
 
 **P3 Gate 验收范围**：算法→Tensor→Tile/CTA ownership 与地址/mask；核心 Triton 设计、拆解、实现和调试；compiler/物理执行与资源取舍；自主结构性优化的原始证据和归因；独立 Oracle、数值合同、公平高效 dense baseline（报告 support/shape 与边界）；Custom Operator/Autograd 与训练集成。工程产物为可信的 Sparse GPU Forward、优化案例及 Hybrid Training Backend。C04 已是第一份可积累的算子案例；C06 后才能宣称 hybrid 训练，不冒称高速 backward。
 
@@ -78,9 +78,9 @@ Phase 是内聚工程主题，Chapter 是可以独立收口的能力单元；交
 
 | Chapter / 前置 | 核心问题与新增能力 | Learner 核心实践与证据边界 |
 |---|---|---|
-| C01；P3 | 增量计算为何等价？Prefill/Decode、RoPE/position、cache append、shape/cost | 自主设计 cache 接口，逐层实现 cached prefill/decode，验证 chunk/逐步 logits，与 uncached oracle 对照；区分 prefill/decode 时间、显存、带宽及计算。 |
+| C01；P3 | 增量计算为何等价？Prefill/Decode、RoPE/position、cache append、shape/cost | 自主设计 cache 接口，逐层实现 cached prefill/decode，验证 chunk/逐步 logits，与 uncached oracle 对照；明确 Nq/Nk、logical q/k position 与 RoPE offset，位置不由物理 slot 推断；区分 prefill/decode 时间、显存、带宽及计算。 |
 | C02；C01 | 动态 KV 如何分配、寻址、共享、增长、释放？logical/physical mapping、page table、allocator、ownership | 实现最小 pool、block table、allocate/append/free 与状态不变量；交错请求、容量不足和回收测试；了解 prefix sharing/refcount/COW，代表性共享机制按消费者深化。 |
-| C03；C02+P3 | Kernel 如何直接消费非连续物理页？ | 自主设计并实现 paged/stateful attention，不能靠全量连续 KV 物化冒充直接消费；随机 page 映射、位置/mask 与独立 oracle，报告容量/实际流量/时延及资源。对照主流推理框架实际调用链，按实际扩展点实践。 |
+| C03；C02+P3 | Kernel 如何直接消费非连续物理页？ | 自主设计并实现 paged/stateful attention，不能靠全量连续 KV 物化冒充直接消费；随机 page 映射、位置/mask 与独立 oracle；明确 Dqk/Dv 独立轴及支持范围，若支持不同 Dv 则独立验收；报告容量/实际流量/时延及资源。对照主流推理框架实际调用链，按实际扩展点实践。 |
 
 **P4 Gate 验收范围**：增量数学与执行、position/mask；动态分配/寻址/增长/复用/释放；状态所有权、共享与生命周期；非连续状态直接消费及核心实现；推理性能/内存账本；自主组织完整状态系统与诊断。交付 Mini KV Inference Backend，作为 KV 压缩/检索、长期信息评价与 P6 调度的实验基础。不能宣称完整 serving 或跨模型 KV 已解决。
 
@@ -90,10 +90,12 @@ Phase 是内聚工程主题，Chapter 是可以独立收口的能力单元；交
 
 | Chapter / 前置 | 核心问题与新增能力 | Learner 核心实践与证据边界 |
 |---|---|---|
-| C01；P3，P4 数据组织经验 | 谁消费 K/V？reverse metadata、count/scan/scatter、packed worklist、irregular load | 设计并实现 reverse map 与确定性边覆盖；uniform/hot-block、无遗漏/重复，记构建/复用成本和工作量分布。为 backward 真实消费者服务，非通用 allocator。 |
-| C02；C01+P1 backward+P3 hybrid | 梯度并发如何获得写入 ownership？recompute、atomics、partial/slot/combine | 自主拆解并实现可信 GPU dQ/dK/dV；固定 support 梯度与 GQA accumulation、竞争热点、support 外梯度、临时内存；至少有代表性 ownership 对照，判断完整 step 影响。不要求最优 kernel。 |
-| C03；C02 | 怎样从 hybrid 迁移到完整 GPU backend？ | 接入真实模型/训练框架，验证 forward/backward、梯度归属、数值精度、训练状态/恢复及模型行为；计完整 train/eval 成本、fallback 与适用边界；完成正式模型回访 R（若已完成则复用）。 |
+| C01；P3，P4 数据组织经验 | 谁消费 K/V？reverse metadata、count/scan/scatter、packed worklist、irregular load | 设计并实现 reverse map 与确定性边覆盖；uniform/hot-block、工作量分布。以代表性实际消费者实现 reverse → worklist → chunked partial O/LSE → stable combine 的完整 forward 链，验证有效 support exact cover 与独立 O/LSE Oracle 等价，计构建、复用、执行及 workspace 成本；等价实证可复用。为实际 forward/backward 消费者服务，非通用 allocator。 |
+| C02；C01+P1 backward+P3 hybrid | 梯度并发如何获得写入 ownership？recompute、atomics、partial/slot/combine | 自主拆解并实现可信 GPU dQ/dK/dV；固定 support 梯度与 GQA accumulation、竞争热点、support 外梯度、临时内存；至少有代表性 ownership 对照，判断完整 step 影响；验证含 grad_lse 的稳定 split/unsplit 梯度等价，区分 partial combine 反传与 dKV 并发写回归约。不要求最优 kernel。 |
+| C03；C02 | 怎样从 hybrid 迁移到完整 GPU backend？ | 接入真实模型/训练框架，验证 forward/backward、梯度归属、数值精度、训练状态/恢复及模型行为；计完整 train/eval 成本、fallback 与适用边界；完成正式模型回访 R（若已完成则复用）。同有效 support 下用 Main per-head 与 Index selected-support 的 score/LSE 精确重建概率；teacher 逐 head softmax 后平均，Index selected LSE 可由各块 LSE 稳定合并（BlockMax 非 LSE）；明确 valid row/group/layer reduction 与梯度归属；专用 KL kernel/persistent 仅在真实瓶颈与适配硬件时深化。 |
 | C04；C03 或独立证据 | 真实训练系统如何运行、测量与诊断？ | 使用现有框架完成或核验单卡训练、精度/显存/activation、梯度累积、checkpoint/resume、性能和故障调查；不重造已有 trainer/DDP。独立训练项目抵扣要求源码/命令/实测和 learner 实际贡献，缺失部分补齐。 |
+
+P5 必修机制的历史原件按需恢复：[V1.5 历史归档索引](../archive/chatgpt-project/2026-07-26/README.md) 中 `02_PHASE_PACKETS_P4.zip` 的 P4-C01–C06 与 `11_PHASE4_SUPPORT_BUNDLE.md`；以本总纲为准，不恢复旧 Gate；研究变体另见 R02/R05。
 
 **P5 Gate 验收范围**：不规则 metadata 与负载；梯度数学→执行依赖；并发写入 ownership、归约/原子与状态重算；完整可信 GPU 前后向；训练接口、梯度/精度/状态和模型行为；完整 step 成本；实际模型回访和研究结论。交付 Trainable Sparse Attention Backend 及实际训练工程证据。
 
@@ -118,7 +120,7 @@ Phase 是内聚工程主题，Chapter 是可以独立收口的能力单元；交
 
 | Chapter / 前置 | 核心问题与新增能力 | Learner 核心实践与证据边界 |
 |---|---|---|
-| C01；P5/P6 | DP/分片与 collective 为何有收益或代价？ | 使用实际 DDP、FSDP 等框架实践 global batch、梯度、参数/optimizer state、通信/计算、显存、checkpoint 和 failure；查拓扑与实际设备，已独立完成者做证据抵扣。不自造 NCCL/FSDP。 |
+| C01；P5/P6 | DP/分片与 collective 为何有收益或代价？ | 使用实际 DDP、FSDP 等框架实践 global batch、梯度、参数/optimizer state、通信/计算、显存、checkpoint 和 failure；明确 rank ownership、全局有效分母下的 metrics reduction、per-rank RNG/data cursor 与恢复，区分全局/本地 batch；查拓扑与实际设备，已独立完成者做证据抵扣。不自造 NCCL/FSDP。 |
 | C02；C01+P4 | TP/分片如何影响推理？ | 手推并实现或验证代表性双卡 TP 分解、数值同步和延迟/通信；理解 PP/CP、模型/KV 划分与适用场景；不要求全方案集群复刻。 |
 | C03；C02 | 状态何时、怎样跨设备移动？ | 代表性 KV offload/transfer 实践，区分序列化、传输、恢复和后续计算；检查逻辑位置、数值、生命周期、失败/恢复和通信成本。跨模型语义兼容不是普通 transfer。 |
 | C04；C03 | 如何从 Infra 约束参与算法设计与系统整合？ | 从真实研究问题出发，learner 主导 Infra 侧设计、比较算法形式/计算状态通信代价、完成代表性实现与质量/性能联合实验；结合实际框架扩展点及前序成果。不要求原创突破或生产上线。 |
@@ -167,7 +169,7 @@ Phase 是内聚工程主题，Chapter 是可以独立收口的能力单元；交
 | 原 P3 后独立训练实践 | P5-C04/P7-C01，对独立项目可提前实施并抵扣 |
 | 模型回访 R | P3-C06 先测成本，可承受即做，否则 P5-C03（P5-C02 后） |
 
-历史 TASK/Gate/Handoff 是当时事实，不是新版执行 authority。旧编号不用于新目录/激活；只修改实际未来消费者引用或附版本映射，不重写 raw evidence，并保持已有 task/source 路径可追溯。
+2026-07-26 V1.5 原始五阶段与上表前代路线不是同一版本；三代语义对照及原件路径见 [历史归档索引](../archive/chatgpt-project/2026-07-26/README.md)。历史 TASK/Gate/Handoff 是当时事实，不是新版执行 authority。旧编号不用于新目录/激活；只修改实际未来消费者引用或附版本映射，不重写 raw evidence，并保持已有 task/source 路径可追溯。
 
 ## 8. 长期公开技术对照材料（历史研究来源继续保留）
 
