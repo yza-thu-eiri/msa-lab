@@ -15,7 +15,7 @@
 
 > 继续 MSA 历史知识资产审计。读取 yza-thu-eiri/msa-lab 的 audit/msa-knowledge-20261119 分支中 _audit/msa-knowledge/README.md，按其 NEXT_ROUND 入口执行，完成后将本轮产物及下一轮启动 Prompt 写回同一临时目录。
 
-NEXT_ROUND: LEARNER_APPROVAL → [MSA_LEARNER_APPROVAL_start_prompt.md](MSA_LEARNER_APPROVAL_start_prompt.md)
+NEXT_ROUND: V_LOCAL_APPLY_G1_P1_P2 → [MSA_G1_P1_P2_EXECUTION_HANDOFF_20261120.md](MSA_G1_P1_P2_EXECUTION_HANDOFF_20261120.md)
 
 先按 Prompt 核对正式学习分支最新 HEAD 和 Git 权威文档。R3 已确认原始 ZIP 可读取。历史原始日期为 2026-07-26 的 ZIP 仍在本 ChatGPT 项目的固定附件中；如不可读取，不推断、不重新生成历史证据。没有重复复制原始 ZIP 到本临时目录。
 
@@ -109,3 +109,7 @@ R6_FOLLOWUP 增量：29余源逐一读取并对照R1 SHA；66残余共59实际�
 ## 最终实施分工
 
 [模型主责与工作包分配](MSA_IMPLEMENTATION_WORK_ALLOCATION_20261120.md)：Gemini 主责 G1 教学与 G2 热状态/历史治理；GPT 主责 P1 技术课程合同与 P2 证据恢复；本地 Codex 负责实际应用/机械验收及 Wave2。G1 优先，P2 落点明确后 G2 收口。每份正式文件唯一 owner，其他模型仅定点复核。此分工不构成实施授权，NEXT_ROUND 仍 LEARNER_APPROVAL。
+
+## 2026-11-20 · 实施交付已启动
+
+Learner 明确要求“复核 Gemini 已交付的 G1 Patch，然后执行 P1、P2”。按实际成果复用 G1 八文件，不重分工。唯一执行入口：[G1/P1/P2 实施交付与 V 接力](MSA_G1_P1_P2_EXECUTION_HANDOFF_20261120.md)。4份远端 patch 已回读并通过精确基准逐行模拟；G1 两份二选一；P1三文档、P2六文档+两纯rename。正式 learn/phase3 保持 30a03c7，均待 Codex 原 checkout 实际 apply/grep/验收，不能称已正式落位。Gemini G2 待 P2 实际落位后执行。无新审计轮。旧审批段落作为历史保留，执行按新入口。
