@@ -66,4 +66,4 @@ return AttentionOutput
 
 ## H5 — Complete solution
 
-A complete implementation is intentionally not stored here. Ask Codex explicitly after showing your current attempt and failing test. Codex should preserve your structure where possible and explain every changed axis.
+A complete implementation is intentionally not stored here. Provide a complete solution only if the learner explicitly requests it after sharing the current attempt and failing test. Preserve the learner's structure where possible and explain every changed axis.

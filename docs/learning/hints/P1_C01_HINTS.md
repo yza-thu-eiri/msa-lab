@@ -76,4 +76,4 @@ Keep the exact operations learner-owned.
 
 ## H5 — Complete solution
 
-A complete implementation is intentionally not stored in this hint file. Ask Codex explicitly for a full solution; it must first inspect the current learner attempt and provide the smallest replacement that preserves the task contract.
+A complete implementation is intentionally not stored in this hint file. Provide a complete solution only if the learner explicitly requests it; first inspect the learner's current attempt and preserve the smallest possible patch that satisfies the task contract.
