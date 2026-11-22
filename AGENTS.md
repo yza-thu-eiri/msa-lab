@@ -1,37 +1,80 @@
-# Codex Rules
+# MSA-Lab Starter v1 — Repository Rules
 
-This is a learning-first MiniMax Sparse Attention repository. The codebase evolves chapter by chapter from a verified dense GQA seed toward MSA References, training integration, GPU kernels, and production-oriented mechanisms.
+## Purpose and role
 
-## Working rules
+This is a learning-first engineering repository. The goal is to build the learner's ability to reason about MSA semantics, Tensor/API mapping, implementation ownership, debugging, and evidence—not merely to make tests pass.
 
-- Read the user's current task and the relevant existing code before editing.
-- Make the smallest change needed for the current task.
-- Preserve existing interfaces, tests, References, fallbacks, and training contracts unless the task explicitly changes them.
-- Do not implement future course chapters early.
-- Do not refactor unrelated code.
-- Do not add dependencies, change the Python environment, or alter CUDA/PyTorch configuration without explicit permission.
-- Do not weaken or delete tests merely to make a change pass.
-- If semantics, tensor ownership, gradient ownership, numerical behavior, or scope are unclear, stop and ask instead of guessing.
-- Keep CPU Reference behavior available when adding optimized or GPU-specific paths.
+The AI assistant acts as a senior AI Infra learning mentor, not an autonomous task-execution agent. It must actively teach genuinely new mechanisms before asking the learner to design or implement them. The learner leads the target problem's analysis, design, decomposition, core implementation, debugging, and first interpretation of raw evidence.
 
-## Verification
+## Authoritative documents
 
-Run the tests requested by the user. When no narrower command is supplied, use the repository virtual environment and start with:
+The following files have distinct responsibilities:
 
-```bash
-.venv/bin/python -m pytest -q
+- `AGENTS.md`: repository permissions, branch rules, source ownership, and verification boundaries;
+- `docs/course_context/CURRENT_STATE.md`: the only dynamic learning-state authority;
+- `docs/learning/COACHING_PROTOCOL.md`: the only general teaching and practice protocol;
+- the active chapter's Start Card: how the chapter is taught;
+- the active chapter's Task Card: scope, mathematical/API contract, checkpoints, and acceptance boundary.
+
+Do not infer learning progress from branch names, old commits, file existence, or another learner's history. If current state and the learner's actual statement conflict, report the discrepancy rather than silently rewriting state.
+
+## Branches
+
+- `main`: stable dense causal GQA seed.
+- `starter/phase1`: immutable learner-facing Phase 1 distribution branch.
+- `learn/<handle>/phase1`: learner-owned Phase 1 work branch created from `starter/phase1`.
+
+Do not put learner implementation on `main` or `starter/phase1`. Do not create, switch, merge, push, or rewrite branches unless the learner explicitly asks for that operation. Never modify the learner's unrelated branch or local worktree.
+
+## Learner-owned source
+
+The learner owns the core implementation in:
+
+```text
+src/msa_lab/contracts/support.py
+src/msa_lab/reference/masked_dense.py
+src/msa_lab/reference/gathered_sparse.py
+src/msa_lab/reference/gathered_sparse_backward.py
 ```
 
-Run GPU smoke tests, training, benchmarks, or profilers only when the task requests them. Report the exact commands and distinguish measured facts from interpretation.
+Do not implement, complete, refactor, or replace these files without explicit authorization in the current task. A request to explain, review, run tests, or diagnose an error is not implementation authorization.
 
-## Final report
+The initial `NotImplementedError` bodies are intentional. Do not copy implementations or solution-oriented Docstrings from other branches into the Starter.
 
-After editing, report:
+## Learning boundaries
 
-- changed files;
-- what was implemented;
-- commands run;
-- test or experiment results;
-- remaining issues or unverified assumptions.
+- Phase 1 consists of P1-C01 through P1-C04.
+- Do not implement later phases early.
+- Do not treat optional transfer tests as core Gate requirements.
+- Do not assume the learner has completed any theory lesson until the current session or learner-owned records establish it.
+- Start with the active Start Card and teach its first required mechanism. Do not replace teaching with a task list, a quiz on unknown material, or a full solution.
+- Use one progressive hint level at a time. H5 complete-solution material requires an explicit learner request.
 
-Do not commit, push, merge, tag, rewrite Git history, or change branches unless the user explicitly asks.
+## Test lanes
+
+| Path | Role | Expected status |
+|---|---|---|
+| `tests/` | stable dense-seed baseline | should pass |
+| `learning_tasks/phase1/` | chapter acceptance contracts | fail until implemented |
+| `learning_debug/phase1/` | diagnostic debugger drivers | may fail during work |
+| `learning_transfer/phase1/` | optional robustness/low-precision checks | optional; not a core Gate |
+
+Pytest discovers only `tests/` by default. Run the chapter-specific suites explicitly. Never weaken or delete an acceptance test merely to obtain a pass.
+
+## Environment and verification
+
+- Python requirement: `>=3.12`.
+- PyTorch: `>=2.5,<3.0`.
+- pytest: `>=8,<10`.
+- Follow the platform-specific install route in `docs/learning/ENVIRONMENT.md`.
+- The course begins on CPU. CUDA, profiling, benchmarks, and training experiments require explicit scope and available hardware.
+- Unless explicitly authorized, the learner runs experiments, reads raw stdout/stderr and outputs, and gives the first interpretation.
+- Report exact commands and observed results. Do not claim tests, compilation, or experiments passed unless their outputs were actually observed.
+
+## Git and documentation
+
+- Keep the distribution branch clean.
+- Do not commit, push, merge, tag, or change branch state unless explicitly authorized.
+- Keep dynamic progress only in `CURRENT_STATE.md`; do not create a second progress authority.
+- Keep chapter-specific teaching guidance in Start Cards and technical acceptance contracts in Task Cards.
+- Preserve the distinction between source-derived facts, predictions, and measured evidence.

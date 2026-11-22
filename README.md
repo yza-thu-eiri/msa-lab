@@ -1,61 +1,37 @@
-# msa_lab seed v0.2
+# MSA-Lab · Phase 1 Starter
 
-`msa_lab` is a learning-first repository that will evolve continuously through MSA Phases 1–4.
+This branch, `starter/phase1`, is the clean learner-facing starting point for Phase 1 of the MSA-Lab course.
 
-## Seed decision
+It combines the verified dense causal GQA training seed with four intentionally unimplemented learning surfaces:
 
-This seed is built cleanly from scratch, while reusing the **proven training contracts** of the earlier
-`mini_lm_template`:
+1. P1-C01 — fixed block metadata and effective causal support;
+2. P1-C02 — masked-dense GQA semantic Oracle;
+3. P1-C03 — gathered sparse GQA Reference;
+4. P1-C04 — numerics and manual fixed-selection gradients.
 
-- train/eval closure;
-- metrics;
-- checkpoint/resume;
-- deterministic RNG capture;
-- experiment directories;
-- backend dispatch;
-- small GPU/CPU smoke runs.
+The four learning modules are **skeletons**, not working implementations. Their `NotImplementedError` is intentional. The acceptance tests are the chapter contracts that the learner will satisfy incrementally.
 
-It does **not** copy unknown legacy implementation details, because the actual previous repository was
-not available for file-level audit in this environment.
+## Start here
 
-## What the seed implements
+Read [START_HERE.md](START_HERE.md) before installing or editing anything.
 
-- a small dense causal GQA language model;
-- a backend interface for attention execution;
-- a synthetic learnable next-token dataset;
-- training, metrics, checkpoint and resume scaffolding;
-- CPU tests proving the seed itself is sound;
-- empty Phase 1–4 extension packages.
+The recommended workflow is:
 
-## What the seed intentionally does not implement
+- clone this distribution branch;
+- create a separate learner-owned branch;
+- install the CPU environment using [ENVIRONMENT.md](docs/learning/ENVIRONMENT.md);
+- run the dense seed baseline;
+- begin with the P1-C01 Start Card.
 
-The following are learning surfaces and remain empty:
+## Test lanes
 
-- block-selection/support materialization;
-- masked-dense MSA Oracle;
-- gathered sparse Main Reference;
-- Index Branch and Top-k;
-- selected-support KL;
-- MSA warmup/sparse switch;
-- Triton kernels;
-- reverse CSR/worklists/slots;
-- stable combine;
-- manual MSA backward.
+- `tests/`: stable dense-seed baseline;
+- `learning_tasks/phase1/`: read-only chapter acceptance contracts;
+- `learning_debug/phase1/`: debugger drivers; they may fail while a chapter is incomplete;
+- `learning_transfer/phase1/`: optional robustness and low-precision transfer checks, not core Gate requirements.
 
-These must be added chapter by chapter.
+Pytest is configured to discover only `tests/` by default. Run chapter suites explicitly as described in [P1_START_HERE.md](docs/learning/P1_START_HERE.md).
 
-## Quick start
+## Scope
 
-```bash
-python -m pip install -e .[dev]
-pytest
-python -m msa_lab.training.cli --config configs/dense_smoke.json
-```
-
-## v0.2 additions
-
-- evaluation and generation commands;
-- run manifest and resume compatibility;
-- extensible trainer/metric state;
-- per-layer auxiliary outputs;
-- dense overfit config.
+Starter v1 contains P1-C01 through P1-C04 only. It does not include later phases, GPU kernel implementations, author-specific learning history, or completed Reference implementations.

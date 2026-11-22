@@ -1,0 +1,64 @@
+# Start Here — MSA-Lab Phase 1
+
+## 1. Clone the distribution branch
+
+```bash
+git clone --branch starter/phase1 --single-branch https://github.com/yza-thu-eiri/msa-lab.git
+cd msa-lab
+```
+
+Do not implement directly on `starter/phase1`. Create a learner-owned branch:
+
+```bash
+git switch -c learn/<handle>/phase1
+```
+
+Replace `<handle>` with a short local identifier. Keep the distribution branch unchanged.
+
+## 2. Read the repository contracts
+
+Read in this order:
+
+1. `AGENTS.md` — permissions, branch and source-ownership rules;
+2. `docs/course_context/CURRENT_STATE.md` — the only dynamic course state;
+3. `docs/learning/COACHING_PROTOCOL.md` — teaching and practice rules;
+4. `docs/learning/P1_START_HERE.md` — Phase 1 scope and test lanes;
+5. `docs/course_context/courses/phase1/C01/START_CARD.md` — the first teaching entry;
+6. `docs/learning/P1_C01_SUPPORT_TASK.md` — C01 implementation contract.
+
+After creating your branch, update only the `learning_branch` field in `CURRENT_STATE.md` to record the branch you actually created. Do not mark a checkpoint complete before its evidence exists.
+
+## 3. Install the environment
+
+Follow the OS-specific commands in [ENVIRONMENT.md](docs/learning/ENVIRONMENT.md). The course is CPU-first; no GPU is required to begin C01–C04.
+
+The declared dependency ranges are intentionally broad enough for supported platforms. The compatibility matrix distinguishes the source seed's verified environment from platforms that still need local validation.
+
+## 4. Verify the dense seed
+
+After activating the virtual environment:
+
+```bash
+python -m pytest -q tests/
+python -m compileall -q src
+python -m msa_lab.training.cli --config configs/dense_smoke.json
+```
+
+The first command checks the stable dense baseline. The second checks Python source compilation. The third runs a small CPU training smoke test.
+
+## 5. Begin P1-C01
+
+Open the C01 Start Card and begin with its first teaching topic. The tutor should teach the required mechanism before asking you to implement it. Do not open later hints or acceptance assertions as a substitute for the lesson.
+
+## 6. Ownership and expected initial state
+
+The four files below are intentionally incomplete:
+
+- `src/msa_lab/contracts/support.py`;
+- `src/msa_lab/reference/masked_dense.py`;
+- `src/msa_lab/reference/gathered_sparse.py`;
+- `src/msa_lab/reference/gathered_sparse_backward.py`.
+
+They must import and expose their public interfaces, but their function bodies initially raise `NotImplementedError`. This is the expected starting point, not a broken installation.
+
+The learner owns the core implementation. The tutor may explain mechanisms, review designs, provide minimal API examples, and help diagnose observed failures. Do not silently replace the learner's implementation with a complete solution.
