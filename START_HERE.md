@@ -30,6 +30,17 @@ For a project-aware AI tutor, use `docs/course_context/PROJECT_INSTRUCTIONS.md` 
 
 After creating your branch, update only the `learning_branch` field in `CURRENT_STATE.md` to record the branch you actually created. Do not mark a checkpoint complete before its evidence exists.
 
+## Optional: configure an AI tutor
+
+The repository includes [Project Instructions](docs/course_context/PROJECT_INSTRUCTIONS.md) as a short tutor bootstrap file.
+
+- **ChatGPT Project:** add the file to the Project's instructions or project knowledge, and keep the repository connected so the tutor can read the latest branch.
+- **Gemini or another AI tutor:** provide the file as the tutor's project instructions and connect the private GitHub repository. Confirm that the tutor can read the current branch before asking it to teach or review.
+- **Local coding agent:** point its project-level instructions to this file while preserving `AGENTS.md` as the repository's ownership and safety contract.
+- **No GitHub connector:** manually provide the current versions of `AGENTS.md`, `CURRENT_STATE.md`, `COACHING_PROTOCOL.md`, the active Start Card, and the active Task Card. Do not use old chat summaries as a substitute.
+
+The tutor must follow the recovery order in Project Instructions and must not infer course progress from another branch.
+
 ## 3. Install the environment
 
 Follow the OS-specific commands in [ENVIRONMENT.md](docs/learning/ENVIRONMENT.md). The course is CPU-first; no GPU is required to begin C01–C04.

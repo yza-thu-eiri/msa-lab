@@ -32,6 +32,12 @@ The recommended workflow is:
 
 Pytest is configured to discover only `tests/` by default. Run chapter suites explicitly as described in [P1_START_HERE.md](docs/learning/P1_START_HERE.md).
 
+## Access and branch boundary
+
+This repository is private, but branch separation is not a confidentiality boundary: anyone with repository read access can inspect all branches. Learner branches may contain completed implementations. Do not grant repository read access to a learner who must not see those branches.
+
+The `starter/phase1` immutability rule is a repository policy. Before distributing the Starter, the owner must verify GitHub branch protection for `starter/phase1` and `main`; do not assume that policy text enforces it.
+
 ## Scope
 
 Starter v1 contains P1-C01 through P1-C04 only. It does not include later phases, GPU kernel implementations, author-specific learning history, or completed Reference implementations.
