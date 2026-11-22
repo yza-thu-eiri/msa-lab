@@ -1,9 +1,9 @@
-# Phase 1 learning surface
+# Phase 1 reference learning surface
 
-The following are intentionally absent:
+Starter v1 exposes three learner-owned interfaces:
 
-- masked-dense semantic Oracle;
-- gathered sparse Main Reference;
-- MSA LSE/gradient tests.
+- masked-dense GQA semantic Oracle;
+- gathered sparse GQA Reference;
+- manual fixed-selection backward Reference.
 
-They will be implemented during Phase 1.
+Their function bodies intentionally raise `NotImplementedError`. The learner implements them in P1-C02 through P1-C04 while preserving the public mathematical contracts and acceptance tests.

@@ -1,33 +1,48 @@
 {
-  "name": "msa_lab_seed",
-  "version": "0.2.0",
-  "strategy": "clean_seed_selective_contract_reuse",
-  "official_repo": "MiniMax-AI/MSA",
-  "official_repo_commit": "e2ebe7656649f619af0ad1d457b534283034655e",
+  "name": "msa_lab_starter_phase1",
+  "version": "1.0.0",
+  "strategy": "verified_dense_seed_plus_phase1_learning_skeletons",
+  "source_seed_commit": "eb91113d2c5a36bd901d61c298d30d4a5a846344",
+  "learning_asset_source_commit": "58817a7f8406fb4c838852acf8a0d9ba879f2a79",
+  "course_scope": [
+    "P1-C01",
+    "P1-C02",
+    "P1-C03",
+    "P1-C04"
+  ],
   "msa_learning_surfaces_implemented": [],
-  "ordinary_project_scaffold": [
-    "dense causal GQA backend",
-    "tiny causal LM",
-    "train/eval/generate",
-    "metrics",
-    "checkpoint/resume compatibility",
-    "RNG and data generator state",
-    "run manifest",
-    "mixed precision scaffold",
-    "per-layer backend and aux plumbing"
+  "msa_learning_surface_skeletons": [
+    "src/msa_lab/contracts/support.py",
+    "src/msa_lab/reference/masked_dense.py",
+    "src/msa_lab/reference/gathered_sparse.py",
+    "src/msa_lab/reference/gathered_sparse_backward.py"
   ],
-  "a4000_validation": "passed",
-  "gpu_validation": [
-    "CUDA FP32 training",
-    "CUDA FP16 training with GradScaler",
-    "CUDA BF16 training",
-    "checkpoint resume smoke",
-    "exact restart regression"
-  ],
-  "cpu_validation": {
+  "copied_learning_assets": {
+    "acceptance_suites": 4,
+    "debugger_drivers": 4,
+    "progressive_hint_files": 4,
+    "optional_transfer_suites": 2
+  },
+  "source_seed_cpu_validation": {
+    "platform": "Linux x86_64",
+    "python": "3.13.5",
+    "pytorch": "2.10.0 CPU",
     "pytest": "10 passed (seed creation baseline)",
     "compileall": "passed",
-    "dense_overfit_eval_accuracy": 1.0,
+    "dense_overfit_eval_accuracy": 1,
     "dense_overfit_eval_loss": "<1e-4"
+  },
+  "starter_validation": {
+    "clean_install": "not_run",
+    "stable_tests": "not_run",
+    "compileall": "not_run",
+    "acceptance_collection": "not_run"
+  },
+  "environment_policy": {
+    "python_requires": ">=3.12",
+    "torch": ">=2.5,<3.0",
+    "pytest": ">=8,<10",
+    "mandatory_lockfile": false,
+    "platform_install_matrix": "docs/learning/ENVIRONMENT.md"
   }
 }

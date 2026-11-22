@@ -1,12 +1,10 @@
-# Phase 1 learning surface
+# Phase 1 support-contract learning surface
 
-This package intentionally contains no MSA support-contract implementation in seed v0.1.
+The public interfaces in this package are intentionally unimplemented in Starter v1.
 
-The learner will define:
+The learner defines and verifies:
+- raw fixed-selection metadata validity;
+- the mathematical effective causal token-support set;
+- the boolean support output contract.
 
-- raw selected block IDs;
-- effective causal token support;
-- gather order;
-- valid/invalid metadata;
-- GQA group mapping;
-- golden fixtures and invariants.
+See the P1-C01 Task Card and Start Card. Do not treat the initial `NotImplementedError` as a package failure.
