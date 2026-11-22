@@ -63,14 +63,14 @@ The Starter's smoke configuration explicitly uses CPU. The presence of MPS suppo
 
 | OS / architecture | Python | PyTorch install source | Status |
 |---|---|---|---|
-| Linux x86_64 | 3.12, 3.13 | Official CPU wheel index | Cross-platform Starter smoke CI matrix |
-| Windows x86_64 | 3.12, 3.13 | Official CPU wheel index | Cross-platform Starter smoke CI matrix |
-| macOS GitHub-hosted runner | 3.12, 3.13 | Default PyPI index | Cross-platform Starter smoke CI matrix; runner architecture is recorded in job output |
+| Linux x86_64 | 3.12, 3.13 | Official CPU wheel index | Passed; PyTorch 2.15.0+cpu |
+| Windows AMD64 | 3.12, 3.13 | Official CPU wheel index | Passed; PyTorch 2.15.0+cpu |
+| macOS arm64 | 3.12, 3.13 | Default PyPI index | Passed; PyTorch 2.15.0 |
 | macOS x86_64 / Windows ARM64 | — | — | Not in the initial v1 validation matrix |
 
 The inherited Linux validation record used PyTorch 2.10.0 CPU. It is historical evidence for the source seed, not a fresh validation of every Starter v1 file.
 
-The cross-platform smoke workflow is rerun for the current candidate across `ubuntu-latest`, `windows-latest`, and `macos-latest`, with Python 3.12 and 3.13. It verifies dependency installation, runtime versions, the stable dense-seed baseline, the CPU dense-training smoke, source compilation, Phase 1 acceptance-test collection, and all five intentional Starter placeholders. It does not execute chapter acceptance tests, because those tests are designed for learner implementations and the clean Starter functions intentionally raise `NotImplementedError`.
+The cross-platform smoke workflow passed in GitHub Actions run [44995860937](https://github.com/yza-thu-eiri/msa-lab/actions/runs/44995860937) against candidate commit `0a0b94dfc131feba90a096c8118c94ca388062a0`. All six jobs passed: Linux x86_64, Windows AMD64, and macOS arm64, each with Python 3.12 and 3.13. The workflow verifies dependency installation, runtime versions, the stable dense-seed baseline, the CPU dense-training smoke, source compilation, Phase 1 acceptance-test collection, and all five intentional Starter placeholders. It collected 91 chapter acceptance tests but did not execute them, because those tests are designed for learner implementations and the clean Starter functions intentionally raise `NotImplementedError`.
 
 ## Why there is no mandatory lock file
 
