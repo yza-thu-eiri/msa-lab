@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S01_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-19 learner 明确授权正式启动 P3-C05-S01 Kernel Control & Reuse Design；C04 Gate PASS 与 baseline 冻结，S00 备课已完成。S01 教学路线修订为：Triton 表达任务/CTA ownership 与逻辑 Shape，Gluon 3.6.0 显式表达 SM86 相关 Layout、MMA Operand、Shared Memory 与异步数据移动；随后 learner-led GQA 复用对照设计。尚未形成设计、未写 Kernel、未运行 GPU，不启动 S02。
+current_checkpoint: 2026-11-22 S01 续学停点：已推进 Gluon Shared Memory Descriptor 基础对象模型（smem_layout、allocate_shared_memory、descriptor、store/load/index）并区分源 BlockedLayout、SharedLayout 与目标 DotOperandLayout；此前已讨论 Ampere async-copy 的 buffer slot 对齐、commit/wait、Producer→Consumer 就绪与 Consumer→Producer 释放依赖，以及 Fill/Steady State/Drain。learner 表示理解当前 Descriptor/指针类比。下一步从 Triton 3.6.0 真实 Gluon 代码追踪 store→Shared→load(DotOperandLayout)→mma_v2，并核对 SSA/Live Range；未完成 S01，未形成 GQA 设计、未写目标 Kernel、未运行本机 Gluon 编译/GPU，不启动 S02。
 status: p3_c05_s01_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
