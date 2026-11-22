@@ -183,6 +183,17 @@ Record but do not implement yet:
 - packed/CSR metadata;
 - kernel work assignment and combine scheduling.
 
+
+## Error-message convention
+
+For rejected inputs, raise `ValueError` with concise English text that names the
+violated semantic category and, where useful, the affected tensor or axis.
+Acceptance and debugger checks match category keywords (for example
+`duplicate`, `range`, `padding`, `empty`/`support`, `shape`/`4D`,
+`dtype`/`type`, `device`, `block`, or `head`/`GQA`). They do not require
+one exact sentence. Keep the message diagnostic rather than tailoring it to one
+specific regular expression.
+
 ## Hints
 
 Do not open by default. When needed, request one level from:

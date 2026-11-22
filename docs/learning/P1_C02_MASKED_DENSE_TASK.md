@@ -69,6 +69,11 @@ G       = Hq / Hkv
 
 The Oracle may compute dense scores. Its purpose is to express exact fixed-selection semantics independently from the gathered sparse implementation and future GPU kernels.
 
+The return type `AttentionOutput` is defined in
+`src/msa_lab/backends/base.py`. It carries the model-facing `output`, optional
+natural-log `lse`, and an `aux` dictionary; this chapter's required contract is
+the `output` and `lse` fields.
+
 ## Before coding
 
 After the tutor has completed the C02 theory teaching, answer these questions before coding. Do not treat this list as a substitute for the lesson:
@@ -223,6 +228,17 @@ Do not implement yet:
 - custom autograd/backward;
 - backend registry and training integration;
 - Triton/CUDA scheduling and benchmarking.
+
+
+## Error-message convention
+
+For rejected inputs, raise `ValueError` with concise English text that names the
+violated semantic category and, where useful, the affected tensor or axis.
+Acceptance and debugger checks match category keywords (for example
+`duplicate`, `range`, `padding`, `empty`/`support`, `shape`/`4D`,
+`dtype`/`type`, `device`, `block`, or `head`/`GQA`). They do not require
+one exact sentence. Keep the message diagnostic rather than tailoring it to one
+specific regular expression.
 
 ## Hints
 

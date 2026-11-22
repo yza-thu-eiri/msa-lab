@@ -98,6 +98,7 @@ After the tutor has taught the C04 mechanisms in the Start Card, explain these q
   positive block size, GQA divisibility, and upstream-gradient layouts;
 - require `grad_output` to match Q's shape, dtype, and device;
 - require `grad_lse` to be `None` or `[B,N,Hq]` on the same dtype/device;
+- require `block_ids` to be on the same device as Q/K/V;
 - consume C01 effective support without weakening or duplicating its metadata
   validation;
 - group Q and model-facing gradients as `[B,N,Hkv,G,D]`;
@@ -174,8 +175,8 @@ support, GQA grouping, and original K/V writeback semantics.
 
 ### Additional core probes
 
-- Run the manual backward under `torch.inference_mode()` while guarding the
-  common `torch.autograd.grad` and `torch.autograd.backward` entry points.
+- Run the manual backward under `torch.inference_mode()` while guarding
+  `torch.autograd.grad`, `torch.autograd.backward`, and `torch.Tensor.backward`.
 - Check the one-token-support LSE path against its closed-form Q/K derivatives,
   independently of the autograd oracle.
 
@@ -195,7 +196,6 @@ as permission to optimize the Reference.
 - one-token support has zero output-only Q/K gradients and nonzero V gradient;
 - invalid upstream-gradient shape/dtype/device contracts raise clear `ValueError`s;
 - B=2 and asymmetric KV-group support (including a partial final block and a future-only selected block) match both forward oracles;
-- support-external K/V gradients are exact zero under zero tolerance;
 - zero head dimension is rejected;
 - one-token-support LSE gradients match an independent closed-form check;
 - the implementation runs under `torch.inference_mode()` and does not call
@@ -231,6 +231,17 @@ Optional transfer:
 ```bash
 python -m pytest -q learning_transfer/phase1/test_p1_c04_low_precision_transfer.py
 ```
+
+
+## Error-message convention
+
+For rejected inputs, raise `ValueError` with concise English text that names the
+violated semantic category and, where useful, the affected tensor or axis.
+Acceptance and debugger checks match category keywords (for example
+`duplicate`, `range`, `padding`, `empty`/`support`, `shape`/`4D`,
+`dtype`/`type`, `device`, `block`, or `head`/`GQA`). They do not require
+one exact sentence. Keep the message diagnostic rather than tailoring it to one
+specific regular expression.
 
 ## Hints
 

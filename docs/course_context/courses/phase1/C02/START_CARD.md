@@ -34,7 +34,11 @@ Explain why the normalization axis is the key-token axis, not the query axis, he
 
 Teach the weighted aggregation of V using the normalized probabilities. Explain which dimensions remain in the output and why the final result must return to the original query-head order.
 
-Connect O and LSE to the public contract and explain why the dense Oracle is intentionally allowed to compute a full score domain while representing the exact selected-support semantics.
+Connect O and LSE to the model-facing `AttentionOutput` type in
+`src/msa_lab/backends/base.py`: the container carries `output`, optional
+`lse`, and auxiliary tensors. Explain which fields C02 must populate and why
+the dense Oracle is intentionally allowed to compute a full score domain while
+representing exact selected-support semantics.
 
 ## Teaching / implementation boundary
 

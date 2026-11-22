@@ -72,8 +72,8 @@ After the tutor has taught the C03 concepts in the Start Card, explain these que
 
 - validate Q/K/V rank, shape, floating dtype, common dtype/device, positive D,
   positive block size, and valid GQA divisibility;
-- require `block_ids` to align with `[B,N,Hkv,Ksel]` and share the device used
-  by support construction;
+- require `block_ids` to align with `[B,N,Hkv,Ksel]` and share the same device
+  as Q/K/V;
 - consume `block_ids_to_group_mask(...)` from C01;
 - derive grouped Q `[B,N,Hkv,G,D]`;
 - allocate output `[B,N,Hq,D]` and LSE `[B,N,Hq]` storage.
@@ -181,6 +181,17 @@ Do not implement yet:
 - multi-CTA partial O/LSE and combine;
 - Triton/CUDA scheduling or benchmarks;
 - custom backward or gradient equivalence work from P1-C04.
+
+
+## Error-message convention
+
+For rejected inputs, raise `ValueError` with concise English text that names the
+violated semantic category and, where useful, the affected tensor or axis.
+Acceptance and debugger checks match category keywords (for example
+`duplicate`, `range`, `padding`, `empty`/`support`, `shape`/`4D`,
+`dtype`/`type`, `device`, `block`, or `head`/`GQA`). They do not require
+one exact sentence. Keep the message diagnostic rather than tailoring it to one
+specific regular expression.
 
 ## Hints
 

@@ -51,6 +51,13 @@ Explain why different numerical checks answer different questions:
 
 Explain tolerances as a property of the tested dtype, operation sequence, and comparison—not as a universal pass threshold.
 
+For the optional CUDA transfer, give the learner a first numerical intuition:
+FP16 has a narrower exponent range than BF16, while BF16 has fewer mantissa bits.
+A max-shifted softmax controls exponential growth, but it cannot repair a score
+that already overflowed during the QK computation. Accumulation dtype and the
+stability of the LSE path therefore matter. Keep this as a boundary explanation,
+not a low-precision implementation recipe or a new core Gate.
+
 ## Teaching / implementation boundary
 
 Teach one derivative mechanism per reply. Use an independent small matrix or scalar example before mapping the mechanism to the actual C04 tensors. The learner should be able to identify the target gradient, retained axes, contracted axes, and accumulation owner before implementing each checkpoint.

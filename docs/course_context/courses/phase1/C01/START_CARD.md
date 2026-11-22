@@ -4,7 +4,7 @@
 
 ## MSA context bridge
 
-Ordinary causal self-attention allows every earlier key token to participate. MSA adds a selection mechanism that proposes a smaller set of key blocks. Selection does not replace causality: the effective support is the intersection of the selected blocks and the causal prefix. P1-C01 formalizes that boundary with supplied `block_ids`; it does not yet implement a learned selector, top-k policy, or GPU kernel.
+Ordinary causal self-attention allows every earlier key token to participate, producing a large query-key interaction domain as sequence length grows. MSA introduces block selection to narrow the candidate key region. Selection does not replace attention or causality: the effective support is the intersection of selected blocks and the causal prefix. P1-C01 formalizes that boundary with supplied `block_ids`; it does not yet implement a learned selector, top-k policy, or GPU kernel.
 
 Read the [Task Card](../../../../learning/P1_C01_SUPPORT_TASK.md), [Coaching Protocol](../../../../learning/COACHING_PROTOCOL.md), and [Current State](../../../CURRENT_STATE.md). This card defines how to teach; the Task Card defines what must be implemented and verified.
 
