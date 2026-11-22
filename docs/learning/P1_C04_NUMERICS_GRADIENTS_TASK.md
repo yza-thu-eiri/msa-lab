@@ -193,7 +193,9 @@ as permission to optimize the Reference.
 - different queries selecting the same original token accumulate correctly;
 - support-external K/V gradients are exactly zero;
 - one-token support has zero output-only Q/K gradients and nonzero V gradient;
-- invalid upstream-gradient shape/dtype contracts raise clear `ValueError`s;
+- invalid upstream-gradient shape/dtype/device contracts raise clear `ValueError`s;
+- B=2 and asymmetric KV-group support (including a partial final block and a future-only selected block) match both forward oracles;
+- support-external K/V gradients are exact zero under zero tolerance;
 - zero head dimension is rejected;
 - one-token-support LSE gradients match an independent closed-form check;
 - the implementation runs under `torch.inference_mode()` and does not call

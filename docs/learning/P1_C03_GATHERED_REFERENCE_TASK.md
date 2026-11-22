@@ -53,7 +53,9 @@ G       = Hq / Hkv
 
 The implementation must access only effective selected-token K/V rows for each
 `[batch, query, KV-group]` row. It must not call `masked_dense_gqa` as its
-implementation path.
+implementation path. Review the actual function body for selected-index gather;
+the NaN-poison test below is only a tripwire for common dense `0 * NaN` paths,
+not proof that unsupported memory is never read.
 
 ## After theory teaching, before coding
 

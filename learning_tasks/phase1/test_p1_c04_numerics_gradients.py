@@ -307,3 +307,34 @@ def test_reject_grad_lse_dtype_mismatch() -> None:
     q, k, v, block_ids, grad_output, grad_lse = _inputs(dtype=torch.float32)
     with pytest.raises(ValueError, match="grad_lse|dtype|type"):
         gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, grad_lse.double(), block_size=1)
+
+def test_reject_grad_output_device_mismatch() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    wrong_device_grad = torch.empty(grad_output.shape, dtype=grad_output.dtype, device="meta")
+
+    with pytest.raises(ValueError, match="grad_output|device"):
+        gathered_sparse_gqa_backward(
+            q,
+            k,
+            v,
+            block_ids,
+            wrong_device_grad,
+            None,
+            block_size=1,
+        )
+
+
+def test_reject_grad_lse_device_mismatch() -> None:
+    q, k, v, block_ids, grad_output, grad_lse = _inputs(dtype=torch.float32)
+    wrong_device_grad = torch.empty(grad_lse.shape, dtype=grad_lse.dtype, device="meta")
+
+    with pytest.raises(ValueError, match="grad_lse|device"):
+        gathered_sparse_gqa_backward(
+            q,
+            k,
+            v,
+            block_ids,
+            grad_output,
+            wrong_device_grad,
+            block_size=1,
+        )
