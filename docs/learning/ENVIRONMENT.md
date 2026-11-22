@@ -2,7 +2,7 @@
 
 ## Version contract
 
-- Python: `>=3.12`.
+- Python: `>=3.12,<3.14` (CPython 3.12 or 3.13).
 - PyTorch: `>=2.5,<3.0`.
 - pytest: `>=8,<10`.
 - The first four chapters are CPU-first. A CUDA GPU is not required for the core P1 learning path.
@@ -15,7 +15,11 @@ Create and activate a virtual environment first.
 
 ### Linux x86_64
 
+Use CPython 3.12 or 3.13. Check the interpreter before creating the environment:
+
 ```bash
+python3 --version
+# Must report Python 3.12.x or 3.13.x.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -39,9 +43,11 @@ If PowerShell activation is permitted, you may activate the environment and use 
 
 ### macOS Apple Silicon
 
-Use the default PyPI index for PyTorch:
+Use CPython 3.12 or 3.13 and the default PyPI index for PyTorch:
 
 ```bash
+python3 --version
+# Must report Python 3.12.x or 3.13.x.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
@@ -51,18 +57,20 @@ python -m pip install -e ".[dev]"
 
 The Starter's smoke configuration explicitly uses CPU. The presence of MPS support in a local PyTorch build is not part of the P1 Gate.
 
+**Keep the install order:** install the PyTorch CPU wheel first, then install the project with `python -m pip install -e ".[dev]"`. Do not reverse these commands or add `--upgrade` to the second command; doing so can cause pip to replace the explicitly selected CPU build while resolving the project dependency.
+
 ## Compatibility matrix
 
 | OS / architecture | Python | PyTorch install source | Status |
 |---|---|---|---|
-| Linux x86_64 | 3.12 (CI); 3.13.5 (historical seed) | Official CPU wheel index | Starter CPU smoke CI passed on Python 3.12; 3.13.5 is historical source-seed evidence |
-| Windows x86_64 | 3.12 | Official CPU wheel index | Starter CPU smoke CI passed |
-| macOS GitHub-hosted runner | 3.12 | Default PyPI index | Starter CPU smoke CI passed; runner architecture was not separately recorded |
+| Linux x86_64 | 3.12, 3.13 | Official CPU wheel index | Cross-platform Starter smoke CI matrix |
+| Windows x86_64 | 3.12, 3.13 | Official CPU wheel index | Cross-platform Starter smoke CI matrix |
+| macOS GitHub-hosted runner | 3.12, 3.13 | Default PyPI index | Cross-platform Starter smoke CI matrix; runner architecture is recorded in job output |
 | macOS x86_64 / Windows ARM64 | — | — | Not in the initial v1 validation matrix |
 
 The inherited Linux validation record used PyTorch 2.10.0 CPU. It is historical evidence for the source seed, not a fresh validation of every Starter v1 file.
 
-The cross-platform smoke workflow passed on `ubuntu-latest`, `windows-latest`, and `macos-latest` with Python 3.12 in GitHub Actions run [44993481814](https://github.com/yza-thu-eiri/msa-lab/actions/runs/44993481814), against candidate commit `f63760077c7df800b7588e5e1520871d78ac48aa`. It verifies dependency installation, the stable dense-seed baseline, source compilation, Phase 1 acceptance-test collection, and all five intentional Starter placeholders. It does not execute chapter acceptance tests, because those tests are designed for learner implementations and the clean Starter functions intentionally raise `NotImplementedError`.
+The cross-platform smoke workflow is rerun for the current candidate across `ubuntu-latest`, `windows-latest`, and `macos-latest`, with Python 3.12 and 3.13. It verifies dependency installation, runtime versions, the stable dense-seed baseline, the CPU dense-training smoke, source compilation, Phase 1 acceptance-test collection, and all five intentional Starter placeholders. It does not execute chapter acceptance tests, because those tests are designed for learner implementations and the clean Starter functions intentionally raise `NotImplementedError`.
 
 ## Why there is no mandatory lock file
 

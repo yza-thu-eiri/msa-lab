@@ -7,7 +7,7 @@ name = "msa-lab"
 version = "1.0.0"
 description = "A learning-first MiniMax Sparse Attention laboratory — Phase 1 Starter."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.14"
 license = {text = "MIT"}
 authors = [{name = "MSA Lab Contributors"}]
 dependencies = ["torch>=2.5,<3.0"]
