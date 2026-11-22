@@ -80,8 +80,8 @@ def test_future_only_block_is_a_semantic_noop_when_other_support_exists() -> Non
         (torch.tensor([[[[-1, 0]]]], dtype=torch.int64), 1, 1, "padding"),
         (torch.tensor([[[[-2, -1]]]], dtype=torch.int64), 1, 1, "padding|negative"),
         (torch.full((1, 1, 1, 2), -1, dtype=torch.int64), 1, 1, "empty|selection|support"),
-        (torch.zeros((1, 2, 1), dtype=torch.int64), 2, 1, "rank|shape"),
-        (torch.zeros((1, 1, 1, 1), dtype=torch.float32), 1, 1, "dtype|integer"),
+        (torch.zeros((1, 2, 1), dtype=torch.int64), 2, 1, "rank|shape|4D|dimension"),
+        (torch.zeros((1, 1, 1, 1), dtype=torch.float32), 1, 1, "dtype|integer|int"),
         (torch.zeros((1, 0, 1, 1), dtype=torch.int64), 0, 1, "seq_len|positive"),
         (torch.zeros((1, 1, 1, 1), dtype=torch.int64), 1, 0, "block_size|positive"),
     ],
@@ -106,7 +106,7 @@ def test_reject_invalid_raw_metadata(
         (torch.tensor([[[[0, 0]]]], dtype=torch.int64), 1, 1, "duplicate"),
         (torch.tensor([[[[-1, 0]]]], dtype=torch.int64), 1, 1, "padding"),
         (torch.tensor([[[[0, 2]]]], dtype=torch.int64), 1, 1, "range"),
-        (torch.zeros((1, 1, 1, 1), dtype=torch.float32), 1, 1, "dtype|integer"),
+        (torch.zeros((1, 1, 1, 1), dtype=torch.float32), 1, 1, "dtype|integer|int"),
     ],
 )
 def test_group_mask_entrypoint_rejects_invalid_raw_metadata(

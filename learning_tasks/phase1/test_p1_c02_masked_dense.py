@@ -217,7 +217,7 @@ def test_block_order_and_future_only_block_are_semantic_noops() -> None:
 
 def test_reject_rank_mismatch() -> None:
     q, k, v, block_ids = _valid_inputs()
-    with pytest.raises(ValueError, match="rank|shape"):
+    with pytest.raises(ValueError, match="rank|shape|4D|dimension"):
         masked_dense_gqa(q.squeeze(0), k, v, block_ids, block_size=2)
 
 

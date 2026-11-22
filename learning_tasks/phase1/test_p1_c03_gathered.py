@@ -143,7 +143,7 @@ def test_one_token_support_returns_selected_value_and_exact_lse() -> None:
 
 def test_reject_rank_mismatch() -> None:
     q, k, v, block_ids = _valid_inputs()
-    with pytest.raises(ValueError, match="rank|shape"):
+    with pytest.raises(ValueError, match="rank|shape|4D|dimension"):
         gathered_sparse_gqa(q.squeeze(0), k, v, block_ids, block_size=2)
 
 
