@@ -55,12 +55,14 @@ The Starter's smoke configuration explicitly uses CPU. The presence of MPS suppo
 
 | OS / architecture | Python | PyTorch install source | Status |
 |---|---|---|---|
-| Linux x86_64 | 3.13.5 | Official CPU wheel index | Verified in the source dense seed |
-| Windows x86_64 | 3.12 | Official CPU wheel index | Install route documented; no Windows CI validation is included in Starter v1 |
-| macOS arm64 | 3.12+ | Default PyPI index | Install route documented; not yet validated by Starter CI |
+| Linux x86_64 | 3.12 (CI); 3.13.5 (historical seed) | Official CPU wheel index | Starter CPU smoke CI passed on Python 3.12; 3.13.5 is historical source-seed evidence |
+| Windows x86_64 | 3.12 | Official CPU wheel index | Starter CPU smoke CI passed |
+| macOS GitHub-hosted runner | 3.12 | Default PyPI index | Starter CPU smoke CI passed; runner architecture was not separately recorded |
 | macOS x86_64 / Windows ARM64 | — | — | Not in the initial v1 validation matrix |
 
-The inherited Linux validation record used PyTorch 2.10.0 CPU. It is historical evidence for the source seed, not a fresh validation of every Starter v1 file. Starter v1 does not include a GitHub Actions workflow that validates the documented Windows or macOS routes; do not describe those routes as CI-verified.
+The inherited Linux validation record used PyTorch 2.10.0 CPU. It is historical evidence for the source seed, not a fresh validation of every Starter v1 file.
+
+The cross-platform smoke workflow passed on `ubuntu-latest`, `windows-latest`, and `macos-latest` with Python 3.12 in GitHub Actions run [44993481814](https://github.com/yza-thu-eiri/msa-lab/actions/runs/44993481814), against candidate commit `f63760077c7df800b7588e5e1520871d78ac48aa`. It verifies dependency installation, the stable dense-seed baseline, source compilation, Phase 1 acceptance-test collection, and all five intentional Starter placeholders. It does not execute chapter acceptance tests, because those tests are designed for learner implementations and the clean Starter functions intentionally raise `NotImplementedError`.
 
 ## Why there is no mandatory lock file
 
