@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S01_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-19 learner 明确授权正式启动 P3-C05-S01 Kernel Control & Reuse Design；C04 Gate PASS 与 baseline 冻结，S00 备课已完成。S01 聚焦普通 Triton 物理控制边界与 learner-led GQA 复用对照设计；未完成设计、未写 Kernel、未运行 GPU，不启动 S02。
+current_checkpoint: 2026-11-19 learner 明确授权正式启动 P3-C05-S01 Kernel Control & Reuse Design；C04 Gate PASS 与 baseline 冻结，S00 备课已完成。S01 教学路线修订为：Triton 表达任务/CTA ownership 与逻辑 Shape，Gluon 3.6.0 显式表达 SM86 相关 Layout、MMA Operand、Shared Memory 与异步数据移动；随后 learner-led GQA 复用对照设计。尚未形成设计、未写 Kernel、未运行 GPU，不启动 S02。
 status: p3_c05_s01_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
@@ -43,7 +43,7 @@ flashattention_algorithm_bridge: complete_initial
 
 - 2026-11-18：P3-C04 经 learner 完成七阶段复盘并明确确认 Gate PASS；冻结入口为 [C04 Handoff](courses/phase3/C04/HANDOFF.md) 与 [C04 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)。
 - 2026-11-19：C05-S00 备课完成，learner 随后明确授权正式启动 C05-S01。当前读 [C05 TASK](courses/phase3/C05/TASK.md)、[S01 Start Card](courses/phase3/C05/S01_START_CARD.md) 和章内 planning。
-- S01 只做普通 Triton 物理控制机制学习、纸面设计和已有证据阅读；尚未形成 learner 复用设计，未授权修改 core / learner-owned Kernel，未授权运行 GPU，不自动启动 S02。
+- S01 只做 Triton/Gluon 控制机制学习、纸面设计和已有证据阅读；Gluon 限于仓库锁定 3.6.0 与 A4000/SM86 相关的显式布局、MMA Operand、Shared Memory/异步复制机制，不扩成完整 Gluon/CuTe 课程。尚未形成 learner 复用设计，未授权修改 core / learner-owned Kernel，未授权运行 GPU，不自动启动 S02。
 
 ## 正式路线与恢复边界
 
