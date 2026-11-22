@@ -295,3 +295,31 @@ def test_reject_nonpositive_block_size() -> None:
     q, k, v, block_ids = _valid_inputs()
     with pytest.raises(ValueError, match="block|positive"):
         gathered_sparse_gqa(q, k, v, block_ids, block_size=0)
+
+@pytest.mark.parametrize(
+    "metadata_shape",
+    [
+        (2, 5, 2, 1),  # batch mismatch
+        (1, 4, 2, 1),  # query/sequence mismatch
+        (1, 5, 1, 1),  # KV-group mismatch
+    ],
+    ids=["batch", "sequence", "kv-group"],
+)
+def test_reject_block_metadata_alignment_mismatch(metadata_shape: tuple[int, ...]) -> None:
+    q, k, v, _ = _valid_inputs()
+    wrong_shape = torch.zeros(metadata_shape, dtype=torch.int64)
+    with pytest.raises(ValueError, match="block|metadata|group|Hkv|shape|batch|query"):
+        gathered_sparse_gqa(q, k, v, wrong_shape, block_size=2)
+
+
+@pytest.mark.parametrize(
+    "kv_shape",
+    [(2, 5, 2, 3), (1, 4, 2, 3)],
+    ids=["batch", "sequence"],
+)
+def test_reject_qkv_batch_or_sequence_mismatch(kv_shape: tuple[int, ...]) -> None:
+    q, _, _, block_ids = _valid_inputs()
+    k = torch.randn(kv_shape)
+    v = torch.randn(kv_shape)
+    with pytest.raises(ValueError, match="shape|batch|sequence|dimension|size"):
+        gathered_sparse_gqa(q, k, v, block_ids, block_size=2)

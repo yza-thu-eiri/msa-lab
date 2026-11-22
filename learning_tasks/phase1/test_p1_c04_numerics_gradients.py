@@ -404,3 +404,21 @@ def test_reject_nonpositive_block_size() -> None:
     q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
     with pytest.raises(ValueError, match="block|positive"):
         gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, None, block_size=0)
+
+def test_reject_qkv_rank_mismatch() -> None:
+    q, k, v, block_ids, _, _ = _inputs(dtype=torch.float32)
+    with pytest.raises(ValueError, match="rank|shape|4D|dimension"):
+        gathered_sparse_gqa_backward(q.squeeze(0), k, v, block_ids, q, None, block_size=1)
+
+
+@pytest.mark.parametrize(
+    "kv_shape",
+    [(2, 4, 2, 3), (1, 3, 2, 3)],
+    ids=["batch", "sequence"],
+)
+def test_reject_qkv_batch_or_sequence_mismatch(kv_shape: tuple[int, ...]) -> None:
+    q, _, _, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    k = torch.randn(kv_shape)
+    v = torch.randn(kv_shape)
+    with pytest.raises(ValueError, match="shape|batch|sequence|dimension|size"):
+        gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, None, block_size=1)
