@@ -11,3 +11,11 @@
 - S01 教学采用 Start Card 的知识增量与因果推进，先讲主动控制手段、再进入独立设计；实际设计后才确认实现边界、代码位置和实验安排。不重复已经讲过的机制，不预填目标方案，不设置固定时间预算。2026-11-19 learner 反馈启动提示未有效引导学习，已按此修订教案；不据此标记任何学习阶段完成。
 
 发现新的研究候选时写入 findings 或既有研究账本，按消费者延后。任何进度更新依据实际证据，未执行不标完成。
+
+
+## 2026-11-22 · S01 教学路线修订
+
+- 依据 learner 对前几轮“普通 Triton 间接影响”教学的反馈，停止把源码位置/参数调节包装成物理控制的替代品。
+- 重新区分：Triton 表达任务 ownership、Grid/CTA、逻辑 Shape/Tile 和算法依赖；Gluon 3.6.0 在需要显式布局/Shared Memory/MMA Operand/Ampere async copy 时直接表达；CUDA/CuTe 只在需求超出 Gluon 能力时考虑。
+- 以 `uv.lock` 中 Triton 3.6.0 与 A4000/SM86 为版本/硬件边界。S01 仍只做机制学习、已有证据阅读和纸面设计；不修改目标 Kernel、不运行 GPU、不启动 S02。
+- 新教学顺序：A 任务/CTA Ownership；B Gluon 显式 Thread/Warp Layout 与 MMA Operand；C Operand 生命周期与异步数据移动；D 抽象选择与复用成本。保留 learner-led GQA 设计，不预设其架构答案。
