@@ -33,6 +33,7 @@ src/msa_lab/contracts/support.py
 Implement a transparent manual backward for fixed-selection gathered sparse GQA:
 
 ```python
+import torch
 from msa_lab.reference.gathered_sparse_backward import AttentionGradients
 
 def gathered_sparse_gqa_backward(

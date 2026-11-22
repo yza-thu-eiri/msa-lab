@@ -44,6 +44,7 @@ The acceptance file contains an independent tiny Oracle for judging results. Use
 Implement a semantic Oracle with this public interface:
 
 ```python
+import torch
 from msa_lab.backends.base import AttentionOutput
 
 def masked_dense_gqa(

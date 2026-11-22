@@ -20,7 +20,12 @@ def _starts_with_not_implemented(function: Callable[..., object]) -> bool:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     )
     body = list(function_node.body)
-    if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
+    if (
+        body
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and isinstance(body[0].value.value, str)
+    ):
         body.pop(0)
     if not body or not isinstance(body[0], ast.Raise) or body[0].exc is None:
         return False
@@ -40,7 +45,11 @@ def main() -> None:
         ("P1-C03 gathered_sparse_gqa", gathered_sparse_gqa),
         ("P1-C04 gathered_sparse_gqa_backward", gathered_sparse_gqa_backward),
     )
-    missing = [name for name, function in targets if not _starts_with_not_implemented(function)]
+    missing = [
+        name
+        for name, function in targets
+        if not _starts_with_not_implemented(function)
+    ]
     if missing:
         raise SystemExit(
             "Starter skeleton check failed; expected initial placeholders were not found for: "

@@ -28,6 +28,7 @@ learning_tasks/phase1/test_p1_c03_gathered.py
 Implement a transparent gathered Reference with this public interface:
 
 ```python
+import torch
 from msa_lab.backends.base import AttentionOutput
 
 def gathered_sparse_gqa(
