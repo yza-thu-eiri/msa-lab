@@ -4,9 +4,9 @@
 
 ## 1. 知识起点与真实增量
 
-按 [C04 HANDOFF](../C04/HANDOFF.md) 和 [Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md)，已亲手实现 group-fused Sparse Main、学习过 Program/CTA/Warp、MMA fragment、blocked/mma layout、跨 warp 归约、shared buffer、LDSM、BAR、pipeline 与计量合同。不从 GPU 层级或 Attention 公式重讲；陌生 Kernel 的独立迁移与主动改变 lowering 仍未证。
+按 [C04 HANDOFF](../C04/HANDOFF.md) 和 [Learner Notes](../../../../learning/phase3/C04_LEARNER_NOTES.md)，已亲手实现 group-fused Sparse Main、学习过 Program/CTA/Warp、MMA fragment、blocked/mma layout、跨 warp 归约、shared buffer、LDSM、BAR、pipeline 与计量合同。不从 GPU 层级或 Attention 公式重讲。新的缺口是：把期望的线程/warp/operand/shared 数据映射直接写成 DSL 约束，并判断哪些物理结果仍由编译器决定。仓库 `uv.lock` 锁定 Triton 3.6.0；该版本 Gluon 提供 SM86 可用的 `mma_v2` 和 Ampere `async_copy`。
 
-本节的核心问题不再是“编译结果在做什么”，而是**如果希望执行方式发生某种变化，普通 Triton 有哪些可用手段、它们如何影响编译结果、何处没有控制保证？** 学会控制任务和逻辑计算、影响物理分工、表达数据生命周期与流水线，再将它们作为设计工具用于 GQA 复用，而不是预先把 C05 目标方案教给 learner。
+本节核心问题是：**先明确希望 GPU 怎样组织任务、分布数据和复用 Operand，再选择能直接表达这些约束的编程抽象；最后验证编译器实际生成了什么。** Triton 用于 Program/Grid/CTA ownership、逻辑 Shape/Tile 与算法依赖；当需要显式指定 register/lane/warp/CTA 分布、Shared Memory Layout、MMA Operand 或 Ampere 异步复制时，直接使用 Triton 3.6.0 Gluon。普通 Triton 的自动 lowering 仍作为对照和抽象边界，不把间接影响当作最终控制目标。随后将这些手段用于 GQA 复用设计，不预先给出目标方案。
 
 真实锚点：[C04 Kernel](../../../../../runs/p3_c04_sparse_main_learner/sparse_main_experiment.py) 中 Q 在循环外 `tl.load`，实际代表性编译证据却有循环内 Q 的 LDSM；这不是 Q 每轮从 Global Memory 重读。C04 名义 M16/N16/D64、4 warps、一个 CTA 拥有 (b,q,hkv)，组内行是 Query Heads、每行独立 online state。C04 S05 实测为观察起点，非优化效果证明。编译原文和报告位置见 Handoff。
 
@@ -16,12 +16,23 @@
 
 | 阶段 | 从什么问题出发 | 必须讲清的新增机制与具体载体 |
 |---|---|---|
-| A · 控制权与任务结构 | 源码 Q load 在循环外，但循环中仍有 Q LDSM；开发者究竟控制哪一层？ | 仅用 C04 反例快速连接已学的 Program/CTA/Tile；新增重点是将目标物理变化翻译为可操作的源码约束。用独立的二维 reduction 贯穿 A/B：例如每 Program 处理若干完整行 vs 沿归约轴拆分出 partial，展示改变 grid/owner、逻辑 shape、归约边界时，哪些依赖和必要合并确定发生变化，哪些 warp mapping、指令数、Cache/资源需编译实测。提供具体 `tl.program_id`、`tl.arange`、广播、`tl.sum`/`tl.max` 和 Host launch 的局部表达对照，不重讲向量加法或 GPU 基础。只用于独立案例，不预先拆解 GQA 目标设计。 |
-| B · Warp 分工与 Layout 的可用控制 | 若要降低跨 warp 交换，普通 Triton 的哪些源码改动能影响布局？ | 继续 A 的二维 reduction 对照，以明确假设的 layout 手推元素归属和局部/跨 warp 归约；再读取 C04 [实际 TTGIR](../../../../../runs/p3_c04_s05_performance/b2_evidence/b2-20261114T074244.575840Z-compile-n8192-k8-main-default-1b077a58/compiled/cache/Z6BMIOC6K2ZTJ2HG5CX2ALQ3L7Y4AYWUIA65XDSTSN5QHMTKEQKA/sparse_main_forward_kernel.ttgir)：`#blocked` 的 `warpsPerCTA=[4,1]`、`#mma` 的 `[1,4]`、`tt.reduce axis=1`、dot operand 与实际 `ttg.convert_layout`。结合实际 `sizePerThread`、`threadsPerWarp`、`order`、MMA fragment 的类型语义解释（不把 blocked 的 tile 算法直接套给 MMA）。主动教授逻辑 tile/轴的表达、`tl.trans`/reshape 等语义变换、`num_warps` 与访存 stride/index 表达如何为 lowering 提供不同约束；是否消除 conversion、Bar 或提高利用率必须看编译和运行证据，不能视为显式 layout 控制。说明怎样从 IR 类型/归约与 operand 追到 PTX/SASS；不要求盲读或给目标优化答案。 |
-| C · 数据生命周期与流水线 | 如果我们希望同一 operand 跨循环复用，源码的“只 load 一次”究竟能保证什么？ | 回到 Q/K/V 与 m/l/acc 的真实生命周期；用独立 tiled loop 小例讲 loop-invariant 表达、值的使用点、编译器 layout conversion、register live range、shared/operand 准备、预取与 `num_stages`。区分逻辑 load、物理 Global→Shared 与 Shared→Register，并解释如何通过循环组织和参数影响 lowering、为何可能因 register 压力/occupancy/同步抵消收益。具体 API 以已知版本为准，版本不明只讲可证实原则；不虚构编译结果。 |
-| D · 复用与设计决策工具 | 为什么更多数学共享不是更多物理带宽收益？如果改变任务组织，该怎样预判及隔离代价？ | 用与目标实现不同的矩阵/共享数据读入例子，比较逻辑复用、分块冗余、L1/L2 reuse 与 DRAM 实测、有效与物理 MMA 工作量、并行度、占用和同步。把前面控制手段组织成可运用的决策路径：期望变化→可用表达→不变量→物理预测→能证伪的 IR/资源/计时证据。不给 C05 的方案、公式账或实验选择答案。 |
+| A · 任务组织与 CTA Ownership | 如何把二维计算拆成 Program/CTA 的独立工作？完整行归约与拆分归约轴的区别是什么？ | 以独立二维 reduction 贯穿 A：每 Program 处理若干完整行 vs 沿归约轴拆分 partial。用具体 `program_id`、`arange`、广播、`sum/max` 与 Host grid 表达，讲清 grid/owner、逻辑 Shape、归约边界和必要合并如何共同定义算法执行结构。这里只讨论任务所有权与依赖，不重讲 GPU 基础，也不提前拆解 GQA 目标设计。 |
+| B · 显式 Thread/Warp Layout 与 MMA Operand | 如果目标是明确指定元素由哪些 Thread/Lane/Warp 持有，怎样直接表达？MMA Operand 与 accumulator 的布局又怎样关联？ | 以 A 的二维 reduction 和一个独立矩阵乘法例子，使用 Triton 3.6.0 Gluon：`BlockedLayout(size_per_thread, threads_per_warp, warps_per_cta, order)`、`SliceLayout`、`convert_layout`；再连接 `NVMMADistributedLayout(version=[2,0])`、`DotOperandLayout(operand_index=0/1)` 与 `nvidia.ampere.mma_v2`。逐层手推 register/lane/warp 的元素映射，解释布局转换是否需要跨线程/跨 warp 通信及其成本。对照普通 Triton 的自动布局，但不再用普通 Triton 的间接技巧模拟显式布局。真实代码锚点使用 Triton v3.6.0 官方 [Gluon layouts tutorial](https://github.com/triton-lang/triton/blob/v3.6.0/python/tutorials/gluon/02-layouts.py) 与 [Ampere mma_v2 test](https://github.com/triton-lang/triton/blob/v3.6.0/python/test/gluon/test_core.py#L1423-L1455)；回看 C04 TTGIR/PTX 作为自动 lowering 对照。布局是显式编译约束，不等于精确物理寄存器编号或最终 SASS 保证。 |
+| C · Operand 生命周期与异步数据移动 | 如何把 Shared→Register 的 Operand 准备放在循环外/内表达？怎样组织 Ampere 异步复制与多缓冲？ | 使用 Gluon shared-memory descriptor 的 `allocate_shared_memory`、`.store()` / `.load(layout)`，结合 `DotOperandLayout` 和 `mma_v2`，在独立示例中显式比较 Operand 在循环外准备、循环内准备的 SSA 使用关系；再用 SM86 可用的 Ampere `async_copy`、commit/wait 与多缓冲解释预取流水线。区分“源码/IR 中定义在循环外”与“最终无 spill 且物理寄存器常驻”：前者可明确表达，后者仍需 TTGIR/PTX/SASS、寄存器/Shared 资源和性能证据验证。不得把该示例变成 C05 GQA 目标答案。 |
+| D · 抽象选择与复用成本 | Triton、Gluon、CUDA/CuTe 分别适合控制到哪一层？更显式的布局/复用为什么仍可能变慢？ | 用非目标矩阵/共享数据示例比较逻辑复用、分块冗余、L1/L2 reuse 与 DRAM 实测、有效/物理 MMA 工作量、并行度、寄存器/Shared 占用和同步。形成可执行判断：目标物理变化→选能表达约束的最高层抽象→预期 IR/指令/资源变化→反证与实测。Triton 用于高层任务/Tile；Gluon 用于显式 Layout、Shared Memory、MMA Operand 与支持的异步机制；只有需求超出 Gluon 表达能力时才考虑 CUDA/CuTe。不给 C05 的 GQA 方案或最优参数。 |
 
 已有机制只为引出下一种主动控制手段而恢复；已掌握的 A 内容可以简短收束或跳过，下一轮再进入 B，不能为了覆盖表格重讲。每阶段的关键增量应有可操作表达、预期物理变化、反例和验证对象；每阶段结尾收敛可迁移的控制手段、适用边界和必要验证；按通用互动内核在有合适关键分岔时默认留一次短预测（允许跳过），不设额外考试节点。开始新的知识时先讲给 learner，不用未知 API 或编译器机制考查他；局部已掌握的内容只恢复必要名词及真实位置。不要把表直接复述成答案；实际展开机制、例子、反事实和对应代码。
+
+
+
+## 2.1 控制抽象选择与版本边界
+
+- 本仓库 `uv.lock` 解析到 Triton `3.6.0`（作为 Torch `2.11.0+cu128` 的依赖）；硬件教学目标为 A4000/SM86。以该 tag 的源码/API 为准，不拿 `main` 最新 API 假定本地可用。
+- Triton：优先表达 Program/Grid/CTA ownership、逻辑 Shape/Tile、算法依赖和常规 kernel 计算；自动 Layout 足够时不为显式而显式。
+- Gluon：当设计需要直接规定 register/lane/warp/CTA 的元素分布、Shared Memory descriptor/layout、MMA v2 Operand 或 Ampere `cp.async` 时使用。Gluon 与 Triton 共用编译器栈，但把更多数据布局/移动决策交给开发者。
+- CUDA/CuTe：只有当目标约束超出 Gluon 可表达范围，或必须直接控制更低层硬件机制时才考虑；本节不展开完整 CUDA/CuTe/CUTLASS 课程。
+- **显式 DSL 约束 ≠ 物理结果绝对保证**：Gluon 能表达布局、Operand 类型、Shared Memory 操作和异步依赖；物理寄存器分配、spill、最终指令选择/调度及性能仍由编译和硬件决定，必须核对生成证据。
+- 版本依据：[Triton v3.6.0 Gluon layouts](https://github.com/triton-lang/triton/blob/v3.6.0/python/tutorials/gluon/02-layouts.py)、[Ampere `mma_v2`](https://github.com/triton-lang/triton/blob/v3.6.0/python/triton/experimental/gluon/language/nvidia/ampere/__init__.py)、[Ampere `async_copy`](https://github.com/triton-lang/triton/blob/v3.6.0/python/tutorials/gluon/03-async-copy.py)。源码存在与版本锁定不等于本机 import/compile 已验证；S01 只读和教学，不运行 GPU。
 
 ## 3. 工程设计演练（必要机制已建立之后）
 
