@@ -25,8 +25,11 @@ python -m pip install -e ".[dev]"
 
 ### Windows x86_64 — PowerShell
 
+The documented Windows route uses CPython 3.12 x64, matching the project's minimum Python version. Check installed interpreters with `py -0p`; if Python 3.12 is absent, install it before continuing.
+
 ```powershell
-py -3.13 -m venv .venv
+py -3.12 --version
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5,<3.0"
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
@@ -53,11 +56,11 @@ The Starter's smoke configuration explicitly uses CPU. The presence of MPS suppo
 | OS / architecture | Python | PyTorch install source | Status |
 |---|---|---|---|
 | Linux x86_64 | 3.13.5 | Official CPU wheel index | Verified in the source dense seed |
-| Windows x86_64 | 3.12+ | Official CPU wheel index | Install route documented; not yet validated by Starter CI |
+| Windows x86_64 | 3.12 | Official CPU wheel index | Install route documented; no Windows CI validation is included in Starter v1 |
 | macOS arm64 | 3.12+ | Default PyPI index | Install route documented; not yet validated by Starter CI |
 | macOS x86_64 / Windows ARM64 | — | — | Not in the initial v1 validation matrix |
 
-The inherited Linux validation record used PyTorch 2.10.0 CPU. It is historical evidence for the source seed, not a fresh validation of every Starter v1 file.
+The inherited Linux validation record used PyTorch 2.10.0 CPU. It is historical evidence for the source seed, not a fresh validation of every Starter v1 file. Starter v1 does not include a GitHub Actions workflow that validates the documented Windows or macOS routes; do not describe those routes as CI-verified.
 
 ## Why there is no mandatory lock file
 

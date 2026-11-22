@@ -26,6 +26,8 @@ Read in this order:
 5. `docs/course_context/courses/phase1/C01/START_CARD.md` — the first teaching entry;
 6. `docs/learning/P1_C01_SUPPORT_TASK.md` — C01 implementation contract.
 
+For a project-aware AI tutor, use `docs/course_context/PROJECT_INSTRUCTIONS.md` as project-level instructions. It is a bootstrap pointer, not a second course authority; the tutor must still read the repository contracts above.
+
 After creating your branch, update only the `learning_branch` field in `CURRENT_STATE.md` to record the branch you actually created. Do not mark a checkpoint complete before its evidence exists.
 
 ## 3. Install the environment
@@ -53,7 +55,7 @@ python -m pytest --collect-only -q learning_tasks/phase1/
 python scripts/check_starter_skeleton.py
 ```
 
-The collection command must discover all four acceptance suites without executing them. The skeleton check must print that the expected `NotImplementedError` was reached.
+The collection command must discover all four acceptance suites without executing them. The skeleton check must confirm that all five public Phase 1 functions (two C01 functions plus C02, C03, and C04) still begin with their intentional `NotImplementedError` placeholders.
 
 ## 5. Begin P1-C01
 

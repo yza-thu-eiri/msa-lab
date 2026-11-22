@@ -26,6 +26,8 @@ Do not infer learning progress from branch names, old commits, file existence, o
 
 Do not put learner implementation on `main` or `starter/phase1`. Do not create, switch, merge, push, or rewrite branches unless the learner explicitly asks for that operation. Never modify the learner's unrelated branch or local worktree.
 
+The immutability of `starter/phase1` is a repository policy, not proof of GitHub-side enforcement. Before distributing a release, the repository owner must verify branch protection or repository rulesets in GitHub settings. If enforcement cannot be verified, do not claim that the branch is technically protected; restrict learner write access and use a reviewed maintenance branch for changes.
+
 ## Learner-owned source
 
 The learner owns the core implementation in:

@@ -13,7 +13,7 @@ The four learning modules are **skeletons**, not working implementations. Their 
 
 ## Start here
 
-Read [START_HERE.md](START_HERE.md) before installing or editing anything.
+Read [START_HERE.md](START_HERE.md) before installing or editing anything. If using a project-aware AI tutor, configure it with [Project Instructions](docs/course_context/PROJECT_INSTRUCTIONS.md); those instructions point back to the repository contracts and do not replace them.
 
 The recommended workflow is:
 
