@@ -39,8 +39,8 @@
     "compileall": "passed on all six jobs",
     "acceptance_collection": "passed on all six jobs; collected 103 tests (C01=24, C02=25, C03=27, C04=27); intentionally not executed",
     "skeleton_check": "passed on all six jobs; all five public functions remain intentional NotImplementedError placeholders; AttentionOutput and AttentionGradients dataclass fields verified",
-    "workflow_run": "https://github.com/yza-thu-eiri/msa-lab/actions/runs/44996375738",
-    "validated_commit": "cd52939b87d2bf68ee22edca59bee59d9e3b8d45",
+    "workflow_run": "https://github.com/yza-thu-eiri/msa-lab/actions/runs/44996594808",
+    "validated_commit": "5b44566ab9ef99544756ae3595537bf4eb0d24fc",
     "acceptance_execution": "not_run_by_design"
   },
   "environment_policy": {
@@ -50,7 +50,7 @@
     "mandatory_lockfile": false,
     "platform_install_matrix": "docs/learning/ENVIRONMENT.md",
     "ci_workflow": ".github/workflows/phase1-starter-smoke.yml",
-    "last_validation_run": "44996375738"
+    "last_validation_run": "44996594808"
   },
   "branch_protection": {
     "main": "not_protected; GitHub branch API reports protected=false",
