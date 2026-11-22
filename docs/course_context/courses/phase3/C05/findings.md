@@ -21,3 +21,35 @@ Learner 确认原 S01 提示未有效引导学习，认可区分教学推进与�
 - **证据来源**：[v3.6.0 Gluon intro](https://github.com/triton-lang/triton/blob/v3.6.0/python/tutorials/gluon/01-intro.py)、[layouts tutorial](https://github.com/triton-lang/triton/blob/v3.6.0/python/tutorials/gluon/02-layouts.py)、[`mma_v2` implementation](https://github.com/triton-lang/triton/blob/v3.6.0/python/triton/experimental/gluon/language/nvidia/ampere/__init__.py)、[`mma_v2` Ampere-gated test](https://github.com/triton-lang/triton/blob/v3.6.0/python/test/gluon/test_core.py#L1423-L1455)、[async-copy tutorial](https://github.com/triton-lang/triton/blob/v3.6.0/python/tutorials/gluon/03-async-copy.py)。
 - **可表达/不可保证边界**：Gluon 可显式表达 Thread/Warp/CTA 元素映射、MMA Operand layout、Shared Memory descriptor/layout 与 Ampere async copy；它仍不提供固定物理寄存器编号或无 spill/固定 SASS/固定性能保证。`DotOperandLayout` 是 operand 的分布/类型约束，不是寄存器分配承诺。实际 lowering 和资源仍需编译证据核验。
 - **本轮未验证**：未在 learner 本机环境 import Gluon、编译 Gluon kernel 或运行 GPU；API 可用性来自 v3.6.0 锁定依赖及该 tag 源码，不写成本机运行证据。未提出 GQA owner/Tile/Kernel 方案。
+
+
+## 2026-11-22 · Gluon Shared Memory Descriptor 与 Async Buffer 机制
+
+### Shared Memory Descriptor：对象、存储与布局
+
+- smem_layout 是布局描述，不负责分配内存，也不承载数据；它规定逻辑 Tensor 坐标如何映射到 Shared Memory 地址。
+- gl.allocate_shared_memory(dtype, shape, layout) 分配指定形状/类型/布局的 Shared Memory 区域，并返回 shared_memory_descriptor。a_smem 应理解为 pointer-like descriptor/handle，而不是裸指针或数据 Tensor；它携带 dtype、shape、layout 等信息。
+- a_smem.store(src) 将 Distributed Tensor 的值写入 descriptor 所引用的 Shared Memory 区域。源 Tensor 的 Thread Ownership 与目标 Shared Layout 的地址组织属于不同层面。
+- a_smem.load(target_layout) 读取该 Shared Memory 区域，并在 Gluon 语义层返回采用 target_layout 的 Distributed Tensor。它不仅是普通指针解引用；目标 Layout 明确了读取结果的 Thread Ownership。物理 lowering（例如是否出现特定 shared-load 指令）仍须检查 IR/PTX/SASS，不能从 API 名称直接断言。
+- a_smem.index(...) 用于取得 descriptor 所引用区域的子区域视图；它本身不是把矩阵元素读入寄存器的 .load()。
+- 因此需要严格区分：
+  1. 源 Distributed Tensor Layout：元素原先由哪些 Thread 持有；
+  2. Shared Memory Layout：元素在 Shared Memory 中如何组织地址；
+  3. 目标 Distributed Layout（例如 DotOperandLayout）：读出后元素如何分布给 Thread，以满足 MMA Operand 的布局合同。
+- 可用概念路径表示为 BlockedLayout Tensor -> Shared Memory descriptor -> load(DotOperandLayout) -> MMA Operand。这是逻辑数据/Ownership 路径，不是对固定物理指令序列的保证。
+
+### Async Copy：buffer 正确性与重叠
+
+- 对 ring buffer，producer 写入的逻辑 tile 与 consumer 读取的 tile 必须映射到同一个物理 buffer slot（通常比较各自的 modulo slot）；不能只看两个计数器的名字或原始整数是否相等。
+- commit_group 表示把已发起的异步复制归入提交组；提交顺序本身不等于设备端复制已经完成。consumer 读取前需要满足相应的 wait/readiness 依赖。
+- Producer→Consumer 的“数据已准备好”与 Consumer→Producer 的“buffer 已可覆盖/复用”是两条不同依赖。只等待 copy 完成不自动证明 consumer 已经结束使用该 buffer。
+- 同步 Shared→Register 读取完成后，若后续计算只消费寄存器副本，Shared buffer 可在读取完成后复用；若异步消费者仍直接使用 Shared Memory，则必须等消费者结束对原 buffer 的使用后才能覆盖。
+- 每次 copy 后立即等待可以保留数据正确性，但会消除本可重叠的异步执行窗口。Pipeline 的 Fill/Prologue 建立初始 buffer 状态，Steady State 重复执行生产/消费与重叠，Drain/Epilogue 收尾尚未完成的工作。
+- 以上为本轮教学中已讨论并由 learner 表示理解的机制模型；具体 wait_group 参数语义、barrier/transaction 细节和编译器 lowering 仍以 Triton 3.6.0 对应源码、PTX ISA 与真实编译证据为准，不在本条记录中扩张成已验证结论。
+
+### 参考入口与未验证边界
+
+- Triton v3.6.0 Gluon descriptor API：python/triton/experimental/gluon/language/_core.py。
+- Triton v3.6.0 Ampere async-copy 教学代码：python/tutorials/gluon/03-async-copy.py。
+- C04 已有 TTGIR 是后续对照材料；本轮没有重新采集或验证新的编译产物。
+- 未进行本机 Gluon import/compile、GPU/Profiler 实验；没有新的 PTX/SASS、寄存器/Shared Memory 资源或性能证据。
