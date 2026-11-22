@@ -134,7 +134,7 @@ def test_debug_all_future_row_is_found_across_batch_and_group_axes() -> None:
         pytest.param(torch.tensor([0, -1, 1, -1]), "padding", id="padding-in-middle"),
         pytest.param(torch.tensor([0, 2, 0, -1]), "duplicate", id="duplicate"),
         pytest.param(torch.tensor([0, 3, -1, -1]), "range", id="out-of-range"),
-        pytest.param(torch.tensor([-1, -1, -1, -1]), "empty|selection", id="empty-row"),
+        pytest.param(torch.tensor([-1, -1, -1, -1]), "empty|selection|support", id="empty-row"),
     ],
 )
 def test_debug_validator_finds_one_bad_row_inside_large_matrix(

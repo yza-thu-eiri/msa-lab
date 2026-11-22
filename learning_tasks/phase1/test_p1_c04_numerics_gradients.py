@@ -282,6 +282,7 @@ def test_manual_backward_runs_without_autograd(monkeypatch: pytest.MonkeyPatch) 
         raise AssertionError("manual backward must not invoke autograd")
     monkeypatch.setattr(torch.autograd, "grad", reject_autograd)
     monkeypatch.setattr(torch.autograd, "backward", reject_autograd)
+    monkeypatch.setattr(torch.Tensor, "backward", reject_autograd)
     with torch.inference_mode():
         gradients = gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, grad_lse, block_size=1)
     for gradient in (gradients.dq, gradients.dk, gradients.dv):
@@ -338,3 +339,68 @@ def test_reject_grad_lse_device_mismatch() -> None:
             wrong_device_grad,
             block_size=1,
         )
+
+def test_reject_nonfloating_qkv() -> None:
+    q = torch.ones((1, 4, 4, 3), dtype=torch.int64)
+    k = torch.ones((1, 4, 2, 3), dtype=torch.int64)
+    v = torch.ones((1, 4, 2, 3), dtype=torch.int64)
+    block_ids = torch.zeros((1, 4, 2, 1), dtype=torch.int64)
+    with pytest.raises(ValueError, match="dtype|floating|float|type"):
+        gathered_sparse_gqa_backward(q, k, v, block_ids, q.clone(), None, block_size=1)
+
+
+def test_reject_qkv_dtype_mismatch() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    with pytest.raises(ValueError, match="dtype|type"):
+        gathered_sparse_gqa_backward(q, k.double(), v, block_ids, grad_output, None, block_size=1)
+
+
+def test_reject_nondivisible_gqa_heads() -> None:
+    q = torch.randn(1, 4, 3, 2)
+    k = torch.randn(1, 4, 2, 2)
+    v = torch.randn(1, 4, 2, 2)
+    block_ids = torch.zeros((1, 4, 2, 1), dtype=torch.int64)
+    with pytest.raises(ValueError, match="divis|head|GQA"):
+        gathered_sparse_gqa_backward(q, k, v, block_ids, torch.randn_like(q), None, block_size=1)
+
+
+def test_reject_kv_shape_mismatch() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    with pytest.raises(ValueError, match="shape|dimension|size"):
+        gathered_sparse_gqa_backward(q, k, v[..., :-1], block_ids, grad_output, None, block_size=1)
+
+
+def test_reject_qkv_device_mismatch() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    k_meta = torch.empty(k.shape, dtype=k.dtype, device="meta")
+    with pytest.raises(ValueError, match="device"):
+        gathered_sparse_gqa_backward(q, k_meta, v, block_ids, grad_output, None, block_size=1)
+
+
+def test_reject_block_metadata_device_mismatch() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    block_ids_meta = torch.empty(block_ids.shape, dtype=block_ids.dtype, device="meta")
+    with pytest.raises(ValueError, match="device"):
+        gathered_sparse_gqa_backward(q, k, v, block_ids_meta, grad_output, None, block_size=1)
+
+
+def test_reject_invalid_block_metadata_through_c01_contract() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    invalid = block_ids.clone()
+    invalid[..., 1] = invalid[..., 0]
+    with pytest.raises(ValueError, match="duplicate"):
+        gathered_sparse_gqa_backward(q, k, v, invalid, grad_output, None, block_size=1)
+
+
+def test_reject_empty_effective_support_through_c01_contract() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    empty = block_ids.clone()
+    empty[0, 0, 0, 0] = 1
+    with pytest.raises(ValueError, match="empty|support"):
+        gathered_sparse_gqa_backward(q, k, v, empty, grad_output, None, block_size=1)
+
+
+def test_reject_nonpositive_block_size() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    with pytest.raises(ValueError, match="block|positive"):
+        gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, None, block_size=0)

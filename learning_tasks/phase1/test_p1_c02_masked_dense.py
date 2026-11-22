@@ -302,3 +302,38 @@ def test_reject_zero_head_dimension() -> None:
     block_ids = _all_blocks_selected(batch=1, seq_len=4, hkv=2, block_size=2)
     with pytest.raises(ValueError, match="head|dimension|positive|D"):
         masked_dense_gqa(q, k, v, block_ids, block_size=2)
+
+def test_reject_nonfloating_qkv() -> None:
+    q = torch.ones((1, 4, 4, 3), dtype=torch.int64)
+    k = torch.ones((1, 4, 2, 3), dtype=torch.int64)
+    v = torch.ones((1, 4, 2, 3), dtype=torch.int64)
+    block_ids = _all_blocks_selected(batch=1, seq_len=4, hkv=2, block_size=2)
+
+    with pytest.raises(ValueError, match="dtype|floating|float|type"):
+        masked_dense_gqa(q, k, v, block_ids, block_size=2)
+
+
+def test_reject_kv_shape_mismatch() -> None:
+    q, k, v, block_ids = _valid_inputs()
+    with pytest.raises(ValueError, match="shape|dimension|size"):
+        masked_dense_gqa(q, k, v[..., :-1], block_ids, block_size=2)
+
+
+def test_reject_qkv_device_mismatch() -> None:
+    q, k, v, block_ids = _valid_inputs()
+    k_meta = torch.empty(k.shape, dtype=k.dtype, device="meta")
+    with pytest.raises(ValueError, match="device"):
+        masked_dense_gqa(q, k_meta, v, block_ids, block_size=2)
+
+
+def test_reject_block_metadata_device_mismatch() -> None:
+    q, k, v, block_ids = _valid_inputs()
+    block_ids_meta = torch.empty(block_ids.shape, dtype=block_ids.dtype, device="meta")
+    with pytest.raises(ValueError, match="device"):
+        masked_dense_gqa(q, k, v, block_ids_meta, block_size=2)
+
+
+def test_reject_nonpositive_block_size() -> None:
+    q, k, v, block_ids = _valid_inputs()
+    with pytest.raises(ValueError, match="block|positive"):
+        masked_dense_gqa(q, k, v, block_ids, block_size=0)

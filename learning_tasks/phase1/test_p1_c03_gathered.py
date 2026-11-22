@@ -5,6 +5,8 @@ import math
 import pytest
 import torch
 
+import msa_lab.reference.gathered_sparse as gathered_sparse_module
+import msa_lab.reference.masked_dense as masked_dense_module
 from msa_lab.reference.gathered_sparse import gathered_sparse_gqa
 from msa_lab.reference.masked_dense import masked_dense_gqa
 
@@ -243,3 +245,53 @@ def test_reject_zero_head_dimension() -> None:
     block_ids = torch.zeros((1, 4, 2, 1), dtype=torch.int64)
     with pytest.raises(ValueError, match="head|dimension|positive|D"):
         gathered_sparse_gqa(q, k, v, block_ids, block_size=1)
+
+def test_gathered_reference_does_not_delegate_to_masked_dense(monkeypatch: pytest.MonkeyPatch) -> None:
+    def reject_dense_delegate(*args, **kwargs):
+        raise AssertionError("gathered Reference must not delegate to masked_dense_gqa")
+
+    # Cover both a module-qualified call and a function imported into the
+    # gathered module's globals. The NaN-poison test separately catches the
+    # common copied-dense P@V path.
+    monkeypatch.setattr(masked_dense_module, "masked_dense_gqa", reject_dense_delegate)
+    monkeypatch.setattr(gathered_sparse_module, "masked_dense_gqa", reject_dense_delegate, raising=False)
+
+    q, k, v, block_ids = _valid_inputs()
+    result = gathered_sparse_gqa(q, k, v, block_ids, block_size=2)
+    assert torch.isfinite(result.output).all()
+    assert result.lse is not None and torch.isfinite(result.lse).all()
+
+
+def test_reject_nonfloating_qkv() -> None:
+    q = torch.ones((1, 5, 4, 3), dtype=torch.int64)
+    k = torch.ones((1, 5, 2, 3), dtype=torch.int64)
+    v = torch.ones((1, 5, 2, 3), dtype=torch.int64)
+    block_ids = _all_blocks_selected(batch=1, seq_len=5, hkv=2, block_size=2)
+    with pytest.raises(ValueError, match="dtype|floating|float|type"):
+        gathered_sparse_gqa(q, k, v, block_ids, block_size=2)
+
+
+def test_reject_kv_shape_mismatch() -> None:
+    q, k, v, block_ids = _valid_inputs()
+    with pytest.raises(ValueError, match="shape|dimension|size"):
+        gathered_sparse_gqa(q, k, v[..., :-1], block_ids, block_size=2)
+
+
+def test_reject_qkv_device_mismatch() -> None:
+    q, k, v, block_ids = _valid_inputs()
+    k_meta = torch.empty(k.shape, dtype=k.dtype, device="meta")
+    with pytest.raises(ValueError, match="device"):
+        gathered_sparse_gqa(q, k_meta, v, block_ids, block_size=2)
+
+
+def test_reject_block_metadata_device_mismatch() -> None:
+    q, k, v, block_ids = _valid_inputs()
+    block_ids_meta = torch.empty(block_ids.shape, dtype=block_ids.dtype, device="meta")
+    with pytest.raises(ValueError, match="device"):
+        gathered_sparse_gqa(q, k, v, block_ids_meta, block_size=2)
+
+
+def test_reject_nonpositive_block_size() -> None:
+    q, k, v, block_ids = _valid_inputs()
+    with pytest.raises(ValueError, match="block|positive"):
+        gathered_sparse_gqa(q, k, v, block_ids, block_size=0)
