@@ -236,7 +236,7 @@ For rejected inputs, raise `ValueError` with concise English text that names the
 violated semantic category and, where useful, the affected tensor or axis.
 Acceptance and debugger checks match category keywords (for example
 `duplicate`, `range`, `padding`, `empty`/`support`, `shape`/`4D`,
-`dtype`/`type`, `device`, `block`, or `head`/`GQA`). They do not require
+`dtype`/`type`, `device`, `batch`, `query`/`sequence`, `block`, or `head`/`GQA`). They do not require
 one exact sentence. Keep the message diagnostic rather than tailoring it to one
 specific regular expression.
 
