@@ -16,7 +16,7 @@ C04 已经实现 group-fused Q-outer Main，并完成正确性、真实 routing 
 - 维持原 selected-only、causal/tail、有效前缀、每 head 独立 softmax 与合法输出写入的合同。优化不能改变选择规则、暗中扩张 support 或忽略 LSE；相同输入、有效支持和数值合同下与独立 Oracle 比较。
 - C04 当前基线：一个 CTA 拥有 (b,q,hkv)，M 为组内 Query Head，K/V tile 共享；FP16 Q/K/V，FP32 online state/LSE，FP16 P→PV/O；名义 M16/N16/D64/4 warps。数学 block_size 与物理 N tile 目前重合，改变 tile 时必须审查 token 映射和覆盖，不能悄悄改变数学 block。
 - 在独立 C05 learner-owned 路径实践；具体源码位置、Host 接口、测试脚手架在 S01/S02 由 learner 设计后确认。不得改写冻结 C04 baseline、Reference、C03 producer 或原始 runs；不预建核心实现。
-- 先从普通 Triton 的 program/grid、逻辑 shape/tile、num_warps、load/loop/state 生命周期、num_stages 与自动 lowering 入手。区分可直接控制、间接影响、需由编译证据确认的物理行为；不把源码一次 load、逻辑复用或理论 bytes 当成物理 fragment 留存、实际流量或实测收益。API 按版本和实际用途核对。
+- 控制抽象按目标选择，不把“普通 Triton 起步”误解为必须用间接写法模拟显式控制。用 Triton 表达 Program/Grid/CTA ownership、逻辑 Shape/Tile 与算法依赖；当问题需要显式规定元素到 register/lane/warp/CTA 的分布、Shared Memory Layout、MMA Operand Layout 或 Ampere async copy 时，使用仓库锁定的 Triton 3.6.0 `triton.experimental.gluon` 直接表达。以 A4000/SM86 为本章目标，聚焦该版本可用的 `BlockedLayout` / `SliceLayout` / `convert_layout`、Shared Memory descriptor、`DotOperandLayout` / `NVMMADistributedLayout` / `mma_v2` 和 Ampere `async_copy`；不扩成完整 Gluon API 课程。区分显式 DSL 约束与最终物理结果：寄存器分配、spill、指令调度及实际性能仍需 TTGIR/PTX/SASS、资源报告和测量确认。
 - Coach 先按 [S01 Start Card](S01_START_CARD.md) 的 Teaching Progression 建立新增机制与可用控制手段，再由 learner 主导核心分析、设计、拆解、实现和调试；审查预测、按实际 blocker 补知识，不先代写目标架构/函数树。原始 GPU/Profiler 实验默认 learner 执行并先读、先解释，随后共同归因。
 
 ## 3. Study Units
@@ -49,6 +49,6 @@ C04 已经实现 group-fused Q-outer Main，并完成正确性、真实 routing 
 
 ## 5. 明确后置
 
-C06：Hybrid Autograd/训练接入；P4：KV 状态、Paged/Decode；P5-C01/C02：reverse worklist、复杂 KV-outer、GPU backward；P6：跨 CTA task graph/runtime；复杂 packing/local+combine 按实际研究。CUDA C++ 代表性实践可在真实需要时进入 C05，否则在 P5 承接；不默认展开 Gluon/CuTe/CUTLASS 或编译器改写。官方 MSA 实现仅待 learner 自主设计冻结且另行同意后对照。不因发现新候选自动扩张 Gate。
+C06：Hybrid Autograd/训练接入；P4：KV 状态、Paged/Decode；P5-C01/C02：reverse worklist、复杂 KV-outer、GPU backward；P6：跨 CTA task graph/runtime；复杂 packing/local+combine 按实际研究。Gluon 的 SM86 相关显式控制纳入 C05 的有限范围（见 §2），不做完整 Gluon 课程；CuTe/CUTLASS 和编译器改写不默认展开。CUDA C++ 代表性实践仅在真实问题需要更低层控制时进入 C05，否则在 P5 承接。官方 MSA 实现仅待 learner 自主设计冻结且另行同意后对照。不因发现新候选自动扩张 Gate。
 
 启动入口：[S01_START_CARD](S01_START_CARD.md)；执行计划：[task_plan](task_plan.md)。
