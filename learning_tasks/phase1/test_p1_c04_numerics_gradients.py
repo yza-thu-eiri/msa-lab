@@ -169,8 +169,8 @@ def test_support_external_kv_gradients_are_exact_zero() -> None:
 
     # Only block 0 is selected, so original token positions 2 and 3 are absent
     # from every effective support row.
-    torch.testing.assert_close(gradients.dk[:, 2:], torch.zeros_like(gradients.dk[:, 2:]))
-    torch.testing.assert_close(gradients.dv[:, 2:], torch.zeros_like(gradients.dv[:, 2:]))
+    torch.testing.assert_close(gradients.dk[:, 2:], torch.zeros_like(gradients.dk[:, 2:]), rtol=0, atol=0)
+    torch.testing.assert_close(gradients.dv[:, 2:], torch.zeros_like(gradients.dv[:, 2:]), rtol=0, atol=0)
 
 
 def test_one_token_support_output_only_has_zero_qk_gradients() -> None:
@@ -224,3 +224,86 @@ def test_reject_grad_lse_contract_mismatch() -> None:
             grad_lse[..., :-1],
             block_size=1,
         )
+
+def _batched_asymmetric_inputs(*, dtype: torch.dtype) -> tuple[torch.Tensor, ...]:
+    torch.manual_seed(411)
+    q = torch.randn(2, 5, 4, 3, dtype=dtype)
+    k = torch.randn(2, 5, 2, 3, dtype=dtype)
+    v = torch.randn(2, 5, 2, 3, dtype=dtype)
+    # N=5, block_size=2: block 2 is the one-token final partial block.
+    block_ids = torch.full((2, 5, 2, 2), -1, dtype=torch.int64)
+    block_ids[..., 0] = 0
+    block_ids[0, 4, 0] = torch.tensor([0, 2])
+    block_ids[0, 4, 1] = torch.tensor([1, 2])
+    block_ids[1, 3, 0] = torch.tensor([0, 1])
+    block_ids[1, 3, 1] = torch.tensor([0, 2])  # future-only block 2 at q=3
+    grad_output = torch.randn_like(q)
+    grad_lse = torch.randn(q.shape[:3], dtype=dtype)
+    return q, k, v, block_ids, grad_output, grad_lse
+
+
+def test_float64_batch_group_partial_block_matches_both_forward_oracles() -> None:
+    q, k, v, block_ids, grad_output, grad_lse = _batched_asymmetric_inputs(dtype=torch.float64)
+    actual = gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, grad_lse, block_size=2)
+    expected_gathered = _autograd_oracle(gathered_sparse_gqa, q, k, v, block_ids, grad_output, grad_lse, block_size=2)
+    expected_dense = _autograd_oracle(masked_dense_gqa, q, k, v, block_ids, grad_output, grad_lse, block_size=2)
+    _assert_gradients_close(actual, expected_gathered, rtol=1e-9, atol=1e-10)
+    _assert_gradients_close(actual, expected_dense, rtol=1e-9, atol=1e-10)
+
+
+def test_one_token_support_lse_gradient_matches_closed_form() -> None:
+    torch.manual_seed(412)
+    q = torch.randn(1, 3, 4, 2, dtype=torch.float64)
+    k = torch.randn(1, 3, 2, 2, dtype=torch.float64)
+    v = torch.randn(1, 3, 2, 2, dtype=torch.float64)
+    block_ids = torch.zeros((1, 3, 2, 1), dtype=torch.int64)
+    grad_output = torch.zeros_like(q)
+    grad_lse = torch.randn((1, 3, 4), dtype=torch.float64)
+    actual = gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, grad_lse, block_size=1)
+
+    expected_dq = torch.zeros_like(q)
+    expected_dk = torch.zeros_like(k)
+    group_size = q.shape[2] // k.shape[2]
+    scale = q.shape[-1] ** -0.5
+    for query in range(q.shape[1]):
+        for head in range(q.shape[2]):
+            group = head // group_size
+            upstream = grad_lse[0, query, head]
+            expected_dq[0, query, head] = upstream * k[0, 0, group] * scale
+            expected_dk[0, 0, group] += upstream * q[0, query, head] * scale
+    torch.testing.assert_close(actual.dq, expected_dq, rtol=1e-10, atol=1e-10)
+    torch.testing.assert_close(actual.dk, expected_dk, rtol=1e-10, atol=1e-10)
+    torch.testing.assert_close(actual.dv, torch.zeros_like(v), rtol=0, atol=0)
+
+
+def test_manual_backward_runs_without_autograd(monkeypatch: pytest.MonkeyPatch) -> None:
+    q, k, v, block_ids, grad_output, grad_lse = _inputs(dtype=torch.float64)
+    def reject_autograd(*args, **kwargs):
+        raise AssertionError("manual backward must not invoke autograd")
+    monkeypatch.setattr(torch.autograd, "grad", reject_autograd)
+    monkeypatch.setattr(torch.autograd, "backward", reject_autograd)
+    with torch.inference_mode():
+        gradients = gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, grad_lse, block_size=1)
+    for gradient in (gradients.dq, gradients.dk, gradients.dv):
+        assert torch.isfinite(gradient).all()
+
+
+def test_reject_zero_head_dimension() -> None:
+    q = torch.empty((1, 4, 4, 0), dtype=torch.float32)
+    k = torch.empty((1, 4, 2, 0), dtype=torch.float32)
+    v = torch.empty((1, 4, 2, 0), dtype=torch.float32)
+    block_ids = torch.zeros((1, 4, 2, 1), dtype=torch.int64)
+    with pytest.raises(ValueError, match="head|dimension|positive|D"):
+        gathered_sparse_gqa_backward(q, k, v, block_ids, torch.empty_like(q), None, block_size=1)
+
+
+def test_reject_grad_output_dtype_mismatch() -> None:
+    q, k, v, block_ids, grad_output, _ = _inputs(dtype=torch.float32)
+    with pytest.raises(ValueError, match="grad_output|dtype|type"):
+        gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output.double(), None, block_size=1)
+
+
+def test_reject_grad_lse_dtype_mismatch() -> None:
+    q, k, v, block_ids, grad_output, grad_lse = _inputs(dtype=torch.float32)
+    with pytest.raises(ValueError, match="grad_lse|dtype|type"):
+        gathered_sparse_gqa_backward(q, k, v, block_ids, grad_output, grad_lse.double(), block_size=1)

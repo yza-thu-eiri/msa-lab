@@ -138,3 +138,45 @@ def test_reject_all_future_only_effective_support() -> None:
 
     with pytest.raises(ValueError, match="empty|support"):
         block_ids_to_group_mask(block_ids, seq_len=4, block_size=2)
+
+def test_multiple_tail_padding_is_valid_and_ignored() -> None:
+    block_ids = torch.full((2, 3, 2, 4), -1, dtype=torch.int64)
+    block_ids[..., 0] = 0
+    block_ids[0, 2, 0] = torch.tensor([1, 0, -1, -1])
+
+    validate_fixed_block_ids(block_ids, seq_len=3, block_size=2)
+    mask = block_ids_to_group_mask(block_ids, seq_len=3, block_size=2)
+
+    assert torch.equal(torch.where(mask[0, 2, 0])[0], torch.tensor([0, 1, 2]))
+    assert torch.equal(torch.where(mask[1, 2, 1])[0], torch.tensor([0, 1]))
+
+
+def test_reject_boolean_metadata_dtype() -> None:
+    block_ids = torch.ones((1, 1, 1, 1), dtype=torch.bool)
+    with pytest.raises(ValueError, match="dtype|integer|int"):
+        validate_fixed_block_ids(block_ids, seq_len=1, block_size=1)
+
+
+def test_reject_empty_selection_axis() -> None:
+    block_ids = torch.empty((1, 1, 1, 0), dtype=torch.int64)
+    with pytest.raises(ValueError, match="selection|empty|shape|Ksel|width|positive|at least one"):
+        validate_fixed_block_ids(block_ids, seq_len=1, block_size=1)
+
+
+def test_batch_and_gqa_groups_keep_support_independent() -> None:
+    block_ids = torch.full((2, 5, 2, 2), -1, dtype=torch.int64)
+    block_ids[..., 0] = 0
+    block_ids[0, 4, 0] = torch.tensor([0, 2])
+    block_ids[0, 4, 1] = torch.tensor([1, 2])
+    block_ids[1, 4, 0] = torch.tensor([1, 2])
+    block_ids[1, 4, 1] = torch.tensor([0, 2])
+
+    mask = block_ids_to_group_mask(block_ids, seq_len=5, block_size=2)
+    expected = {
+        (0, 0): [0, 1, 4],
+        (0, 1): [2, 3, 4],
+        (1, 0): [2, 3, 4],
+        (1, 1): [0, 1, 4],
+    }
+    for (batch, group), token_ids in expected.items():
+        torch.testing.assert_close(torch.where(mask[batch, 4, group])[0], torch.tensor(token_ids))

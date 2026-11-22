@@ -243,3 +243,62 @@ def test_reject_block_metadata_alignment_mismatch() -> None:
 
     with pytest.raises(ValueError, match="block|group|Hkv|shape"):
         masked_dense_gqa(q, k, v, wrong_groups, block_size=2)
+
+def test_batch_and_group_asymmetric_support_matches_handwritten_oracle() -> None:
+    torch.manual_seed(121)
+    q = torch.randn(2, 5, 4, 3, dtype=torch.float64)
+    k = torch.randn(2, 5, 2, 3, dtype=torch.float64)
+    v = torch.randn(2, 5, 2, 3, dtype=torch.float64)
+    block_ids = torch.full((2, 5, 2, 2), -1, dtype=torch.int64)
+    block_ids[..., 0] = 0
+    block_ids[0, 4, 0] = torch.tensor([0, 2])
+    block_ids[0, 4, 1] = torch.tensor([1, 2])
+    block_ids[1, 3, 0] = torch.tensor([0, 1])
+    block_ids[1, 3, 1] = torch.tensor([0, 2])
+
+    support = torch.zeros((2, 5, 2, 5), dtype=torch.bool)
+    for batch in range(2):
+        for query in range(5):
+            support[batch, query, :, :min(query + 1, 2)] = True
+    support[0, 4, 0] = torch.tensor([True, True, False, False, True])
+    support[0, 4, 1] = torch.tensor([False, False, True, True, True])
+    support[1, 3, 0] = torch.tensor([True, True, True, True, False])
+    support[1, 3, 1] = torch.tensor([True, True, False, False, False])
+
+    expected_o, expected_lse = _manual_repeat_gqa(q, k, v, support)
+    actual = masked_dense_gqa(q, k, v, block_ids, block_size=2)
+    torch.testing.assert_close(actual.output, expected_o, rtol=1e-10, atol=1e-10)
+    assert actual.lse is not None
+    torch.testing.assert_close(actual.lse, expected_lse, rtol=1e-10, atol=1e-10)
+
+
+@pytest.mark.parametrize("target", ["output", "lse"])
+def test_output_and_lse_paths_remain_differentiable(target: str) -> None:
+    torch.manual_seed(122)
+    q = torch.randn(1, 4, 4, 3, dtype=torch.float64, requires_grad=True)
+    k = torch.randn(1, 4, 2, 3, dtype=torch.float64, requires_grad=True)
+    v = torch.randn(1, 4, 2, 3, dtype=torch.float64, requires_grad=True)
+    block_ids = _all_blocks_selected(batch=1, seq_len=4, hkv=2, block_size=2)
+    result = masked_dense_gqa(q, k, v, block_ids, block_size=2)
+
+    if target == "output":
+        gradients = torch.autograd.grad(result.output, (q, k, v), torch.randn_like(result.output), allow_unused=True)
+        assert all(gradient is not None for gradient in gradients)
+        for gradient in gradients:
+            assert torch.isfinite(gradient).all()
+    else:
+        assert result.lse is not None
+        dq, dk, dv = torch.autograd.grad(result.lse, (q, k, v), torch.randn_like(result.lse), allow_unused=True)
+        assert dq is not None and dk is not None
+        assert torch.isfinite(dq).all() and torch.isfinite(dk).all()
+        if dv is not None:
+            torch.testing.assert_close(dv, torch.zeros_like(dv), rtol=0, atol=0)
+
+
+def test_reject_zero_head_dimension() -> None:
+    q = torch.empty((1, 4, 4, 0))
+    k = torch.empty((1, 4, 2, 0))
+    v = torch.empty((1, 4, 2, 0))
+    block_ids = _all_blocks_selected(batch=1, seq_len=4, hkv=2, block_size=2)
+    with pytest.raises(ValueError, match="head|dimension|positive|D"):
+        masked_dense_gqa(q, k, v, block_ids, block_size=2)

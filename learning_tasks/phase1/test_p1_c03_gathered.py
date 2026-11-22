@@ -181,3 +181,65 @@ def test_reject_empty_effective_support() -> None:
 
     with pytest.raises(ValueError, match="empty|support"):
         gathered_sparse_gqa(q, k, v, block_ids, block_size=2)
+
+def test_batch_and_group_asymmetric_support_matches_masked_dense() -> None:
+    torch.manual_seed(321)
+    q = torch.randn(2, 5, 4, 3, dtype=torch.float64)
+    k = torch.randn(2, 5, 2, 3, dtype=torch.float64)
+    v = torch.randn(2, 5, 2, 3, dtype=torch.float64)
+    block_ids = torch.full((2, 5, 2, 2), -1, dtype=torch.int64)
+    block_ids[..., 0] = 0
+    block_ids[0, 4, 0] = torch.tensor([0, 2])
+    block_ids[0, 4, 1] = torch.tensor([1, 2])
+    block_ids[1, 3, 0] = torch.tensor([0, 1])
+    block_ids[1, 3, 1] = torch.tensor([0, 2])
+
+    actual = gathered_sparse_gqa(q, k, v, block_ids, block_size=2)
+    expected = masked_dense_gqa(q, k, v, block_ids, block_size=2)
+    _assert_same(actual, expected, rtol=1e-10, atol=1e-10)
+
+
+def test_unsupported_nan_poisoning_does_not_contaminate_result() -> None:
+    torch.manual_seed(322)
+    q = torch.randn(1, 4, 4, 3, dtype=torch.float64)
+    k = torch.randn(1, 4, 2, 3, dtype=torch.float64)
+    v = torch.randn(1, 4, 2, 3, dtype=torch.float64)
+    block_ids = torch.zeros((1, 4, 2, 1), dtype=torch.int64)
+    # Tripwire for common dense 0*NaN paths, not formal proof of no memory access.
+    k[:, 2:] = float("nan")
+    v[:, 2:] = float("nan")
+    result = gathered_sparse_gqa(q, k, v, block_ids, block_size=2)
+    assert torch.isfinite(result.output).all()
+    assert result.lse is not None and torch.isfinite(result.lse).all()
+
+
+@pytest.mark.parametrize("target", ["output", "lse"])
+def test_output_and_lse_paths_remain_differentiable(target: str) -> None:
+    torch.manual_seed(323)
+    q = torch.randn(1, 4, 4, 3, dtype=torch.float64, requires_grad=True)
+    k = torch.randn(1, 4, 2, 3, dtype=torch.float64, requires_grad=True)
+    v = torch.randn(1, 4, 2, 3, dtype=torch.float64, requires_grad=True)
+    block_ids = torch.zeros((1, 4, 2, 1), dtype=torch.int64)
+    result = gathered_sparse_gqa(q, k, v, block_ids, block_size=2)
+
+    if target == "output":
+        gradients = torch.autograd.grad(result.output, (q, k, v), torch.randn_like(result.output), allow_unused=True)
+        assert all(gradient is not None for gradient in gradients)
+        for gradient in gradients:
+            assert torch.isfinite(gradient).all()
+    else:
+        assert result.lse is not None
+        dq, dk, dv = torch.autograd.grad(result.lse, (q, k, v), torch.randn_like(result.lse), allow_unused=True)
+        assert dq is not None and dk is not None
+        assert torch.isfinite(dq).all() and torch.isfinite(dk).all()
+        if dv is not None:
+            torch.testing.assert_close(dv, torch.zeros_like(dv), rtol=0, atol=0)
+
+
+def test_reject_zero_head_dimension() -> None:
+    q = torch.empty((1, 4, 4, 0))
+    k = torch.empty((1, 4, 2, 0))
+    v = torch.empty((1, 4, 2, 0))
+    block_ids = torch.zeros((1, 4, 2, 1), dtype=torch.int64)
+    with pytest.raises(ValueError, match="head|dimension|positive|D"):
+        gathered_sparse_gqa(q, k, v, block_ids, block_size=1)
