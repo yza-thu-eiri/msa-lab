@@ -33,16 +33,18 @@ src/msa_lab/contracts/support.py
 Implement a transparent manual backward for fixed-selection gathered sparse GQA:
 
 ```python
-gathered_sparse_gqa_backward(
-    q,
-    k,
-    v,
-    block_ids,
-    grad_output,
-    grad_lse=None,
+from msa_lab.reference.gathered_sparse_backward import AttentionGradients
+
+def gathered_sparse_gqa_backward(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    block_ids: torch.Tensor,
+    grad_output: torch.Tensor,
+    grad_lse: torch.Tensor | None = None,
     *,
-    block_size,
-) -> AttentionGradients
+    block_size: int,
+) -> AttentionGradients: ...
 ```
 
 Expected layouts:
@@ -93,6 +95,7 @@ After the tutor has taught the C04 mechanisms in the Start Card, explain these q
 
 - validate tensor rank, shapes, floating dtype, common dtype/device, positive D,
   positive block size, GQA divisibility, and upstream-gradient layouts;
+- require `grad_output` to match Q's shape, dtype, and device;
 - require `grad_lse` to be `None` or `[B,N,Hq]` on the same dtype/device;
 - consume C01 effective support without weakening or duplicating its metadata
   validation;
@@ -168,6 +171,13 @@ Compare manual gradients against autograd through P1-C02 masked-dense under the
 same fixed selection and the same scalar upstream weights. This checks gathered
 support, GQA grouping, and original K/V writeback semantics.
 
+### Additional core probes
+
+- Run the manual backward under `torch.inference_mode()` while guarding the
+  common `torch.autograd.grad` and `torch.autograd.backward` entry points.
+- Check the one-token-support LSE path against its closed-form Q/K derivatives,
+  independently of the autograd oracle.
+
 ### Layer 3 — optional low-precision transfer
 
 After the core gate, compare CUDA FP16/BF16 behavior against float32. Require
@@ -182,8 +192,11 @@ as permission to optimize the Reference.
 - different queries selecting the same original token accumulate correctly;
 - support-external K/V gradients are exactly zero;
 - one-token support has zero output-only Q/K gradients and nonzero V gradient;
-- invalid upstream-gradient contracts raise clear `ValueError`s;
-- the implementation does not call autograd internally.
+- invalid upstream-gradient shape/dtype contracts raise clear `ValueError`s;
+- zero head dimension is rejected;
+- one-token-support LSE gradients match an independent closed-form check;
+- the implementation runs under `torch.inference_mode()` and does not call
+  autograd internally.
 
 ## Commands
 

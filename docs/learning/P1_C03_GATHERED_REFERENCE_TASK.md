@@ -25,10 +25,19 @@ learning_tasks/phase1/test_p1_c03_gathered.py
 
 ## Goal
 
-Implement a transparent gathered Reference:
+Implement a transparent gathered Reference with this public interface:
 
 ```python
-gathered_sparse_gqa(q, k, v, block_ids, block_size=...)
+from msa_lab.backends.base import AttentionOutput
+
+def gathered_sparse_gqa(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    block_ids: torch.Tensor,
+    *,
+    block_size: int,
+) -> AttentionOutput: ...
 ```
 
 Expected layouts:
@@ -115,8 +124,8 @@ Requirements:
 - map each KV group and within-group query head back to contiguous Hq order;
 - write group output into `[B,N,Hq,D]`;
 - write group LSE into `[B,N,Hq]`;
-- preserve ordinary PyTorch autograd; do not detach or convert values to Python
-  scalars during the computation.
+- preserve ordinary PyTorch autograd for both `output` and `lse`; do not detach
+  or convert values to Python scalars during the computation.
 
 ## Checkpoint C03-E — Equivalence and properties
 
@@ -128,6 +137,10 @@ The chapter gate requires:
 - selection-order permutation is a semantic no-op;
 - future-only selected blocks are a semantic no-op when support remains nonempty;
 - perturbing unsupported K/V does not change O/LSE;
+- unsupported K/V NaN poisoning does not contaminate O/LSE (a tripwire for common
+  dense `0 * NaN` paths, not a formal proof of no unsupported memory access);
+- `output` and `lse` each retain their required autograd paths;
+- zero head dimension is rejected;
 - one-token support returns its selected V and correct LSE;
 - invalid metadata and incompatible input contracts raise errors.
 

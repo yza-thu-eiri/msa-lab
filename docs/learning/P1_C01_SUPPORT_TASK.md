@@ -37,6 +37,20 @@ Output semantics:
 group_mask [B,N,Hkv,N] bool
 ```
 
+Public interfaces:
+
+```python
+import torch
+
+def validate_fixed_block_ids(
+    block_ids: torch.Tensor, *, seq_len: int, block_size: int
+) -> None: ...
+
+def block_ids_to_group_mask(
+    block_ids: torch.Tensor, *, seq_len: int, block_size: int
+) -> torch.Tensor: ...
+```
+
 `group_mask[b,q,g,k]` is true exactly when key token `k` belongs to a selected block for `(b,q,g)` and is causally visible to query `q`.
 
 ## Before coding
@@ -70,6 +84,7 @@ Required invariants:
 - only `-1` may be used as padding;
 - padding is tail-only;
 - valid IDs are in range;
+- `Ksel` is positive; the selection axis cannot be empty;
 - every row has at least one valid ID;
 - valid IDs within one row are unique;
 - valid ID order is not normalized.

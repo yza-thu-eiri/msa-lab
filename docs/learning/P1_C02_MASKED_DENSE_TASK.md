@@ -41,10 +41,19 @@ The acceptance file contains an independent tiny Oracle for judging results. Use
 
 ## Goal
 
-Implement a semantic Oracle:
+Implement a semantic Oracle with this public interface:
 
 ```python
-masked_dense_gqa(q, k, v, block_ids, block_size=...)
+from msa_lab.backends.base import AttentionOutput
+
+def masked_dense_gqa(
+    q: torch.Tensor,
+    k: torch.Tensor,
+    v: torch.Tensor,
+    block_ids: torch.Tensor,
+    *,
+    block_size: int,
+) -> AttentionOutput: ...
 ```
 
 Expected layouts:
@@ -76,6 +85,7 @@ Validate:
 - rank and compatible batch/sequence/head dimensions;
 - matching K/V shapes;
 - valid `Hq / Hkv` grouping;
+- positive head dimension `D`;
 - common device and floating dtype for Q/K/V;
 - metadata alignment with `B`, `N`, and `Hkv`;
 - positive block size.
@@ -151,6 +161,9 @@ The chapter tests check, among other properties:
 - hand-written independent masks;
 - correct O/LSE shapes;
 - group sharing with head-specific outputs;
+- output and LSE retain their ordinary autograd paths independently;
+- batch and KV-group support remain independent under asymmetric selections;
+- zero head dimension is rejected;
 - unselected K/V invariance;
 - selection-order and future-only no-op behavior;
 - invalid shapes, grouping, dtype, and metadata alignment.
@@ -195,7 +208,6 @@ One hand-checked row:
 First real bug and cause:
 Next robustness concern:
 Deferred production concern:
-Webpage handoff status:
 ```
 
 Do not update progress state, commit, push, merge, or begin P1-C03 without explicit learner authorization.
