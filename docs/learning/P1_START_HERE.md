@@ -24,6 +24,19 @@ Follow the chapter order. Each Start Card teaches the new mechanism before the c
 
 Pytest's default discovery is restricted to `tests/`. This prevents incomplete chapter exercises from being mistaken for a broken seed baseline.
 
+## Clean Starter open-box checks
+
+Before beginning C01, a clean installation should pass the following checks:
+
+```bash
+python -m pytest -q tests/
+python -m compileall -q src
+python -m pytest --collect-only -q learning_tasks/phase1/
+python scripts/check_starter_skeleton.py
+```
+
+The acceptance collection must import all four chapter suites without executing them. The skeleton check deliberately invokes the C01 interface and succeeds only when the expected `NotImplementedError` is raised. Do not run the full acceptance suites expecting them to pass on an untouched Starter.
+
 ## Phase 1 core Gate
 
 The core Gate is the completion of C01–C04 under their Task Card contracts, including the required acceptance suites, source compilation, and stable baseline regression. Use the exact command ladder in C04's Task Card after the upstream chapters are complete.

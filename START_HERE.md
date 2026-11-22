@@ -46,6 +46,15 @@ python -m msa_lab.training.cli --config configs/dense_smoke.json
 
 The first command checks the stable dense baseline. The second checks Python source compilation. The third runs a small CPU training smoke test.
 
+Then verify that all chapter contracts import and collect, and that the C01 starter interface reaches its intentional placeholder:
+
+```bash
+python -m pytest --collect-only -q learning_tasks/phase1/
+python scripts/check_starter_skeleton.py
+```
+
+The collection command must discover all four acceptance suites without executing them. The skeleton check must print that the expected `NotImplementedError` was reached.
+
 ## 5. Begin P1-C01
 
 Open the C01 Start Card and begin with its first teaching topic. The tutor should teach the required mechanism before asking you to implement it. Do not open later hints or acceptance assertions as a substitute for the lesson.
