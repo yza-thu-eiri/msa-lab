@@ -19,3 +19,10 @@
 - 重新区分：Triton 表达任务 ownership、Grid/CTA、逻辑 Shape/Tile 和算法依赖；Gluon 3.6.0 在需要显式布局/Shared Memory/MMA Operand/Ampere async copy 时直接表达；CUDA/CuTe 只在需求超出 Gluon 能力时考虑。
 - 以 `uv.lock` 中 Triton 3.6.0 与 A4000/SM86 为版本/硬件边界。S01 仍只做机制学习、已有证据阅读和纸面设计；不修改目标 Kernel、不运行 GPU、不启动 S02。
 - 新教学顺序：A 任务/CTA Ownership；B Gluon 显式 Thread/Warp Layout 与 MMA Operand；C Operand 生命周期与异步数据移动；D 抽象选择与复用成本。保留 learner-led GQA 设计，不预设其架构答案。
+
+
+## 2026-11-23 · S01 收口转 S02
+
+- S01 机制教学、已有证据与设计候选收于 [S01 Review](S01_REVIEW.md)；未验证的 Gluon 编译能力、Q Loop Load 实际消除及 GQA matched lower-reuse 对照不能记为完成。
+- S02 新入口：[S02 Start Card](S02_START_CARD.md)。按 learner 选择先完成完整 Gluon Sparse Main 正确性，再建立同一 Gluon 路径中 Q Fragment 循环内/外双变体，最后补齐 GQA CTA 复用对照的实施。具体代码组织、Tile/布局和核心实现归 learner 主导；导师不预写。
+- S02 收口后再按实际 evidence 进入 S03 复用性能调查。Stall/同步结构候选保留到后面的优化调查，不抢占本轮学习。
