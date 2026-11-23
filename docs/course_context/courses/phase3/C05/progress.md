@@ -68,3 +68,10 @@ Learner 明确决定：先设计 C04 中 Q Shared→DotOperand 的重复加载�
 - 当前设计问题是如何让同一 Q DotOperand Fragment 在所需迭代间保持可复用，避免该 Shared→Register Operand Load 被重复执行；不改变数学语义、CTA Ownership、Tile、K/V/Online Softmax/输出合同。
 - 待 learner 主导选择表达路径：继续普通 Triton 的自动 Operand Lowering，或使用 Gluon 3.6.0 显式 Shared Descriptor + load(DotOperandLayout) + mma_v2。第二者可能引入更大移植及物理混杂；不应仅比较最终延迟而没有 IR/指令资源证据。
 - 验证目标：Q local_load/LDSM 的真实降低、SSA/物理寄存器/Spill/资源反作用，以及其他 Lowering 变化；性能结论后置。尚未敲定实施方案，未修改/运行 Kernel，S01 保持 active，S02 不启动。
+
+
+## 2026-11-23 · S01 learner 反馈教学负担过重，导师完成结构化复盘
+
+learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card、实际学习反馈，导师确认主要额外负担来自重复解释、反复制造伪决策、要求无证据性能猜测，以及在 GQA lower-reuse、Q Fragment、Stall 三条主线间频繁切换；加上本节仅理论尚未实践，缺少即时编译/运行反馈。已将完整教学反思与后续纠偏写入 docs/learning/phase3/C05_LEARNER_NOTES.md。
+
+本轮仅复盘和更新学习记录；A–D 主要机制已讲授但未独立实践验证；Q Gluon 两对照计划尚未编码/运行；GQA matched lower-reuse 对照未冻结；S01 仍 active，不自动激活 S02。
