@@ -36,3 +36,14 @@
 
 - Triton 3.6.0 official: python/test/gluon/test_lowerings.py（shared load/store 到 DotOperand 的正确性测试）；python/test/gluon/test_core.py（mma_v2）；python/triton/experimental/gluon/language/_semantic.py（local_alloc/local_load/local_store）。
 - C04 冻结证据：runs/p3_c04_s05_performance/b2_evidence/.../sparse_main_forward_kernel.ttgir（具体完整路径在 C05 START CARD 和 C04 Handoff）。
+
+
+## 2026-11-23 · S01 学习负担与教学组织复盘（learner 主动反馈）
+
+**learner 原始反馈**：「这 S01 为啥我总觉得学起来好累好麻烦」；此前多次指出导师话多、逻辑不清、明知结论却继续追问，要求该快则快、该慢才慢。以下归因主要是导师教学组织问题，不归因于 learner 缺少理解能力。
+
+- **当前实际获得**：已讲授 A CTA Ownership、B Gluon Layout/MMA、C Shared/async/SSA/Live Range、D 复用与物理成本；learner 能指出 Layout 与 Global 地址分离、Consumer 驱动转换、Spill/Occupancy、M16 Padding、Cache 与真实性能不能混算。已自主提出低复用的 (b,qtoken,hq) CTA 思路并识别其混杂。以上属对话反馈，不等于 Gluon 独立编码验证或 Gate。
+- **主要摩擦（导师责任）**：反复讲已理解的内容、重复问显然/无证据不能判断的问题；混淆 GQA 组内复用对照、Q Fragment 跨循环复用、Stall/同步调查三个不同实验；在有明确工具路径（显式 Operand 需 Gluon）之后仍制造选择题；S01 连续讲概念但没有可运行反馈，形成高抽象负担。反复流程、证据免责声明也增加上下文切换。
+- **有效知识难点**：显式 Thread/Warp/Shared 布局与 MMA Operand 的映射、Shared Descriptor/Async 生命周期、SSA 与物理寄存器资源区别，确有新知识密度；但本身不要求在 S01 无限深挖。
+- **教学纠偏**：以最短课程主线推进；已讲清的机制不反复询问、不制造伪决策；将不确定性能归因交给真实编译、资源和时延证据。S01 的主讲部分已具备收口条件，但尚无独立 Gluon 实践；S01 纸面设计仍需与章内 GQA 复用对照合同核对，不能自动宣称 S01 PASS。
+- **当前行动**：learner 已明确优先 Q Shared→DotOperand 重复 local_load；Gluon 表达为工作方向；优先在同一套 Gluon 计算组织下比较 Q Fragment 循环内/外 Load，原 C04 为外部基线；Stall 独立后置；单 Q Head 低复用方案仅为待完善对照，不强行当优化方案。后续由 learner 决定并执行实现，导师提供必要 API 支撑和证据审查，未授权修改 learner-owned Kernel 或代跑 GPU。
