@@ -78,4 +78,4 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - **GQA 低复用对照已落地，但混杂不能抹平**：learner 独立提出 CTA=(b,qtoken,hq)，配 `hkv=hq//G`，每 CTA 有效 M=1，保留 M16/N16/D64、4 warps。High→Low 的 CTA 数 n34 68→136、n256 1024→8192；TTGIR 的 QK/PV `tt.dot` 与 PTX 的每 loop-body QK/PV 各 8 条 `mma.sync` 均保留。因此全体 CTA 的名义 MMA 路径量随 G 增加；高低版本不是“只改变 K/V Load”的纯净消融。
 - **数值语义**：三变体 n34/n256 均 O/LSE mismatch=0，O 最大绝对误差分别 3.2520e-4/3.3194e-4（固定测试的允许容差为 atol/rtol=0.02）；不代表所有输入或精度模式都已验证。
 - **Mask 的正确概念模型**：按无效原因区分 Ownership、Bounds/Tile Padding、Algorithm/Causal；不是执行阶段的三种互斥 Mask。高复用 `qm<G` 同时体现每 CTA 有效行与 M16 Padding；低复用为 `qm<1`。全局 Head 数 `Hq` 不是当前 CTA 有效 M 行数。Global Load 对无效数据填 0 不取代 Softmax 前 Score=-inf。
-- **未决**：SASS、真实 Cache/L2/DRAM 与 Eligible Warps、Occupancy、性能和 Joint 端到端影响，均保留 S03 或本章后续消费者；Stall/同步专项仍后置。]
+- **未决**：SASS、真实 Cache/L2/DRAM 与 Eligible Warps、Occupancy、性能和 Joint 端到端影响，均保留 S03 或本章后续消费者；Stall/同步专项仍后置。
