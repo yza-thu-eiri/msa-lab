@@ -8,10 +8,10 @@ hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
 active_chapter: P3-C05
-active_task: docs/course_context/courses/phase3/C05/S02_START_CARD.md
+active_task: docs/course_context/courses/phase3/C05/S03_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-23 C05-S02 当前实现与正确性/主要编译证据已复核收口，详见 C05/S02_REVIEW.md、findings/progress 和 C05 Learner Notes。Gluon Baseline、Q Hoisted、Low-Reuse 在 n34/n256 均 O/LSE Oracle PASS；TTGIR/PTX 确认 Q local_load/ldmatrix 外移与 High/Low 的 M16 名义 MMA/CTA 混杂。寄存器/Spill/Shared 有原始运行日志；新变体 SASS、真实时延/NCU、GQA 复用收益归因、Chapter Gate 独立能力均未完成。仍保留 S02 Start Card 为恢复入口，不自动激活 S03；只有 learner 明确同意后再准备/启动 S03。C04/Reference 保持冻结。
-status: p3_c05_s02_reviewed_awaiting_s03_authorization
+current_checkpoint: 2026-11-23 learner 已明确授权启动 P3-C05-S03 Reuse Performance Investigation，入口 C05/S03_START_CARD.md。S02 三套 Gluon Sparse Main 在 n34/n256 的 O/LSE Oracle 与 TTGIR/PTX/资源证据已复核，详见 S02_REVIEW；Q local_load/ldmatrix loop hoisting 的理论路径削减与 High/Low 的 CTA/M16 名义工作混杂已确认。S03 从动态工作削减与实测时延非等价机制讲起，随后由 learner 主导公平时延对照和必要的 SASS/NCU 归因。尚无 S03 测量、性能收益或 Chapter Gate 证据；C04/Reference 冻结，S04/S05/C05 Gate/C06 未激活。
+status: p3_c05_s03_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -42,9 +42,10 @@ flashattention_algorithm_bridge: complete_initial
 ## 当前入口与权限
 
 - 2026-11-18：P3-C04 经 learner 完成七阶段复盘并明确确认 Gate PASS；冻结入口为 [C04 Handoff](courses/phase3/C04/HANDOFF.md) 与 [C04 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)。
-- 2026-11-19：C05-S00 备课完成，learner 随后授权启动 C05-S01；该单元于 2026-11-23 应 learner 要求完成教学/纸面设计收尾，见 [S01 Review](courses/phase3/C05/S01_REVIEW.md)。2026-11-23 learner 明确要求进入 S02，当前读 [C05 TASK](courses/phase3/C05/TASK.md)、[S02 Start Card](courses/phase3/C05/S02_START_CARD.md) 和本章 planning。
+- 2026-11-19：C05-S00 备课完成，learner 随后授权启动 C05-S01；该单元于 2026-11-23 应 learner 要求完成教学/纸面设计收尾，见 [S01 Review](courses/phase3/C05/S01_REVIEW.md)。2026-11-23 learner 明确要求进入 S02，当时读 [C05 TASK](courses/phase3/C05/TASK.md)、[S02 Start Card](courses/phase3/C05/S02_START_CARD.md) 和本章 planning。
 - S02 由 learner 自主组织独立 C05 Gluon 实现、正确性、Q Operand 双变体与 GQA 较低复用可行对照；保持 C04/reference 冻结，不扩成完整 Gluon/CuTe 课程。本轮进入 S02 只授权调整学习文档/状态，不等于授权导师修改 learner-owned Kernel 或代跑 GPU。
 - 2026-11-23：S02 代码与固定 Fixture 的 correctness/TTGIR/PTX/resource 复核已形成 [S02 Review](courses/phase3/C05/S02_REVIEW.md)；导师提供 Gluon Baseline，learner 实施 Q Hoisting/Low-Reuse 修改并亲自运行归档。新 SASS/真实性能和正式 Chapter Gate 仍待后续。此处为 S02 单元停点，不等于批准或启动 S03。
+- 2026-11-23：learner 已在独立对话明确授权正式启动 S03，并授权教学文档与动态状态维护。当前入口为 [S03 Start Card](courses/phase3/C05/S03_START_CARD.md)；按真实 Q Hoisting / GQA High-Low 的编译与资源证据，先教动态执行成本与时延关系，再由 learner 主导测量设计、运行、原始输出初判和因果归因。本次无 Kernel 修改、GPU/Profiler 代跑或新性能结论，不提前激活 S04/S05、C05 Gate 或 C06。
 
 ## 正式路线与恢复边界
 
