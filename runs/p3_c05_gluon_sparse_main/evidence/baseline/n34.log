@@ -1,0 +1,24 @@
+oracles_o_rtol=1e-05, oracles_o_atol=1e-06
+oracles_o_mismatch_count=0
+oracles_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracles_o_max_abs_error=1.19209290e-07
+oracles_o_max_rel_error=1.06472799e-04
+oracles_lse_rtol=1e-05, oracles_lse_atol=1e-06
+oracles_lse_mismatch_count=0
+oracles_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracles_lse_max_abs_error=2.38418579e-07
+oracles_lse_max_rel_error=2.22033236e-07
+case=n34 config=FixtureConfig(name='n34', batch_size=1, sequence_length=34, num_query_heads=4, num_kv_heads=2, head_dim=64, block_size=16, k_sel=2, seed=20261112) triton=3.6.0 capability=(8, 6)
+gluon_o_rtol=0.02, gluon_o_atol=0.02
+gluon_o_mismatch_count=0
+gluon_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gluon_o_max_abs_error=3.25202942e-04
+gluon_o_max_rel_error=7.49015570e-01
+gluon_lse_rtol=0.02, gluon_lse_atol=0.02
+gluon_lse_mismatch_count=0
+gluon_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gluon_lse_max_abs_error=4.76837158e-07
+gluon_lse_max_rel_error=4.44066359e-07
+num_regs=124 num_spills=0 shared_bytes=4096
+ir_dump=/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/ir_dumps/n34
+gluon_sparse_main_status=PASS
