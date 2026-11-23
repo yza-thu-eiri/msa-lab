@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S01_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-23 P3-C05-S01 进入 learner-led GQA 复用设计，learner 已提出第一版较低复用组织：每 CTA 从 (b,qtoken,hkv) 变为 (b,qtoken,hq)，预测 CTA 增 G 倍、组内 K/V Load 请求重复及 L2 缓存影响、并行机会改变；尚在核对每 CTA/总 Shared 开销、M16 Padding/物理 MMA 和原 C04 Grid 是否已充分并行。此为初步假设，未冻结公平对照、未修改 learner-owned Kernel、未运行新 GPU/编译实验，S01 active，S02 不启动。细节见 C05 progress/findings。
+current_checkpoint: 2026-11-23 P3-C05-S01 继续 learner-led 设计。GQA 较低复用候选仍为每 CTA (b,qtoken,hq)，已识别 M16 padding/名义 MMA 与缓存/并行混杂，尚未冻结公平对照。Learner 当前优先选择 C04 Q Operand 循环内重复 Shared→DotOperand local_load 的结构优化设计，Stall/同步另作后续调查；真实 C04 TTGIR 已复核循环外 Q global load/local_alloc、循环内 Q local_load。下一步由 learner 决定普通 Triton 自动 lowering 与 Gluon 显式 Operand 生命周期的实现策略；尚未修改源码、编译或运行新 GPU 实验，S01 active、S02 未启动。详见 C05 progress。
 status: p3_c05_s01_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
