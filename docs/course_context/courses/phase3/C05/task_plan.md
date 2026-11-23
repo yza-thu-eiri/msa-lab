@@ -26,3 +26,10 @@
 - S01 机制教学、已有证据与设计候选收于 [S01 Review](S01_REVIEW.md)；未验证的 Gluon 编译能力、Q Loop Load 实际消除及 GQA matched lower-reuse 对照不能记为完成。
 - S02 新入口：[S02 Start Card](S02_START_CARD.md)。按 learner 选择先完成完整 Gluon Sparse Main 正确性，再建立同一 Gluon 路径中 Q Fragment 循环内/外双变体，最后补齐 GQA CTA 复用对照的实施。具体代码组织、Tile/布局和核心实现归 learner 主导；导师不预写。
 - S02 收口后再按实际 evidence 进入 S03 复用性能调查。Stall/同步结构候选保留到后面的优化调查，不抢占本轮学习。
+
+## 2026-11-23 · S02 实现与证据复核收口
+
+- 已有三套实现：高复用 Gluon Baseline（loop 内 Q Operand）、同路径 Q Hoisted、高低复用对照 Low-Reuse（每 CTA 一个 hq、M16 仅 M0 有效）。
+- n34/n256 六组运行日志、Oracle O/LSE、TTGIR/PTX 与编译资源均已在 `learn/phase3` 存档并远端核对；正式结论与指针见 [S02 Review](S02_REVIEW.md)。
+- 真实物理变化：Q `local_load` / PTX Q `ldmatrix` 外移；Low-Reuse 的 Grid/Head 映射与 M16 Padding 混杂已明确。未做 SASS、NCU 或 S03 时延/吞吐测量，不预测获益。
+- S02 的当前实现和正确性/编译对照工作已复核；Chapter Gate 的独立设计/优化与性能证据仍未完成。**不自动激活 S03**，等 learner 明确同意后再准备并启动相应 Start Card。
