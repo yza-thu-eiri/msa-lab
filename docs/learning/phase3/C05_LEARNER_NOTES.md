@@ -66,3 +66,12 @@
 - Q Fragment 双变体是后续主动优化研究，**不能代替 GQA 组内高低复用的必备对照**。SASS/LDSM/加速结论仍未获得新的编译/计时证据。
 - 技术修正：Gluon 可显式建立 MMA Operand SSA 使用关系，不保证物理寄存器长期常驻；完整 Gluon Main 迁移是当前实践路线而非该机制的唯一证明方式。可在 S02 采用极小 QK 机制编译探针作为学习辅助，再用完整 Main 验证真实语义；不得把机制探针性能冒充 Sparse Main 性能。
 - 主要教学偏差归因于导师：未在理论已足够时及时缩减、混淆 GQA 与 Q 两条工作线、让 learner 对无证据性能问题反复猜测、又把迁移 Gluon 包装成额外必选决策。此类偏差须在后续实际教学中纠正，而非将其解释为 learner 必须继续接受形式考核。
+
+## 2026-11-23 · S02 实践与理解反馈（追加，不改写 S01 历史停点）
+
+- **本轮实际活动**：在导师提供且 learner 同意使用的完整 Gluon Baseline 上，learner 亲自完成 Q Fragment Loop Hoisting 和 Low-Reuse Head Ownership 的核心修改、GPU 运行与数据提交。编译/Oracle 证据见 `docs/course_context/courses/phase3/C05/S02_REVIEW.md`，不是独立从零编写完整 Gluon Main 的证明。
+- **已经建立的可用认知**：Learner 通过实际 Triton ↔ Gluon 代码对照识别新增物理控制主要是 Distributed/Shared/DotOperand Layout 与显式 Operand 生命周期；普通 `program_id`、stride、地址广播、Mask、Online Softmax 本身不需要重新学习。能理解 Q `local_load` 循环外移为何有复用机会；M16 物理计算与有效 Head 行数不能混为一谈。
+- **代码中的两个具体修正**：第一次 Low-Reuse 草稿将 `hkv_id=hq_id % G`、`hq_ids=G+qm`，经审查改为 `hkv_id=hq_id // G`、`hq_ids=hq_id+qm`。前者是 Query/KV 分组编号的商/余数混淆；后者是将 Group Size 错作 Head ID。由导师指出、learner 自行修改，记录真实能力边界，不美化为首次独立无误。
+- **Mask 术语的教学纠偏**：Learner 起初把 `qm<G` 视为 Padding、将阈值改为全局 `Hq`；导师先将其单独称 Ownership，使分类看似互斥，后纠正其也代表 M16 物理 Tile 的无效尾行。更稳妥的推理法是“当前 CTA 有效任务行数是多少”，对 High 为 `G`，对 Low 为 `1`。同一组合 Mask 可以同时含 Ownership/Bounds/Algorithm；分类按无效原因，动作按 Load 填零、Score=-inf、Store 抑制分别检查。
+- **仍不能自动记为掌握**：Learner 对 MMA Warp Fragment/复杂 Gluon API 不要求脱离文档默写；但 Chapter Gate 仍需验证陌生条件下自主选任务组织、修复索引/Mask、解释真实性能和可靠证据的能力。两 Fixture PASS 与导师提供 Baseline 不能替代独立 Gate；本轮不作跨周保持判断。
+- **后续教学**：不要重讲 Mask 三分类或 Triton 基础；从已确认的 High/Low 真实实现与 IR 入手，在 S03 获明确授权后先建立公平测量/名义工作量/资源/Cache 混杂账，再做实测。不要强行制造没有自然解法的等名义 MMA“纯复用 B”，也不要在没有数据时让 learner 猜速度。
