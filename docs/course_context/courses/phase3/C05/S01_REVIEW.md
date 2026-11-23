@@ -41,3 +41,14 @@
 ## 下一入口
 
 进入 S02_START_CARD.md：learner 亲自将 C04 功能迁移到独立 Gluon 路径，先取得完整 O/LSE parity；随后比较 Q Fragment 循环内/外，再处理 GQA 对照。Stall/同步专项留作后续 S04/S05 候选，不和 Q 比较同时修改。S02 不自动代跑或修改 learner-owned 源码。
+
+
+## 2026-11-23 · S01 对原始 11-19 教案的追溯审核补充
+
+此段为原始教案 vs 修订教案 vs 实际收口的追溯核对；**不推翻已获 learner 授权的 S02 active 状态**，但纠正完成度表达。
+
+1. **课程范围的真实变化**：11-19 S01 原教案主线是「普通 Triton 源码控制与 compiler lowering 的边界 → learner 自主 GQA 高/低复用任务组织 → 最小公平对照及预测」。11-22 在 learner 反馈后引入明确的 Gluon 3.6.0 Layout/Shared/MMA/async_copy、A–D 教学主线，属于获反馈支持的教学深化，但显著增大知识范围；不能当作原始计划一开始就要求完整 Gluon 课程。
+2. **已完成/未完成的准确区分**：核心机制已讲授，learner 在 Layout/Owner、Consumer、Spill、Padding、Cache/DRAM 与证据不足判断上有实质推理；然而没有独立的 Gluon 编译/代码迁移证据，GQA lower-reuse 仅提出 CTA=(b,qtoken,hq) 候选与混杂，**没有完成原 S01 约定的具体最小公平对照、实施 Tile/接口/fixture/反证计划的全部冻结**。
+3. **Q Fragment 研究属于额外主动优化候选**：C04 TTGIR 循环内 Q local_load 是可信锚点，但此观察不证明实际性能瓶颈、固定的 LDSM 削减量或会加速。它与 GQA 高低复用是不同物理变量；同 Gluon 路径中 Q 循环内/外的比较只能证明 Operand 生命周期相关差异，不能替代 C05 的 GQA matched lower-reuse 交付。
+4. **实现路径不是逻辑必然性**：Gluon 能在 DSL 层显式表达 DotOperand 与跨循环 SSA 复用，但不保证物理寄存器常驻；为分析该机制可先用独立最小 Gluon QK/Operand 演示校准编译工具，再推进真实完整 Main 正确性。完整 Gluon Main 是当前选择的工程路线，不是证明 Q local_load 问题的唯一可能手段，不能把迁移成本当作必然轻量。
+5. **收口性质**：依据 learner 的明确请求，为避免 S01 理论不断延长，允许将实施层需实码才能确定的 GQA Tile/比较细节带入 S02；但原定 S01 设计产物只**部分完成并显式延期**，不得写成“全部达标”。C05 Gate G04/G05/G06 仍需真实后续证据。
