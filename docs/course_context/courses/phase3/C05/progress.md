@@ -36,3 +36,15 @@ learner 在独立网页对话明确授权激活 S01；启动前核对 learn/phas
 - 教学独立 matmul 例子展示循环外/内 DotOperand Load 的 SSA Value、Live Range、LICM 与 Spill/Occupancy 反作用。Learner 自主预测 LDSM 减少但变慢的首要候选是 Spill 或并行度降低；又提出寄存器余量大时更值得尝试复用。校准余量需核对编译资源和驻留阈值。
 - D 阶段以独立 8 次 A@B_i 例子讲解 CTA 内复用换取 CTA 间并行度的可能代价，以及数学复用、Shared/Register 复用、Cache 复用与 DRAM 的区别；建立抽象选型和可证伪成本账。
 - **下次停点**：必要 A–D 机制已讲授，开始 S01 learner-led GQA 复用对照的独立分析/设计；不预填组织方案。学习内容见 docs/learning/phase3/C05_LEARNER_NOTES.md。没有新 GPU 实验/优化实现，也不代表 learner 的独立工程设计已经通过验证。
+
+
+## 2026-11-23 · S01 自主 GQA 低复用对照首轮构思（待审查）
+
+Learner 听到“较低组内复用”后，自主提出一个明确对照：C04 当前 CTA owner 为 (b,qtoken,hkv)，若改成 (b,qtoken,hq)，每 CTA 计算一个 Query Head、通过 hkv = hq // G 指向原来对应的 K/V；原先 G 个 Query Heads 在一个 CTA 内共享选块与 K/V，现在分别由 G 个 CTA 读取。Learner 预测：CTA 数量按 G 增加、并行机会增加；K/V Global Load 请求可能重复但 L2 可能命中；每 CTA Shared/状态占用可能下降；同时提出“编译器优化后差别可能不大”的待检验观点。
+
+导师当轮校准：
+- L2 命中无法仅凭地址重复保证，Logical Global Load、Cache 命中与 DRAM Read 必须分开计数。
+- 每 CTA Shared Memory 分配/寄存器状态可能减少，不代表总体 Shared Traffic 下降。
+- 保持 C04 M16 MMA Tile、真实 G 较小的情况下，把一组 Q Heads 拆成 G 个 CTA 可能带来更多 padding/名义 MMA 工作量；不能默认编译器消除无效 MMA 行。
+- 这是由 Learner 提出的初步组织假设，尚未确认实现 Tile、编译资源、公平比较和实测收益。下轮继续追问：C04 当前 CTA 数量是否已足以填满设备？额外 CTA 对并行机会是否真正有价值？
+- 未修改 Kernel、未运行 compile/GPU；S01 尚未验收，S02 未启动。
