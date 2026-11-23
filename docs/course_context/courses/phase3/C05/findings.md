@@ -68,3 +68,14 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - 工作假设：同一 Gluon 完整 Main 下，Q Fragment 循环内/外两变体可尽量隔离 SSA Live Range 影响；最终 SASS、Spill、寄存器分配与性能需要新的真证据，不能将源代码位置当成结果。
 - GQA lower-reuse 候选的 CTA=(b,qtoken,hq) 来自 learner；当前只冻结“数学任务/输入和输出不变、需审查名义 MMA/CTA/Cache/Shared 等混杂”的对照合同，不冻结具体代码组织；S02/S03 继续。
 - Stall/同步曾有 C04 IR/NCU 信号，但尚无单一因果归因；作为后续候选，不抢占 Q 实现路径。S01 形式化学习负担问题见 C05 Learner Notes。
+
+## 2026-11-23 · S02 Gluon 三变体复核：物理变化与限制
+
+真实证据均已在 branch `learn/phase3` 归档，原始回读/数值详见 [S02 Review](S02_REVIEW.md)，不是性能测量。
+
+- **Q Hoisting 确实改变 lowering 位置**：相同 Gluon Group-Fused 计算路径中，Q Shared→DotOperand 的 `ttg.local_load` / PTX 4 条 Q `ldmatrix` 由 selected-block 循环内移到循环外；PTX 静态条数不变。基于固定 valid_count 的路径计数，n34 416→272、n256 7936→4096；需要 SASS/动态计数/计时进一步判断实际收益。
+- **寄存器实际结果与直觉不同**：Baseline n34/n256 都是 124 regs/thread，Hoisted 分别为 121/118，Low-Reuse 分别为 125/127；三个变体两 Fixture 均 0 spills、4096 B shared。Live Range 变长不保证寄存器数上升；寄存器下降也不直接证明 occupancy 或延迟改善。
+- **GQA 低复用对照已落地，但混杂不能抹平**：learner 独立提出 CTA=(b,qtoken,hq)，配 `hkv=hq//G`，每 CTA 有效 M=1，保留 M16/N16/D64、4 warps。High→Low 的 CTA 数 n34 68→136、n256 1024→8192；TTGIR 的 QK/PV `tt.dot` 与 PTX 的每 loop-body QK/PV 各 8 条 `mma.sync` 均保留。因此全体 CTA 的名义 MMA 路径量随 G 增加；高低版本不是“只改变 K/V Load”的纯净消融。
+- **数值语义**：三变体 n34/n256 均 O/LSE mismatch=0，O 最大绝对误差分别 3.2520e-4/3.3194e-4（固定测试的允许容差为 atol/rtol=0.02）；不代表所有输入或精度模式都已验证。
+- **Mask 的正确概念模型**：按无效原因区分 Ownership、Bounds/Tile Padding、Algorithm/Causal；不是执行阶段的三种互斥 Mask。高复用 `qm<G` 同时体现每 CTA 有效行与 M16 Padding；低复用为 `qm<1`。全局 Head 数 `Hq` 不是当前 CTA 有效 M 行数。Global Load 对无效数据填 0 不取代 Softmax 前 Score=-inf。
+- **未决**：SASS、真实 Cache/L2/DRAM 与 Eligible Warps、Occupancy、性能和 Joint 端到端影响，均保留 S03 或本章后续消费者；Stall/同步专项仍后置。]
