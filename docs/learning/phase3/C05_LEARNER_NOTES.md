@@ -47,3 +47,12 @@
 - **有效知识难点**：显式 Thread/Warp/Shared 布局与 MMA Operand 的映射、Shared Descriptor/Async 生命周期、SSA 与物理寄存器资源区别，确有新知识密度；但本身不要求在 S01 无限深挖。
 - **教学纠偏**：以最短课程主线推进；已讲清的机制不反复询问、不制造伪决策；将不确定性能归因交给真实编译、资源和时延证据。S01 的主讲部分已具备收口条件，但尚无独立 Gluon 实践；S01 纸面设计仍需与章内 GQA 复用对照合同核对，不能自动宣称 S01 PASS。
 - **当前行动**：learner 已明确优先 Q Shared→DotOperand 重复 local_load；Gluon 表达为工作方向；优先在同一套 Gluon 计算组织下比较 Q Fragment 循环内/外 Load，原 C04 为外部基线；Stall 独立后置；单 Q Head 低复用方案仅为待完善对照，不强行当优化方案。后续由 learner 决定并执行实现，导师提供必要 API 支撑和证据审查，未授权修改 learner-owned Kernel 或代跑 GPU。
+
+
+## 2026-11-23 · S01 单元收口与 S02 接续
+
+- S01 的主要机制已讲授，learner 能做 Consumer/Ownership、寄存器 Spill/并行度、MMA Padding/Cache 混杂的自主机制判断；没有独立 Gluon 编码和新 GPU 实验证据。S01 Review: docs/course_context/courses/phase3/C05/S01_REVIEW.md。
+- 已选 Q Shared→DotOperand Fragment 循环外复用为优先实践候选；在**同一 Gluon 正确计算路径**内做循环内/外 Load 比较，C04 Triton 为独立外部基线。
+- learner 自主提出 GQA 低复用 CTA=(b,qtoken,hq) 对照，完整 Tile/公平实现尚待 S02，尤其不能把 M16 Padding 带来的名义 MMA 差误当 K/V 复用增益。
+- 学习组织纠偏：在确已讲清的机制上直接实践，不重复伪决策或让 learner 无证据猜瓶颈。下次 S02 学习从实际 Gluon API/编译/实现 blocker 前进，学与做紧密结合。
+- 章级 Gate 未完成；S02 启动不代表 S02 实现或性能证据已产生；仍由 learner 手写核心 Kernel，亲自运行并分析。
