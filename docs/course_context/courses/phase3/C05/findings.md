@@ -60,3 +60,11 @@ Learner 确认原 S01 提示未有效引导学习，认可区分教学推进与�
 Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为 (b,qtoken,hq)（较低复用），原来 G 个 Query Heads 共用 K/V 的 CTA 变为 G 个独立 CTA；K/V 和选块地址仍由 hkv=floor(hq/G) 映射。初步预期 CTA 数增 G 倍、同组 K/V 重复 Global Load、可能提高并行机会，并提出 Shared 使用减少与编译器可能抵消差异的假设。
 
 证据/待检验：Cache 命中率与 DRAM 流量不能由 Load 请求倍数推算；每 CTA 与累计 Shared 的单位不同；单 Query Head 按原 M16 MMA Tile 运行时可能增加 Padding 和物理 MMA 次数；CTA 是否不足需要结合真实 Grid、SM 数/驻留 CTA、Eligible Warps、工作波次数判断。此处是 learner 的“第一版设计假设”，不是已批准对照实现或实测结论。
+
+
+## 2026-11-23 · S01 审查结果与遗留
+
+- 独立编程与实测缺口：S01 讲过 Gluon 布局/Descriptor/MMA/async-copy，但未在 learner 本机导入、编译、运行和验证 Q Operand 是否真的常驻寄存器；仅有 C04 旧 TTGIR 证明重复 Q local_load 源点。
+- 工作假设：同一 Gluon 完整 Main 下，Q Fragment 循环内/外两变体可尽量隔离 SSA Live Range 影响；最终 SASS、Spill、寄存器分配与性能需要新的真证据，不能将源代码位置当成结果。
+- GQA lower-reuse 候选的 CTA=(b,qtoken,hq) 来自 learner；当前只冻结“数学任务/输入和输出不变、需审查名义 MMA/CTA/Cache/Shared 等混杂”的对照合同，不冻结具体代码组织；S02/S03 继续。
+- Stall/同步曾有 C04 IR/NCU 信号，但尚无单一因果归因；作为后续候选，不抢占 Q 实现路径。S01 形式化学习负担问题见 C05 Learner Notes。
