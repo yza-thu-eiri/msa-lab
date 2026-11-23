@@ -56,3 +56,13 @@
 - learner 自主提出 GQA 低复用 CTA=(b,qtoken,hq) 对照，完整 Tile/公平实现尚待 S02，尤其不能把 M16 Padding 带来的名义 MMA 差误当 K/V 复用增益。
 - 学习组织纠偏：在确已讲清的机制上直接实践，不重复伪决策或让 learner 无证据猜瓶颈。下次 S02 学习从实际 Gluon API/编译/实现 blocker 前进，学与做紧密结合。
 - 章级 Gate 未完成；S02 启动不代表 S02 实现或性能证据已产生；仍由 learner 手写核心 Kernel，亲自运行并分析。
+
+
+## 2026-11-23 · S01 原计划偏差与结论有效性复核（事后追溯）
+
+- 原始 11-19 S01 明确要求：普通 Triton 的物理控制边界、**learner 自主提出并定型 GQA 高低复用组织与最小公平对照**、S02 实施边界；不写 Kernel、不跑 GPU。11-22 根据 learner 反馈把教学重点改为显式 Gluon 3.6.0，增加了 Layout、MMA Operand、Shared/Async/SSA 的机制深度。这是有价值但高负担的教学范围扩展。
+- 实际覆盖：learner 对 Global 地址/Thread Layout 的概念区别、Consumer-driven 转换、SSA Live Range、Spill/Occupancy、M16 Padding 与 Cache/DRAM 混杂有正确的主动推理；不等于已独立实现 Gluon 或证明任何加速。
+- 原始 S01 设计目标尚有缺口：GQA low-reuse 的 CTA=(b,qtoken,hq) 已有独立设想，物理成本分类也已提出，但 matched 对照所需的具体 Tile、实现边界/接口/fixture/比较方案尚未最终定型。此前记为“教学/设计收口”应理解为经 learner 选择将这部分实施依赖问题明确延期至 S02，而不是原始每一项全部完成。
+- Q Fragment 双变体是后续主动优化研究，**不能代替 GQA 组内高低复用的必备对照**。SASS/LDSM/加速结论仍未获得新的编译/计时证据。
+- 技术修正：Gluon 可显式建立 MMA Operand SSA 使用关系，不保证物理寄存器长期常驻；完整 Gluon Main 迁移是当前实践路线而非该机制的唯一证明方式。可在 S02 采用极小 QK 机制编译探针作为学习辅助，再用完整 Main 验证真实语义；不得把机制探针性能冒充 Sparse Main 性能。
+- 主要教学偏差归因于导师：未在理论已足够时及时缩减、混淆 GQA 与 Q 两条工作线、让 learner 对无证据性能问题反复猜测、又把迁移 Gluon 包装成额外必选决策。此类偏差须在后续实际教学中纠正，而非将其解释为 learner 必须继续接受形式考核。
