@@ -56,3 +56,15 @@ Learner 听到“较低组内复用”后，自主提出一个明确对照：C04
 - 纠偏原则：将能从架构推导的变化（CTA grid: B*N*Hkv -> B*N*Hq，倍率 G；CTA 间同组 K/V 访问请求可能重复；每 CTA 处理的 head 数下降）与需要编译/NCU/计时验证的现象（L2 hit/DRAM 流量、资源和 occupancy、有效/名义 MMA、eligible warps、总性能）分开。
 - Lower-reuse 方案首先是复用因果对照，不需要证明它能加速才能成立；不要把“C04 是否存在并行瓶颈”当成纸面设计的先决口头考题。
 - 下一轮在 Learner 现有 (b,qtoken,hq) 提案基础上进入语义 parity、Padding/MMA 公平性及最小可证伪指标设计，保留架构与实现 owner 在 Learner；不开展 S02、GPU 或 Kernel 修改。
+
+
+## 2026-11-23 · S01 主动结构优化候选排序：先 Q Fragment 重复加载，Stall 后置
+
+Learner 明确决定：先设计 C04 中 Q Shared→DotOperand 的重复加载问题，后续再调查可能存在更大收益的 Stall/同步问题；不能把后一项的性能收益作为已证事实。
+
+恢复真实源与证据：
+- C04 learner-owned Triton kernel 的 Q tl.load 位于 selected-block 循环之前。
+- 原代表性 TTGIR：tt.load Q -> ttg.local_alloc Q 在循环外，ttg.local_load %q_value_39 -> #ttg.dot_op(opIdx=0) 在循环体内；随后 QK tt.dot。此为已有编译证据，不是新 Gluon 编译或新实验。
+- 当前设计问题是如何让同一 Q DotOperand Fragment 在所需迭代间保持可复用，避免该 Shared→Register Operand Load 被重复执行；不改变数学语义、CTA Ownership、Tile、K/V/Online Softmax/输出合同。
+- 待 learner 主导选择表达路径：继续普通 Triton 的自动 Operand Lowering，或使用 Gluon 3.6.0 显式 Shared Descriptor + load(DotOperandLayout) + mma_v2。第二者可能引入更大移植及物理混杂；不应仅比较最终延迟而没有 IR/指令资源证据。
+- 验证目标：Q local_load/LDSM 的真实降低、SSA/物理寄存器/Spill/资源反作用，以及其他 Lowering 变化；性能结论后置。尚未敲定实施方案，未修改/运行 Kernel，S01 保持 active，S02 不启动。
