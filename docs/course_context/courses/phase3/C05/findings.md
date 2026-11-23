@@ -53,3 +53,10 @@ Learner 确认原 S01 提示未有效引导学习，认可区分教学推进与�
 - Triton v3.6.0 Ampere async-copy 教学代码：python/tutorials/gluon/03-async-copy.py。
 - C04 已有 TTGIR 是后续对照材料；本轮没有重新采集或验证新的编译产物。
 - 未进行本机 Gluon import/compile、GPU/Profiler 实验；没有新的 PTX/SASS、寄存器/Shared Memory 资源或性能证据。
+
+
+## 2026-11-23 · GQA 低复用对照的待验物理假设
+
+Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为 (b,qtoken,hq)（较低复用），原来 G 个 Query Heads 共用 K/V 的 CTA 变为 G 个独立 CTA；K/V 和选块地址仍由 hkv=floor(hq/G) 映射。初步预期 CTA 数增 G 倍、同组 K/V 重复 Global Load、可能提高并行机会，并提出 Shared 使用减少与编译器可能抵消差异的假设。
+
+证据/待检验：Cache 命中率与 DRAM 流量不能由 Load 请求倍数推算；每 CTA 与累计 Shared 的单位不同；单 Query Head 按原 M16 MMA Tile 运行时可能增加 Padding 和物理 MMA 次数；CTA 是否不足需要结合真实 Grid、SM 数/驻留 CTA、Eligible Warps、工作波次数判断。此处是 learner 的“第一版设计假设”，不是已批准对照实现或实测结论。
