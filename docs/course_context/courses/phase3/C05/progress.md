@@ -83,3 +83,13 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - 设计现状：Q 生命周期方向明确，Gluon 完整 Main 的同路径 Q Shared->DotOperand 循环内/外比较；旧 Triton C04 仅外部基线。GQA lower-reuse 初步方案由 learner 提出每 CTA (b,qtoken,hq)，尚未冻结单行 M Tile/名义 MMA 公平实施方式，作为 S02 中需要基于代码解决的约束，不作为 S01 继续反复口头考查的理由。
 - S01 机制教学与可证伪的纸面比较已具备进入实践的条件。未完成独立 Gluon 编程/编译/GPU 验证，不能据此宣称 C05 Gate 或 S02 已完成；GQA matched 实验仍为 C05 必做项。
 - S02_START_CARD.md 已建立；CURRENT_STATE 将 S02 作为当前活动单元。下次直接由 learner 自主组织 C05 新源码路径/计算数据流并亲手实现，导师提供 API 最小例和实质 Review；未经本轮授权不代跑或改 learner-owned Kernel。Stall/同步专项后置。
+
+## 2026-11-23 · S02 三套 Gluon 实现、运行与证据收口
+
+- 环境/提交边界：`learn/phase3`，Triton 3.6.0 / A4000 SM86（来自 learner 的原始运行日志）。辅助提供完整 Gluon Baseline（commit `26b4304`）；learner 将 Q Operand `local_load` 从 loop 内外移形成 Hoisted（commit `300a38e`），随后编写低复用 CTA=(b,qtoken,hq) 关键映射、Mask 与独立 IR 输出（commit `d0d6c33`）。本轮 learner 亲自运行、上传日志与 TTGIR/PTX；导师远端只读核验，没有代跑 GPU。
+- 正确性：`evidence/{baseline,q_hoisted,low_reuse}/{n34,n256}.log` 共六份报告 `gluon_sparse_main_status=PASS`，O/LSE mismatch 全为 0，`oracles_o/lse` 两份独立 Reference 也一致。固定 `n34` G=2 / `n256` G=8；精度和覆盖范围不得外推。
+- Q 生命周期证据：Baseline n34/n256 TTGIR 的 Q `ttg.local_load` 在 `scf.for` 内；Hoisted 在外；PTX 四条 Q `ldmatrix` 实际移动到 loop 之前。编译资源 Baseline 124/124 regs/thread，Hoisted 121/118；无 Spill，Shared 4096 B。
+- Low-Reuse：Grid `B*N*Hq`，`hkv_id=hq_id//G`；meta/K/V 使用 hkv，Q/O/LSE 每 CTA 只写一个 hq；n34/n256 Oracle PASS。其 regs/thread 125/127，0 spills，Shared 4096 B。TTGIR/PTX 维持名义 M16 与循环 QK/PV 计算；低复用 CTA 数相对高复用增长 2x/8x。
+- Learner 代码纠错发生在本轮：最初将 `hkv_id` 误写为 `hq_id%G`、将 `hq_ids` 写成 `G+qm`，导师 Review 后由 learner 修正为 `hq_id//G` 与 `hq_id+qm`；同时识别 `qm<G` 的 CTA 内 M Padding/Ownership 语义，与全局 `Hq` 不同。此为具体 Tensor/Index 合同疏漏，不泛化为不懂 GQA。
+- Git 中已归档三套源码、六份运行日志、三套各 n34/n256 的 TTGIR/PTX。未保存新版本 SASS、真实性能/NCU 计数；不标记 Benchmark 通过或优化加速。
+- [S02 Review](S02_REVIEW.md) 记录本轮真实产物、物理变化、混杂/限制、实现责任与 S03 恢复入口。**S02 当前实现/正确性与主要编译证据复核收口；C05 Gate 未验收，S03 尚未激活。**
