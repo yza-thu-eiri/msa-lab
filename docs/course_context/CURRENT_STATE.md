@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S02_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-23 C05-S01 教学/纸面设计已按 learner 要求收口，见 C05/S01_REVIEW.md 和 C05 Learner Notes。S02 已获 learner 明确要求进入并启动：当前工作为独立 C05 Gluon Sparse Main（优先完整 O/LSE correctness）及 Q Shared→DotOperand 循环内/外双变体；GQA lower-reuse CTA=(b,qtoken,hq) 已有 learner 初稿但 Tile/M16 padding、公平对照仍待实践和 S03 编译证据。Stall 专项后置。尚未修改 learner-owned 核心源码或运行新的本机 Gluon/GPU/Profiler；C05 Gate 未完成，S03 不启动。活动入口 C05/S02_START_CARD.md。
-status: p3_c05_s02_active
+current_checkpoint: 2026-11-23 C05-S02 当前实现与正确性/主要编译证据已复核收口，详见 C05/S02_REVIEW.md、findings/progress 和 C05 Learner Notes。Gluon Baseline、Q Hoisted、Low-Reuse 在 n34/n256 均 O/LSE Oracle PASS；TTGIR/PTX 确认 Q local_load/ldmatrix 外移与 High/Low 的 M16 名义 MMA/CTA 混杂。寄存器/Spill/Shared 有原始运行日志；新变体 SASS、真实时延/NCU、GQA 复用收益归因、Chapter Gate 独立能力均未完成。仍保留 S02 Start Card 为恢复入口，不自动激活 S03；只有 learner 明确同意后再准备/启动 S03。C04/Reference 保持冻结。
+status: p3_c05_s02_reviewed_awaiting_s03_authorization
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -44,6 +44,7 @@ flashattention_algorithm_bridge: complete_initial
 - 2026-11-18：P3-C04 经 learner 完成七阶段复盘并明确确认 Gate PASS；冻结入口为 [C04 Handoff](courses/phase3/C04/HANDOFF.md) 与 [C04 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)。
 - 2026-11-19：C05-S00 备课完成，learner 随后授权启动 C05-S01；该单元于 2026-11-23 应 learner 要求完成教学/纸面设计收尾，见 [S01 Review](courses/phase3/C05/S01_REVIEW.md)。2026-11-23 learner 明确要求进入 S02，当前读 [C05 TASK](courses/phase3/C05/TASK.md)、[S02 Start Card](courses/phase3/C05/S02_START_CARD.md) 和本章 planning。
 - S02 由 learner 自主组织独立 C05 Gluon 实现、正确性、Q Operand 双变体与 GQA 较低复用可行对照；保持 C04/reference 冻结，不扩成完整 Gluon/CuTe 课程。本轮进入 S02 只授权调整学习文档/状态，不等于授权导师修改 learner-owned Kernel 或代跑 GPU。
+- 2026-11-23：S02 代码与固定 Fixture 的 correctness/TTGIR/PTX/resource 复核已形成 [S02 Review](courses/phase3/C05/S02_REVIEW.md)；导师提供 Gluon Baseline，learner 实施 Q Hoisting/Low-Reuse 修改并亲自运行归档。新 SASS/真实性能和正式 Chapter Gate 仍待后续。此处为 S02 单元停点，不等于批准或启动 S03。
 
 ## 正式路线与恢复边界
 
