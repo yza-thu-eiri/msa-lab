@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S01_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-23 P3-C05-S01 A–D 主要控制机制已讲授（CTA Ownership、显式 Gluon Distributed/Shared/MMA Layout、Ampere async copy、多缓冲、SSA/Live Range、数据复用与 CTA 并行/资源成本）。Learner 已主动辨析 Global 地址/Thread Ownership、Consumer-driven Layout、Spill/Occupancy 和资源余量；不等于独立迁移通过。下一步 S01 由 learner 独立提出 GQA 较低/较高复用对照的任务组织、语义与物理预测，coach 审查；学习细节见 docs/learning/phase3/C05_LEARNER_NOTES.md 与 C05 progress。尚未设计、未修改目标 Kernel、未运行新 GPU/编译实验，S02 不启动。
+current_checkpoint: 2026-11-23 P3-C05-S01 进入 learner-led GQA 复用设计，learner 已提出第一版较低复用组织：每 CTA 从 (b,qtoken,hkv) 变为 (b,qtoken,hq)，预测 CTA 增 G 倍、组内 K/V Load 请求重复及 L2 缓存影响、并行机会改变；尚在核对每 CTA/总 Shared 开销、M16 Padding/物理 MMA 和原 C04 Grid 是否已充分并行。此为初步假设，未冻结公平对照、未修改 learner-owned Kernel、未运行新 GPU/编译实验，S01 active，S02 不启动。细节见 C05 progress/findings。
 status: p3_c05_s01_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
