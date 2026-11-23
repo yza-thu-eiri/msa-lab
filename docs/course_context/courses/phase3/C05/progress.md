@@ -75,3 +75,11 @@ Learner 明确决定：先设计 C04 中 Q Shared→DotOperand 的重复加载�
 learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card、实际学习反馈，导师确认主要额外负担来自重复解释、反复制造伪决策、要求无证据性能猜测，以及在 GQA lower-reuse、Q Fragment、Stall 三条主线间频繁切换；加上本节仅理论尚未实践，缺少即时编译/运行反馈。已将完整教学反思与后续纠偏写入 docs/learning/phase3/C05_LEARNER_NOTES.md。
 
 本轮仅复盘和更新学习记录；A–D 主要机制已讲授但未独立实践验证；Q Gluon 两对照计划尚未编码/运行；GQA matched lower-reuse 对照未冻结；S01 仍 active，不自动激活 S02。
+
+
+## 2026-11-23 · S01 收口、S02 正式启动（learner 指示）
+
+- Learner 明确要求整理 S01、尽快完成收尾并进入 S02。按 S01_START_CARD、TASK、实际对话和已有 C04 证据完成 S01_REVIEW.md，保留已讲授与尚未独立编程的界限。
+- 设计现状：Q 生命周期方向明确，Gluon 完整 Main 的同路径 Q Shared->DotOperand 循环内/外比较；旧 Triton C04 仅外部基线。GQA lower-reuse 初步方案由 learner 提出每 CTA (b,qtoken,hq)，尚未冻结单行 M Tile/名义 MMA 公平实施方式，作为 S02 中需要基于代码解决的约束，不作为 S01 继续反复口头考查的理由。
+- S01 机制教学与可证伪的纸面比较已具备进入实践的条件。未完成独立 Gluon 编程/编译/GPU 验证，不能据此宣称 C05 Gate 或 S02 已完成；GQA matched 实验仍为 C05 必做项。
+- S02_START_CARD.md 已建立；CURRENT_STATE 将 S02 作为当前活动单元。下次直接由 learner 自主组织 C05 新源码路径/计算数据流并亲手实现，导师提供 API 最小例和实质 Review；未经本轮授权不代跑或改 learner-owned Kernel。Stall/同步专项后置。
