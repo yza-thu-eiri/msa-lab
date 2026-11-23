@@ -1,4 +1,4 @@
-# P3-C05 · Learner Notes（S01 已收口，S02 进行中）
+# P3-C05 · Learner Notes（S01/S02 已收口，S03 已激活）
 
 > 2026-11-23 会话级教学归纳。归纳“已经讲授、本人给出过的推理、仍未独立检验”三者；不代表 S01、C05 Gate 通过。版本/硬件边界：Triton 3.6.0、A4000/SM86。
 
@@ -75,3 +75,9 @@
 - **Mask 术语的教学纠偏**：Learner 起初把 `qm<G` 视为 Padding、将阈值改为全局 `Hq`；导师先将其单独称 Ownership，使分类看似互斥，后纠正其也代表 M16 物理 Tile 的无效尾行。更稳妥的推理法是“当前 CTA 有效任务行数是多少”，对 High 为 `G`，对 Low 为 `1`。同一组合 Mask 可以同时含 Ownership/Bounds/Algorithm；分类按无效原因，动作按 Load 填零、Score=-inf、Store 抑制分别检查。
 - **仍不能自动记为掌握**：Learner 对 MMA Warp Fragment/复杂 Gluon API 不要求脱离文档默写；但 Chapter Gate 仍需验证陌生条件下自主选任务组织、修复索引/Mask、解释真实性能和可靠证据的能力。两 Fixture PASS 与导师提供 Baseline 不能替代独立 Gate；本轮不作跨周保持判断。
 - **后续教学**：不要重讲 Mask 三分类或 Triton 基础；从已确认的 High/Low 真实实现与 IR 入手，在 S03 获明确授权后先建立公平测量/名义工作量/资源/Cache 混杂账，再做实测。不要强行制造没有自然解法的等名义 MMA“纯复用 B”，也不要在没有数据时让 learner 猜速度。
+
+## 2026-11-23 · S02→S03 入口核对（非新增掌握证据）
+
+- [S02 Review](../../course_context/courses/phase3/C05/S02_REVIEW.md) 已记录本人实际做过的 Q Hoisting / Low-Reuse 修改、Oracle 与编译证据及 Head 索引/Mask 的真实纠错；不把修正后的代码 PASS 视为陌生场景下完全独立掌握。
+- learner 明确授权进入 S03；本轮暂无新的性能观察或本人预测/分析，不提前增添“掌握 NCU 归因”评级。新教学从 **已编译证实的 Q `ldmatrix` 减少为何不保证时延下降** 接续，避免再次讲 Gluon Layout/Ownership、三类 Mask 和 Online Softmax；再由本人主导实验与证据判断。
+- 后续 S03 有真实原始输出、个人误判或理解迁移时，在本节追加可回查结论；不预写性能结果。当前活动状态以 [CURRENT_STATE](../../course_context/CURRENT_STATE.md) 为准。
