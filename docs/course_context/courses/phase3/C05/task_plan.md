@@ -33,3 +33,11 @@
 - n34/n256 六组运行日志、Oracle O/LSE、TTGIR/PTX 与编译资源均已在 `learn/phase3` 存档并远端核对；正式结论与指针见 [S02 Review](S02_REVIEW.md)。
 - 真实物理变化：Q `local_load` / PTX Q `ldmatrix` 外移；Low-Reuse 的 Grid/Head 映射与 M16 Padding 混杂已明确。未做 SASS、NCU 或 S03 时延/吞吐测量，不预测获益。
 - S02 的当前实现和正确性/编译对照工作已复核；Chapter Gate 的独立设计/优化与性能证据仍未完成。**不自动激活 S03**，等 learner 明确同意后再准备并启动相应 Start Card。
+
+## 2026-11-23 · S03 正式启动 / Milestone A 复用性能调查
+
+- Learner 在独立新窗口明确同意启动 S03，S02 已复核收口；教学入口 [S03 Start Card](S03_START_CARD.md)，章节目标与 Gate 仍以 [TASK](TASK.md) 为准。
+- 调查对象固定为同一 Gluon Group-Fused 的 Baseline↔Q Hoisted、以及 Q Hoisted（High）↔Low-Reuse；固定数学合同、已有 n34/n256 fixture、C04 isolated benchmark 的计量经验。**先教一个机制，再由 learner 主导假设、控制变量、证据选择、执行和归因**。
+- 第一轮新增机制：已确认 TTGIR/PTX 的 Q `local_load`/`ldmatrix` 循环外移与理论路径计数减少，为什么不直接等于 Kernel 时延下降；区分指令路径、资源、Latency Hiding、关键路径、Launch/调度与测量口径。后续按真实 observation 再进入公平热计时和必要 NCU/SASS。
+- High/Low 是相同语义输入但物理成本不匹配的对照（CTA 2x/8x、M16 仅单有效行、Cache/并行机会混杂），不得将时间差单独归因为 K/V sharing；没有必要在 S03 强行新增一个“完美纯消融” Kernel。
+- **启动状态而非实测结果**：没有新增 GPU、NCU、时延或吞吐数据；不代跑、不修改 learner-owned Kernel。原始实验将由 learner 自己执行并按既有 run/证据协议归档，Milestone A 与 Chapter Gate 均未完成。
