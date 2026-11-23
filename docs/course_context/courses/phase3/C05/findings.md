@@ -79,3 +79,10 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - **数值语义**：三变体 n34/n256 均 O/LSE mismatch=0，O 最大绝对误差分别 3.2520e-4/3.3194e-4（固定测试的允许容差为 atol/rtol=0.02）；不代表所有输入或精度模式都已验证。
 - **Mask 的正确概念模型**：按无效原因区分 Ownership、Bounds/Tile Padding、Algorithm/Causal；不是执行阶段的三种互斥 Mask。高复用 `qm<G` 同时体现每 CTA 有效行与 M16 Padding；低复用为 `qm<1`。全局 Head 数 `Hq` 不是当前 CTA 有效 M 行数。Global Load 对无效数据填 0 不取代 Softmax 前 Score=-inf。
 - **未决**：SASS、真实 Cache/L2/DRAM 与 Eligible Warps、Occupancy、性能和 Joint 端到端影响，均保留 S03 或本章后续消费者；Stall/同步专项仍后置。
+
+## 2026-11-23 · S03 性能归因的初始可证伪分歧（尚无新实测）
+
+- 起点是 [S02 Review](S02_REVIEW.md) 中**已经观察**的 Gluon Q `local_load`/PTX `ldmatrix` 循环外移、n34 416→272 与 n256 7936→4096 的理论 PTX 路径执行计数，以及 regs/thread n34 124→121、n256 124→118，无 Spill，Shared 4096 B。计数不是 SASS 动态执行数，不是延迟节省的直接测量。
+- **机制假设（未验证）**：减少重复 Q Operand 读取可能减轻 Shared→Register 指令/发射压力或缩短选块循环的关键依赖链；**竞争解释（未验证）**：若关键成本被 MMA、K/V、Score/Softmax、其他同步、CTA/SM 调度或 Graph/Launch 固定开销主导，该减少可能对总时间不显著，编译调度与资源变化也可能改变结果。无需在没有计时前判断谁成立。
+- High/Low 的物理工作量不匹配是**已确认混杂**：Low CTA 数增长 G 倍，仍为 M16 MMA 单有效行；缓存层级流量、可用并行度与实际时延仍未知。“K/V 请求重复”不等于“DRAM 读取重复”。
+- 调查要求保持 evidence hierarchy 与公平计量：TTGIR/PTX、SASS/NCU、热 CUDA Graph Event、原始失败/环境状态分别记账；C04 单对象 hot same-address graph replay 不能直接类比单次冷请求或 Joint/训练。learner 设计与初判优先，导师提供必要新机制及审查，不在此处预写实验结论。
