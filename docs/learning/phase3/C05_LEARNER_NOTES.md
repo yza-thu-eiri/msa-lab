@@ -1,0 +1,38 @@
+# P3-C05 · Learner Notes（S01 进行中）
+
+> 2026-11-23 会话级教学归纳。归纳“已经讲授、本人给出过的推理、仍未独立检验”三者；不代表 S01、C05 Gate 通过。版本/硬件边界：Triton 3.6.0、A4000/SM86。
+
+## 1. 关键机制：Layout 是哪一种映射？
+
+- Global Memory 的地址由 pointer + offsets/strides 决定，例如行主序连续矩阵的 offset(m,n) = m*N + n；不由 DistributedLayout 决定。非连续 Tensor 可能使用其他 strides。
+- DistributedLayout（BlockedLayout、DotOperandLayout、NVMMADistributedLayout 等）描述逻辑元素在 Thread/Lane/Warp/Register 之间的分布，即教学中的 Thread Ownership。Ownership 是理解数据分布及执行依赖的视角，不是优化目标；主要优化目标是满足 Consumer 的数据要求、减少通信/搬运等开销。
+- SharedLayout 描述逻辑元素到 Shared Memory 地址的映射。Gluon shared_memory_descriptor 是带 dtype/shape/layout 信息的内存引用而非裸地址；.store 写入 Shared，.load(target_layout) 读取成指定 DistributedLayout 的 Tensor。
+- 即使改变 Thread Ownership，Global Store 的目标地址仍由地址公式计算；需要使地址 Tensor 与值 Tensor 的分布匹配，而不是把 Thread Layout 写入 Global Memory。
+- 同一个矩阵的 Warp 访问：32 Lane 连续访问 FP32 32 元素、且 128B 对齐时，理想情况下覆盖 4 个 32B sectors；如果 32 Lane 以 128B 间距跨行访问，则会触及 32 个 sectors。示意比较的是单条 Warp 指令的 Sector 需求，不是 8 倍 DRAM 流量或 Kernel 延迟保证。
+- Learner 自主提出：应该由 MMA 结果的后续 Consumer 决定是否转换 Layout；若仍由原 Thread 的寄存器计算消费，可避免不必要的转换；跨 Lane/Warp 通信则需要考虑具体通信机制及代价。导师纠正：跨 Lane/Warp 并非必然要 Global Store，Warp 内 shuffle、Shared 中转等均有可能。
+
+## 2. Operand 生命周期、SSA 与资源
+
+- 独立例子：C = sum_i A @ B_i，A 不变、B_i 改变。把 a_frag = a_smem.load(dot_layout) 放在循环外，让同一个 SSA Value 被多轮 MMA 消费；放在循环内则在语义表达上每轮重新读取。编译器可能执行 LICM/其他优化，源码位置不等于最终物理指令数。
+- 跨循环值有较长 Live Range，不代表物理寄存器必然一直保持常驻；可能增大 Registers/Thread、出现 Spill，或跨过驻留 CTA/Warp 的分配阈值。C04 旧 TTGIR 已观察到循环外 Q global load/local_alloc、循环内 Q local_load DotOperand；不是新 Gluon 优化的实验结果。
+- Learner 自主提出两类反证：若 LDSM 减少而时延变差，先查 Register Spill 以及占用/并行度降低。
+- Learner 后续提出：如果寄存器“还很空”，则复用优化大概率有机会。导师校准：应核对 registers/thread、SM 资源和约束的离散阈值、Spill 与实际调度；不存在可直接替代这些检查的简单寄存器空闲百分比。若瓶颈本来由 Shared Memory/CTA 等其他资源决定，额外寄存器可能不降低驻留数。
+
+## 3. D 阶段：复用与并行度的物理成本账
+
+- 非 GQA 教学例子：8 个独立乘法 C_i = A @ B_i。方案 A 每个 CTA 负责一个 C_i，8 CTA 均发起 A 的加载；方案 B 一个 CTA 处理所有 8 个 C_i，在 CTA 内复用 A，但将 8 个独立调度单元缩为 1 个。两者有效数学工作量相同。
+- 示例 A=[16,64] FP16 为 2KiB；按每 CTA 一次加载假设，A 的逻辑读取请求由 16KiB 减为 2KiB，B 总读取 16KiB 不变，8 个 [16,16] FP32 输出共 8KiB。不是 DRAM 真实节约值：多个 CTA 的同地址 A 读取可能命中 L1/L2。
+- 复用至少区分：数学上数据相同、CTA 内 Operand 重用、跨 CTA Cache 命中。优化一项可能损害 CTA 数量、占用、寄存器/Shared 资源及同步。
+- 抽象选择：Triton 适合 Program/Grid/CTA Ownership、逻辑 Tile；Triton 3.6.0 Gluon 在需要显式 Thread/Warp Layout、MMA Operand、Shared Descriptor、Ampere async_copy 时使用；仅真实控制缺口再考虑 CUDA/CuTe。
+- 判断链：目标物理变化 -> 需要表达的执行约束 -> 选择能表达该约束的最高层抽象 -> 预测资源反作用 -> 查真实 IR/PTX/SASS/Profiler 和公平计时。不能直接用指令数/理论 DRAM 流量声称性能收益。
+
+## 4. 当前停点和证据边界
+
+- 会话已讲授 A–D 的主要机制；Learner 对 Shared/Pointer、Layout/Owner、Memory Coalescing、Consumer/转换取舍和 Spill/并行度均有主动提问或正确机制推理；**尚未开展独立 GQA 高/低复用对照设计，也尚未进行本轮独立迁移验收。**
+- 下一步在 S01 中由 Learner 主导真实 GQA 复用组织的分析、语义不变量、对照条件及可证伪的物理预测。导师只给必要问题合同和审查，不先替 Learner 设计答案。
+- 本轮只阅读官方 Triton 3.6.0 代码及 C04 已有 TTGIR；未改 learner-owned 源码、未编译新 Kernel、未跑 GPU/NCU、无新性能证据；S02 不启动。
+
+### 参考
+
+- Triton 3.6.0 official: python/test/gluon/test_lowerings.py（shared load/store 到 DotOperand 的正确性测试）；python/test/gluon/test_core.py（mma_v2）；python/triton/experimental/gluon/language/_semantic.py（local_alloc/local_load/local_store）。
+- C04 冻结证据：runs/p3_c04_s05_performance/b2_evidence/.../sparse_main_forward_kernel.ttgir（具体完整路径在 C05 START CARD 和 C04 Handoff）。
