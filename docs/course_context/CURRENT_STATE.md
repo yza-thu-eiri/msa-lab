@@ -8,10 +8,10 @@ hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
 active_chapter: P3-C05
-active_task: docs/course_context/courses/phase3/C05/S01_START_CARD.md
+active_task: docs/course_context/courses/phase3/C05/S02_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-23 P3-C05-S01 继续 learner-led 设计。GQA 较低复用候选仍为每 CTA (b,qtoken,hq)，已识别 M16 padding/名义 MMA 与缓存/并行混杂，尚未冻结公平对照。Learner 当前优先选择 C04 Q Operand 循环内重复 Shared→DotOperand local_load 的结构优化设计，Stall/同步另作后续调查；真实 C04 TTGIR 已复核循环外 Q global load/local_alloc、循环内 Q local_load。下一步由 learner 决定普通 Triton 自动 lowering 与 Gluon 显式 Operand 生命周期的实现策略；尚未修改源码、编译或运行新 GPU 实验，S01 active、S02 未启动。详见 C05 progress。
-status: p3_c05_s01_active
+current_checkpoint: 2026-11-23 C05-S01 教学/纸面设计已按 learner 要求收口，见 C05/S01_REVIEW.md 和 C05 Learner Notes。S02 已获 learner 明确要求进入并启动：当前工作为独立 C05 Gluon Sparse Main（优先完整 O/LSE correctness）及 Q Shared→DotOperand 循环内/外双变体；GQA lower-reuse CTA=(b,qtoken,hq) 已有 learner 初稿但 Tile/M16 padding、公平对照仍待实践和 S03 编译证据。Stall 专项后置。尚未修改 learner-owned 核心源码或运行新的本机 Gluon/GPU/Profiler；C05 Gate 未完成，S03 不启动。活动入口 C05/S02_START_CARD.md。
+status: p3_c05_s02_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -42,8 +42,8 @@ flashattention_algorithm_bridge: complete_initial
 ## 当前入口与权限
 
 - 2026-11-18：P3-C04 经 learner 完成七阶段复盘并明确确认 Gate PASS；冻结入口为 [C04 Handoff](courses/phase3/C04/HANDOFF.md) 与 [C04 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)。
-- 2026-11-19：C05-S00 备课完成，learner 随后明确授权正式启动 C05-S01。当前读 [C05 TASK](courses/phase3/C05/TASK.md)、[S01 Start Card](courses/phase3/C05/S01_START_CARD.md) 和章内 planning。
-- S01 只做 Triton/Gluon 控制机制学习、纸面设计和已有证据阅读；Gluon 限于仓库锁定 3.6.0 与 A4000/SM86 相关的显式布局、MMA Operand、Shared Memory/异步复制机制，不扩成完整 Gluon/CuTe 课程。尚未形成 learner 复用设计，未授权修改 core / learner-owned Kernel，未授权运行 GPU，不自动启动 S02。
+- 2026-11-19：C05-S00 备课完成，learner 随后授权启动 C05-S01；该单元于 2026-11-23 应 learner 要求完成教学/纸面设计收尾，见 [S01 Review](courses/phase3/C05/S01_REVIEW.md)。2026-11-23 learner 明确要求进入 S02，当前读 [C05 TASK](courses/phase3/C05/TASK.md)、[S02 Start Card](courses/phase3/C05/S02_START_CARD.md) 和本章 planning。
+- S02 由 learner 自主组织独立 C05 Gluon 实现、正确性、Q Operand 双变体与 GQA 较低复用可行对照；保持 C04/reference 冻结，不扩成完整 Gluon/CuTe 课程。本轮进入 S02 只授权调整学习文档/状态，不等于授权导师修改 learner-owned Kernel 或代跑 GPU。
 
 ## 正式路线与恢复边界
 
