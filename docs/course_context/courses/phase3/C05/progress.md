@@ -93,3 +93,9 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - Learner 代码纠错发生在本轮：最初将 `hkv_id` 误写为 `hq_id%G`、将 `hq_ids` 写成 `G+qm`，导师 Review 后由 learner 修正为 `hq_id//G` 与 `hq_id+qm`；同时识别 `qm<G` 的 CTA 内 M Padding/Ownership 语义，与全局 `Hq` 不同。此为具体 Tensor/Index 合同疏漏，不泛化为不懂 GQA。
 - Git 中已归档三套源码、六份运行日志、三套各 n34/n256 的 TTGIR/PTX。未保存新版本 SASS、真实性能/NCU 计数；不标记 Benchmark 通过或优化加速。
 - [S02 Review](S02_REVIEW.md) 记录本轮真实产物、物理变化、混杂/限制、实现责任与 S03 恢复入口。**S02 当前实现/正确性与主要编译证据复核收口；C05 Gate 未验收，S03 尚未激活。**
+
+## 2026-11-23 · S03 正式激活（本轮仅教学文档/状态维护）
+
+- 在独立对话收到 learner 的明确启动授权，远端 `learn/phase3` 在写入前确认 HEAD=`0079c1d16d676129c7c87eeccbc817fdc112a9af`，并依次恢复 `AGENTS.md`、`CURRENT_STATE.md`、`COACHING_PROTOCOL.md`、C05 `TASK.md` 与 `S02_REVIEW.md`，再读取 C05 planning、Learner Notes、真实 Gluon Baseline/Hoisted 关键源码和原始 n256 日志、C04 单对象 benchmark protocol 及 CUDA investigation playbook。
+- 建立 [S03 Start Card](S03_START_CARD.md)，将 CURRENT_STATE 的 active_task/status 指向 S03，并归档本条启动记录与初始假设。S02 Review 是历史收口事实，不因状态推进而覆写；C04/Reference 不变。
+- **执行与证据边界**：本次通过远端 GitHub 文档接口维护仓库（不是 learner 本地 checkout 工作目录）；未改 learner-owned Kernel、未在本地/远端代跑 GPU、Profiler、Benchmark、编译或测试，尚无 S03 时延与吞吐证据，Milestone A / Chapter Gate 未通过。第一轮教学针对“Q `ldmatrix` 路径减少为何不必然减小 Kernel wall time”；后续由 learner 自主提出可证伪假设和最窄实验。
