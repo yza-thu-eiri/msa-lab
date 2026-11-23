@@ -48,3 +48,11 @@ Learner 听到“较低组内复用”后，自主提出一个明确对照：C04
 - 保持 C04 M16 MMA Tile、真实 G 较小的情况下，把一组 Q Heads 拆成 G 个 CTA 可能带来更多 padding/名义 MMA 工作量；不能默认编译器消除无效 MMA 行。
 - 这是由 Learner 提出的初步组织假设，尚未确认实现 Tile、编译资源、公平比较和实测收益。下轮继续追问：C04 当前 CTA 数量是否已足以填满设备？额外 CTA 对并行机会是否真正有价值？
 - 未修改 Kernel、未运行 compile/GPU；S01 尚未验收，S02 未启动。
+
+
+## 2026-11-23 · S01 对不充分证据下的并行瓶颈判断的教学纠偏
+
+- 导师曾让 Learner 在只提出 CTA-level lower-reuse 草案后判断 C04 原有并行度是否为性能瓶颈。Learner 正确指出：仅凭当前任务划分及现有材料不足以断定是否为瓶颈，不能要求先猜结论。
+- 纠偏原则：将能从架构推导的变化（CTA grid: B*N*Hkv -> B*N*Hq，倍率 G；CTA 间同组 K/V 访问请求可能重复；每 CTA 处理的 head 数下降）与需要编译/NCU/计时验证的现象（L2 hit/DRAM 流量、资源和 occupancy、有效/名义 MMA、eligible warps、总性能）分开。
+- Lower-reuse 方案首先是复用因果对照，不需要证明它能加速才能成立；不要把“C04 是否存在并行瓶颈”当成纸面设计的先决口头考题。
+- 下一轮在 Learner 现有 (b,qtoken,hq) 提案基础上进入语义 parity、Padding/MMA 公平性及最小可证伪指标设计，保留架构与实现 owner 在 Learner；不开展 S02、GPU 或 Kernel 修改。
