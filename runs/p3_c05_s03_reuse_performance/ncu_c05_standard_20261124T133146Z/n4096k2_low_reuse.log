@@ -1,0 +1,5 @@
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 329666 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+==PROF== Disconnected from process 329666
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s03_reuse_performance/ncu_c05_standard_20261124T133146Z/n4096k2_low_reuse.ncu-rep

@@ -1,0 +1,12 @@
+SpeedOfLight
+SpeedOfLight_RooflineChart
+ComputeWorkloadAnalysis
+InstructionStats
+SchedulerStats
+WarpStateStats
+MemoryWorkloadAnalysis
+MemoryWorkloadAnalysis_Chart
+MemoryWorkloadAnalysis_Tables
+LaunchStats
+Occupancy
+SourceCounters
