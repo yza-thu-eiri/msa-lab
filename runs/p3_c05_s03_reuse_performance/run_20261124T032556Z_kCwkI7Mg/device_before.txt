@@ -1,0 +1,4 @@
+GPU 0: NVIDIA RTX A4000 (UUID: GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0)
+index, uuid, name, driver_version, clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, power.draw [W], pstate, memory.used [MiB]
+0, GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0, NVIDIA RTX A4000, 572.16, 1500 MHz, 6500 MHz, 43, 36.99 W, P2, 1132 MiB
+pid, process_name, used_gpu_memory [MiB]
