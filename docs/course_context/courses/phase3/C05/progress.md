@@ -113,3 +113,10 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - 三轮 A/B block median 均值（us）分别为 26.440/26.030、26.347/26.312、26.642/26.214；观测时延下降 1.55%、0.13%、1.61%，跨轮均值 26.477/26.185（约 1.10%）。Baseline 单轮最大漂移 1.40%；各 block 结束 SM clock 1620–1800 MHz、温度 40→60 C；未确认锁频。故目前只记探索性小幅趋势，不确认稳定收益或因果。124→118 regs/thread、0 spill、4096 B shared/CTA；理论 Q PTX 路径削减 7936→4096，非 SASS 动态计数。
 - Learner 反馈优先扩大规模，并指出 SASS/NCU 很难直接换算成时间收益；coach 同意保持 Delay-first、尽可能控制频率，再按现象选择窄诊断。下一候选 n4096k2/q（新 fixture 先 smoke），之后根据结果考察 n4096k8/q；不强制为了 1% 趋势重测 n256。锁频由 learner 在设备许可且支持时操作、记录并恢复，不能用设备快照证明全程稳定。不同频率条件不得直接作规模效应归因。
 - S03 仍 active；尚无大规模或 High/Low 实测、SASS/NCU 因果结论。未修改 learner-owned Kernel，未代跑、未启动后续章节。
+
+## 2026-11-24 · N4096/K2 Q 对照：锁频控制与小幅时延趋势
+
+- learner 本地 n4096k2/q smoke 终端报告 PASS，归档时网络失败；随后两次正式 run 已在远端回读核验（HEAD 0327e17f9ebd02c1c26214d39983f6d63eb1f9f9）：run_20261124T032816Z_415Vn8lg（1500 MHz 目标）、run_20261124T033128Z_fy4NPnbv（1200 MHz 目标）。两次 exit=0、240 Event samples、相同输入 hash、36 query-group spot（所有 heads）及全量 pair O/LSE parity PASS；16384 CTA、124→118 regs/thread、0 spill、4096 B shared、各 Graph 1 node。
+- learner 在 Windows 宿主机管理员 PowerShell 设置锁频；1500 MHz 连续监控出现降至1365 MHz、功耗接近140 W，功耗限制为竞争解释而非已确认 clock-event reason。改为1200 MHz 后 learner 报告稳定，正式 run 所有 block 前后 SM 快照1200、memory6500 MHz，负载后快照104.11–108.55 W，温度57–67 C。1500 MHz run 有降频，不能与1200直接归因于优化或纯规模变化。
+- 1500 run 跨轮均值 A/B=439.316/429.924 us（2.14%）；1200 run=521.310/519.134 us（0.417%），三轮时延下降0.610%/0.283%/0.359%，最大轮内中位数漂移 A/B=0.129%/0.118%。两种频率结果不混合；1200 条件下小幅一致趋势，仍有 P90 长尾（部分约563–571 us），不宣称精确稳定加速或因果。理论 Q PTX 路径削减65280，非实测 SASS 动态计数。
+- 下一步保持1200 MHz 目标和相同测量合同，n4096k8/q smoke 后计时；先由 learner 解读 K2/K8 相对收益，再决定最窄 SASS/NCU 调查。未修改代码、未代跑、未启动其他章节或 Gate。
