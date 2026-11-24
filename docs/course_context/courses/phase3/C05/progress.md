@@ -120,3 +120,10 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - learner 在 Windows 宿主机管理员 PowerShell 设置锁频；1500 MHz 连续监控出现降至1365 MHz、功耗接近140 W，功耗限制为竞争解释而非已确认 clock-event reason。改为1200 MHz 后 learner 报告稳定，正式 run 所有 block 前后 SM 快照1200、memory6500 MHz，负载后快照104.11–108.55 W，温度57–67 C。1500 MHz run 有降频，不能与1200直接归因于优化或纯规模变化。
 - 1500 run 跨轮均值 A/B=439.316/429.924 us（2.14%）；1200 run=521.310/519.134 us（0.417%），三轮时延下降0.610%/0.283%/0.359%，最大轮内中位数漂移 A/B=0.129%/0.118%。两种频率结果不混合；1200 条件下小幅一致趋势，仍有 P90 长尾（部分约563–571 us），不宣称精确稳定加速或因果。理论 Q PTX 路径削减65280，非实测 SASS 动态计数。
 - 下一步保持1200 MHz 目标和相同测量合同，n4096k8/q smoke 后计时；先由 learner 解读 K2/K8 相对收益，再决定最窄 SASS/NCU 调查。未修改代码、未代跑、未启动其他章节或 Gate。
+
+## 2026-11-24 · N4096/K8 Q 对照：显著时延收益，物理归因待查
+
+- learner 亲自运行 K8 smoke（run_20261124T033426Z_J5UIekEl）与正式计时（run_20261124T033510Z_T2DUkyaC），远端回读 HEAD 7003741f455d5c5d217146fe7887d0683ec8b7fe；两者 exit=0，44 query-group spot/all heads、全量 pair O/LSE parity（max abs=0）及每 Graph 1 node PASS。K2 与 K8 Q/K/V hash 完全相同。K8 16384 CTA、129280 high loop iterations（valid_count 1–7 各64、8 为15936）；124→118 regs/thread，0 spill、4096 B shared/CTA，与 K2 相同。
+- 正式热计时 240 samples，ABBA/BAAB/ABBA，16 MiB eviction attempt 后逐 block warmup；各 block 前后 SM/memory clock 快照1200/6500 MHz，负载后功耗103.15–108.30 W、温度57–69 C。三轮 A/B block median 均值(us) 1578.463/1432.346、1547.213/1422.925、1566.458/1443.448；时延下降9.257%/8.033%/7.853%，跨轮均值1564.045/1432.906（8.385%，131.139 us）。最大轮内中位数漂移2.878%；仍有长尾，不能宣称精确普适加速。
+- 同为1200 MHz 的 K2 对照521.310/519.134 us（0.417%，2.176 us）；K8 的理论 Q PTX 路径削减451584，相较 K2 的65280 增长6.92倍，观测绝对时延差增长约60倍，但 K2 差很小、倍数不宜作精确结论。按现有证据可确认 K8 在此固定支持集、设备和热计时合同下存在明显配对优势，且收益随有效选块深度显著变化；尚不能将全部收益归因于 LDSM 或断定 stall/occupancy/cache 瓶颈。PTX路径计数非动态 SASS 计数。
+- 下一步停止扩规模；learner 先对 K2/K8 差异提出解释/诊断优先级，随后针对 K8 baseline/hoisted 的 SASS 与最窄 NCU 对照，按需要补 K2 作为对照；High/Low 的 CTA/MMA/Cache 成本教学及实验尚待推进。未代跑 GPU、未修改 Kernel、未验收 Milestone A 或激活其他任务。
