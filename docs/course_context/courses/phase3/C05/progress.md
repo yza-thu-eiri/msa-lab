@@ -127,3 +127,8 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - 正式热计时 240 samples，ABBA/BAAB/ABBA，16 MiB eviction attempt 后逐 block warmup；各 block 前后 SM/memory clock 快照1200/6500 MHz，负载后功耗103.15–108.30 W、温度57–69 C。三轮 A/B block median 均值(us) 1578.463/1432.346、1547.213/1422.925、1566.458/1443.448；时延下降9.257%/8.033%/7.853%，跨轮均值1564.045/1432.906（8.385%，131.139 us）。最大轮内中位数漂移2.878%；仍有长尾，不能宣称精确普适加速。
 - 同为1200 MHz 的 K2 对照521.310/519.134 us（0.417%，2.176 us）；K8 的理论 Q PTX 路径削减451584，相较 K2 的65280 增长6.92倍，观测绝对时延差增长约60倍，但 K2 差很小、倍数不宜作精确结论。按现有证据可确认 K8 在此固定支持集、设备和热计时合同下存在明显配对优势，且收益随有效选块深度显著变化；尚不能将全部收益归因于 LDSM 或断定 stall/occupancy/cache 瓶颈。PTX路径计数非动态 SASS 计数。
 - 下一步停止扩规模；learner 先对 K2/K8 差异提出解释/诊断优先级，随后针对 K8 baseline/hoisted 的 SASS 与最窄 NCU 对照，按需要补 K2 作为对照；High/Low 的 CTA/MMA/Cache 成本教学及实验尚待推进。未代跑 GPU、未修改 Kernel、未验收 Milestone A 或激活其他任务。
+
+## 2026-11-24 · NCU Source 寄存器调查（learner 初读）
+
+- learner 已打开 K2/K8 NCU reports，K2 初读报告 memory busy/bandwidth 下降、eligible/issued 上升、active 上升、总指令增加、occupancy 近似不变、shared excessive wavefront 下降；尚无原始 report/计数截图回读，均为 learner 自报方向，不能独立核验或归因。
+- K2 learner 自报 allocated 124→118，max live 115→111，峰值位置分别 `MOV R83, R70` 与 `HMMA.16816.F32 R64, R36, R64, RZ`；尚不能确认对应计算阶段。Live peak 降低与真实 liveness 压力降低相容，但 allocated−peak 差额不能作独立因果分解；峰值所在指令不是峰值成因。下一操作在 Source and SASS（若可用）选中峰值查看源码关联；若缺失，利用 producer/consumer 及循环回跳边界区分 QK/PV/operand preparation。不得凭 MOV/HMMA 单条指令判断阶段。先由 learner 完成映射再比较匹配计算区域，后续再查动态指令及 wavefront/stall。未代跑/改 Kernel。
