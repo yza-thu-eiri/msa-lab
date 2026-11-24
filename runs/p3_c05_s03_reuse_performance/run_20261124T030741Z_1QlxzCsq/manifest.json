@@ -1,0 +1,103 @@
+{
+  "status": "EXECUTION_PASS_PERFORMANCE_UNREVIEWED",
+  "arguments": {
+    "case": "n256k2",
+    "pair": "q",
+    "output_dir": "runs/p3_c05_s03_reuse_performance/run_20261124T030741Z_1QlxzCsq",
+    "plan_only": false,
+    "smoke_only": false,
+    "cycles": 3,
+    "samples": 20,
+    "replays": 10,
+    "warmup_seconds": 2.0,
+    "capture_warmup": 10,
+    "evict": true,
+    "l2_bytes": 0,
+    "eviction_multiplier": 4.0,
+    "dump_ir": false
+  },
+  "pair": [
+    "baseline",
+    "q_hoisted"
+  ],
+  "metric": "hot same-address amortized GPU Event us per single-call graph replay",
+  "git_head": "0fc7466928609f6457d8fd98b07dfba438389dbf",
+  "python": "3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]",
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0",
+  "cuda_visible_devices": "0",
+  "device": "_CudaDeviceProperties(name='NVIDIA RTX A4000', major=8, minor=6, total_memory=16375MB, multi_processor_count=48, uuid=a49b4ec3-cf69-ea89-f2c0-c3753a7681d0, pci_bus_id=1, pci_device_id=0, pci_domain_id=0, L2_cache_size=4MB)",
+  "gpu_before": {
+    "index": "0",
+    "uuid": "GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0",
+    "name": "NVIDIA RTX A4000",
+    "utilization.gpu": "4",
+    "clocks.current.sm": "210",
+    "clocks.current.memory": "405",
+    "temperature.gpu": "26",
+    "power.draw": "8.81",
+    "pstate": "P8",
+    "memory.used": "893"
+  },
+  "fixture": {
+    "name": "n256",
+    "batch_size": 1,
+    "sequence_length": 256,
+    "num_query_heads": 32,
+    "num_kv_heads": 4,
+    "head_dim": 64,
+    "block_size": 16,
+    "k_sel": 2,
+    "seed": 20261113
+  },
+  "input_sha256": {
+    "q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85",
+    "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887",
+    "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628",
+    "block_ids": "efaf8a451f2a32616487126586975501593676752f33b290c8ab778cb3a9ccdd",
+    "valid_count": "faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0"
+  },
+  "valid_count_histogram": [
+    0,
+    64,
+    960
+  ],
+  "high_loop_iterations": 1984,
+  "low_loop_iterations": 15872,
+  "addresses": {
+    "q": 73173827584,
+    "k": 73174876160,
+    "v": 73175007232,
+    "block_ids": 73175138304,
+    "valid_count": 73175154688,
+    "o": 73054289920,
+    "lse": 73175162880
+  },
+  "oracle_tolerances": {
+    "o": [
+      0.02,
+      0.02
+    ],
+    "lse": [
+      0.02,
+      0.02
+    ]
+  },
+  "eviction": {
+    "l2_bytes": 4194304,
+    "buffer_bytes": 16777216,
+    "label": "eviction_attempt"
+  },
+  "gpu_after": {
+    "index": "0",
+    "uuid": "GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0",
+    "name": "NVIDIA RTX A4000",
+    "utilization.gpu": "97",
+    "clocks.current.sm": "1815",
+    "clocks.current.memory": "6500",
+    "temperature.gpu": "60",
+    "power.draw": "135.64",
+    "pstate": "P2",
+    "memory.used": "1148"
+  }
+}
