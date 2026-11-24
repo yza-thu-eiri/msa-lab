@@ -132,3 +132,5 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 
 - learner 已打开 K2/K8 NCU reports，K2 初读报告 memory busy/bandwidth 下降、eligible/issued 上升、active 上升、总指令增加、occupancy 近似不变、shared excessive wavefront 下降；尚无原始 report/计数截图回读，均为 learner 自报方向，不能独立核验或归因。
 - K2 learner 自报 allocated 124→118，max live 115→111，峰值位置分别 `MOV R83, R70` 与 `HMMA.16816.F32 R64, R36, R64, RZ`；尚不能确认对应计算阶段。Live peak 降低与真实 liveness 压力降低相容，但 allocated−peak 差额不能作独立因果分解；峰值所在指令不是峰值成因。下一操作在 Source and SASS（若可用）选中峰值查看源码关联；若缺失，利用 producer/consumer 及循环回跳边界区分 QK/PV/operand preparation。不得凭 MOV/HMMA 单条指令判断阶段。先由 learner 完成映射再比较匹配计算区域，后续再查动态指令及 wavefront/stall。未代跑/改 Kernel。
+
+- learner 通过本地 Resolve 恢复 Python Source correlation 后，报告 K2 baseline 115 live peak 归属 score/QK 计算，hoisted 111 live peak 归属 PV MMA；均为 learner 观察，尚未独立回读报告。全局峰值转移不等于 PV 局部压力一定上升，也不等于时延瓶颈转移。下一步比较两变体相同 QK/PV 阶段局部 live peak，再按需要追踪 Q fragment 的 producer→consumer 与其他临时值生命周期；不把代码行关联当作完整因果证明。远程报告源码解析失败，经本地源文件 Resolve 成功；后续采集可尝试 `--import-source yes`，需实际验证。
