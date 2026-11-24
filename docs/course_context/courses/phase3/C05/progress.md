@@ -134,3 +134,5 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - K2 learner 自报 allocated 124→118，max live 115→111，峰值位置分别 `MOV R83, R70` 与 `HMMA.16816.F32 R64, R36, R64, RZ`；尚不能确认对应计算阶段。Live peak 降低与真实 liveness 压力降低相容，但 allocated−peak 差额不能作独立因果分解；峰值所在指令不是峰值成因。下一操作在 Source and SASS（若可用）选中峰值查看源码关联；若缺失，利用 producer/consumer 及循环回跳边界区分 QK/PV/operand preparation。不得凭 MOV/HMMA 单条指令判断阶段。先由 learner 完成映射再比较匹配计算区域，后续再查动态指令及 wavefront/stall。未代跑/改 Kernel。
 
 - learner 通过本地 Resolve 恢复 Python Source correlation 后，报告 K2 baseline 115 live peak 归属 score/QK 计算，hoisted 111 live peak 归属 PV MMA；均为 learner 观察，尚未独立回读报告。全局峰值转移不等于 PV 局部压力一定上升，也不等于时延瓶颈转移。下一步比较两变体相同 QK/PV 阶段局部 live peak，再按需要追踪 Q fragment 的 producer→consumer 与其他临时值生命周期；不把代码行关联当作完整因果证明。远程报告源码解析失败，经本地源文件 Resolve 成功；后续采集可尝试 `--import-source yes`，需实际验证。
+
+- learner 补齐 K2 匹配阶段局部 Live Registers 峰值：QK 115→104（−11），PV 106→111（+5），截图表支持该自报读数；全局峰值115→111，分配124→118。支持 QK 压力减轻、PV 压力增大及峰值转移，不独立证明具体值的生存期归因。Hoisted Source 截图定位四条 `LDSM.16.M88.4`（SASS 行188–191，目标R32/R28/R24/R20，合计R20–R35）；下一步用 Register Dependencies 列的读写三角与 tooltip，或版本支持的 Register Access / Output Register Dependencies，追踪 R32–R35 的潜在 consumer、覆盖与回跳；静态依赖图不是运行轨迹，须核对源行与循环控制。未修改或代跑 kernel。
