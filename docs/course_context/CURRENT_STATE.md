@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S03_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-24 S03 active；S02 固定 Fixture 正确性/TTGIR/PTX/资源证据已复核。S03 learner 已完成 n256k2/q 与 n4096k2/q 正式热计时；N4096/K2 1500 MHz 目标触发降频（439.316/429.924 us），1200 MHz 目标在 learner 监控与全部设备快照中稳定（521.310/519.134 us，观测下降0.417%，轮内中位数漂移低但仍有长尾），正确性/Graph PASS，不确认精确稳定加速或因果。原始证据见 C05 progress。下一步保持1200 MHz 测 n4096k8/q smoke 后正式计时，learner 先解读，再按现象推进 SASS/NCU、High/Low。C04/Reference 冻结，Milestone A 未验收，S04/S05/C05 Gate/C06 未激活。
+current_checkpoint: 2026-11-24 S03 active；S02 固定 Fixture 正确性/TTGIR/PTX/资源证据已复核。S03 learner 已完成 n256k2/q、n4096k2/q、n4096k8/q 热计时；同为1200 MHz 的 N4096/K2 Baseline/Hoisted 521.310/519.134 us（0.417%），K8 1564.045/1432.906 us（8.385%，三轮7.85–9.26%），全部 clock 快照1200/6500、正确性/Graph PASS，K8 明显配对优势但 LDSM/Stall/其他归因尚未确认。原始 run 与边界见 C05 progress。下一步 learner 先解读 K2/K8 差异并选择最窄诊断，随后 SASS/NCU 及 High/Low CTA/MMA/Cache 教学与实测。C04/Reference 冻结，Milestone A 未验收，S04/S05/C05 Gate/C06 未激活。
 status: p3_c05_s03_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
