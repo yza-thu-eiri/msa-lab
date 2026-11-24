@@ -1,0 +1,4 @@
+execution_git_sha=228ddefef4242fd26a4d63e6b86e661a0e81e195
+CUDA_VISIBLE_DEVICES=0
+CUDA_DEVICE_ORDER=PCI_BUS_ID
+tee_exit=0

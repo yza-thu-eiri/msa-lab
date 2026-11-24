@@ -1,0 +1,14 @@
+{"case": "n4096k8", "N": 4096, "Ksel": 8, "pair": ["baseline", "q_hoisted"], "high_ctas": 16384, "low_ctas": 131072, "cycles": 3, "samples_per_block": 20, "replays_per_sample": 10, "warmup_seconds_per_block": 2.0, "eviction_attempt": false, "smoke_only": true}
+baseline {'grid': (16384,), 'registers_per_thread': 124, 'spills': 0, 'shared_bytes': 4096, 'source': 'runs/p3_c05_gluon_sparse_main/sparse_main_gluon_baseline.py', 'graph_nodes': 1} correctness=PASS
+q_hoisted {'grid': (16384,), 'registers_per_thread': 118, 'spills': 0, 'shared_bytes': 4096, 'source': 'runs/p3_c05_gluon_sparse_main/sparse_main_gluon_q_hoisted.py', 'graph_nodes': 1} correctness=PASS
+pair_o_rtol=0.02, pair_o_atol=0.02
+pair_o_mismatch_count=0
+pair_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+pair_o_max_abs_error=0.00000000e+00
+pair_o_max_rel_error=0.00000000e+00
+pair_lse_rtol=0.02, pair_lse_atol=0.02
+pair_lse_mismatch_count=0
+pair_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+pair_lse_max_abs_error=0.00000000e+00
+pair_lse_max_rel_error=0.00000000e+00
+SMOKE_PASS_PERFORMANCE_UNREVIEWED
