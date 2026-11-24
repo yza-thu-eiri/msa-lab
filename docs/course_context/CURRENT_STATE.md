@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S03_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-24 S03 active；三套 Gluon Kernel 的 S02 固定 Fixture 正确性与 TTGIR/PTX/资源证据已复核。S03 benchmark harness 已提交，learner 完成 n256k2/q smoke 和正式热计时（raw run_20261124T030336Z_jyokkDhg、run_20261124T030741Z_1QlxzCsq）；正确性与单节点 Graph PASS，观测 Baseline 26.477 vs Hoisted 26.185 us（1.10%），设备频率/温度漂移，暂不能确认稳定收益。learner 选择扩大规模，下一步在可控设备条件下 n4096k2/q smoke 后正式测量，按现象推进 K8 与 SASS/NCU、High/Low 对照。C04/Reference 冻结，Milestone A 未验收，S04/S05/C05 Gate/C06 未激活。
+current_checkpoint: 2026-11-24 S03 active；S02 固定 Fixture 正确性/TTGIR/PTX/资源证据已复核。S03 learner 已完成 n256k2/q 与 n4096k2/q 正式热计时；N4096/K2 1500 MHz 目标触发降频（439.316/429.924 us），1200 MHz 目标在 learner 监控与全部设备快照中稳定（521.310/519.134 us，观测下降0.417%，轮内中位数漂移低但仍有长尾），正确性/Graph PASS，不确认精确稳定加速或因果。原始证据见 C05 progress。下一步保持1200 MHz 测 n4096k8/q smoke 后正式计时，learner 先解读，再按现象推进 SASS/NCU、High/Low。C04/Reference 冻结，Milestone A 未验收，S04/S05/C05 Gate/C06 未激活。
 status: p3_c05_s03_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
