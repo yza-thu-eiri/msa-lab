@@ -106,3 +106,10 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - learner 明确授权将机械 benchmark 接口直接实现并推送。新增 [S03 benchmark](../../../../../runs/p3_c05_s03_reuse_performance/README.md) 的 benchmark_reuse.py、run_s03.sh、README.md；直接调用既有 JIT Kernel，同址预分配、单节点 Graph、ABBA/BAAB、Event 摊销、逐 block 原始数据、可选 eviction_attempt/IR/显式 run-only push。复用 C04 n256 Fixture/双 Oracle/Cache helper 与计时、selected-row 验证机制；独立构造 N4096/K2、K8 synthetic metadata，K8 support 包含 K2，同 N 的 Q/K/V seed 和生成顺序一致，不声称真实 routing。
 - 第一动作：本地 n256k2/q smoke，通过且审查原始日志后再正式热计时；必要时推进 N4096 候选与 GQA 对照。已静态核对现有源码接口；未在 learner 环境执行语法检查、GPU/Profiler 或 benchmark，无新实测正确性/时延数据。runner 先执行 bash -n、py_compile、CPU-only plan-only，失败即停止。
 - learner 亲自运行、读取 samples.csv / blocks.json / paired_cycles.json 和正确性/资源证据，先解释再由 coach 审核。S03 active，Milestone A 未验收；未修改 learner-owned Kernel、未激活 S04/S05/Gate。
+
+## 2026-11-24 · S03 首轮 n256k2/q 实测与后续调查方向
+
+- Learner 亲自运行并推送 smoke 与正式 benchmark，远端 HEAD a0e705d5ab71c7ddef23321f7ae77b9c679f35c8。原始目录 runs/p3_c05_s03_reuse_performance/run_20261124T030336Z_jyokkDhg（smoke）和 run_20261124T030741Z_1QlxzCsq（正式）。退出码均为 0；双 Oracle、direct/graph O/LSE、全量 pair parity、每 Graph 1 node 全通过；pair O/LSE 最大绝对差均 0；输入 hash 一致。正式 ABBA/BAAB/ABBA 240 Event 样本，16 MiB eviction attempt 后逐 block warmup，测量口径为 hot amortized replay。
+- 三轮 A/B block median 均值（us）分别为 26.440/26.030、26.347/26.312、26.642/26.214；观测时延下降 1.55%、0.13%、1.61%，跨轮均值 26.477/26.185（约 1.10%）。Baseline 单轮最大漂移 1.40%；各 block 结束 SM clock 1620–1800 MHz、温度 40→60 C；未确认锁频。故目前只记探索性小幅趋势，不确认稳定收益或因果。124→118 regs/thread、0 spill、4096 B shared/CTA；理论 Q PTX 路径削减 7936→4096，非 SASS 动态计数。
+- Learner 反馈优先扩大规模，并指出 SASS/NCU 很难直接换算成时间收益；coach 同意保持 Delay-first、尽可能控制频率，再按现象选择窄诊断。下一候选 n4096k2/q（新 fixture 先 smoke），之后根据结果考察 n4096k8/q；不强制为了 1% 趋势重测 n256。锁频由 learner 在设备许可且支持时操作、记录并恢复，不能用设备快照证明全程稳定。不同频率条件不得直接作规模效应归因。
+- S03 仍 active；尚无大规模或 High/Low 实测、SASS/NCU 因果结论。未修改 learner-owned Kernel，未代跑、未启动后续章节。
