@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S03_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-23 learner 已明确授权启动 P3-C05-S03 Reuse Performance Investigation，入口 C05/S03_START_CARD.md。S02 三套 Gluon Sparse Main 在 n34/n256 的 O/LSE Oracle 与 TTGIR/PTX/资源证据已复核，详见 S02_REVIEW；Q local_load/ldmatrix loop hoisting 的理论路径削减与 High/Low 的 CTA/M16 名义工作混杂已确认。S03 从动态工作削减与实测时延非等价机制讲起，随后由 learner 主导公平时延对照和必要的 SASS/NCU 归因。尚无 S03 测量、性能收益或 Chapter Gate 证据；C04/Reference 冻结，S04/S05/C05 Gate/C06 未激活。
+current_checkpoint: 2026-11-24 S03 active；S02 三套 Gluon Kernel 在 n34/n256 的 O/LSE Oracle 与 TTGIR/PTX/资源已复核。S03 已讲授动态工作量/时延、计量边界及 N/valid_count 区分；learner 选择 Delay-first 并授权机械 Benchmark Harness，已提交 runs/p3_c05_s03_reuse_performance/（README 为本地执行入口）。下一步由 learner 亲自运行 n256k2/q smoke，审查后正式热时延测量，再按真实数据推进 SASS/NCU 与 High/Low 对照。尚无新增 GPU 测量或性能结论；C04/Reference 冻结，Milestone A、S04/S05、C05 Gate/C06 未激活或未验收。
 status: p3_c05_s03_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
