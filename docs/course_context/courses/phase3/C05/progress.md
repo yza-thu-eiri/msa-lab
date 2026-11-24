@@ -99,3 +99,10 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - 在独立对话收到 learner 的明确启动授权，远端 `learn/phase3` 在写入前确认 HEAD=`0079c1d16d676129c7c87eeccbc817fdc112a9af`，并依次恢复 `AGENTS.md`、`CURRENT_STATE.md`、`COACHING_PROTOCOL.md`、C05 `TASK.md` 与 `S02_REVIEW.md`，再读取 C05 planning、Learner Notes、真实 Gluon Baseline/Hoisted 关键源码和原始 n256 日志、C04 单对象 benchmark protocol 及 CUDA investigation playbook。
 - 建立 [S03 Start Card](S03_START_CARD.md)，将 CURRENT_STATE 的 active_task/status 指向 S03，并归档本条启动记录与初始假设。S02 Review 是历史收口事实，不因状态推进而覆写；C04/Reference 不变。
 - **执行与证据边界**：本次通过远端 GitHub 文档接口维护仓库（不是 learner 本地 checkout 工作目录）；未改 learner-owned Kernel、未在本地/远端代跑 GPU、Profiler、Benchmark、编译或测试，尚无 S03 时延与吞吐证据，Milestone A / Chapter Gate 未通过。第一轮教学针对“Q `ldmatrix` 路径减少为何不必然减小 Kernel wall time”；后续由 learner 自主提出可证伪假设和最窄实验。
+
+## 2026-11-24 · S03 benchmark harness 已实现并提交，待 learner 本地执行
+
+- Learner 选择 Delay-first（SASS/NCU 用于后续解释），主动提出稳定锁频、variant 间 cache 清洗、共同测量接口；已澄清 eviction 后 warmup 仍是 hot 测量，锁频不替代平衡顺序和漂移检查。曾把 Index 与 Sparse Main 的 Ksel 作用混淆，随后自行纠正：N 放大全局 CTA 数及 Load 总量，实际选块数放大每 CTA 的 QK/PV 等循环次数，Q 可准备一次；总工作量增加不必然增加瞬时争用。
+- learner 明确授权将机械 benchmark 接口直接实现并推送。新增 [S03 benchmark](../../../../../runs/p3_c05_s03_reuse_performance/README.md) 的 benchmark_reuse.py、run_s03.sh、README.md；直接调用既有 JIT Kernel，同址预分配、单节点 Graph、ABBA/BAAB、Event 摊销、逐 block 原始数据、可选 eviction_attempt/IR/显式 run-only push。复用 C04 n256 Fixture/双 Oracle/Cache helper 与计时、selected-row 验证机制；独立构造 N4096/K2、K8 synthetic metadata，K8 support 包含 K2，同 N 的 Q/K/V seed 和生成顺序一致，不声称真实 routing。
+- 第一动作：本地 n256k2/q smoke，通过且审查原始日志后再正式热计时；必要时推进 N4096 候选与 GQA 对照。已静态核对现有源码接口；未在 learner 环境执行语法检查、GPU/Profiler 或 benchmark，无新实测正确性/时延数据。runner 先执行 bash -n、py_compile、CPU-only plan-only，失败即停止。
+- learner 亲自运行、读取 samples.csv / blocks.json / paired_cycles.json 和正确性/资源证据，先解释再由 coach 审核。S03 active，Milestone A 未验收；未修改 learner-owned Kernel、未激活 S04/S05/Gate。
