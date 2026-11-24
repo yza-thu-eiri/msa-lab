@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "grid": [
+      16384
+    ],
+    "registers_per_thread": 124,
+    "spills": 0,
+    "shared_bytes": 4096,
+    "source": "runs/p3_c05_gluon_sparse_main/sparse_main_gluon_baseline.py",
+    "graph_nodes": 1
+  },
+  "q_hoisted": {
+    "grid": [
+      16384
+    ],
+    "registers_per_thread": 118,
+    "spills": 0,
+    "shared_bytes": 4096,
+    "source": "runs/p3_c05_gluon_sparse_main/sparse_main_gluon_q_hoisted.py",
+    "graph_nodes": 1
+  }
+}
