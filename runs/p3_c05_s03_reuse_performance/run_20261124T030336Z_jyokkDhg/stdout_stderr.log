@@ -1,0 +1,64 @@
+{"case": "n256k2", "N": 256, "Ksel": 2, "pair": ["baseline", "q_hoisted"], "high_ctas": 1024, "low_ctas": 8192, "cycles": 3, "samples_per_block": 20, "replays_per_sample": 10, "warmup_seconds_per_block": 2.0, "eviction_attempt": false, "smoke_only": true}
+oracles_o_rtol=1e-05, oracles_o_atol=1e-06
+oracles_o_mismatch_count=0
+oracles_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracles_o_max_abs_error=1.78813934e-07
+oracles_o_max_rel_error=8.06261003e-02
+oracles_lse_rtol=1e-05, oracles_lse_atol=1e-06
+oracles_lse_mismatch_count=0
+oracles_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracles_lse_max_abs_error=4.76837158e-07
+oracles_lse_max_rel_error=1.66946438e-06
+baseline_direct_o_rtol=0.02, baseline_direct_o_atol=0.02
+baseline_direct_o_mismatch_count=0
+baseline_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+baseline_direct_o_max_abs_error=3.31938267e-04
+baseline_direct_o_max_rel_error=7.23846130e+01
+baseline_direct_lse_rtol=0.02, baseline_direct_lse_atol=0.02
+baseline_direct_lse_mismatch_count=0
+baseline_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+baseline_direct_lse_max_abs_error=4.76837158e-07
+baseline_direct_lse_max_rel_error=2.14459965e-06
+baseline_graph_o_rtol=0.02, baseline_graph_o_atol=0.02
+baseline_graph_o_mismatch_count=0
+baseline_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+baseline_graph_o_max_abs_error=3.31938267e-04
+baseline_graph_o_max_rel_error=7.23846130e+01
+baseline_graph_lse_rtol=0.02, baseline_graph_lse_atol=0.02
+baseline_graph_lse_mismatch_count=0
+baseline_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+baseline_graph_lse_max_abs_error=4.76837158e-07
+baseline_graph_lse_max_rel_error=2.14459965e-06
+baseline {'grid': (1024,), 'registers_per_thread': 124, 'spills': 0, 'shared_bytes': 4096, 'source': 'runs/p3_c05_gluon_sparse_main/sparse_main_gluon_baseline.py', 'graph_nodes': 1} correctness=PASS
+q_hoisted_direct_o_rtol=0.02, q_hoisted_direct_o_atol=0.02
+q_hoisted_direct_o_mismatch_count=0
+q_hoisted_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+q_hoisted_direct_o_max_abs_error=3.31938267e-04
+q_hoisted_direct_o_max_rel_error=7.23846130e+01
+q_hoisted_direct_lse_rtol=0.02, q_hoisted_direct_lse_atol=0.02
+q_hoisted_direct_lse_mismatch_count=0
+q_hoisted_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+q_hoisted_direct_lse_max_abs_error=4.76837158e-07
+q_hoisted_direct_lse_max_rel_error=2.14459965e-06
+q_hoisted_graph_o_rtol=0.02, q_hoisted_graph_o_atol=0.02
+q_hoisted_graph_o_mismatch_count=0
+q_hoisted_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+q_hoisted_graph_o_max_abs_error=3.31938267e-04
+q_hoisted_graph_o_max_rel_error=7.23846130e+01
+q_hoisted_graph_lse_rtol=0.02, q_hoisted_graph_lse_atol=0.02
+q_hoisted_graph_lse_mismatch_count=0
+q_hoisted_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+q_hoisted_graph_lse_max_abs_error=4.76837158e-07
+q_hoisted_graph_lse_max_rel_error=2.14459965e-06
+q_hoisted {'grid': (1024,), 'registers_per_thread': 118, 'spills': 0, 'shared_bytes': 4096, 'source': 'runs/p3_c05_gluon_sparse_main/sparse_main_gluon_q_hoisted.py', 'graph_nodes': 1} correctness=PASS
+pair_o_rtol=0.02, pair_o_atol=0.02
+pair_o_mismatch_count=0
+pair_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+pair_o_max_abs_error=0.00000000e+00
+pair_o_max_rel_error=0.00000000e+00
+pair_lse_rtol=0.02, pair_lse_atol=0.02
+pair_lse_mismatch_count=0
+pair_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+pair_lse_max_abs_error=0.00000000e+00
+pair_lse_max_rel_error=0.00000000e+00
+SMOKE_PASS_PERFORMANCE_UNREVIEWED
