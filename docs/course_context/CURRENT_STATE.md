@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S03_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-24 S03 active；S02 三套 Gluon Kernel 在 n34/n256 的 O/LSE Oracle 与 TTGIR/PTX/资源已复核。S03 已讲授动态工作量/时延、计量边界及 N/valid_count 区分；learner 选择 Delay-first 并授权机械 Benchmark Harness，已提交 runs/p3_c05_s03_reuse_performance/（README 为本地执行入口）。下一步由 learner 亲自运行 n256k2/q smoke，审查后正式热时延测量，再按真实数据推进 SASS/NCU 与 High/Low 对照。尚无新增 GPU 测量或性能结论；C04/Reference 冻结，Milestone A、S04/S05、C05 Gate/C06 未激活或未验收。
+current_checkpoint: 2026-11-24 S03 active；三套 Gluon Kernel 的 S02 固定 Fixture 正确性与 TTGIR/PTX/资源证据已复核。S03 benchmark harness 已提交，learner 完成 n256k2/q smoke 和正式热计时（raw run_20261124T030336Z_jyokkDhg、run_20261124T030741Z_1QlxzCsq）；正确性与单节点 Graph PASS，观测 Baseline 26.477 vs Hoisted 26.185 us（1.10%），设备频率/温度漂移，暂不能确认稳定收益。learner 选择扩大规模，下一步在可控设备条件下 n4096k2/q smoke 后正式测量，按现象推进 K8 与 SASS/NCU、High/Low 对照。C04/Reference 冻结，Milestone A 未验收，S04/S05/C05 Gate/C06 未激活。
 status: p3_c05_s03_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
