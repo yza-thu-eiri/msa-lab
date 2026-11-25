@@ -120,3 +120,8 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - 核对 Triton v3.6.0 [swizzledSharedToLinearLayout](https://github.com/triton-lang/triton/blob/v3.6.0/lib/Dialect/TritonGPU/IR/LinearLayoutConversions.cpp#L55-L96)：对本例 p=(r//per_phase)%max_phase，物理 vector=v XOR p，地址=128r+16*(v XOR p)+2e（e 为 vector 内 FP16 元素偏移）。XOR 置换整行所有 vector，不只是 V0；不是加法或循环移位。STS 每个16-lane服务组写相邻两行各64B，phase8 虽使 R4..7 前后半区交换，却令每对相邻行仍用同一半组 bank；在原访问组织下写冲突仍为2-way。反事实第二条 STS 地址相对第一条应 XOR 64 而非始终 +64。Learner 正确预测 phase8 不能解决 STS，追问是否侵占第二条 STS 的位置；说明全局双射使两条写的地址一起改变而非覆盖。
 - **可迁移设计候选（未实现/未实测）**：将行低3位重新排列为 phase=((r&1)<<2)|((r&6)>>1)，周期 [0,4,1,5,2,6,3,7]。对现有 LDSM 8行×16B、STS 相邻2行×64B 服务组织，前者八组 bank 互异、后者每对行的半组 bank 互补；静态模型可同时消除读写冲突。是否可由锁定版本 Gluon 表达、是否保留指令组织及最终性能均未验证；不是指定 S04 方案。Learner 表示理解并要求记录。
 - Q Hoisting 调查的证据收口：K8 热时延 1564.045→1432.906 us（−8.385%），K2 仅小幅趋势；动态 LDSM/Source wavefront 削减闭合，MIO/Barrier 等等待改善与发射效率提升支持机制解释，DRAM流量和平均驻留近似不变；不能定量拆分各机制的 wall-time 贡献。保留 Q Hoisted 作为 High-Reuse 对照符合既有 S03 合同，不等于已决定 C06 最终后端。若在现有 Hoisted 上消除全部 Q LDSM+STS excessive，静态最多减少1,310,720个 Source wavefront（已实现 Hoisting 削减14,450,688的9.07%，也是现有全 kernel Source actual 26,091,520的5.02%），不是时延预测。此处停止 Q Swizzle 专项，V conversion 仍是后续候选，转 High/Low 的 CTA/名义 MMA/Cache 教学；未代跑、未改 kernel、未宣布 Milestone A 或 S03/Gate 通过。
+
+### S03 High/Low 物理工作量教学反馈（2026-11-25）
+
+- Learner 无提示正确预测：Low-Reuse 仅一个有效 Head 并不使 M16 MMA 工作量下降，部分非 MMA 操作可能减少。随后明确自评能理解/审查导师的计算，但独立建立 CTA/Tile/MMA/动态执行总账困难；尚未实际独立推导，不能计为掌握或 Gate 通过。
+- 教学补位：暂停 Cache 新机制，先通过独立小例建立数学 shape → 名义 Tile/MMA coverage → 实际 Warp 执行/复制 → CTA 循环次数与 Grid 求和的分层账本。特别区分几何上所需的 MMA 数与每 Warp 的静态 PTX 条数，不默认乘 num_warps；当前 High K8 的 129280×16×4=8273920 与归档 NCU HMMA 闭合，Low 的 8 倍仍是待验证预测。完成一个短迁移题后再按实际表现推进，不重启旧章节。
