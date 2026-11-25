@@ -86,3 +86,13 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - **机制假设（未验证）**：减少重复 Q Operand 读取可能减轻 Shared→Register 指令/发射压力或缩短选块循环的关键依赖链；**竞争解释（未验证）**：若关键成本被 MMA、K/V、Score/Softmax、其他同步、CTA/SM 调度或 Graph/Launch 固定开销主导，该减少可能对总时间不显著，编译调度与资源变化也可能改变结果。无需在没有计时前判断谁成立。
 - High/Low 的物理工作量不匹配是**已确认混杂**：Low CTA 数增长 G 倍，仍为 M16 MMA 单有效行；缓存层级流量、可用并行度与实际时延仍未知。“K/V 请求重复”不等于“DRAM 读取重复”。
 - 调查要求保持 evidence hierarchy 与公平计量：TTGIR/PTX、SASS/NCU、热 CUDA Graph Event、原始失败/环境状态分别记账；C04 单对象 hot same-address graph replay 不能直接类比单次冷请求或 Joint/训练。learner 设计与初判优先，导师提供必要新机制及审查，不在此处预写实验结论。
+
+
+## 2026-11-25 · S03 K8 Q Hoisting：等待成本、源码热点与后续候选
+
+- 证据来自 learner 采集并推送的 `runs/p3_c05_s03_reuse_performance/ncu_c05_standard_20261124T133146Z/`，读取版本 `42847c63d80cd0edbf9faed4784e91cddcc1605b`，K8 baseline/q_hoisted 的 raw.csv、sass.txt 与 ncu-rep 内 CUBIN .debug_line。NCU replay 时间 1544.864→1411.744 us（−8.62%），与独立热计时分开；动态 warp instructions 197125120→198045696（+0.467%），SM active cycles avg 1848742.917→1688550.542，executed IPC active 2.221387→2.443487。Active warps/SMSP 3.941882→3.936492，eligible 1.138937→1.180024，issue active 55.58%→61.13%。未依靠平均驻留量增加。
+- 动态 SASS 按 opcode 汇总 LDSM 2068480→262144（削减1806336，与理论一致）；HMMA 8273920、LDS 12574720、STS 3823616、SHFL 4136960 均不变；BAR 2330624→2396160（+65536）。右图 pipeline instruction utilization 乘回 active cycles 后，LSU/ALU/FMA 工作量约 −7.03/−5.26/−4.86%，Tensor/XU/CBU 基本不变，ADU +38.29%、Uniform +1650.69%（低基数）。不是访存字节量；左图 cycles 指标不是指令 latency。
+- Warp State（warp-cycles / issued instruction）：MIO throttle .972576→.496423，Barrier 1.057146→.692146，Math throttle .830695→.704096；Long SB .558041→.848825、Wait .997186→1.182603、Short SB .325628→.366430。前两项为最大下降项，不是独立 wall-time 贡献；Long/Short SB 增长不等于对应 load 次数增长。Selected=1 是分母参照而非硬件阈值，多个 warp 可同时等待且被其他 warp 发射覆盖。
+- learner 先在 NCU Source 中定位两版最大的源码级 MIO 热点为 V Layout Conversion（baseline line123 / hoisted line125），最大 Barrier 热点为 QK score 行（109/111）对应 LDS。导师按原始 SASS 与 CUBIN .debug_line 汇总核对：V MIO NI 2399→1876，K conversion 1525→634，Q load 1369→126，QK 1153→438；全部 MIO NI 9035→4399。V 占比 26.6%→42.6%，并非变慢，而是其他热点下降更多。最大单 PC MIO NI 分别为 Q LDSM 610 与 V LDS 191；与源码聚合排名不是同一问题。QK Barrier NI LDS 2523→1651；全部 Barrier NI 6335→3845。All sample count 86645→79020；原始采样次数与聚合周期指标、wall time 不直接等价，源码映射不等于严格执行阶段边界。
+- **后续候选（未激活）**：V Layout Conversion 是两版最大源码级剩余 MIO 热点，可在 learner 选择结构优化方向时回访；目前不证明改布局必然加速。其他同步改善的竞争解释：重复 Q LDSM 减少可能减轻跨 warp/CTA 的 MIO 资源竞争，改变各 warp 同步前进度差；同时编译器指令组织及同步位置也改变（BAR 数量增加），未独立测得实际到达时间差或单因素因果。不能说 Q hoisting 直接删除 K/V 同步、或所有同步都改善。
+- learner 明确认可“数学/软件组织→编译指令→硬件执行与资源→Profiler 观测层级→工程判断”的体系化教学，希望后续持续使用。当前已完成 Source 定向诊断教学；下一自然步骤为 Memory Workload Analysis（尤其 Long SB 与真实请求/Cache/DRAM），随后 High/Low matched timing 与物理成本。未代跑、未改 kernel、未验收 Milestone A、未激活 S04/S05/Gate。
