@@ -125,3 +125,13 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 
 - Learner 无提示正确预测：Low-Reuse 仅一个有效 Head 并不使 M16 MMA 工作量下降，部分非 MMA 操作可能减少。随后明确自评能理解/审查导师的计算，但独立建立 CTA/Tile/MMA/动态执行总账困难；尚未实际独立推导，不能计为掌握或 Gate 通过。
 - 教学补位：暂停 Cache 新机制，先通过独立小例建立数学 shape → 名义 Tile/MMA coverage → 实际 Warp 执行/复制 → CTA 循环次数与 Grid 求和的分层账本。特别区分几何上所需的 MMA 数与每 Warp 的静态 PTX 条数，不默认乘 num_warps；当前 High K8 的 129280×16×4=8273920 与归档 NCU HMMA 闭合，Low 的 8 倍仍是待验证预测。完成一个短迁移题后再按实际表现推进，不重启旧章节。
+
+### 2026-11-27 · S03 题 5 教学重构与 K8 工作量账本
+
+- Learner 指出题 5 的原题表述过度压缩、数字来源和计算层级混在一段，难以看出应从何处开始。导师重新按 Grid ownership → valid_count histogram → CTA-loop 总量 → per-loop geometric/static MMA → dynamic Warp-level HMMA → Grid 总量 → 对照混杂因素展开；此反馈归因于题面/教学组织，不记为 learner 能力缺口。
+- 当前 K8 synthetic fixed-support workload：B=1,N=4096,Hq=32,Hkv=4,G=8,D=64,block_size=16,Ksel=8。High owner=(b,qtoken,hkv)，Grid=1*4096*4=16,384。Low owner=(b,qtoken,hq)，Grid=1*4096*32=131,072；每个 High CTA 对应 G=8 个 Low CTA，hkv=hq//G，因此同组 Low CTA 继承同一 support/valid_count。
+- README 的 synthetic metadata 合同 count=min(Ksel,local_block+1)，local_block=floor(qtoken/16)。每个 valid_count=1..7 对应16个 query token ×4 KV heads=64 High CTA；剩余 4096-7*16=3984 token ×4=15,936 CTA 的 valid_count=8。High histogram 总 CTA=7*64+15,936=16,384。Low histogram 每项乘8：1..7各512，8对应127,488，总CTA=131,072。
+- CTA-loop 总量：High=64*(1+...+7)+15,936*8=129,280；Low=8*129,280=1,034,240。Ksel=8 是容量上限，不能用 Grid CTA*8 代替实际 valid_count 求和。
+- 每轮 QK 几何覆盖8、PV覆盖8，共16；S02 PTX 每 loop body 静态 QK/PV 各8条 mma.sync。K8 High NCU HMMA=8,273,920，除以 High loop 总量129,280，得到64 HMMA/CTA-loop，与16条静态 MMA ×4 Warp 的已观测执行模型闭合。故 High Grid HMMA=8,273,920 为已有 NCU 实测；Low 在同样每轮64执行事件假设下为1,034,240*64=66,191,360，仍是预测，K8 Low NCU 未采集。
+- 对照混杂：High→Low 同时使 CTA 数、累计循环数、名义 MMA 总量按G增长；有效 M 行仍是同一组8行，但名义行从16增至128，有效行占比50%→6.25%；同时 K/V 地址请求从组内共享变为跨CTA重复，Cache命中与DRAM字节不能由请求数推断。因此不能把时间差解释为纯K/V reuse 效应。该K8支持为synthetic fixed-support，不等同于真实routing分布。
+- 本轮是导师带领下完成计算与机制解释；不据此记录为 learner 已独立完成全账本，也未运行 Low K8 NCU、未修改 Kernel、未验收 Milestone A/S03/Gate。
