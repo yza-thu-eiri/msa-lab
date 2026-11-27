@@ -124,7 +124,7 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 ### S03 High/Low 物理工作量教学反馈（2026-11-25）
 
 - Learner 无提示正确预测：Low-Reuse 仅一个有效 Head 并不使 M16 MMA 工作量下降，部分非 MMA 操作可能减少。随后明确自评能理解/审查导师的计算，但独立建立 CTA/Tile/MMA/动态执行总账困难；尚未实际独立推导，不能计为掌握或 Gate 通过。
-- 教学补位：暂停 Cache 新机制，先通过独立小例建立数学 shape → 名义 Tile/MMA coverage → 实际 Warp 执行/复制 → CTA 循环次数与 Grid 求和的分层账本。特别区分几何上所需的 MMA 数与每 Warp 的静态 PTX 条数，不默认乘 num_warps；当前 High K8 的 129280×16×4=8273920 与归档 NCU HMMA 闭合，Low 的 8 倍仍是待验证预测。完成一个短迁移题后再按实际表现推进，不重启旧章节。
+- 教学补位：暂停 Cache 新机制，先通过独立小例建立数学 shape → 名义 Tile/MMA coverage → 实际 Warp 执行/复制 → CTA 循环次数与 Grid 求和的分层账本。特别区分几何上所需的 MMA 数与每 Warp 的静态 PTX 条数，不默认乘 num_warps；当前 High K8 的 129280×16×4=8273920 与归档 NCU HMMA 闭合；Low 的 8 倍已由同一 NCU run 的 Low SASS Source Counters 实测确认，见下方 2026-11-27 更正。完成一个短迁移题后再按实际表现推进，不重启旧章节。
 
 ### 2026-11-27 · S03 题 5 教学重构与 K8 工作量账本
 
@@ -132,6 +132,14 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - 当前 K8 synthetic fixed-support workload：B=1,N=4096,Hq=32,Hkv=4,G=8,D=64,block_size=16,Ksel=8。High owner=(b,qtoken,hkv)，Grid=1*4096*4=16,384。Low owner=(b,qtoken,hq)，Grid=1*4096*32=131,072；每个 High CTA 对应 G=8 个 Low CTA，hkv=hq//G，因此同组 Low CTA 继承同一 support/valid_count。
 - README 的 synthetic metadata 合同 count=min(Ksel,local_block+1)，local_block=floor(qtoken/16)。每个 valid_count=1..7 对应16个 query token ×4 KV heads=64 High CTA；剩余 4096-7*16=3984 token ×4=15,936 CTA 的 valid_count=8。High histogram 总 CTA=7*64+15,936=16,384。Low histogram 每项乘8：1..7各512，8对应127,488，总CTA=131,072。
 - CTA-loop 总量：High=64*(1+...+7)+15,936*8=129,280；Low=8*129,280=1,034,240。Ksel=8 是容量上限，不能用 Grid CTA*8 代替实际 valid_count 求和。
-- 每轮 QK 几何覆盖8、PV覆盖8，共16；S02 PTX 每 loop body 静态 QK/PV 各8条 mma.sync。K8 High NCU HMMA=8,273,920，除以 High loop 总量129,280，得到64 HMMA/CTA-loop，与16条静态 MMA ×4 Warp 的已观测执行模型闭合。故 High Grid HMMA=8,273,920 为已有 NCU 实测；Low 在同样每轮64执行事件假设下为1,034,240*64=66,191,360，仍是预测，K8 Low NCU 未采集。
+- 每轮 QK 几何覆盖8、PV覆盖8，共16；S02 PTX 每 loop body 静态 QK/PV 各8条 mma.sync。归档 `n4096k8_q_hoisted_sass.txt` 与 `n4096k8_low_reuse_sass.txt` 均有16个 HMMA SASS PC。NCU Source Counters 的 `Instructions` 列：High 每 PC 517,120、合计8,273,920；Low 每 PC 4,136,960、合计66,191,360。分别除以 CTA-loop 总量129,280/1,034,240，均为64个 Warp-level HMMA/CTA-loop，即16个静态 PC ×4 Warp。故 High 与 Low 的 Grid HMMA 都有归档 NCU SASS 计数支持，Low 不再标记为预测。Source Counters 的 `Thread Instr Executed` 是每条 Warp 指令的32个 lane 执行数，不应再把它当 Warp 指令数乘回去。
 - 对照混杂：High→Low 同时使 CTA 数、累计循环数、名义 MMA 总量按G增长；有效 M 行仍是同一组8行，但名义行从16增至128，有效行占比50%→6.25%；同时 K/V 地址请求从组内共享变为跨CTA重复，Cache命中与DRAM字节不能由请求数推断。因此不能把时间差解释为纯K/V reuse 效应。该K8支持为synthetic fixed-support，不等同于真实routing分布。
-- 本轮是导师带领下完成计算与机制解释；不据此记录为 learner 已独立完成全账本，也未运行 Low K8 NCU、未修改 Kernel、未验收 Milestone A/S03/Gate。
+- 本轮是导师带领下完成计算与机制解释；不据此记录为 learner 已独立完成全账本。本轮未新运行 GPU/Profiler；已回读既有 NCU run 中 High/Low K8 的 SASS Source Counters。未修改 Kernel、未验收 Milestone A/S03/Gate。
+
+
+### 2026-11-27 · High/Low K8 HMMA NCU 证据更正
+
+- 更正本文件同日题 5 账本条目：此前将 Low K8 HMMA 标为预测、称 Low K8 NCU 未采集，是导师漏读已归档文件造成的记录错误。`ncu_c05_standard_20261124T133146Z/` 实际同时包含 `n4096k8_q_hoisted_sass.txt` 与 `n4096k8_low_reuse_sass.txt`；采集 run HEAD 为 `698bb4d2636d3058d370bb3bf3eb962b8036a1ea`。两份 kernel 源文件在当前 `learn/phase3` HEAD 与 run HEAD 的 Git blob SHA 相同，故源码身份一致。
+- 按 SASS Source Counters 的 `Instructions` 列逐 HMMA PC 汇总：High 有16个 HMMA PC，每 PC 517,120，合计8,273,920；Low 有16个 HMMA PC，每 PC 4,136,960，合计66,191,360。与 CTA-loop 总量分别相除，均为64条 Warp-level HMMA/CTA-loop。`Thread Instr Executed` 列分别是对应 Warp 指令数的32倍（32 lane），不是另一种应乘入 Grid 指令数的系数。
+- 因而 High/Low 的 Grid HMMA 都是既有 NCU/SASS 实测，不是“Low 预测”。Low/High=8，与 Grid loop 总量之比一致；该计数闭合不代表 Low 时延必然是 High 的8倍。
+- 这是归档证据回读与文档纠错，没有新跑 GPU/Profiler、没有修改 Kernel；learner 尚未独立完成整张账本，Milestone A/S03/Gate 仍未验收。
