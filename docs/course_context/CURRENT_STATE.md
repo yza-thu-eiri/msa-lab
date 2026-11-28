@@ -8,10 +8,10 @@ hardware_target: RTX A4000 16GB / SM86
 additional_hardware: shared dual RTX A6000 backend verified; per-run availability/topology preflight required
 active_phase: P3
 active_chapter: P3-C05
-active_task: docs/course_context/courses/phase3/C05/S03_START_CARD.md
+active_task: docs/course_context/courses/phase3/C05/S04_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-28 S03 / Milestone A 工程对照与教学收口；K8 Q 外提配对热时延下降8.385%，High/Low正式热计时1.414/10.303 ms、倍率7.286，NCU与热计时相容；保留 Q Hoisted High 为当前基线。独立全账本/完整归因及主动结构设计仍待验证。下一步 learner 自主寻找优化入口，待明确授权启动 S04；C04/Reference 冻结，S05/C05 Gate/C06 未激活。
-status: p3_c05_s03_reviewed_pending_s04
+current_checkpoint: 2026-11-28 S03 / Milestone A 已正式关闭，保留 Q Hoisted High；learner 已确认首轮 K-only 预取纸面设计（k_cur+blk_cur，prologue/steady/epilogue），S04 正式启动，新对话从自主实现拆解开始。尚未实施/编译/实测；独立完整归因待验证，S05/C05 Gate/C06 未激活。
+status: p3_c05_s04_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -47,7 +47,7 @@ flashattention_algorithm_bridge: complete_initial
 - 2026-11-23：S02 代码与固定 Fixture 的 correctness/TTGIR/PTX/resource 复核已形成 [S02 Review](courses/phase3/C05/S02_REVIEW.md)；导师提供 Gluon Baseline，learner 实施 Q Hoisting/Low-Reuse 修改并亲自运行归档。新 SASS/真实性能和正式 Chapter Gate 仍待后续。此处为 S02 单元停点，不等于批准或启动 S03。
 - 2026-11-23：learner 已在独立对话明确授权正式启动 S03，并授权教学文档与动态状态维护。当前入口为 [S03 Start Card](courses/phase3/C05/S03_START_CARD.md)；按真实 Q Hoisting / GQA High-Low 的编译与资源证据，先教动态执行成本与时延关系，再由 learner 主导测量设计、运行、原始输出初判和因果归因。本次无 Kernel 修改、GPU/Profiler 代跑或新性能结论，不提前激活 S04/S05、C05 Gate 或 C06。
 
-- 2026-11-28：learner 要求先收尾并作出保留 Q Hoisted High 的工程判断；[S03 Review](courses/phase3/C05/S03_REVIEW.md) 为收口与接续入口，S03 Start Card 保留为当前已收口单元指针，不重学。Milestone A 工程证据完成，独立能力边界见 Review；S04 未授权启动，预审候选不公开。
+- 2026-11-28：S03 / Milestone A 正式关闭，保留 Q Hoisted High；工程证据及自主探索与辅助边界见 [S03 Review](courses/phase3/C05/S03_REVIEW.md)。Learner 明确授权 S04 启动与文档状态维护；当前 [S04 Start Card](courses/phase3/C05/S04_START_CARD.md)，从已确认 K-only 纸面设计进入 learner 自主实现拆解，不重讲。无源码修改或代跑授权；首轮新性能待证，后续深度按证据和学习价值决定，预审候选不公开。S05/C05 Gate/C06 未激活。
 
 ## 正式路线与恢复边界
 

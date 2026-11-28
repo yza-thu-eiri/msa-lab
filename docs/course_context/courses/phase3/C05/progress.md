@@ -144,3 +144,8 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - Learner 提交 smoke/正式 run：run_20261128T022227Z_TBwaFDkC、run_20261128T022425Z_UQg1ixfs（HEAD d23ac4ea782329b9fd084a9e26a5b708b9ce84fb）。exit=0，O/LSE全量 pair parity 误差0，抽样 Oracle PASS、无 Spill；三轮 High/Low(us) 1414.605/10301.179、1415.498/10302.234、1412.450/10306.580，均值1414.184/10303.331，倍率7.286，clock 快照1200/6500，最大轮内中位数漂移约0.141%。NCU倍率7.235，差约0.70%，源码身份一致。
 - Learner 正确解释 eviction；后半段归因由 coach 带读。最终本人选择保留 Q Hoisted High，原因是减少重复 Q 加载/MIO/指令、当前未增加寄存器压力、高复用减少无效计算；补正混杂与适用范围。详见 [S03 Review](S03_REVIEW.md)。
 - Learner 要求先收口再自主探索入口。S03 工程产物完成、教学收口；独立全账本/完整归因及主动结构设计仍待验证。S04/S05/C05 Gate/C06 未激活，无新实验或源码修改，预审候选保密。
+
+## 2026-11-28 · S03 最终关闭 / S04 启动交接
+
+- S03 工程证据沿用原 Review；后续 learner 自主完成 K-only 流水线纸面探索及最终 metadata 取舍，详见 [S03 Review §5](S03_REVIEW.md) 与 Learner Notes。未新增实验，不把辅助后的理解记为完全独立能力。
+- learner 明确要求收尾提交、状态同步、新对话启动 S04；新入口 [S04 Start Card](S04_START_CARD.md)，首轮从实现拆解接续。核心实现、实验与首读归 learner；S05/Gate/C06 未激活。按真实证据和新增学习价值决定后续深入，不强求多次优化。

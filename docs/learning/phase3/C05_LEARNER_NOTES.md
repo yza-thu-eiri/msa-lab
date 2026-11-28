@@ -112,3 +112,9 @@
 - Learner 自主确定 K-only 优先的成本/收益理由，并提出 prologue 首块 Load、steady state 传入 current K/发射 next K/消费 current、epilogue 仅消费末块的分离结构；询问编译器友好性。Coach 审查：N>=1 时 N-1 次稳态循环、总 N 次逻辑 K Load/consume，原顺序不变，无奇偶约束；N=0 需保护首/末块访问并保留原空支持输出语义，N=1 跳过稳态。稳态无额外末块条件分支，SSA loop-carried values 清晰，但 epilogue 完整消费体可能扩大静态代码、跨循环 K/metadata 增加寄存器压力，实际 LDG 提前、寄存器/occupancy/spill、分支与 SASS 指令仍待编译/测量；不可宣称一定更快。当前基线需保持 blk 与 K 匹配以构造 V 地址和 score mask，learner 自行决定最小 carried metadata 及代码拆解。纸面结构来自 learner，边界与编译风险由 coach 审查；尚未正式激活 S04/冻结实现/改源码/跑实验。
 
 - Learner 明确收敛第一版为 K-only 跨迭代预取，不增加 V/P 等大 Tensor 驻留；若 K stall 消除后 V 依赖重新暴露，再依据证据细化。Coach 基于原源码指出消费阶段仍需与 K 匹配的 blk（V 地址/kv_mask 与 mma_token/valid_score 均由 blk 派生）；最小建议携带 k_tile+blk，其他派生 metadata 可重算，避免重复 block ID load；实际重算与寄存器代价待证据，不要求精确物理 register 数。纸面候选已收敛，待 learner 确认 S04 正式启动后自主实施；未更改 CURRENT_STATE、源码或实验。
+
+## 2026-11-28 · S03 最终复习与 S04 接续
+
+- 最终 learner 曾尝试只携带 K，经 V 地址和 Score Mask 对 blk 的依赖审查，自行确认重复 Load Block ID 不如跨轮保留 blk；确认算法状态 m/l/acc 与性能状态 k_cur/blk_cur 的区别。K-only、固定容量、首/稳态/末尾分离；无显式 shared ping-pong、无 V/P 额外驻留。本人要求以真实能力与新增学习价值而非固定优化数量决定深度。
+- 可迁移模型：Stall PC→类型→operand→真实 producer；数学 DAG≠物理同步；延迟暴露=max(0,服务延迟−覆盖窗口) 为简化模型；优化必须核算 live range、重算、资源及整体时延。上述过程有 coach 的 DAG、部分 SASS 与边界审查支架；完整独立调查、定量资源预测、核心实现/排障、真实收益和跨周保持仍待证。
+- S03 已关闭，S04 正式启动；接续 [S04 Start Card](../../course_context/courses/phase3/C05/S04_START_CARD.md)，不重学。不披露导师预审候选，不改冻结源码、不代跑实验。

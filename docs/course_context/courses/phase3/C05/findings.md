@@ -149,3 +149,9 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - K8 总 warp 指令约198.05M/1415.95M（7.15×），NCU时延1.411744/10.213568 ms（7.235×），聚合速率0.988×；CTA-loop、HMMA均8倍，Global Load Requests 2618368/20684800，L2 Read Sectors约14.70M/88.28M，DRAM约22.19/22.44 MB。Active/Eligible warp 和 issue active 近似。支持 workload inflation，未隔离唯一瓶颈；counter scope 不假设严格相加。摊销每 loop 成本不等于循环体精确指令数。
 - 正式热计时7.286×，与 NCU 一致。Cache eviction 取决于复用距离/竞争访问，超容量不必然带来8倍 DRAM；A4000 为 GDDR6。NCU kernel replay、clock-control none、cache-control all；cache/clock、serialization、instrumentation/replay 均可能扰动，当前一致不推广。Q Hoisting BAR 动态数上升、归一化 Barrier stall 下降，等待不能直接由 BAR 数推断。
 - 工程决定保留 Q Hoisted High，证据与边界见 [S03 Review](S03_REVIEW.md)。停止 S03 新调查；后续由 learner 自主寻找结构优化入口，预审不公开候选、位置或收益，尚未实施/实测。
+
+### 2026-11-28 · K-only 预取假设与证据校正
+
+- K8 Q Hoisted SASS 原始证据：`runs/p3_c05_s03_reuse_performance/ncu_c05_standard_20261124T133146Z/n4096k8_q_hoisted_sass.txt`。f7e0/f7f0 LDG 写 R38–39/R36–37，f900/f910 消费 R39/R36，Long SB All Samples 4664/493；f8b0/f8c0 V LDG 写 R44–47，701a0/701c0/701e0/70210 PRMT 对应 Long SB All Samples 0。直接 def-use 与 stall 类型相容，但未读完整 scoreboard control bits，不能定位每次等待的唯一物理请求；sample counts 非 cycles。K 等待可能也覆盖 V 延迟。
+- K8 Baseline→Hoisted 总动态 warp 指令 197125120→198045696（+0.47%），更正旧“总指令减少”表述；普通 MOV 计数不含全部 move-like 指令。Q LDSM 减少与总体指令增加不矛盾。
+- 首轮待证假设：单级 K-only 预取使 K producer/consumer 跨迭代、减少暴露等待；保持逻辑工作量、原数值合同，增加 K live range 和相关 metadata。资源、静态代码、重算/MOV、occupancy/spill、V 新暴露和 wall-time 均待新编译/实测；不预报收益。设计与教学证据见 S03 Review §5、S04 Start Card；本条不是新实验。

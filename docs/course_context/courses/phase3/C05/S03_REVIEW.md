@@ -36,3 +36,11 @@ Learner 自评对同步/依赖优化缺成熟思路、需要详细拆解。不�
 ## 4. 接续
 
 独立续学提示：从 learn/phase3 最新 AGENTS、CURRENT_STATE、COACHING_PROTOCOL、C05 TASK 和本 Review 恢复；S03 已收口，不重讲。待 learner 明确授权 S04 后，依据真实缺口提供必要机制/工具支架，从当前 High 与既有原始证据开展自主发现、设计、预测与实施；不预设优化对象、不泄露预审候选、不代跑或修改 learner-owned Kernel。独立能力仍按 C05 Gate 合同核验。
+
+## 5. 2026-11-28 · 最终收口与 S04 交接
+
+原 Milestone A 工程证据不重跑。随后 learner 自主选 K conversion 的 Long Scoreboard 为调查入口，依据 operand 追踪 LDG→MOV；coach 补足真实 SASS、DAG 与证据限定。校正原 §3 的“降低指令量”：K8 Baseline→Hoisted 总动态 warp 指令 197125120→198045696（+0.47%），减少的是重复 Q LDSM 等局部工作，不能声称总指令减少。K 两个主要 Consumer Long SB All Samples 5157，V 四个直接 PRMT Consumer 0；支持区别暴露依赖，不证明确切服务延迟/唯一 wall-time 瓶颈或 V 无压力。
+
+个人设计链：learner 提出提前 Load/独立计算覆盖→双轮全计算交错→基于 Live Range 缩小到 K-only→固定容量预取→Prologue/Steady State/Epilogue→最终接受 k_cur+blk_cur 跨轮传递（避免 V 地址和 score mask 需要的 Block ID 重复 load）。不预取 V/P，不更改数学/CTA/layout。依赖图机械提取、资源账本、边界/metadata 审查与部分 SASS 由 coach 支架；不是完全无提示设计或独立全账本/归因已通过。详细学习记录见 [Learner Notes](../../../../learning/phase3/C05_LEARNER_NOTES.md)。
+
+learner 明确确认关闭 S03、更新状态并在新对话进入 S04。S03 正式关闭，Milestone A 工程结论保持；S04 启动入口 [S04 Start Card](S04_START_CARD.md)。首轮纸面设计已确认，未实施、未编译、未新增 GPU/NCU/性能数据。用户要求以能力边界及新增学习价值决定进一步深入，而非固定优化数或强求加速；S05/C05 Gate/C06 仍未激活。预审候选继续保密。
