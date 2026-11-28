@@ -164,3 +164,8 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 ## 2026-11-28 · S04 resource sweep before IR reading
 
 - Learner 主动建议先做控制变量实验再看代码，coach 同意，避免从多因素差异直接归因。新增机械脚手架 `runs/p3_c05_gluon_sparse_main/sweep_prefetch_resources.py`（78848d3），复用已有 High/K-only/KV forward、C04 fixture/QKV 与双 Oracle，未改 Kernel。13 configs × 3 variants：固定 B1/Hkv4/G8/Ksel2/cap2 扫 N=128/130/136/144/254/256/258；N=130/256 对照 G2（Hq 与 stride 联动）；同 N/G8 对比 Ksel8/cap2（仅 metadata padding/stride 变化，保留有效支持）及 Ksel8/cap8（同 shape、改变实际 count/support）。记录 inputs/stride/hash、资源、逐元素 parity、TTGIR/PTX 文件及 TTGIR/PTX/cubin hash。N 变化也伴随 batch stride、scalar specialization 等，非隔离单一编译属性；G 改变 Hq；cap 变化运行期数据，并不直接意味着新编译。先读 resources.csv 分组结果再选择窄 IR 对照，不计时、不 profiler。脚手架尚未 learner 本地执行，不宣称新测量或原因确认；S04 active，count=0 防御边界仍待完成。
+
+## 2026-11-28 · S04 resource sweep 初读（learner 粘贴 CSV，原始 run 未推送）
+
+- Learner 粘贴 13 configs × 3 variants 完整 resources.csv 数据：39 rows 均 oracle/high mismatch=0、O/LSE exact=True、0 spill、4096 B shared。固定 G8/Ksel2/cap2，N=128/144/256 的 High/K-only/KV registers 为 118/128/161，N=130/136/254/258 为 121/157/154；各组内每一 variant PTX 与 cubin SHA256 相同。N130/256 下 G2 vs G8、Ksel2 vs Ksel8/cap2、Ksel8 cap2 vs cap8 均保持各自 PTX/cubin hash 及寄存器，部分 TTGIR hash 不同。故在扫描范围内 N%16==0 完美区分两类生成代码，排除仅 2 的幂及测试范围内 G/Ksel/count cap 作为反转的必要解释。不是全参数空间定理，不证明具体编译机制或运行速度。
+- 下一步只选同 G/Ksel/cap 的 n128/n130 K-only TTGIR，检查 scalar divisibility/参数属性及 sequence-bound mask、load lowering；再按实际差异选择 PTX/SASS（KV 对照后置）。N 也改变关联 stride 等，不能直接宣称 tail mask 被删、16 对齐本身是已证明根因或寄存器增减已归因。当前远端尚无新 run，证据为 learner 粘贴 CSV；未读真实 TTGIR/PTX、退出码/inputs/provenance 未核验。S04 active，不计时、不改 Kernel；原始 run 待 learner 推送。
