@@ -41,3 +41,8 @@
 - 第一轮新增机制：已确认 TTGIR/PTX 的 Q `local_load`/`ldmatrix` 循环外移与理论路径计数减少，为什么不直接等于 Kernel 时延下降；区分指令路径、资源、Latency Hiding、关键路径、Launch/调度与测量口径。后续按真实 observation 再进入公平热计时和必要 NCU/SASS。
 - High/Low 是相同语义输入但物理成本不匹配的对照（CTA 2x/8x、M16 仅单有效行、Cache/并行机会混杂），不得将时间差单独归因为 K/V sharing；没有必要在 S03 强行新增一个“完美纯消融” Kernel。
 - **启动状态而非实测结果**：没有新增 GPU、NCU、时延或吞吐数据；不代跑、不修改 learner-owned Kernel。原始实验将由 learner 自己执行并按既有 run/证据协议归档，Milestone A 与 Chapter Gate 均未完成。
+
+## 2026-11-28 · S03 / Milestone A 收口，S04 未激活
+
+- 工程对照与正式热计时已完成，见 [S03 Review](S03_REVIEW.md)；保留 Q Hoisted High。独立全账本/完整归因及结构设计能力留待后续自然消费者和 Chapter Gate。
+- Learner 要求自主探索真实优化入口，不公开导师预审候选。待明确授权再准备/启动 S04；S05/C05 Gate/C06 未激活。

@@ -10,8 +10,8 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S03_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-24 S03 active；S02 固定 Fixture 正确性/TTGIR/PTX/资源证据已复核。S03 learner 已完成 n256k2/q、n4096k2/q、n4096k8/q 热计时；同为1200 MHz 的 N4096/K2 Baseline/Hoisted 521.310/519.134 us（0.417%），K8 1564.045/1432.906 us（8.385%，三轮7.85–9.26%），全部 clock 快照1200/6500、正确性/Graph PASS，K8 明显配对优势但 LDSM/Stall/其他归因尚未确认。原始 run 与边界见 C05 progress。下一步 learner 先解读 K2/K8 差异并选择最窄诊断，随后 SASS/NCU 及 High/Low CTA/MMA/Cache 教学与实测。C04/Reference 冻结，Milestone A 未验收，S04/S05/C05 Gate/C06 未激活。
-status: p3_c05_s03_active
+current_checkpoint: 2026-11-28 S03 / Milestone A 工程对照与教学收口；K8 Q 外提配对热时延下降8.385%，High/Low正式热计时1.414/10.303 ms、倍率7.286，NCU与热计时相容；保留 Q Hoisted High 为当前基线。独立全账本/完整归因及主动结构设计仍待验证。下一步 learner 自主寻找优化入口，待明确授权启动 S04；C04/Reference 冻结，S05/C05 Gate/C06 未激活。
+status: p3_c05_s03_reviewed_pending_s04
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
 p2_c01: complete
@@ -46,6 +46,8 @@ flashattention_algorithm_bridge: complete_initial
 - S02 由 learner 自主组织独立 C05 Gluon 实现、正确性、Q Operand 双变体与 GQA 较低复用可行对照；保持 C04/reference 冻结，不扩成完整 Gluon/CuTe 课程。本轮进入 S02 只授权调整学习文档/状态，不等于授权导师修改 learner-owned Kernel 或代跑 GPU。
 - 2026-11-23：S02 代码与固定 Fixture 的 correctness/TTGIR/PTX/resource 复核已形成 [S02 Review](courses/phase3/C05/S02_REVIEW.md)；导师提供 Gluon Baseline，learner 实施 Q Hoisting/Low-Reuse 修改并亲自运行归档。新 SASS/真实性能和正式 Chapter Gate 仍待后续。此处为 S02 单元停点，不等于批准或启动 S03。
 - 2026-11-23：learner 已在独立对话明确授权正式启动 S03，并授权教学文档与动态状态维护。当前入口为 [S03 Start Card](courses/phase3/C05/S03_START_CARD.md)；按真实 Q Hoisting / GQA High-Low 的编译与资源证据，先教动态执行成本与时延关系，再由 learner 主导测量设计、运行、原始输出初判和因果归因。本次无 Kernel 修改、GPU/Profiler 代跑或新性能结论，不提前激活 S04/S05、C05 Gate 或 C06。
+
+- 2026-11-28：learner 要求先收尾并作出保留 Q Hoisted High 的工程判断；[S03 Review](courses/phase3/C05/S03_REVIEW.md) 为收口与接续入口，S03 Start Card 保留为当前已收口单元指针，不重学。Milestone A 工程证据完成，独立能力边界见 Review；S04 未授权启动，预审候选不公开。
 
 ## 正式路线与恢复边界
 

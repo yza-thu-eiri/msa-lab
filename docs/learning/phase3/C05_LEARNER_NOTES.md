@@ -81,3 +81,11 @@
 - [S02 Review](../../course_context/courses/phase3/C05/S02_REVIEW.md) 已记录本人实际做过的 Q Hoisting / Low-Reuse 修改、Oracle 与编译证据及 Head 索引/Mask 的真实纠错；不把修正后的代码 PASS 视为陌生场景下完全独立掌握。
 - learner 明确授权进入 S03；本轮暂无新的性能观察或本人预测/分析，不提前增添“掌握 NCU 归因”评级。新教学从 **已编译证实的 Q `ldmatrix` 减少为何不保证时延下降** 接续，避免再次讲 Gluon Layout/Ownership、三类 Mask 和 Online Softmax；再由本人主导实验与证据判断。
 - 后续 S03 有真实原始输出、个人误判或理解迁移时，在本节追加可回查结论；不预写性能结果。当前活动状态以 [CURRENT_STATE](../../course_context/CURRENT_STATE.md) 为准。
+
+## 2026-11-28 · S03 收口复习
+
+- [S03 Review](../../course_context/courses/phase3/C05/S03_REVIEW.md)：数学任务→CTA owner→名义/有效 MMA→warp 指令→Cache/DRAM→资源/调度→热计时。Q 操作数循环外提实际是 Shared→MMA Fragment 加载外提，Live Range 可能增加；本次 124→118 regs/thread、无 Spill 非一般规律。
+- 每 CTA-loop 摊销成本与每有效 Head 总成本是不同分母；T=W/R 区分 workload inflation 与 execution rate。K8 High/Low HMMA 8倍，总指令7.15倍、NCU时延7.235倍、速率0.988倍，L2 sectors约6倍、DRAM约1.01倍；正式时延7.286倍，限当前 M16 Low 对照。不能仅凭倍率归因唯一瓶颈或纯 K/V sharing。
+- 本人正确解释 L2 eviction，补充 reuse distance；理解工作量/速率。完整账本及后半段 NCU 调查由导师带领，非独立证据。题面信息缺失、Low SASS 漏读属导师问题。复习见 [work ledger](C05_S03_WORK_LEDGER_PRACTICE.md)。
+- Profiler 采集总耗时不等于 Kernel Duration；cache/clock control、serialization、replay/instrumentation 可改变观测。当前一致不推广。Barrier 次数不等于等待量，区分数学依赖/通信依赖/资源竞争。本人希望自主探索同步依赖，但尚无成熟方案。
+- 最终选择 Q Hoisted High，导师校准寄存器及混杂边界；S03 收口，独立能力与长期保持未复验，S04 预审候选不公开。

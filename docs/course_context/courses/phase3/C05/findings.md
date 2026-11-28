@@ -143,3 +143,9 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - 按 SASS Source Counters 的 `Instructions` 列逐 HMMA PC 汇总：High 有16个 HMMA PC，每 PC 517,120，合计8,273,920；Low 有16个 HMMA PC，每 PC 4,136,960，合计66,191,360。与 CTA-loop 总量分别相除，均为64条 Warp-level HMMA/CTA-loop。`Thread Instr Executed` 列分别是对应 Warp 指令数的32倍（32 lane），不是另一种应乘入 Grid 指令数的系数。
 - 因而 High/Low 的 Grid HMMA 都是既有 NCU/SASS 实测，不是“Low 预测”。Low/High=8，与 Grid loop 总量之比一致；该计数闭合不代表 Low 时延必然是 High 的8倍。
 - 这是归档证据回读与文档纠错，没有新跑 GPU/Profiler、没有修改 Kernel；learner 尚未独立完成整张账本，Milestone A/S03/Gate 仍未验收。
+
+### 2026-11-28 · High/Low 归因闭合
+
+- K8 总 warp 指令约198.05M/1415.95M（7.15×），NCU时延1.411744/10.213568 ms（7.235×），聚合速率0.988×；CTA-loop、HMMA均8倍，Global Load Requests 2618368/20684800，L2 Read Sectors约14.70M/88.28M，DRAM约22.19/22.44 MB。Active/Eligible warp 和 issue active 近似。支持 workload inflation，未隔离唯一瓶颈；counter scope 不假设严格相加。摊销每 loop 成本不等于循环体精确指令数。
+- 正式热计时7.286×，与 NCU 一致。Cache eviction 取决于复用距离/竞争访问，超容量不必然带来8倍 DRAM；A4000 为 GDDR6。NCU kernel replay、clock-control none、cache-control all；cache/clock、serialization、instrumentation/replay 均可能扰动，当前一致不推广。Q Hoisting BAR 动态数上升、归一化 Barrier stall 下降，等待不能直接由 BAR 数推断。
+- 工程决定保留 Q Hoisted High，证据与边界见 [S03 Review](S03_REVIEW.md)。停止 S03 新调查；后续由 learner 自主寻找结构优化入口，预审不公开候选、位置或收益，尚未实施/实测。

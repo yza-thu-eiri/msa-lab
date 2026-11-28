@@ -138,3 +138,9 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - learner 补齐 K2 匹配阶段局部 Live Registers 峰值：QK 115→104（−11），PV 106→111（+5），截图表支持该自报读数；全局峰值115→111，分配124→118。支持 QK 压力减轻、PV 压力增大及峰值转移，不独立证明具体值的生存期归因。Hoisted Source 截图定位四条 `LDSM.16.M88.4`（SASS 行188–191，目标R32/R28/R24/R20，合计R20–R35）；下一步用 Register Dependencies 列的读写三角与 tooltip，或版本支持的 Register Access / Output Register Dependencies，追踪 R32–R35 的潜在 consumer、覆盖与回跳；静态依赖图不是运行轨迹，须核对源行与循环控制。未修改或代跑 kernel。
 
 - learner 追踪 Hoisted 四条 Q LDSM 的 Register Dependencies，截图 Live Registers 52→56→59→63；目的寄存器组 R32–35/R28–31/R24–27/R20–23 不重叠，+3 只说明净 live 变化，不能断言其中一个 Q register 重用；地址或其他旧值死亡是候选。learner 观察 baseline/hoisted 图中均为 Load 写、Score 读，误将最后可见读点视为释放。教学修正：NCU dependencies 表示静态潜在 def-use，而非运行时间线/物理释放；loop backedge 可使同一静态 HMMA 在后续迭代再次读取循环外定义。优先查实际 BRA target 是否跨越 Q LDSM、HMMA operand 是否同组且循环路径无覆盖/或经 MOV 传播，再用同口径每 PC 动态 Instructions Executed 验证 Q LDSM 次数；图本身未证明跨循环物理寄存器身份。无需逐寄存器追踪全 kernel。未代跑、未改核心代码。
+
+## 2026-11-28 · S03 / Milestone A 收口
+
+- Learner 提交 smoke/正式 run：run_20261128T022227Z_TBwaFDkC、run_20261128T022425Z_UQg1ixfs（HEAD d23ac4ea782329b9fd084a9e26a5b708b9ce84fb）。exit=0，O/LSE全量 pair parity 误差0，抽样 Oracle PASS、无 Spill；三轮 High/Low(us) 1414.605/10301.179、1415.498/10302.234、1412.450/10306.580，均值1414.184/10303.331，倍率7.286，clock 快照1200/6500，最大轮内中位数漂移约0.141%。NCU倍率7.235，差约0.70%，源码身份一致。
+- Learner 正确解释 eviction；后半段归因由 coach 带读。最终本人选择保留 Q Hoisted High，原因是减少重复 Q 加载/MIO/指令、当前未增加寄存器压力、高复用减少无效计算；补正混杂与适用范围。详见 [S03 Review](S03_REVIEW.md)。
+- Learner 要求先收口再自主探索入口。S03 工程产物完成、教学收口；独立全账本/完整归因及主动结构设计仍待验证。S04/S05/C05 Gate/C06 未激活，无新实验或源码修改，预审候选保密。
