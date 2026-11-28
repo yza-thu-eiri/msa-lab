@@ -140,3 +140,8 @@
 ## 2026-11-28 · S04 第四版静态 Review：KV 状态闭合
 
 - Learner 自我复盘：从 K-only 到 KV Prefetch 的转换不够清晰，两版设计混用。第四版粘贴源码 L101–109、151、159–161、183 已形成 V 的首块初始化、稳态消费、跨轮更新与尾部消费完整链；去掉稳态重复 V load 与无消费者的 carried mask，K/blk/V 三者逻辑上对应同一未消费块。count=1 的变量定义路径闭合，N−1 次稳态加一次尾部的结构正确；仍须修复 L102 首块 V 地址误用 mask、L124 next V load mask 误用 token IDs，故尚非正确性 PASS。High-Reuse ownership（L55–65/88/204/232）及旧 IR 输出路径仍待恢复/隔离。Coach 仅提供定位及自检提示，无目标修复代码。可迁移自检：结构修改先明确新 carried state 集合，再按初始化、消费、更新、退出四条路径逐一核对，并分开检查整数地址与布尔 mask。经前轮提示修复，尚无独立编译/实测；无源码改动、代跑或后续阶段激活。
+
+## 2026-11-28 · S04 learner KV 初稿收敛及匹配对照准备
+
+- Learner 自我诊断：起初未明确 K-only→KV 的状态合同，为减少重复代码临时转向 KV，造成两版 def-use 混杂；非新流水线机制缺失。Learner 最终源码已推送至 c8a6ecbb806e6086f23d0c737270025fdd1f5b49，文件 sparse_main_gluon_k_prefetch.py 实为 KV/Low-Reuse，blob e0f8074207fda883b709b1a4050aa1071fa2bd8b。静态复核首块 V 地址、next V mask、K/V/blk 跨轮及 count=1 路径均已修正；仍须 High ownership 恢复。核心 KV 由 learner 完成、经逐轮 coach 提示，不记独立无辅助正确性或性能。
+- Learner 明确委托 coach 基于本人代码派生 K-only 与 KV matched pair，不另写算法。交付本地 patch 和两份完整文件（未向远端修改 learner 源码）：K-only blob 308000211477708641f64c41fae72b11d351c5e4，KV blob b4251a104f250c99cb5850781d53cecc6547d4fd；两版共同恢复冻结 Q Hoisted High 的 pid/head/mask/grid，保留 learner 计算体、layout、接口、N−1 稳态及尾块；K-only 取消 V 跨轮，稳态及尾块按 blk_cur 恢复 token/valid mask 并加载当前 V；KV 保留 learner 的 V 预取及更新。隔离两版 IR 路径、修订过时说明，保留原 kernel symbol 兼容现有入口。K-only 额外 metadata 重算是必要设计取舍；两版间的物理差异须实测；原 High 基线 Softmax 更新源码顺序略不同，是基线对照的额外可能混杂。实际仅通过 Python AST 及临时树 git apply --check/round-trip，未做 Gluon 编译/GPU；交付尚待 learner 本地应用与提交。S04 active，S05/Gate/C06 不激活。
