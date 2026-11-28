@@ -1,0 +1,293 @@
+torch=2.11.0+cu128 triton=3.6.0 device=NVIDIA RTX A4000 capability=(8, 6)
+high_source_sha256=2c85f2624144fbbf3b67f6f56524bde1dcbfb3828f9ef47103403fe636a9335b
+k_only_source_sha256=e020086fa194791a2f88f20a1755c6d45b21006680b3f1d4e940b61b001c15e8
+kv_source_sha256=0711ac142d7b48ffb63210c6a6718e04664dc44b94838e4bbe7cf4e44c303596
+
+case=n34 config=FixtureConfig(name='n34', batch_size=1, sequence_length=34, num_query_heads=4, num_kv_heads=2, head_dim=64, block_size=16, k_sel=2, seed=20261112)
+valid_count_histogram={1: 32, 2: 36}
+input_q_sha256=fa157fee61cadadd798edb02b0cf3ee98facbff908e96e0acbdaf6c7bbfd71a7
+input_k_sha256=fdcda299e50b97461fbc721fdf07eb5c87e4bac44f1d5616938f042e3e00369f
+input_v_sha256=d701750404c75e85c3e4f314655bc3739cce9f7fa5fdad2262bf8370aa50b1f8
+input_block_ids_sha256=8cd1220f4096726e45143e4f7a92c5a5ec8adf6f049d13383ea7183c8ab6f8ce
+input_valid_count_sha256=604cc6a0aa7c81663c23a17c4f335703ad95b4c1869150666456afcf2de0a222
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.19209290e-07
+gathered_vs_masked.output_max_rel_error=1.06472799e-04
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=2.38418579e-07
+gathered_vs_masked.lse_max_rel_error=2.22033236e-07
+high num_regs=121 num_spills=0 shared_bytes=4096
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.25202942e-04
+high_vs_gathered.output_max_rel_error=7.49015570e-01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=4.44066359e-07
+k_only num_regs=157 num_spills=0 shared_bytes=4096
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.25202942e-04
+k_only_vs_gathered.output_max_rel_error=7.49015570e-01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=4.44066359e-07
+kv num_regs=154 num_spills=0 shared_bytes=4096
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.25202942e-04
+kv_vs_gathered.output_max_rel_error=7.49015570e-01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=4.44066359e-07
+high_vs_k_only.output_exact_equal=True
+high_vs_k_only.output_rtol=0.02, high_vs_k_only.output_atol=0.02
+high_vs_k_only.output_mismatch_count=0
+high_vs_k_only.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_k_only.output_max_abs_error=0.00000000e+00
+high_vs_k_only.output_max_rel_error=0.00000000e+00
+high_vs_k_only.lse_exact_equal=True
+high_vs_k_only.lse_rtol=0.02, high_vs_k_only.lse_atol=0.02
+high_vs_k_only.lse_mismatch_count=0
+high_vs_k_only.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_k_only.lse_max_abs_error=0.00000000e+00
+high_vs_k_only.lse_max_rel_error=0.00000000e+00
+high_vs_kv.output_exact_equal=True
+high_vs_kv.output_rtol=0.02, high_vs_kv.output_atol=0.02
+high_vs_kv.output_mismatch_count=0
+high_vs_kv.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_kv.output_max_abs_error=0.00000000e+00
+high_vs_kv.output_max_rel_error=0.00000000e+00
+high_vs_kv.lse_exact_equal=True
+high_vs_kv.lse_rtol=0.02, high_vs_kv.lse_atol=0.02
+high_vs_kv.lse_mismatch_count=0
+high_vs_kv.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_kv.lse_max_abs_error=0.00000000e+00
+high_vs_kv.lse_max_rel_error=0.00000000e+00
+k_only_vs_kv.output_exact_equal=True
+k_only_vs_kv.output_rtol=0.02, k_only_vs_kv.output_atol=0.02
+k_only_vs_kv.output_mismatch_count=0
+k_only_vs_kv.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_kv.output_max_abs_error=0.00000000e+00
+k_only_vs_kv.output_max_rel_error=0.00000000e+00
+k_only_vs_kv.lse_exact_equal=True
+k_only_vs_kv.lse_rtol=0.02, k_only_vs_kv.lse_atol=0.02
+k_only_vs_kv.lse_mismatch_count=0
+k_only_vs_kv.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_kv.lse_max_abs_error=0.00000000e+00
+k_only_vs_kv.lse_max_rel_error=0.00000000e+00
+case=n34 status=PASS
+
+case=n256 config=FixtureConfig(name='n256', batch_size=1, sequence_length=256, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)
+valid_count_histogram={1: 64, 2: 960}
+input_q_sha256=4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85
+input_k_sha256=3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887
+input_v_sha256=a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628
+input_block_ids_sha256=efaf8a451f2a32616487126586975501593676752f33b290c8ab778cb3a9ccdd
+input_valid_count_sha256=faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=8.06261003e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=1.66946438e-06
+high num_regs=118 num_spills=0 shared_bytes=4096
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.31938267e-04
+high_vs_gathered.output_max_rel_error=7.23846130e+01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=2.14459965e-06
+k_only num_regs=128 num_spills=0 shared_bytes=4096
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.31938267e-04
+k_only_vs_gathered.output_max_rel_error=7.23846130e+01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=2.14459965e-06
+kv num_regs=161 num_spills=0 shared_bytes=4096
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.31938267e-04
+kv_vs_gathered.output_max_rel_error=7.23846130e+01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=2.14459965e-06
+high_vs_k_only.output_exact_equal=True
+high_vs_k_only.output_rtol=0.02, high_vs_k_only.output_atol=0.02
+high_vs_k_only.output_mismatch_count=0
+high_vs_k_only.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_k_only.output_max_abs_error=0.00000000e+00
+high_vs_k_only.output_max_rel_error=0.00000000e+00
+high_vs_k_only.lse_exact_equal=True
+high_vs_k_only.lse_rtol=0.02, high_vs_k_only.lse_atol=0.02
+high_vs_k_only.lse_mismatch_count=0
+high_vs_k_only.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_k_only.lse_max_abs_error=0.00000000e+00
+high_vs_k_only.lse_max_rel_error=0.00000000e+00
+high_vs_kv.output_exact_equal=True
+high_vs_kv.output_rtol=0.02, high_vs_kv.output_atol=0.02
+high_vs_kv.output_mismatch_count=0
+high_vs_kv.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_kv.output_max_abs_error=0.00000000e+00
+high_vs_kv.output_max_rel_error=0.00000000e+00
+high_vs_kv.lse_exact_equal=True
+high_vs_kv.lse_rtol=0.02, high_vs_kv.lse_atol=0.02
+high_vs_kv.lse_mismatch_count=0
+high_vs_kv.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_kv.lse_max_abs_error=0.00000000e+00
+high_vs_kv.lse_max_rel_error=0.00000000e+00
+k_only_vs_kv.output_exact_equal=True
+k_only_vs_kv.output_rtol=0.02, k_only_vs_kv.output_atol=0.02
+k_only_vs_kv.output_mismatch_count=0
+k_only_vs_kv.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_kv.output_max_abs_error=0.00000000e+00
+k_only_vs_kv.output_max_rel_error=0.00000000e+00
+k_only_vs_kv.lse_exact_equal=True
+k_only_vs_kv.lse_rtol=0.02, k_only_vs_kv.lse_atol=0.02
+k_only_vs_kv.lse_mismatch_count=0
+k_only_vs_kv.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_kv.lse_max_abs_error=0.00000000e+00
+k_only_vs_kv.lse_max_rel_error=0.00000000e+00
+case=n256 status=PASS
+
+case=n130k8 config=FixtureConfig(name='n130k8', batch_size=1, sequence_length=130, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=8, seed=20261113)
+valid_count_histogram={1: 64, 2: 64, 3: 64, 4: 64, 5: 64, 6: 64, 7: 64, 8: 72}
+input_q_sha256=265193eaf28f12879807336d07df2181b30b215c9d4b6e8b743dd02a622d26d0
+input_k_sha256=b1490f0029f5bf50a645f13fb4d9fa17999ebed36596a741f061cef096203129
+input_v_sha256=6977257b5fe3407814bfe4d2f341ef55801e821ae5f644da72898183d3271dbc
+input_block_ids_sha256=17f4b006637edfc4c1bbc59d5f64ace0b74182737b11341c435bcfed2ad5db54
+input_valid_count_sha256=aab81a32f632eb608624468887ce6e6b543729d456f49298ef1355671525d5c9
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=3.35863158e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=9.53674316e-07
+gathered_vs_masked.lse_max_rel_error=4.83534268e-06
+high num_regs=121 num_spills=0 shared_bytes=4096
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=6.30140305e-04
+high_vs_gathered.output_max_rel_error=3.57816086e+01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=9.53674316e-07
+high_vs_gathered.lse_max_rel_error=4.54590918e-06
+k_only num_regs=157 num_spills=0 shared_bytes=4096
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=6.30140305e-04
+k_only_vs_gathered.output_max_rel_error=3.57816086e+01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=9.53674316e-07
+k_only_vs_gathered.lse_max_rel_error=4.54590918e-06
+kv num_regs=154 num_spills=0 shared_bytes=4096
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=6.30140305e-04
+kv_vs_gathered.output_max_rel_error=3.57816086e+01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=9.53674316e-07
+kv_vs_gathered.lse_max_rel_error=4.54590918e-06
+high_vs_k_only.output_exact_equal=True
+high_vs_k_only.output_rtol=0.02, high_vs_k_only.output_atol=0.02
+high_vs_k_only.output_mismatch_count=0
+high_vs_k_only.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_k_only.output_max_abs_error=0.00000000e+00
+high_vs_k_only.output_max_rel_error=0.00000000e+00
+high_vs_k_only.lse_exact_equal=True
+high_vs_k_only.lse_rtol=0.02, high_vs_k_only.lse_atol=0.02
+high_vs_k_only.lse_mismatch_count=0
+high_vs_k_only.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_k_only.lse_max_abs_error=0.00000000e+00
+high_vs_k_only.lse_max_rel_error=0.00000000e+00
+high_vs_kv.output_exact_equal=True
+high_vs_kv.output_rtol=0.02, high_vs_kv.output_atol=0.02
+high_vs_kv.output_mismatch_count=0
+high_vs_kv.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_kv.output_max_abs_error=0.00000000e+00
+high_vs_kv.output_max_rel_error=0.00000000e+00
+high_vs_kv.lse_exact_equal=True
+high_vs_kv.lse_rtol=0.02, high_vs_kv.lse_atol=0.02
+high_vs_kv.lse_mismatch_count=0
+high_vs_kv.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_kv.lse_max_abs_error=0.00000000e+00
+high_vs_kv.lse_max_rel_error=0.00000000e+00
+k_only_vs_kv.output_exact_equal=True
+k_only_vs_kv.output_rtol=0.02, k_only_vs_kv.output_atol=0.02
+k_only_vs_kv.output_mismatch_count=0
+k_only_vs_kv.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_kv.output_max_abs_error=0.00000000e+00
+k_only_vs_kv.output_max_rel_error=0.00000000e+00
+k_only_vs_kv.lse_exact_equal=True
+k_only_vs_kv.lse_rtol=0.02, k_only_vs_kv.lse_atol=0.02
+k_only_vs_kv.lse_mismatch_count=0
+k_only_vs_kv.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_kv.lse_max_abs_error=0.00000000e+00
+k_only_vs_kv.lse_max_rel_error=0.00000000e+00
+case=n130k8 status=PASS
+prefetch_pair_correctness=PASS
