@@ -145,3 +145,7 @@
 
 - Learner 自我诊断：起初未明确 K-only→KV 的状态合同，为减少重复代码临时转向 KV，造成两版 def-use 混杂；非新流水线机制缺失。Learner 最终源码已推送至 c8a6ecbb806e6086f23d0c737270025fdd1f5b49，文件 sparse_main_gluon_k_prefetch.py 实为 KV/Low-Reuse，blob e0f8074207fda883b709b1a4050aa1071fa2bd8b。静态复核首块 V 地址、next V mask、K/V/blk 跨轮及 count=1 路径均已修正；仍须 High ownership 恢复。核心 KV 由 learner 完成、经逐轮 coach 提示，不记独立无辅助正确性或性能。
 - Learner 明确委托 coach 基于本人代码派生 K-only 与 KV matched pair，不另写算法。交付本地 patch 和两份完整文件（未向远端修改 learner 源码）：K-only blob 308000211477708641f64c41fae72b11d351c5e4，KV blob b4251a104f250c99cb5850781d53cecc6547d4fd；两版共同恢复冻结 Q Hoisted High 的 pid/head/mask/grid，保留 learner 计算体、layout、接口、N−1 稳态及尾块；K-only 取消 V 跨轮，稳态及尾块按 blk_cur 恢复 token/valid mask 并加载当前 V；KV 保留 learner 的 V 预取及更新。隔离两版 IR 路径、修订过时说明，保留原 kernel symbol 兼容现有入口。K-only 额外 metadata 重算是必要设计取舍；两版间的物理差异须实测；原 High 基线 Softmax 更新源码顺序略不同，是基线对照的额外可能混杂。实际仅通过 Python AST 及临时树 git apply --check/round-trip，未做 Gluon 编译/GPU；交付尚待 learner 本地应用与提交。S04 active，S05/Gate/C06 不激活。
+
+## 2026-11-28 · S04 编译证据前的资源反转假设
+
+- Learner 在阅读新 IR 前提出：K-only 的 mask 可能一直存活到 V convert_layout，且 n256 V 变大使 KV 额外状态压倒 metadata 重算成本。Coach 区分全局 Tensor 与 CTA Tile：三个 fixture N/Hq/Hkv/Ksel 分别 34/4/2/2、256/32/4/2、130/32/4/8，均 M16/N16/D64，单块 V/K 与 mask 的逻辑 shape 恒为 16×64；G 与 N 不直接增加单 Tile 的存储，Ksel 也不等于并存 Tile 数。源码 mask 最后消费者为对应 gl.load，而非 convert_layout；物理 predicate/address liveness 与调度仍待证。K-only 的 current V metadata 临时值与 KV 的额外 next V live range 是合理竞争机制，但不能直接解释跨 fixture 反转。n256/n130k8 同 G 且反转，优先核对 stride/参数特化及 lowering（仅候选，不宣称原因）。Learner 首读 TTGIR 仍待完成，未修改 Kernel 或代跑。
