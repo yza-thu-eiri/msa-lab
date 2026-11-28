@@ -1,6 +1,6 @@
-"""P3-C05 S02 candidate: Gluon 3.6.0 Sparse Main.
-C04 fixtures/oracles remain read-only. Not GPU-validated.
-Q shared->dot operand load is intentionally inside the selected-block loop.
+"""P3-C05 S04: k_prefetch / Q Hoisted High / Gluon 3.6.0.
+Derived from learner blob e0f8074207fda883b709b1a4050aa1071fa2bd8b.
+Host requires valid_count >= 1. Not GPU-validated.
 """
 from __future__ import annotations
 
@@ -53,16 +53,15 @@ def sparse_main_gluon_kernel(
     )
 
     pid = gl.program_id(0)
-    b_id = pid // (sequence_length * num_query_heads)
-    qtoken_id = (pid // num_query_heads) % sequence_length
-    hq_id = pid % num_query_heads
+    b_id = pid // (sequence_length * num_kv_heads)
+    qtoken_id = (pid // num_kv_heads) % sequence_length
+    hkv_id = pid % num_kv_heads
     group = num_query_heads // num_kv_heads
-    hkv_id = hq_id // group
 
     qm = gl.arange(0, BLOCK_M, layout=gl.SliceLayout(1, q_layout))
     qd = gl.arange(0, BLOCK_D, layout=gl.SliceLayout(0, q_layout))
-    hq_ids = hq_id + qm
-    q_mask = (qm[:, None] < 1) & (qd[None, :] < head_dim)
+    hq_ids = hkv_id * group + qm
+    q_mask = (qm[:, None] < group) & (qd[None, :] < head_dim)
     q_offs = (b_id * q_stride_b + qtoken_id * q_stride_t
               + hq_ids[:, None] * q_stride_h + qd[None, :] * q_stride_d)
     q_tile = gl.load(q_ptr + q_offs, mask=q_mask, other=0.0)
@@ -85,7 +84,7 @@ def sparse_main_gluon_kernel(
     kd = gl.arange(0, BLOCK_D, layout=gl.SliceLayout(0, kv_layout))
     mm = gl.arange(0, BLOCK_M, layout=gl.SliceLayout(1, mma_layout))
     mn = gl.arange(0, BLOCK_N, layout=gl.SliceLayout(0, mma_layout))
-    head_valid = mm < 1
+    head_valid = mm < group
 
     q_dot = q_smem.load(dot_a_layout)
 
@@ -98,15 +97,9 @@ def sparse_main_gluon_kernel(
     kv_mask_0 = token_valid_0[:, None] & (kd[None, :] < head_dim)
     k_offs_0 = (b_id * k_stride_b + ktokens_0[:, None] * k_stride_t + hkv_id * k_stride_h + kd[None, :] * k_stride_d)
 
-    # load cur v
-    v_offs_0 = (b_id * v_stride_b + ktokens_0[:, None] * v_stride_t
-        + hkv_id * v_stride_h + kd[None, :] * v_stride_d)
-    v_tile_0 = gl.load(v_ptr + v_offs_0, mask=kv_mask_0, other=0.0)
-
     # only in here, ready for loop reuse
     k_tile_cur = gl.load(k_ptr + k_offs_0, mask=kv_mask_0, other=0.0)
     blk_cur = blk_0
-    v_tile_cur = v_tile_0
 
     for s in range(valid_count - 1):
         # pre-load next k
@@ -118,13 +111,13 @@ def sparse_main_gluon_kernel(
                   + hkv_id * k_stride_h + kd[None, :] * k_stride_d)
         k_tile_next = gl.load(k_ptr + k_offs_next, mask=kv_mask_next, other=0.0)
 
-        # pre load next v
-        v_offs_next = (b_id * v_stride_b + ktokens_next[:, None] * v_stride_t
+        # 当前块 V 在消费阶段加载；由 blk_cur 恢复地址与 mask。
+        ktokens_cur = blk_cur * block_size + kn
+        token_valid_cur = (ktokens_cur < sequence_length) & (ktokens_cur <= qtoken_id)
+        kv_mask_cur = token_valid_cur[:, None] & (kd[None, :] < head_dim)
+        v_offs_cur = (b_id * v_stride_b + ktokens_cur[:, None] * v_stride_t
             + hkv_id * v_stride_h + kd[None, :] * v_stride_d)
-        v_tile_next = gl.load(v_ptr + v_offs_next, mask=kv_mask_next, other=0.0)
-        
-        # Intentional baseline: Q shared -> DotOperand inside the loop.
-        # Compiled TTGIR must confirm whether local_load remains inside.
+        v_tile_cur = gl.load(v_ptr + v_offs_cur, mask=kv_mask_cur, other=0.0)
 
         # consume cur load
         k_dot_cur = gl.convert_layout(gl.permute(k_tile_cur, (1, 0)), dot_b_layout)
@@ -158,7 +151,14 @@ def sparse_main_gluon_kernel(
         # pass to next iter
         k_tile_cur = k_tile_next
         blk_cur = blk_next
-        v_tile_cur = v_tile_next
+
+    # 尾块 V 在消费阶段加载；count=1 时同样适用。
+    ktokens_cur = blk_cur * block_size + kn
+    token_valid_cur = (ktokens_cur < sequence_length) & (ktokens_cur <= qtoken_id)
+    kv_mask_cur = token_valid_cur[:, None] & (kd[None, :] < head_dim)
+    v_offs_cur = (b_id * v_stride_b + ktokens_cur[:, None] * v_stride_t
+        + hkv_id * v_stride_h + kd[None, :] * v_stride_d)
+    v_tile_cur = gl.load(v_ptr + v_offs_cur, mask=kv_mask_cur, other=0.0)
 
     # consume cur load
     k_dot_cur = gl.convert_layout(gl.permute(k_tile_cur, (1, 0)), dot_b_layout)
@@ -173,7 +173,7 @@ def sparse_main_gluon_kernel(
     m_new = gl.maximum(m, gl.max(scores, axis=1))
     m_safe = gl.where(m_new == float('-inf'), 0.0, m_new)
     alpha = gl.exp(m - m_safe)
-    
+
     m = m_new
     p = gl.exp(scores - m_safe[:, None])
     l_new = gl.sum(p, axis=1)
@@ -186,7 +186,7 @@ def sparse_main_gluon_kernel(
     pv = mma_v2(p_dot, v_dot, pv_acc)
 
     acc = alpha[:, None] * acc + pv
-        
+
     l_safe = gl.where(l == 0.0, 1.0, l)
     o_mma = acc / l_safe[:, None]
     lse = m + gl.log(l)
@@ -201,7 +201,7 @@ def sparse_main_gluon_kernel(
 
     lse_offs = (b_id * lse_stride_b + qtoken_id * lse_stride_t
                 + hq_ids * lse_stride_h)
-    gl.store(lse_ptr + lse_offs, lse_vec, mask=(qm < 1))
+    gl.store(lse_ptr + lse_offs, lse_vec, mask=(qm < group))
 
 
 def _c04_module():
@@ -229,7 +229,7 @@ def forward(fixture, c04):
     o = torch.full_like(q, float('nan'))
     lse = torch.full((b, n, hq), float('nan'),
                      device=q.device, dtype=torch.float32)
-    grid = (b * n * hq,)
+    grid = (b * n * hkv,)
     compiled = sparse_main_gluon_kernel[grid](
         q, k, v, ids, counts, o, lse,
         b, n, hq, hkv, d, ids.shape[-1], fixture.block_size,
@@ -282,11 +282,11 @@ def main():
     print(f'num_regs={compiled.n_regs} num_spills={compiled.n_spills} '
           f'shared_bytes={compiled.metadata.shared}')
     if args.dump_ir:
-        out_dir = Path(__file__).with_name('ir_dumps_low_reuse') / args.case
+        out_dir = Path(__file__).with_name('ir_dumps_k_prefetch') / args.case
         out_dir.mkdir(parents=True, exist_ok=True)
         for stage in ('ttgir', 'ptx'):
             if stage in compiled.asm:
-                (out_dir / f'low_reuse.{stage}').write_text(compiled.asm[stage])
+                (out_dir / f'k_prefetch.{stage}').write_text(compiled.asm[stage])
         print(f'ir_dump={out_dir}')
     if o_err or lse_err:
         raise AssertionError('Gluon candidate not Oracle-equivalent')
