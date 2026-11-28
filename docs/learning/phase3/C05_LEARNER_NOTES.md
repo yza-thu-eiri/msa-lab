@@ -96,3 +96,5 @@
 - 归一化 Stall 增加不等于绝对等待变长。K8 Baseline→Hoisted 总动态 warp 指令 197125120→198045696（+0.47%），此前“减少总指令”须校正为减少重复 Q LDSM/相关物理工作；普通 MOV 子类计数不是所有 move-like SASS 的总数。
 - Learner 自主提出长延迟操作尽早发射、穿插无依赖计算、延迟 Consumer；委托 coach 机械提取源码变量 DAG。Learner 独立识别 FA2 m/l/acc 跨迭代状态，随后经 coach 提醒修正“只在最后更新才依赖”的理解：m 最早在 m_new 消费，l/acc 在各自 update 消费；alpha 是新旧 m 的缩放系数而非累加器，更新 m 时保留旧值直到 alpha 使用。m_new 的就绪不依赖本轮 l/acc 更新；下一轮可在数学允许范围内交错，但不得在本轮 m_new 前消费下一轮所需的 m。m 是最早递推约束，不等于唯一性能关键链；l/acc 各自仍递推。逻辑数据依赖不等于 BAR 同步，物理 layout/buffer/register/scheduling 约束未分析完毕。
 - 当前为 learner 主导的问题发现和纸面设想，尚未冻结结构设计、修改代码或验证性能；DAG 提取和完整 SASS 追踪有 coach 支架，不记整条调查链独立完成。按 learner 要求不泄露导师侧预审候选；S04 正式激活状态不变。
+
+- Learner 提出具体双迭代交错 Timeline（本人方案，coach 仅整理图与审查）：s0 K Load → s1 K Load → s0 V Load/Score/m/alpha/p → s1 V Load/Score/m/alpha/p → s0 PV/acc/l update → s1 PV/acc/l update。在每个 block 的 metadata/mask/数值保持、独立中间值生命周期、按原顺序更新 m/l/acc 且 consumer 等待 producer 就绪的前提下，逻辑依赖合法；不能从该图推定编译器实际调度或性能。下一步由 learner 分析 T4 结束时同时存活的数据（P/V/alpha 等两轮值），对照 baseline 推导资源代价，明确边界 valid_count=0/1/奇数以及共享存储物理依赖，再自行取舍。不是已冻结实现设计，不启动实验，不改源码，不泄露预审候选，S04 正式状态不变。
