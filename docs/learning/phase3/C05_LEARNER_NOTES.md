@@ -98,3 +98,5 @@
 - 当前为 learner 主导的问题发现和纸面设想，尚未冻结结构设计、修改代码或验证性能；DAG 提取和完整 SASS 追踪有 coach 支架，不记整条调查链独立完成。按 learner 要求不泄露导师侧预审候选；S04 正式激活状态不变。
 
 - Learner 提出具体双迭代交错 Timeline（本人方案，coach 仅整理图与审查）：s0 K Load → s1 K Load → s0 V Load/Score/m/alpha/p → s1 V Load/Score/m/alpha/p → s0 PV/acc/l update → s1 PV/acc/l update。在每个 block 的 metadata/mask/数值保持、独立中间值生命周期、按原顺序更新 m/l/acc 且 consumer 等待 producer 就绪的前提下，逻辑依赖合法；不能从该图推定编译器实际调度或性能。下一步由 learner 分析 T4 结束时同时存活的数据（P/V/alpha 等两轮值），对照 baseline 推导资源代价，明确边界 valid_count=0/1/奇数以及共享存储物理依赖，再自行取舍。不是已冻结实现设计，不启动实验，不改源码，不泄露预审候选，S04 正式状态不变。
+
+- T4 生命周期分析：learner 主动识别提前 Load/跨轮交错延长中间量生命周期，提出双份 P/m/alpha 及其他维度信息。Coach 校准：两轮 QK/Softmax 完成而 PV/update 尚未执行时，K/score 已无数学消费者；P/V/alpha 各两份，若已做 sum 则 l_new 两份（未做须保留相应 P）；m 只需最新 m1，Q/l/acc 各一份，固定参数不必重复。Live Range 由最后一次使用决定，不是所有变量保留到循环末尾。逻辑 live tensor 账本非实际 register allocation，编译布局/共享缓冲/复制/spill 尚需独立检查。此为纸面设计反馈，不是自主完成全部账本或新实验，S04 正式状态不变。
