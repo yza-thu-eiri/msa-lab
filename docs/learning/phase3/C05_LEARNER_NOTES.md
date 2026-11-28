@@ -123,3 +123,7 @@
 
 - Learner 提出独立变体复用既有 Host/Kernel 接口与脚手架，首块加载、N−1 次稳态、尾块消费；明确委托 Host/测试脚手架，接口与测试设计不记独立能力。初答使用 kdotcur/kdotnext、先更新 blk、尾部使用 next；coach 指出 K 与 V/Score Mask 的 metadata 配对、count=1 时 next 未定义，以及提前 Operand Conversion 可能重新暴露 Load 依赖。Learner 随后纠正 K 表述并提出轮末同步将 current 更新为已加载 next，尾部使用更新后的 current。修正为经提示恢复，不记无提示独立通过。可迁移自检：循环入口/出口的 carried state 必须表示同一个尚未消费的逻辑对象；区分 raw tile 和消费侧 operand 的生命周期。
 - 实读冻结 Host：count>=1 且包含 local block；空支持是防御性 Kernel 边界而非合法 Host 输入，不能用非法 fixture 宣称正式验收。原 n34/n256 fixture 仅 Ksel=2；learner 提出按不同 valid 数量验证，coach 补充多轮/奇偶、尾块与有效前缀、双 Oracle O/LSE 和基线 parity。首轮代码未实施、未编译/运行，实际资源与性能未知；S04 active，S05/Gate/C06 不激活。
+
+## 2026-11-28 · S04 首版 learner 实现静态 Review
+
+- Learner 自主提交首版粘贴源码（尚未核验为 Git tracked source），采用独立 prologue/steady/epilogue，N−1 循环次数、next slot 读取、raw K tile 提前加载、online softmax 递推顺序均与纸面方案相容。Coach 静态 Review 标记 E01（L115–118，current/next 的 V 地址与 mask 配对）、E02（L152–154，跨轮 K 与 blk 的状态更新）、E03（L156–181，尾块消费在 count=1 零次稳态路径上的 V 定义/来源）、E04（L55–65、88、197、225，实际使用 Low-Reuse ownership 而非目标 High 基线）；仅提供定位及自检问题，不给修复代码。另需隔离旧 low_reuse IR 输出目录和过时注释，避免污染已归档基线。说明纸面理解尚未稳定迁移到代码，待 learner 自主修正与验证；不是实际编译错误日志或 GPU 测试结果。未改 learner 源码、未代跑，S04 active，后续阶段不激活。
