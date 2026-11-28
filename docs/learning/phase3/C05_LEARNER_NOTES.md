@@ -118,3 +118,8 @@
 - 最终 learner 曾尝试只携带 K，经 V 地址和 Score Mask 对 blk 的依赖审查，自行确认重复 Load Block ID 不如跨轮保留 blk；确认算法状态 m/l/acc 与性能状态 k_cur/blk_cur 的区别。K-only、固定容量、首/稳态/末尾分离；无显式 shared ping-pong、无 V/P 额外驻留。本人要求以真实能力与新增学习价值而非固定优化数量决定深度。
 - 可迁移模型：Stall PC→类型→operand→真实 producer；数学 DAG≠物理同步；延迟暴露=max(0,服务延迟−覆盖窗口) 为简化模型；优化必须核算 live range、重算、资源及整体时延。上述过程有 coach 的 DAG、部分 SASS 与边界审查支架；完整独立调查、定量资源预测、核心实现/排障、真实收益和跨周保持仍待证。
 - S03 已关闭，S04 正式启动；接续 [S04 Start Card](../../course_context/courses/phase3/C05/S04_START_CARD.md)，不重学。不披露导师预审候选，不改冻结源码、不代跑实验。
+
+## 2026-11-28 · S04 实现拆解：跨轮状态不变量
+
+- Learner 提出独立变体复用既有 Host/Kernel 接口与脚手架，首块加载、N−1 次稳态、尾块消费；明确委托 Host/测试脚手架，接口与测试设计不记独立能力。初答使用 kdotcur/kdotnext、先更新 blk、尾部使用 next；coach 指出 K 与 V/Score Mask 的 metadata 配对、count=1 时 next 未定义，以及提前 Operand Conversion 可能重新暴露 Load 依赖。Learner 随后纠正 K 表述并提出轮末同步将 current 更新为已加载 next，尾部使用更新后的 current。修正为经提示恢复，不记无提示独立通过。可迁移自检：循环入口/出口的 carried state 必须表示同一个尚未消费的逻辑对象；区分 raw tile 和消费侧 operand 的生命周期。
+- 实读冻结 Host：count>=1 且包含 local block；空支持是防御性 Kernel 边界而非合法 Host 输入，不能用非法 fixture 宣称正式验收。原 n34/n256 fixture 仅 Ksel=2；learner 提出按不同 valid 数量验证，coach 补充多轮/奇偶、尾块与有效前缀、双 Oracle O/LSE 和基线 parity。首轮代码未实施、未编译/运行，实际资源与性能未知；S04 active，S05/Gate/C06 不激活。
