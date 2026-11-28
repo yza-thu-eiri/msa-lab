@@ -127,3 +127,8 @@
 ## 2026-11-28 · S04 首版 learner 实现静态 Review
 
 - Learner 自主提交首版粘贴源码（尚未核验为 Git tracked source），采用独立 prologue/steady/epilogue，N−1 循环次数、next slot 读取、raw K tile 提前加载、online softmax 递推顺序均与纸面方案相容。Coach 静态 Review 标记 E01（L115–118，current/next 的 V 地址与 mask 配对）、E02（L152–154，跨轮 K 与 blk 的状态更新）、E03（L156–181，尾块消费在 count=1 零次稳态路径上的 V 定义/来源）、E04（L55–65、88、197、225，实际使用 Low-Reuse ownership 而非目标 High 基线）；仅提供定位及自检问题，不给修复代码。另需隔离旧 low_reuse IR 输出目录和过时注释，避免污染已归档基线。说明纸面理解尚未稳定迁移到代码，待 learner 自主修正与验证；不是实际编译错误日志或 GPU 测试结果。未改 learner 源码、未代跑，S04 active，后续阶段不激活。
+
+## 2026-11-28 · S04 第二版静态 Review：KV 预取候选与状态/地址区分
+
+- Learner 自主提出保存派生 mask、改为 KV 一起预取，理由是共享地址/mask 构造、简化当前块消费。Coach 澄清最小必要信息（blk 可恢复 token IDs 与 mask）不等于最优物理状态；K-only 与 KV Prefetch 存在重算、V 延迟覆盖和额外 live range/资源压力的取舍，不能从代码便利性推断加速。原 High 基线 V 直接消费者无 Long SB 样本是既有观察，不是未来 V 永远无等待的证明。新候选由 learner 提出，尚未实测。
+- 第二版粘贴源码静态检查：L117–124 用二维 bool mask 构造 token 地址且额外插入轴，混淆索引与有效性；L159 更新 k_dot_cur 而 L130/165 从未更新的 k_tile_cur 重建，K 与 blk 仍可能错配；L119/162 预取 V 被赋给 v_tile_cur 却没有消费者，首块没有对应 V 初始化，L124/151 仍在稳态另行加载/消费 v_tile，L184 尾部依赖仅在循环内定义的 v_tile，count=1 路径不闭合。L55–65/88/205/233 仍为 Low-Reuse，不能与目标 High 基线做单因素比较；L286–290 仍指向旧 low_reuse IR 路径。仅提供问题定位、类型/shape 与 producer-consumer 自检提示，不给修复代码。尚未编译、运行或核验 Git tracked kernel；本轮未改 learner-owned source，S04 active。
