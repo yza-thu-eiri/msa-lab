@@ -1,0 +1,42 @@
+[
+  {
+    "case": "n128_g8_k2_c2",
+    "variant": "k_only",
+    "regs": 128,
+    "spills": 0,
+    "shared": 4096,
+    "cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3",
+    "reference_match": true,
+    "nvdisasm_exit": null
+  },
+  {
+    "case": "n128_g8_k2_c2",
+    "variant": "kv",
+    "regs": 161,
+    "spills": 0,
+    "shared": 4096,
+    "cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25",
+    "reference_match": true,
+    "nvdisasm_exit": null
+  },
+  {
+    "case": "n130_g8_k2_c2",
+    "variant": "k_only",
+    "regs": 157,
+    "spills": 0,
+    "shared": 4096,
+    "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3",
+    "reference_match": true,
+    "nvdisasm_exit": null
+  },
+  {
+    "case": "n130_g8_k2_c2",
+    "variant": "kv",
+    "regs": 154,
+    "spills": 0,
+    "shared": 4096,
+    "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340",
+    "reference_match": true,
+    "nvdisasm_exit": null
+  }
+]

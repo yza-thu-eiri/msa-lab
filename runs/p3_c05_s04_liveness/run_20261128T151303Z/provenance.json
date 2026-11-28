@@ -1,0 +1,13 @@
+{
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0",
+  "device": "NVIDIA RTX A4000",
+  "nvdisasm": null,
+  "reference_csv": "runs/p3_c05_s04_resource_sweep/run_20261128T145226Z/resources.csv",
+  "reference_sha256": "0bd8e5d1414f1b9754829aafa45b6cecf7e6926c0873372f389b64fd5d71c917",
+  "sources": {
+    "high": "2c85f2624144fbbf3b67f6f56524bde1dcbfb3828f9ef47103403fe636a9335b",
+    "k_only": "e020086fa194791a2f88f20a1755c6d45b21006680b3f1d4e940b61b001c15e8",
+    "kv": "0711ac142d7b48ffb63210c6a6718e04664dc44b94838e4bbe7cf4e44c303596"
+  }
+}
