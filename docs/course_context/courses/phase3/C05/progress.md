@@ -149,3 +149,8 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 
 - S03 工程证据沿用原 Review；后续 learner 自主完成 K-only 流水线纸面探索及最终 metadata 取舍，详见 [S03 Review §5](S03_REVIEW.md) 与 Learner Notes。未新增实验，不把辅助后的理解记为完全独立能力。
 - learner 明确要求收尾提交、状态同步、新对话启动 S04；新入口 [S04 Start Card](S04_START_CARD.md)，首轮从实现拆解接续。核心实现、实验与首读归 learner；S05/Gate/C06 未激活。按真实证据和新增学习价值决定后续深入，不强求多次优化。
+
+## 2026-11-28 · S04 n34 首轮 GPU correctness
+
+- Learner 亲自运行 K-only 与 KV Prefetch 的 `--case n34`，粘贴终端输出；Triton 3.6.0、SM86、B1/N34/Hq4/Hkv2/D64/block16/Ksel2/seed20261112。双 Oracle O/LSE mismatch=0；两候选均 `gluon_sparse_main_status=PASS`，O/LSE mismatch=0，max abs 分别 3.25202942e-4 / 4.76837158e-7；O max relative 7.49015570e-1（沿用既有 atol/rtol 合同，不是整体误差比例）。K-only 157 regs/thread，KV 154，均 0 spill、4096 B shared/CTA。相同误差摘要不证明逐元素相等；118 regs 为历史 High 数据，未作本轮 matched measurement。未记录独立 exit code、完整 raw run 或本地源 hash，证据为 learner 粘贴真实终端输出，非导师代跑。
+- 已按 learner 授权提交两候选 High 文件并回读 blob（HEAD 63f00e0），原 High 冻结不改。新增 `runs/p3_c05_gluon_sparse_main/check_prefetch_pair.py`（589d824），同一 fixture 对 High/K-only/KV 及双 Oracle，覆盖 n34/n256 和 n130k8（count 1–8、有效前缀、tail，复用固定 Q/K/V 生成器）。打印输入/源码 SHA256、资源、逐元素 exact equality 与既有阈值 mismatch；测试脚手架由 coach 负责，静态接口核对后提交，尚未在 learner 环境运行。下一步 learner 亲跑并保存原始日志/exit code，先解释资源差异，再检查编译产物；S04 active，未计时/Profiler，S05/Gate/C06 未激活。
