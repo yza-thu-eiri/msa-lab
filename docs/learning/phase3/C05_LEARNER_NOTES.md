@@ -132,3 +132,7 @@
 
 - Learner 自主提出保存派生 mask、改为 KV 一起预取，理由是共享地址/mask 构造、简化当前块消费。Coach 澄清最小必要信息（blk 可恢复 token IDs 与 mask）不等于最优物理状态；K-only 与 KV Prefetch 存在重算、V 延迟覆盖和额外 live range/资源压力的取舍，不能从代码便利性推断加速。原 High 基线 V 直接消费者无 Long SB 样本是既有观察，不是未来 V 永远无等待的证明。新候选由 learner 提出，尚未实测。
 - 第二版粘贴源码静态检查：L117–124 用二维 bool mask 构造 token 地址且额外插入轴，混淆索引与有效性；L159 更新 k_dot_cur 而 L130/165 从未更新的 k_tile_cur 重建，K 与 blk 仍可能错配；L119/162 预取 V 被赋给 v_tile_cur 却没有消费者，首块没有对应 V 初始化，L124/151 仍在稳态另行加载/消费 v_tile，L184 尾部依赖仅在循环内定义的 v_tile，count=1 路径不闭合。L55–65/88/205/233 仍为 Low-Reuse，不能与目标 High 基线做单因素比较；L286–290 仍指向旧 low_reuse IR 路径。仅提供问题定位、类型/shape 与 producer-consumer 自检提示，不给修复代码。尚未编译、运行或核验 Git tracked kernel；本轮未改 learner-owned source，S04 active。
+
+## 2026-11-28 · S04 第三版静态 Review
+
+- Learner 自报部分错误为笔误，实际第三版修正 L117–118 next V token 地址及 L159–160 K/blk 同步更新，K carried state 已静态闭合；尚未独立编译或实测。L119 next V mask 仍误用 token IDs（类型/广播与 tail/causal 保护风险），L122 current V 地址仍误用二维 mask。L184 已改用 v_tile_cur，但 prologue 未初始化该值，稳态 L151 仍消费 L124 的另行加载 V，不能证明全轮 KV 预取。Coach 用已正确的 K def-use 链对照 V 的初始化/稳态消费者/尾部路径，未提供目标修复代码；区分自报笔误与实际源码可观察问题。若完成 KV 预取，派生 mask 是否仍有跨轮消费者需复核。Low-Reuse ownership 与旧 IR 输出路径仍待机械恢复/隔离。无 learner-owned 源码修改、编译、GPU 运行或性能结论，S04 active。
