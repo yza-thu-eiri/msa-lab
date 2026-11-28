@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S04_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-28 S03 / Milestone A 已正式关闭，保留 Q Hoisted High；learner 已确认首轮 K-only 预取纸面设计（k_cur+blk_cur，prologue/steady/epilogue），S04 正式启动，新对话从自主实现拆解开始。尚未实施/编译/实测；独立完整归因待验证，S05/C05 Gate/C06 未激活。
+current_checkpoint: 2026-11-28 S04 active；learner KV 实现与授权派生 K-only High 对照已提交，n34/n256/n130k8 GPU correctness 与三版逐元素 parity PASS（count 1–8），资源排序随配置反转；下一步真实编译产物首读与核验，count=0 defensive 边界仍未完成，性能及 S05/C05 Gate/C06 未激活。
 status: p3_c05_s04_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
