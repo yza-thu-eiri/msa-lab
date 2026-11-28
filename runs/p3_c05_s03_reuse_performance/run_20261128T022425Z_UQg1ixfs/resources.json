@@ -1,0 +1,22 @@
+{
+  "q_hoisted": {
+    "grid": [
+      16384
+    ],
+    "registers_per_thread": 118,
+    "spills": 0,
+    "shared_bytes": 4096,
+    "source": "runs/p3_c05_gluon_sparse_main/sparse_main_gluon_q_hoisted.py",
+    "graph_nodes": 1
+  },
+  "low_reuse": {
+    "grid": [
+      131072
+    ],
+    "registers_per_thread": 127,
+    "spills": 0,
+    "shared_bytes": 4096,
+    "source": "runs/p3_c05_gluon_sparse_main/sparse_main_gluon_low_reuse.py",
+    "graph_nodes": 1
+  }
+}
