@@ -1,0 +1,83 @@
+{
+  "case": "n256_g2_k2_c2",
+  "config": "FixtureConfig(name='n256', batch_size=1, sequence_length=256, num_query_heads=8, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)",
+  "count_histogram": {
+    "1": 64,
+    "2": 960
+  },
+  "inputs": {
+    "q": {
+      "shape": [
+        1,
+        256,
+        8,
+        64
+      ],
+      "stride": [
+        131072,
+        512,
+        64,
+        1
+      ],
+      "sha256": "f0dc37542fc2b70712c5789e4e3358827cf98423a92ac78d5e13b11cff82c9d3"
+    },
+    "k": {
+      "shape": [
+        1,
+        256,
+        4,
+        64
+      ],
+      "stride": [
+        65536,
+        256,
+        64,
+        1
+      ],
+      "sha256": "9a169d818ae558f6d5a1af4763e2ef560bcec2db2a23e038a48c43152b9affe1"
+    },
+    "v": {
+      "shape": [
+        1,
+        256,
+        4,
+        64
+      ],
+      "stride": [
+        65536,
+        256,
+        64,
+        1
+      ],
+      "sha256": "87ecdb4ad4f459a8fa5ec738e8bb94014500d6d53acd7665b9cf821a4c6790da"
+    },
+    "block_ids": {
+      "shape": [
+        1,
+        256,
+        4,
+        2
+      ],
+      "stride": [
+        2048,
+        8,
+        2,
+        1
+      ],
+      "sha256": "efaf8a451f2a32616487126586975501593676752f33b290c8ab778cb3a9ccdd"
+    },
+    "valid_count": {
+      "shape": [
+        1,
+        256,
+        4
+      ],
+      "stride": [
+        1024,
+        4,
+        1
+      ],
+      "sha256": "faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0"
+    }
+  }
+}

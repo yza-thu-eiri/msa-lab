@@ -1,0 +1,1171 @@
+
+CASE n128_g8_k2_c2 {'case': 'n128_g8_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=128, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 448}, 'inputs': {'q': {'shape': [1, 128, 32, 64], 'stride': [262144, 2048, 64, 1], 'sha256': '0437b05c63e0c9b63f9cedbbbd4b0190d60fc8dcc8f409fa9d39a380feaa4c0c'}, 'k': {'shape': [1, 128, 4, 64], 'stride': [32768, 256, 64, 1], 'sha256': '83d7cfba4dd4d7699b98a809f5c7e86943d156e7084ed848927c058adb997e19'}, 'v': {'shape': [1, 128, 4, 64], 'stride': [32768, 256, 64, 1], 'sha256': 'f5332801157766d0d5b990868590731433a1ccf6fcc6093558be972af9a588b8'}, 'block_ids': {'shape': [1, 128, 4, 2], 'stride': [1024, 8, 2, 1], 'sha256': '99ee3cd081acbb2eb3dd33b0e81faad91c7369d1503aff7b9895b5d01b247b74'}, 'valid_count': {'shape': [1, 128, 4], 'stride': [512, 4, 1], 'sha256': '3be25489b3c0257880e8f28feb5268bf77a3679382ad8acba84a995c99c7be56'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.19209290e-07
+gathered_vs_masked.output_max_rel_error=8.64303578e-03
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=1.40783141e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.62455845e-04
+high_vs_gathered.output_max_rel_error=6.69799709e+00
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=1.17319121e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n128_g8_k2_c2", "n": 128, "group": 8, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 118, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "fe37bb10236d092c2a93705129b2cc008a65752088c42329a9d84d7bceeeb325", "ptx_sha256": "da6649ba4330e1d3aa2bab409b2b4295df2669fa925e91cf9d4dc3618d5e7d6b", "cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.62455845e-04
+k_only_vs_gathered.output_max_rel_error=6.69799709e+00
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=1.17319121e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n128_g8_k2_c2", "n": 128, "group": 8, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 128, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "d27f96c603004dc7c1498948a9b69b54b3b462f027f6668b74eb9f68c84ada92", "ptx_sha256": "103de91473bff20e86b7f0c6421388cb78743693f13d84e77ffe1fb774e33c6d", "cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.62455845e-04
+kv_vs_gathered.output_max_rel_error=6.69799709e+00
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=1.17319121e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n128_g8_k2_c2", "n": 128, "group": 8, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 161, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "af41433384932efea4560c178321f3eab5a3955903dc8b373ca1ab855c64c9dd", "ptx_sha256": "1ad7aadcbb9ffd440a9dcfc3d3e117c2bb0e293bee5036029cba891539fa3723", "cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25"}
+CASE n128_g8_k2_c2 PASS
+
+CASE n130_g8_k2_c2 {'case': 'n130_g8_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=130, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 456}, 'inputs': {'q': {'shape': [1, 130, 32, 64], 'stride': [266240, 2048, 64, 1], 'sha256': '265193eaf28f12879807336d07df2181b30b215c9d4b6e8b743dd02a622d26d0'}, 'k': {'shape': [1, 130, 4, 64], 'stride': [33280, 256, 64, 1], 'sha256': 'b1490f0029f5bf50a645f13fb4d9fa17999ebed36596a741f061cef096203129'}, 'v': {'shape': [1, 130, 4, 64], 'stride': [33280, 256, 64, 1], 'sha256': '6977257b5fe3407814bfe4d2f341ef55801e821ae5f644da72898183d3271dbc'}, 'block_ids': {'shape': [1, 130, 4, 2], 'stride': [1040, 8, 2, 1], 'sha256': '1aebf38580ae2fb58ccea0641e7df0d7e0136ae1252225b9e89ba1bce82ba8f0'}, 'valid_count': {'shape': [1, 130, 4], 'stride': [520, 4, 1], 'sha256': 'b9361667650975bb9dce4ee6f63c4d65890aae247e73034e4256295bf6830f70'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=4.47971970e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=4.83534268e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=6.30140305e-04
+high_vs_gathered.output_max_rel_error=2.42902435e+02
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=4.54590918e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k2_c2", "n": 130, "group": 8, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 121, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "8ac6da52b93bc68548fdc413da68ede2128cad90c2de654f6f3b54dfb2bad42a", "ptx_sha256": "438c01dea2c384df5d8ea493060f36d0f7e3dda9fe1ee82e6bc4094d30e6f964", "cubin_sha256": "94a6136489b28f2750a02b95fcb1185a1ce5c8f6b5873fb13e630cd2391c963f"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=6.30140305e-04
+k_only_vs_gathered.output_max_rel_error=2.42902435e+02
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=4.54590918e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k2_c2", "n": 130, "group": 8, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 157, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "60f040dbc0e9654a6968a2b12b2289a4f18c8cd6e23007d0f17d4fa677e9cb23", "ptx_sha256": "060ac4fd199b4d9d0e2cac5e3fdf7ee5f5df45453b67736ab8d2dcb898e4c3ab", "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=6.30140305e-04
+kv_vs_gathered.output_max_rel_error=2.42902435e+02
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=4.54590918e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k2_c2", "n": 130, "group": 8, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 154, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "84a12ad879b96b2dcd3ac6fb5defd9d5631b65cba1f82e4a78bde8ace644385b", "ptx_sha256": "4e863bc73c1840f9547126db387e0bc0ac572f788372cec878987dd5311f66d7", "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340"}
+CASE n130_g8_k2_c2 PASS
+
+CASE n136_g8_k2_c2 {'case': 'n136_g8_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=136, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 480}, 'inputs': {'q': {'shape': [1, 136, 32, 64], 'stride': [278528, 2048, 64, 1], 'sha256': 'ea3561de942ee5ef7883322a31b3c9bfba7be728b442c9336da46ee3eba41ba8'}, 'k': {'shape': [1, 136, 4, 64], 'stride': [34816, 256, 64, 1], 'sha256': 'c310f0a30ed901578c8299cb3685cefa844be5cc945e178c896eb7511a9f422a'}, 'v': {'shape': [1, 136, 4, 64], 'stride': [34816, 256, 64, 1], 'sha256': '09ffdb96431641820e16218083c0f2f03ce4bf89614c1cb71fe9c75432d11fac'}, 'block_ids': {'shape': [1, 136, 4, 2], 'stride': [1088, 8, 2, 1], 'sha256': '0842f25d55f94eb3bddc5fed0d7cf85bd8b97a0a8f39777c7aacb762dff72f6e'}, 'valid_count': {'shape': [1, 136, 4], 'stride': [544, 4, 1], 'sha256': 'd60acd55db9f811ef327d30cb7202b88346831fe8f0031430650c8ac252e3642'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=4.62315371e-03
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=2.95427390e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=4.33444977e-04
+high_vs_gathered.output_max_rel_error=1.62349911e+01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=1.75251660e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n136_g8_k2_c2", "n": 136, "group": 8, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 121, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "fcd6b2b12de25df736be7263824d8eeaac4f6c226b2ef6e927e0cae96157c29c", "ptx_sha256": "438c01dea2c384df5d8ea493060f36d0f7e3dda9fe1ee82e6bc4094d30e6f964", "cubin_sha256": "94a6136489b28f2750a02b95fcb1185a1ce5c8f6b5873fb13e630cd2391c963f"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=4.33444977e-04
+k_only_vs_gathered.output_max_rel_error=1.62349911e+01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=1.75251660e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n136_g8_k2_c2", "n": 136, "group": 8, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 157, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "06fbbf3cfa8005efd0a66d987b37a384d03eb3847ecdf41fd3ee77978c8cc801", "ptx_sha256": "060ac4fd199b4d9d0e2cac5e3fdf7ee5f5df45453b67736ab8d2dcb898e4c3ab", "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=4.33444977e-04
+kv_vs_gathered.output_max_rel_error=1.62349911e+01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=1.75251660e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n136_g8_k2_c2", "n": 136, "group": 8, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 154, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "4fe573335315393df458e4a1a0e2233161ff185a29b235d96bde1cac62403a47", "ptx_sha256": "4e863bc73c1840f9547126db387e0bc0ac572f788372cec878987dd5311f66d7", "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340"}
+CASE n136_g8_k2_c2 PASS
+
+CASE n144_g8_k2_c2 {'case': 'n144_g8_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=144, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 512}, 'inputs': {'q': {'shape': [1, 144, 32, 64], 'stride': [294912, 2048, 64, 1], 'sha256': 'ea2bd845b212a359b44df2aa27f8a193a204eb62d825c8afcb6f861239c99e46'}, 'k': {'shape': [1, 144, 4, 64], 'stride': [36864, 256, 64, 1], 'sha256': '28e06dc2807029a7f6553121b77e7c5c1075d01ffd84e99277971408798bd409'}, 'v': {'shape': [1, 144, 4, 64], 'stride': [36864, 256, 64, 1], 'sha256': '53c78ccd345cc0da685695f6e4f34f70a6c7a551dfdd3186f48404f287612b26'}, 'block_ids': {'shape': [1, 144, 4, 2], 'stride': [1152, 8, 2, 1], 'sha256': 'd4522223e3aeac61cb94d0cf85ec852c95c8e49021e64d2196699b84d40f45fb'}, 'valid_count': {'shape': [1, 144, 4], 'stride': [576, 4, 1], 'sha256': '62d206de5a580efcd708f64e9740ef39e8033e3890e029e40303586bbc293a17'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=2.38418579e-07
+gathered_vs_masked.output_max_rel_error=5.12099527e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=4.23816687e-07
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=4.72545624e-04
+high_vs_gathered.output_max_rel_error=1.23041237e+02
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=4.14801605e-07
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n144_g8_k2_c2", "n": 144, "group": 8, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 118, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "fe37bb10236d092c2a93705129b2cc008a65752088c42329a9d84d7bceeeb325", "ptx_sha256": "da6649ba4330e1d3aa2bab409b2b4295df2669fa925e91cf9d4dc3618d5e7d6b", "cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=4.72545624e-04
+k_only_vs_gathered.output_max_rel_error=1.23041237e+02
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=4.14801605e-07
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n144_g8_k2_c2", "n": 144, "group": 8, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 128, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "d27f96c603004dc7c1498948a9b69b54b3b462f027f6668b74eb9f68c84ada92", "ptx_sha256": "103de91473bff20e86b7f0c6421388cb78743693f13d84e77ffe1fb774e33c6d", "cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=4.72545624e-04
+kv_vs_gathered.output_max_rel_error=1.23041237e+02
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=4.14801605e-07
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n144_g8_k2_c2", "n": 144, "group": 8, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 161, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "af41433384932efea4560c178321f3eab5a3955903dc8b373ca1ab855c64c9dd", "ptx_sha256": "1ad7aadcbb9ffd440a9dcfc3d3e117c2bb0e293bee5036029cba891539fa3723", "cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25"}
+CASE n144_g8_k2_c2 PASS
+
+CASE n254_g8_k2_c2 {'case': 'n254_g8_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=254, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 952}, 'inputs': {'q': {'shape': [1, 254, 32, 64], 'stride': [520192, 2048, 64, 1], 'sha256': '0ce3bf38e2146722233a8cb6519e81e1e56dc1ca392ac2a1a2f5d17f725fecf0'}, 'k': {'shape': [1, 254, 4, 64], 'stride': [65024, 256, 64, 1], 'sha256': '097bb575becaf2c69c8cc928558cfd0234d356038a2fba21c5de4111b24abbc1'}, 'v': {'shape': [1, 254, 4, 64], 'stride': [65024, 256, 64, 1], 'sha256': '3ee53e18882500870156f8e60b0bbc75e538510180ba01aa2d627fb57a755796'}, 'block_ids': {'shape': [1, 254, 4, 2], 'stride': [2032, 8, 2, 1], 'sha256': '7da4737187b9284a2e815bb5c938ed63ebc6dab3100cc962eac32ec701474487'}, 'valid_count': {'shape': [1, 254, 4], 'stride': [1016, 4, 1], 'sha256': 'dc485ee2c5541215e15cab6e0141f9461371bbe6601451238287cf0497f4a3d3'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=1.45395398e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=4.43753976e-07
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=6.70552254e-04
+high_vs_gathered.output_max_rel_error=1.07204651e+02
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=1.03400123e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n254_g8_k2_c2", "n": 254, "group": 8, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 121, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "8ac6da52b93bc68548fdc413da68ede2128cad90c2de654f6f3b54dfb2bad42a", "ptx_sha256": "438c01dea2c384df5d8ea493060f36d0f7e3dda9fe1ee82e6bc4094d30e6f964", "cubin_sha256": "94a6136489b28f2750a02b95fcb1185a1ce5c8f6b5873fb13e630cd2391c963f"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=6.70552254e-04
+k_only_vs_gathered.output_max_rel_error=1.07204651e+02
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=1.03400123e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n254_g8_k2_c2", "n": 254, "group": 8, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 157, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "60f040dbc0e9654a6968a2b12b2289a4f18c8cd6e23007d0f17d4fa677e9cb23", "ptx_sha256": "060ac4fd199b4d9d0e2cac5e3fdf7ee5f5df45453b67736ab8d2dcb898e4c3ab", "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=6.70552254e-04
+kv_vs_gathered.output_max_rel_error=1.07204651e+02
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=1.03400123e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n254_g8_k2_c2", "n": 254, "group": 8, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 154, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "84a12ad879b96b2dcd3ac6fb5defd9d5631b65cba1f82e4a78bde8ace644385b", "ptx_sha256": "4e863bc73c1840f9547126db387e0bc0ac572f788372cec878987dd5311f66d7", "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340"}
+CASE n254_g8_k2_c2 PASS
+
+CASE n256_g8_k2_c2 {'case': 'n256_g8_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=256, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 960}, 'inputs': {'q': {'shape': [1, 256, 32, 64], 'stride': [524288, 2048, 64, 1], 'sha256': '4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85'}, 'k': {'shape': [1, 256, 4, 64], 'stride': [65536, 256, 64, 1], 'sha256': '3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887'}, 'v': {'shape': [1, 256, 4, 64], 'stride': [65536, 256, 64, 1], 'sha256': 'a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628'}, 'block_ids': {'shape': [1, 256, 4, 2], 'stride': [2048, 8, 2, 1], 'sha256': 'efaf8a451f2a32616487126586975501593676752f33b290c8ab778cb3a9ccdd'}, 'valid_count': {'shape': [1, 256, 4], 'stride': [1024, 4, 1], 'sha256': 'faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=8.06261003e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=1.66946438e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.31938267e-04
+high_vs_gathered.output_max_rel_error=7.23846130e+01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=2.14459965e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k2_c2", "n": 256, "group": 8, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 118, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "fe37bb10236d092c2a93705129b2cc008a65752088c42329a9d84d7bceeeb325", "ptx_sha256": "da6649ba4330e1d3aa2bab409b2b4295df2669fa925e91cf9d4dc3618d5e7d6b", "cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.31938267e-04
+k_only_vs_gathered.output_max_rel_error=7.23846130e+01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=2.14459965e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k2_c2", "n": 256, "group": 8, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 128, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "d27f96c603004dc7c1498948a9b69b54b3b462f027f6668b74eb9f68c84ada92", "ptx_sha256": "103de91473bff20e86b7f0c6421388cb78743693f13d84e77ffe1fb774e33c6d", "cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.31938267e-04
+kv_vs_gathered.output_max_rel_error=7.23846130e+01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=2.14459965e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k2_c2", "n": 256, "group": 8, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 161, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "af41433384932efea4560c178321f3eab5a3955903dc8b373ca1ab855c64c9dd", "ptx_sha256": "1ad7aadcbb9ffd440a9dcfc3d3e117c2bb0e293bee5036029cba891539fa3723", "cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25"}
+CASE n256_g8_k2_c2 PASS
+
+CASE n258_g8_k2_c2 {'case': 'n258_g8_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=258, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 968}, 'inputs': {'q': {'shape': [1, 258, 32, 64], 'stride': [528384, 2048, 64, 1], 'sha256': '43fc1b2d1d31f2085233b4aeb5507a66ce3d4ee427be3ec501ae1a0d208caaa3'}, 'k': {'shape': [1, 258, 4, 64], 'stride': [66048, 256, 64, 1], 'sha256': '42641425e1268a27fc12967942a0cb35ffec14d6169e2508b7cd3ef1a032bb95'}, 'v': {'shape': [1, 258, 4, 64], 'stride': [66048, 256, 64, 1], 'sha256': '61bdf7046e3bc93bb519af75c839036cb4efd1ef0452dd362280731676eff56d'}, 'block_ids': {'shape': [1, 258, 4, 2], 'stride': [2064, 8, 2, 1], 'sha256': 'd19924c2d3dabedb97a58d84b60310d241c0f0c34af4737729674a03e92bd76c'}, 'valid_count': {'shape': [1, 258, 4], 'stride': [1032, 4, 1], 'sha256': '56f9c0aa56adcbc970f2fec50f253024a07fa715c16fbccbcfadfbe88ce15e6d'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=9.58057418e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=1.07419271e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.73601913e-04
+high_vs_gathered.output_max_rel_error=7.77888916e+02
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=4.40418535e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n258_g8_k2_c2", "n": 258, "group": 8, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 121, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "8ac6da52b93bc68548fdc413da68ede2128cad90c2de654f6f3b54dfb2bad42a", "ptx_sha256": "438c01dea2c384df5d8ea493060f36d0f7e3dda9fe1ee82e6bc4094d30e6f964", "cubin_sha256": "94a6136489b28f2750a02b95fcb1185a1ce5c8f6b5873fb13e630cd2391c963f"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.73601913e-04
+k_only_vs_gathered.output_max_rel_error=7.77888916e+02
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=4.40418535e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n258_g8_k2_c2", "n": 258, "group": 8, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 157, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "60f040dbc0e9654a6968a2b12b2289a4f18c8cd6e23007d0f17d4fa677e9cb23", "ptx_sha256": "060ac4fd199b4d9d0e2cac5e3fdf7ee5f5df45453b67736ab8d2dcb898e4c3ab", "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.73601913e-04
+kv_vs_gathered.output_max_rel_error=7.77888916e+02
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=4.40418535e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n258_g8_k2_c2", "n": 258, "group": 8, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 154, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "84a12ad879b96b2dcd3ac6fb5defd9d5631b65cba1f82e4a78bde8ace644385b", "ptx_sha256": "4e863bc73c1840f9547126db387e0bc0ac572f788372cec878987dd5311f66d7", "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340"}
+CASE n258_g8_k2_c2 PASS
+
+CASE n130_g2_k2_c2 {'case': 'n130_g2_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=130, num_query_heads=8, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 456}, 'inputs': {'q': {'shape': [1, 130, 8, 64], 'stride': [66560, 512, 64, 1], 'sha256': 'fe67f903a7c046c50f618cec11e5c877aa7239796b636c6a78a6605ba1ef363f'}, 'k': {'shape': [1, 130, 4, 64], 'stride': [33280, 256, 64, 1], 'sha256': '2641b0ea87d6172e42df6c72431b78dc7938b654e23cc1be96997119e7ba20e8'}, 'v': {'shape': [1, 130, 4, 64], 'stride': [33280, 256, 64, 1], 'sha256': 'a582ea6149e7c91f70994fc707cdbfa1f52ec1ca0dcb9345b027e3882036fbfd'}, 'block_ids': {'shape': [1, 130, 4, 2], 'stride': [1040, 8, 2, 1], 'sha256': '1aebf38580ae2fb58ccea0641e7df0d7e0136ae1252225b9e89ba1bce82ba8f0'}, 'valid_count': {'shape': [1, 130, 4], 'stride': [520, 4, 1], 'sha256': 'b9361667650975bb9dce4ee6f63c4d65890aae247e73034e4256295bf6830f70'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.19209290e-07
+gathered_vs_masked.output_max_rel_error=2.30720825e-03
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=5.13645773e-07
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.59416008e-04
+high_vs_gathered.output_max_rel_error=1.27689972e+01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=1.21724634e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g2_k2_c2", "n": 130, "group": 2, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 121, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "b35da0f6d1c2419e4655eccb55c52eb6c203a8a68815cd3d60686b3424f97ff4", "ptx_sha256": "438c01dea2c384df5d8ea493060f36d0f7e3dda9fe1ee82e6bc4094d30e6f964", "cubin_sha256": "94a6136489b28f2750a02b95fcb1185a1ce5c8f6b5873fb13e630cd2391c963f"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.59416008e-04
+k_only_vs_gathered.output_max_rel_error=1.27689972e+01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=1.21724634e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g2_k2_c2", "n": 130, "group": 2, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 157, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "bfd25b0f78467112dcfc40d3ce4404bb3c08784997d77abbf926642c624a465d", "ptx_sha256": "060ac4fd199b4d9d0e2cac5e3fdf7ee5f5df45453b67736ab8d2dcb898e4c3ab", "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.59416008e-04
+kv_vs_gathered.output_max_rel_error=1.27689972e+01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=1.21724634e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g2_k2_c2", "n": 130, "group": 2, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 154, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "f4899a963185d44e9ae16ddac21cc82ae50fe580af400a9ce5628b831c4010f4", "ptx_sha256": "4e863bc73c1840f9547126db387e0bc0ac572f788372cec878987dd5311f66d7", "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340"}
+CASE n130_g2_k2_c2 PASS
+
+CASE n256_g2_k2_c2 {'case': 'n256_g2_k2_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=256, num_query_heads=8, num_kv_heads=4, head_dim=64, block_size=16, k_sel=2, seed=20261113)", 'count_histogram': {1: 64, 2: 960}, 'inputs': {'q': {'shape': [1, 256, 8, 64], 'stride': [131072, 512, 64, 1], 'sha256': 'f0dc37542fc2b70712c5789e4e3358827cf98423a92ac78d5e13b11cff82c9d3'}, 'k': {'shape': [1, 256, 4, 64], 'stride': [65536, 256, 64, 1], 'sha256': '9a169d818ae558f6d5a1af4763e2ef560bcec2db2a23e038a48c43152b9affe1'}, 'v': {'shape': [1, 256, 4, 64], 'stride': [65536, 256, 64, 1], 'sha256': '87ecdb4ad4f459a8fa5ec738e8bb94014500d6d53acd7665b9cf821a4c6790da'}, 'block_ids': {'shape': [1, 256, 4, 2], 'stride': [2048, 8, 2, 1], 'sha256': 'efaf8a451f2a32616487126586975501593676752f33b290c8ab778cb3a9ccdd'}, 'valid_count': {'shape': [1, 256, 4], 'stride': [1024, 4, 1], 'sha256': 'faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.19209290e-07
+gathered_vs_masked.output_max_rel_error=1.60576869e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=3.08638448e-07
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.10540199e-04
+high_vs_gathered.output_max_rel_error=1.17030533e+02
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=2.69234079e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g2_k2_c2", "n": 256, "group": 2, "ksel": 2, "count_cap": 2, "variant": "high", "regs": 118, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "77a059b510605cb58c57cdae5c5d75a03e552a33e3c2f831cd14c2959345a9a1", "ptx_sha256": "da6649ba4330e1d3aa2bab409b2b4295df2669fa925e91cf9d4dc3618d5e7d6b", "cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.10540199e-04
+k_only_vs_gathered.output_max_rel_error=1.17030533e+02
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=2.69234079e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g2_k2_c2", "n": 256, "group": 2, "ksel": 2, "count_cap": 2, "variant": "k_only", "regs": 128, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "887177a5b9ae8abad8b0de8a8e9bb373aac581312219f2501693a9cd5b40e36d", "ptx_sha256": "103de91473bff20e86b7f0c6421388cb78743693f13d84e77ffe1fb774e33c6d", "cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.10540199e-04
+kv_vs_gathered.output_max_rel_error=1.17030533e+02
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=2.69234079e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g2_k2_c2", "n": 256, "group": 2, "ksel": 2, "count_cap": 2, "variant": "kv", "regs": 161, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "3bd37272916749848eb6cda86cceaab6fcd1f4221dc06d1787cda77c069cc321", "ptx_sha256": "1ad7aadcbb9ffd440a9dcfc3d3e117c2bb0e293bee5036029cba891539fa3723", "cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25"}
+CASE n256_g2_k2_c2 PASS
+
+CASE n130_g8_k8_c2 {'case': 'n130_g8_k8_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=130, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=8, seed=20261113)", 'count_histogram': {1: 64, 2: 456}, 'inputs': {'q': {'shape': [1, 130, 32, 64], 'stride': [266240, 2048, 64, 1], 'sha256': '265193eaf28f12879807336d07df2181b30b215c9d4b6e8b743dd02a622d26d0'}, 'k': {'shape': [1, 130, 4, 64], 'stride': [33280, 256, 64, 1], 'sha256': 'b1490f0029f5bf50a645f13fb4d9fa17999ebed36596a741f061cef096203129'}, 'v': {'shape': [1, 130, 4, 64], 'stride': [33280, 256, 64, 1], 'sha256': '6977257b5fe3407814bfe4d2f341ef55801e821ae5f644da72898183d3271dbc'}, 'block_ids': {'shape': [1, 130, 4, 8], 'stride': [4160, 32, 8, 1], 'sha256': 'b6a08b178bfba215abfbc119bac5d11a4f04ef7836701045cadfc594bf5ebf80'}, 'valid_count': {'shape': [1, 130, 4], 'stride': [520, 4, 1], 'sha256': 'b9361667650975bb9dce4ee6f63c4d65890aae247e73034e4256295bf6830f70'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=4.47971970e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=4.83534268e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=6.30140305e-04
+high_vs_gathered.output_max_rel_error=2.42902435e+02
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=4.54590918e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k8_c2", "n": 130, "group": 8, "ksel": 8, "count_cap": 2, "variant": "high", "regs": 121, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "52a0c47a87aa289111f49378a6cf521c4f7610379987e2b4f4248ce7bf012eaf", "ptx_sha256": "438c01dea2c384df5d8ea493060f36d0f7e3dda9fe1ee82e6bc4094d30e6f964", "cubin_sha256": "94a6136489b28f2750a02b95fcb1185a1ce5c8f6b5873fb13e630cd2391c963f"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=6.30140305e-04
+k_only_vs_gathered.output_max_rel_error=2.42902435e+02
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=4.54590918e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k8_c2", "n": 130, "group": 8, "ksel": 8, "count_cap": 2, "variant": "k_only", "regs": 157, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "72b422eb484f37c83ebeb926ac93752715e22f5c2e347578567fc0f44989bd8d", "ptx_sha256": "060ac4fd199b4d9d0e2cac5e3fdf7ee5f5df45453b67736ab8d2dcb898e4c3ab", "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=6.30140305e-04
+kv_vs_gathered.output_max_rel_error=2.42902435e+02
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=4.54590918e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k8_c2", "n": 130, "group": 8, "ksel": 8, "count_cap": 2, "variant": "kv", "regs": 154, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "8796e1741dd1c3022be0b3460cae90f36017f4996aadd6e38bd9ebee6979008d", "ptx_sha256": "4e863bc73c1840f9547126db387e0bc0ac572f788372cec878987dd5311f66d7", "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340"}
+CASE n130_g8_k8_c2 PASS
+
+CASE n130_g8_k8_c8 {'case': 'n130_g8_k8_c8', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=130, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=8, seed=20261113)", 'count_histogram': {1: 64, 2: 64, 3: 64, 4: 64, 5: 64, 6: 64, 7: 64, 8: 72}, 'inputs': {'q': {'shape': [1, 130, 32, 64], 'stride': [266240, 2048, 64, 1], 'sha256': '265193eaf28f12879807336d07df2181b30b215c9d4b6e8b743dd02a622d26d0'}, 'k': {'shape': [1, 130, 4, 64], 'stride': [33280, 256, 64, 1], 'sha256': 'b1490f0029f5bf50a645f13fb4d9fa17999ebed36596a741f061cef096203129'}, 'v': {'shape': [1, 130, 4, 64], 'stride': [33280, 256, 64, 1], 'sha256': '6977257b5fe3407814bfe4d2f341ef55801e821ae5f644da72898183d3271dbc'}, 'block_ids': {'shape': [1, 130, 4, 8], 'stride': [4160, 32, 8, 1], 'sha256': '17f4b006637edfc4c1bbc59d5f64ace0b74182737b11341c435bcfed2ad5db54'}, 'valid_count': {'shape': [1, 130, 4], 'stride': [520, 4, 1], 'sha256': 'aab81a32f632eb608624468887ce6e6b543729d456f49298ef1355671525d5c9'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=3.35863158e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=9.53674316e-07
+gathered_vs_masked.lse_max_rel_error=4.83534268e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=6.30140305e-04
+high_vs_gathered.output_max_rel_error=3.57816086e+01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=9.53674316e-07
+high_vs_gathered.lse_max_rel_error=4.54590918e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k8_c8", "n": 130, "group": 8, "ksel": 8, "count_cap": 8, "variant": "high", "regs": 121, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "52a0c47a87aa289111f49378a6cf521c4f7610379987e2b4f4248ce7bf012eaf", "ptx_sha256": "438c01dea2c384df5d8ea493060f36d0f7e3dda9fe1ee82e6bc4094d30e6f964", "cubin_sha256": "94a6136489b28f2750a02b95fcb1185a1ce5c8f6b5873fb13e630cd2391c963f"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=6.30140305e-04
+k_only_vs_gathered.output_max_rel_error=3.57816086e+01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=9.53674316e-07
+k_only_vs_gathered.lse_max_rel_error=4.54590918e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k8_c8", "n": 130, "group": 8, "ksel": 8, "count_cap": 8, "variant": "k_only", "regs": 157, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "72b422eb484f37c83ebeb926ac93752715e22f5c2e347578567fc0f44989bd8d", "ptx_sha256": "060ac4fd199b4d9d0e2cac5e3fdf7ee5f5df45453b67736ab8d2dcb898e4c3ab", "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=6.30140305e-04
+kv_vs_gathered.output_max_rel_error=3.57816086e+01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=9.53674316e-07
+kv_vs_gathered.lse_max_rel_error=4.54590918e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n130_g8_k8_c8", "n": 130, "group": 8, "ksel": 8, "count_cap": 8, "variant": "kv", "regs": 154, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "8796e1741dd1c3022be0b3460cae90f36017f4996aadd6e38bd9ebee6979008d", "ptx_sha256": "4e863bc73c1840f9547126db387e0bc0ac572f788372cec878987dd5311f66d7", "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340"}
+CASE n130_g8_k8_c8 PASS
+
+CASE n256_g8_k8_c2 {'case': 'n256_g8_k8_c2', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=256, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=8, seed=20261113)", 'count_histogram': {1: 64, 2: 960}, 'inputs': {'q': {'shape': [1, 256, 32, 64], 'stride': [524288, 2048, 64, 1], 'sha256': '4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85'}, 'k': {'shape': [1, 256, 4, 64], 'stride': [65536, 256, 64, 1], 'sha256': '3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887'}, 'v': {'shape': [1, 256, 4, 64], 'stride': [65536, 256, 64, 1], 'sha256': 'a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628'}, 'block_ids': {'shape': [1, 256, 4, 8], 'stride': [8192, 32, 8, 1], 'sha256': '91c9cbd5badc1adbfc4d6e8ac0ec6fd1abf3615690ac07be0d4f25e20a5ab9f5'}, 'valid_count': {'shape': [1, 256, 4], 'stride': [1024, 4, 1], 'sha256': 'faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=8.06261003e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=4.76837158e-07
+gathered_vs_masked.lse_max_rel_error=1.66946438e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.31938267e-04
+high_vs_gathered.output_max_rel_error=7.23846130e+01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=4.76837158e-07
+high_vs_gathered.lse_max_rel_error=2.14459965e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k8_c2", "n": 256, "group": 8, "ksel": 8, "count_cap": 2, "variant": "high", "regs": 118, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "60fb04447939ff9febf7936548a880bb0d321743167a37b77b4dcdd4cd097f3e", "ptx_sha256": "da6649ba4330e1d3aa2bab409b2b4295df2669fa925e91cf9d4dc3618d5e7d6b", "cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.31938267e-04
+k_only_vs_gathered.output_max_rel_error=7.23846130e+01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=4.76837158e-07
+k_only_vs_gathered.lse_max_rel_error=2.14459965e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k8_c2", "n": 256, "group": 8, "ksel": 8, "count_cap": 2, "variant": "k_only", "regs": 128, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "da512e52c6bb1b13d4b3de06585017a27c02f4859bc80a36147cf9acf0420893", "ptx_sha256": "103de91473bff20e86b7f0c6421388cb78743693f13d84e77ffe1fb774e33c6d", "cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.31938267e-04
+kv_vs_gathered.output_max_rel_error=7.23846130e+01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=4.76837158e-07
+kv_vs_gathered.lse_max_rel_error=2.14459965e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k8_c2", "n": 256, "group": 8, "ksel": 8, "count_cap": 2, "variant": "kv", "regs": 161, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "66e7e2ac0ad4d276d25ffc22f6815d1a350ac8268b0f77091deb0ac6a5159ac2", "ptx_sha256": "1ad7aadcbb9ffd440a9dcfc3d3e117c2bb0e293bee5036029cba891539fa3723", "cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25"}
+CASE n256_g8_k8_c2 PASS
+
+CASE n256_g8_k8_c8 {'case': 'n256_g8_k8_c8', 'config': "FixtureConfig(name='n256', batch_size=1, sequence_length=256, num_query_heads=32, num_kv_heads=4, head_dim=64, block_size=16, k_sel=8, seed=20261113)", 'count_histogram': {1: 64, 2: 64, 3: 64, 4: 64, 5: 64, 6: 64, 7: 64, 8: 576}, 'inputs': {'q': {'shape': [1, 256, 32, 64], 'stride': [524288, 2048, 64, 1], 'sha256': '4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85'}, 'k': {'shape': [1, 256, 4, 64], 'stride': [65536, 256, 64, 1], 'sha256': '3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887'}, 'v': {'shape': [1, 256, 4, 64], 'stride': [65536, 256, 64, 1], 'sha256': 'a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628'}, 'block_ids': {'shape': [1, 256, 4, 8], 'stride': [8192, 32, 8, 1], 'sha256': 'fc4d028668e34768c0753453ade05e67fce52c24ed58f046824e245ea12146d6'}, 'valid_count': {'shape': [1, 256, 4], 'stride': [1024, 4, 1], 'sha256': 'b0c5360ae8e0a5b9f4b8282cbd0bc518212af881aa74cda518038a7b55015788'}}}
+gathered_vs_masked.output_exact_equal=False
+gathered_vs_masked.output_rtol=1e-05, gathered_vs_masked.output_atol=1e-06
+gathered_vs_masked.output_mismatch_count=0
+gathered_vs_masked.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+gathered_vs_masked.output_max_abs_error=1.78813934e-07
+gathered_vs_masked.output_max_rel_error=7.58600682e-02
+gathered_vs_masked.lse_exact_equal=False
+gathered_vs_masked.lse_rtol=1e-05, gathered_vs_masked.lse_atol=1e-06
+gathered_vs_masked.lse_mismatch_count=0
+gathered_vs_masked.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+gathered_vs_masked.lse_max_abs_error=9.53674316e-07
+gathered_vs_masked.lse_max_rel_error=1.66946438e-06
+high_vs_gathered.output_exact_equal=False
+high_vs_gathered.output_rtol=0.02, high_vs_gathered.output_atol=0.02
+high_vs_gathered.output_mismatch_count=0
+high_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_gathered.output_max_abs_error=3.31938267e-04
+high_vs_gathered.output_max_rel_error=6.97214584e+01
+high_vs_gathered.lse_exact_equal=False
+high_vs_gathered.lse_rtol=0.02, high_vs_gathered.lse_atol=0.02
+high_vs_gathered.lse_mismatch_count=0
+high_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_gathered.lse_max_abs_error=9.53674316e-07
+high_vs_gathered.lse_max_rel_error=2.14459965e-06
+high_vs_high.output_exact_equal=True
+high_vs_high.output_rtol=0.02, high_vs_high.output_atol=0.02
+high_vs_high.output_mismatch_count=0
+high_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_vs_high.output_max_abs_error=0.00000000e+00
+high_vs_high.output_max_rel_error=0.00000000e+00
+high_vs_high.lse_exact_equal=True
+high_vs_high.lse_rtol=0.02, high_vs_high.lse_atol=0.02
+high_vs_high.lse_mismatch_count=0
+high_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_vs_high.lse_max_abs_error=0.00000000e+00
+high_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k8_c8", "n": 256, "group": 8, "ksel": 8, "count_cap": 8, "variant": "high", "regs": 118, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "60fb04447939ff9febf7936548a880bb0d321743167a37b77b4dcdd4cd097f3e", "ptx_sha256": "da6649ba4330e1d3aa2bab409b2b4295df2669fa925e91cf9d4dc3618d5e7d6b", "cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea"}
+k_only_vs_gathered.output_exact_equal=False
+k_only_vs_gathered.output_rtol=0.02, k_only_vs_gathered.output_atol=0.02
+k_only_vs_gathered.output_mismatch_count=0
+k_only_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_gathered.output_max_abs_error=3.31938267e-04
+k_only_vs_gathered.output_max_rel_error=6.97214584e+01
+k_only_vs_gathered.lse_exact_equal=False
+k_only_vs_gathered.lse_rtol=0.02, k_only_vs_gathered.lse_atol=0.02
+k_only_vs_gathered.lse_mismatch_count=0
+k_only_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_gathered.lse_max_abs_error=9.53674316e-07
+k_only_vs_gathered.lse_max_rel_error=2.14459965e-06
+k_only_vs_high.output_exact_equal=True
+k_only_vs_high.output_rtol=0.02, k_only_vs_high.output_atol=0.02
+k_only_vs_high.output_mismatch_count=0
+k_only_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high.output_max_abs_error=0.00000000e+00
+k_only_vs_high.output_max_rel_error=0.00000000e+00
+k_only_vs_high.lse_exact_equal=True
+k_only_vs_high.lse_rtol=0.02, k_only_vs_high.lse_atol=0.02
+k_only_vs_high.lse_mismatch_count=0
+k_only_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high.lse_max_abs_error=0.00000000e+00
+k_only_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k8_c8", "n": 256, "group": 8, "ksel": 8, "count_cap": 8, "variant": "k_only", "regs": 128, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "da512e52c6bb1b13d4b3de06585017a27c02f4859bc80a36147cf9acf0420893", "ptx_sha256": "103de91473bff20e86b7f0c6421388cb78743693f13d84e77ffe1fb774e33c6d", "cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3"}
+kv_vs_gathered.output_exact_equal=False
+kv_vs_gathered.output_rtol=0.02, kv_vs_gathered.output_atol=0.02
+kv_vs_gathered.output_mismatch_count=0
+kv_vs_gathered.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_gathered.output_max_abs_error=3.31938267e-04
+kv_vs_gathered.output_max_rel_error=6.97214584e+01
+kv_vs_gathered.lse_exact_equal=False
+kv_vs_gathered.lse_rtol=0.02, kv_vs_gathered.lse_atol=0.02
+kv_vs_gathered.lse_mismatch_count=0
+kv_vs_gathered.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_gathered.lse_max_abs_error=9.53674316e-07
+kv_vs_gathered.lse_max_rel_error=2.14459965e-06
+kv_vs_high.output_exact_equal=True
+kv_vs_high.output_rtol=0.02, kv_vs_high.output_atol=0.02
+kv_vs_high.output_mismatch_count=0
+kv_vs_high.output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high.output_max_abs_error=0.00000000e+00
+kv_vs_high.output_max_rel_error=0.00000000e+00
+kv_vs_high.lse_exact_equal=True
+kv_vs_high.lse_rtol=0.02, kv_vs_high.lse_atol=0.02
+kv_vs_high.lse_mismatch_count=0
+kv_vs_high.lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high.lse_max_abs_error=0.00000000e+00
+kv_vs_high.lse_max_rel_error=0.00000000e+00
+RESOURCE {"case": "n256_g8_k8_c8", "n": 256, "group": 8, "ksel": 8, "count_cap": 8, "variant": "kv", "regs": 161, "spills": 0, "shared": 4096, "oracle_mismatch": 0, "high_mismatch": 0, "high_o_exact": true, "high_lse_exact": true, "ttgir_sha256": "66e7e2ac0ad4d276d25ffc22f6815d1a350ac8268b0f77091deb0ac6a5159ac2", "ptx_sha256": "1ad7aadcbb9ffd440a9dcfc3d3e117c2bb0e293bee5036029cba891539fa3723", "cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25"}
+CASE n256_g8_k8_c8 PASS
+resource_sweep=PASS cases=13
