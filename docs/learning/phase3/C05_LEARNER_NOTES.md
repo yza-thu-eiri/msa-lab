@@ -136,3 +136,7 @@
 ## 2026-11-28 · S04 第三版静态 Review
 
 - Learner 自报部分错误为笔误，实际第三版修正 L117–118 next V token 地址及 L159–160 K/blk 同步更新，K carried state 已静态闭合；尚未独立编译或实测。L119 next V mask 仍误用 token IDs（类型/广播与 tail/causal 保护风险），L122 current V 地址仍误用二维 mask。L184 已改用 v_tile_cur，但 prologue 未初始化该值，稳态 L151 仍消费 L124 的另行加载 V，不能证明全轮 KV 预取。Coach 用已正确的 K def-use 链对照 V 的初始化/稳态消费者/尾部路径，未提供目标修复代码；区分自报笔误与实际源码可观察问题。若完成 KV 预取，派生 mask 是否仍有跨轮消费者需复核。Low-Reuse ownership 与旧 IR 输出路径仍待机械恢复/隔离。无 learner-owned 源码修改、编译、GPU 运行或性能结论，S04 active。
+
+## 2026-11-28 · S04 第四版静态 Review：KV 状态闭合
+
+- Learner 自我复盘：从 K-only 到 KV Prefetch 的转换不够清晰，两版设计混用。第四版粘贴源码 L101–109、151、159–161、183 已形成 V 的首块初始化、稳态消费、跨轮更新与尾部消费完整链；去掉稳态重复 V load 与无消费者的 carried mask，K/blk/V 三者逻辑上对应同一未消费块。count=1 的变量定义路径闭合，N−1 次稳态加一次尾部的结构正确；仍须修复 L102 首块 V 地址误用 mask、L124 next V load mask 误用 token IDs，故尚非正确性 PASS。High-Reuse ownership（L55–65/88/204/232）及旧 IR 输出路径仍待恢复/隔离。Coach 仅提供定位及自检提示，无目标修复代码。可迁移自检：结构修改先明确新 carried state 集合，再按初始化、消费、更新、退出四条路径逐一核对，并分开检查整数地址与布尔 mask。经前轮提示修复，尚无独立编译/实测；无源码改动、代跑或后续阶段激活。
