@@ -89,3 +89,10 @@
 - 本人正确解释 L2 eviction，补充 reuse distance；理解工作量/速率。完整账本及后半段 NCU 调查由导师带领，非独立证据。题面信息缺失、Low SASS 漏读属导师问题。复习见 [work ledger](C05_S03_WORK_LEDGER_PRACTICE.md)。
 - Profiler 采集总耗时不等于 Kernel Duration；cache/clock control、serialization、replay/instrumentation 可改变观测。当前一致不推广。Barrier 次数不等于等待量，区分数学依赖/通信依赖/资源竞争。本人希望自主探索同步依赖，但尚无成熟方案。
 - 最终选择 Q Hoisted High，导师校准寄存器及混杂边界；S03 收口，独立能力与长期保持未复验，S04 预审候选不公开。
+
+## 2026-11-28 · S03 后自主探索：从 Stall 到跨迭代数据依赖
+
+- Learner 自行阅读 N4096/K8 High 的 NCU，提出 Wait/Long/Short Scoreboard、MOV、Load/Full/Exp、计算依赖调度、Uniform 等调查方向；自主选择 Load，定位 K conversion Long Scoreboard 与 MOV 的关联。Coach 回读 SASS 补足寄存器对：f7e0 LDG.E.64 R38 生产 R38/R39，f7f0 LDG.E.64 R36 生产 R36/R37，f900 IMAD.MOV.U32 R40,RZ,RZ,R39 与 f910 MOV R39,R36 的 Long SB All Samples 分别 4664/493。不是最近的两条 LDG，也不是 MOV 本身服务慢；采样归因在未就绪 Consumer，未证明访存服务异常或 wall-time 瓶颈。Learner 后续正确复述依据 Stall 类别、Operand、真实 Producer 追踪，而非机械前一源码行。
+- 归一化 Stall 增加不等于绝对等待变长。K8 Baseline→Hoisted 总动态 warp 指令 197125120→198045696（+0.47%），此前“减少总指令”须校正为减少重复 Q LDSM/相关物理工作；普通 MOV 子类计数不是所有 move-like SASS 的总数。
+- Learner 自主提出长延迟操作尽早发射、穿插无依赖计算、延迟 Consumer；委托 coach 机械提取源码变量 DAG。Learner 独立识别 FA2 m/l/acc 跨迭代状态，随后经 coach 提醒修正“只在最后更新才依赖”的理解：m 最早在 m_new 消费，l/acc 在各自 update 消费；alpha 是新旧 m 的缩放系数而非累加器，更新 m 时保留旧值直到 alpha 使用。m_new 的就绪不依赖本轮 l/acc 更新；下一轮可在数学允许范围内交错，但不得在本轮 m_new 前消费下一轮所需的 m。m 是最早递推约束，不等于唯一性能关键链；l/acc 各自仍递推。逻辑数据依赖不等于 BAR 同步，物理 layout/buffer/register/scheduling 约束未分析完毕。
+- 当前为 learner 主导的问题发现和纸面设想，尚未冻结结构设计、修改代码或验证性能；DAG 提取和完整 SASS 追踪有 coach 支架，不记整条调查链独立完成。按 learner 要求不泄露导师侧预审候选；S04 正式激活状态不变。
