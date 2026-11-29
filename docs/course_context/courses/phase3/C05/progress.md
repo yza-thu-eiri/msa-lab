@@ -181,3 +181,8 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 - learner 亲跑并提交 `f09c5800685c08af3a99c61dbc2256ac11701e95`：run_20261128T151303Z 的 n128/n130 × K-only/KV 四份 cubin，summary 中均 reference_match=true，regs 128/161/157/154，0 spill、4096B shared。首次 exit=1 因 nvdisasm 不可用（provenance=null），保留失败证据。
 - learner 继续亲跑官方独立 nvdisasm 12.8.55（安装于 ~/.local，不需要 sudo），提交 `3b07b8302874b8dfa41f460023b208be6856e5bf`，目录 `runs/p3_c05_s04_liveness/final_20261128T151530Z/`。导师回读 exit=0、stdout_stderr、四份空 stderr 与四份非空 SASS，日志中四 cubin SHA256 与原 sweep 一致；抽查 n128 K-only 的指令附带 liveness count 列。未独立重算二进制 SHA256、未全面解析 liveness 或归因；不将采集完成当成机制结论。
 - learner 明确今日休息，停止追加实验；下次直接以已归档四份 SASS 做短专题收口（先 learner 首读峰值/位置，必要时 coach 辅助），再回到 S04 原定预取 Load/consumer/backedge/tail 的编译核验。count=0 防御路径尚未满足 Start Card，性能未测，S05/C05 Gate/C06 未激活。无新 Kernel 修改、无导师代跑。
+
+## 2026-11-29 · S04 编译器特化支线收口，恢复 Prefetch 主线
+
+- learner 明确同意结束寄存器专题。四个 exact cubin 的静态峰值已由 learner 首读并经 coach 回读复核；参见 Learner Notes 2026-11-29 与 f6bd0c4。N 的 16 整除性与 score predicate lowering、静态 GPR live peak 及 allocation 变化已证，具体 ptxas 调度和反转根因未完全归因，不再展开。通用的不整除可能影响向量访存、地址运算、mask、padding、调度及 occupancy；本次 K-only PTX global load 数量/宽度未变，不将通用可能性冒充实测。
+- 恢复 S04 物理预取核验：真实 K-only 源码 L94/101 首块 blk/K，L104–112 稳态 next blk/K load，L120 current V，L126 QK，L147 PV，L152–153 carried 更新，L161/167 尾块。N128 K-only PTX 已回读确认 .loc 112 对应两条 ld.global.v2.b32，位于 loop header $L__BB0_3 之后且 .loc 126 QK MMA 之前；这仅是 PTX 静态顺序。现有 exact SASS 稳态 .L_x_3，回跳 PC 2cb0；loop 中 1750 标量 64-bit load、1a50/1a70/1ac0/1ad0 四条 predicated 64-bit load，尚需 learner 依据地址来源区分 next K/current V、核对跨 backedge def-use 与 consumer。不能仅凭 LDG 位置、指令间距或静态代码声称实际延迟隐藏；动态 stall/性能留 S05。当前只读已有产物，未新跑 GPU/NCU，未改 Kernel，count=0 防御路径仍未完成。
