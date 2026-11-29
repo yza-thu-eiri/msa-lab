@@ -192,3 +192,5 @@
 
 
 - 2026-11-29 · Prefetch Failure Investigation（learner 主导，H1 首轮）：Learner 从热计时自行识别 K-only 小 cap 收益随 cap 增大减弱、KV 普遍退化，提出寄存器压力、流水线调度自由度、编译结果三种竞争解释，自主优先选择 N4096/cap8 的 Launch Statistics/Occupancy 验证 H1，并指出 High/K-only 驻留不变而 KV 下降。Coach 纠正：原始 NCU CSV achieved occupancy 分别 32.8312%、32.8452%、24.6022%，KV 相对下降约25%而非一半。SM86 每 SM 65536 个32-bit registers、48 warp，当前 CTA=4 warp/128 thread；按 256 registers/warp 分配粒度，118/128/161 regs/thread 等效 120/128/168，15360/16384/21504 regs/CTA，理论寄存器限制 4/4/3 CTA、16/16/12 warp，理论 occupancy 33.33/33.33/25%；128 是四 CTA 的上界。Learner 主动提出阈值计算需求；具体公式与实际数值由 coach 补充，不能计为独立推导。H1 的资源→驻留损失链得到支持，尚未证明它对热时延的贡献或排除其他解释；此前 4→3 需单 CTA 速率提升 4/3 仅为独立线性吞吐模型，不是 GPU 性能定律。原始证据 ncu_20261129T074808Z_fyf2xZgy/n4096_c8_{high,k_only,kv}_raw.csv；未运行新实验、未修改 Kernel，S04/count=0/S05/Gate/C06 状态不变。
+
+- 2026-11-29 · H1 后续：learner 自主选择每周期发射效率作为驻留损失是否影响执行效率的证据，并首读 N4096/cap8 三版，正确给出 KV 约−12.5%、K-only 约+7%。Coach 原始 CSV 核验 smsp__issue_active.avg.pct_of_peak_sustained_active=61.156802/65.475088/53.512507%，相对 High +7.06%/−12.50%；分母为 scheduler active cycles，不是有效数学吞吐率。KV 驻留下降伴随发射效率下降支持 H1，尚不能证明寄存器压力是全部发射损失的原因。K-only 发射改善但热时延基本不变是待 learner 自主解释的现象；不预给下一调查指标或归因。无新实验、源码或阶段状态变化。
