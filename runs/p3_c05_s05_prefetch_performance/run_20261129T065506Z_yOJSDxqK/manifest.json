@@ -1,0 +1,54 @@
+{
+  "status": "EXECUTION_PASS_PERFORMANCE_UNREVIEWED",
+  "metric": "hot same-address amortized GPU Event us per single-call graph replay",
+  "scope": "legal count>=1; exploratory until S04 boundary closure and S05 review",
+  "args": {
+    "cases": [
+      "n256_c1",
+      "n256_c2",
+      "n256_c8",
+      "n130_c8",
+      "n4096_c2",
+      "n4096_c8"
+    ],
+    "out_dir": "runs/p3_c05_s05_prefetch_performance/run_20261129T065506Z_yOJSDxqK",
+    "plan_only": false,
+    "samples": 20,
+    "replays": 10,
+    "warmup_seconds": 2.0,
+    "capture_warmup": 10
+  },
+  "torch": "2.11.0+cu128",
+  "triton": "3.6.0",
+  "device": "NVIDIA RTX A4000",
+  "gpu_before": {
+    "index": "0",
+    "uuid": "GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0",
+    "name": "NVIDIA RTX A4000",
+    "utilization.gpu": "0",
+    "clocks.current.sm": "1200",
+    "clocks.current.memory": "6500",
+    "temperature.gpu": "51",
+    "power.draw": "35.80",
+    "pstate": "P2",
+    "memory.used": "1227"
+  },
+  "cuda_visible_devices": "0",
+  "eviction": {
+    "l2_bytes": 4194304,
+    "buffer_bytes": 16777216,
+    "label": "eviction_attempt"
+  },
+  "gpu_after": {
+    "index": "0",
+    "uuid": "GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0",
+    "name": "NVIDIA RTX A4000",
+    "utilization.gpu": "99",
+    "clocks.current.sm": "1200",
+    "clocks.current.memory": "6500",
+    "temperature.gpu": "79",
+    "power.draw": "108.08",
+    "pstate": "P2",
+    "memory.used": "1842"
+  }
+}

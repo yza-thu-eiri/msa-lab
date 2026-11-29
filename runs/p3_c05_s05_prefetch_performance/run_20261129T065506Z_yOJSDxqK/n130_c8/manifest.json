@@ -1,0 +1,44 @@
+{
+  "case": "n130_c8",
+  "fixture": {
+    "name": "n256",
+    "batch_size": 1,
+    "sequence_length": 130,
+    "num_query_heads": 32,
+    "num_kv_heads": 4,
+    "head_dim": 64,
+    "block_size": 16,
+    "k_sel": 8,
+    "seed": 20261113
+  },
+  "count_histogram": [
+    0,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    72
+  ],
+  "logical_block_iterations": 2368,
+  "cross_iteration_opportunities": 1848,
+  "input_sha256": {
+    "q": "265193eaf28f12879807336d07df2181b30b215c9d4b6e8b743dd02a622d26d0",
+    "k": "b1490f0029f5bf50a645f13fb4d9fa17999ebed36596a741f061cef096203129",
+    "v": "6977257b5fe3407814bfe4d2f341ef55801e821ae5f644da72898183d3271dbc",
+    "block_ids": "17f4b006637edfc4c1bbc59d5f64ace0b74182737b11341c435bcfed2ad5db54",
+    "valid_count": "aab81a32f632eb608624468887ce6e6b543729d456f49298ef1355671525d5c9"
+  },
+  "addresses": {
+    "q": 73054355456,
+    "k": 73054887936,
+    "v": 73054954496,
+    "block_ids": 73055034368,
+    "valid_count": 73055067648,
+    "o": 73055072256,
+    "lse": 73055604736
+  },
+  "status": "EXECUTION_PASS_PERFORMANCE_UNREVIEWED"
+}

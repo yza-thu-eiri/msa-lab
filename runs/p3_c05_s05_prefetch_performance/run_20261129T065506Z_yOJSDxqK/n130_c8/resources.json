@@ -1,0 +1,38 @@
+{
+  "high": {
+    "grid": [
+      520
+    ],
+    "registers_per_thread": 121,
+    "spills": 0,
+    "shared_bytes": 4096,
+    "source": "runs/p3_c05_gluon_sparse_main/sparse_main_gluon_q_hoisted.py",
+    "source_sha256": "2c85f2624144fbbf3b67f6f56524bde1dcbfb3828f9ef47103403fe636a9335b",
+    "cubin_sha256": "94a6136489b28f2750a02b95fcb1185a1ce5c8f6b5873fb13e630cd2391c963f",
+    "graph_nodes": 1
+  },
+  "k_only": {
+    "grid": [
+      520
+    ],
+    "registers_per_thread": 157,
+    "spills": 0,
+    "shared_bytes": 4096,
+    "source": "runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py",
+    "source_sha256": "e020086fa194791a2f88f20a1755c6d45b21006680b3f1d4e940b61b001c15e8",
+    "cubin_sha256": "c67295acb3eb70c28cd5c7fc4e89320600c89012496876c6478f0be821e398a3",
+    "graph_nodes": 1
+  },
+  "kv": {
+    "grid": [
+      520
+    ],
+    "registers_per_thread": 154,
+    "spills": 0,
+    "shared_bytes": 4096,
+    "source": "runs/p3_c05_gluon_sparse_main/sparse_main_gluon_kv_prefetch.py",
+    "source_sha256": "0711ac142d7b48ffb63210c6a6718e04664dc44b94838e4bbe7cf4e44c303596",
+    "cubin_sha256": "f6125bffa96d638f0f615ca887d36cd46b05f79c07f197482c7a14c0cb486340",
+    "graph_nodes": 1
+  }
+}

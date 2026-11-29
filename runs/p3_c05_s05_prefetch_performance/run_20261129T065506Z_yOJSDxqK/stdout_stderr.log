@@ -1,0 +1,697 @@
+{'cases': {'n256_c1': (256, 8, 8, 1), 'n256_c2': (256, 8, 8, 2), 'n256_c8': (256, 8, 8, 8), 'n130_c8': (130, 8, 8, 8), 'n4096_c2': (4096, 8, 8, 2), 'n4096_c8': (4096, 8, 8, 8)}, 'orders': (('high', 'k_only', 'kv', 'kv', 'k_only', 'high'), ('k_only', 'kv', 'high', 'high', 'kv', 'k_only'), ('kv', 'high', 'k_only', 'k_only', 'high', 'kv')), 'samples': 20, 'replays': 10, 'warmup_seconds': 2.0}
+{'cases': {'n256_c1': (256, 8, 8, 1), 'n256_c2': (256, 8, 8, 2), 'n256_c8': (256, 8, 8, 8), 'n130_c8': (130, 8, 8, 8), 'n4096_c2': (4096, 8, 8, 2), 'n4096_c8': (4096, 8, 8, 8)}, 'orders': (('high', 'k_only', 'kv', 'kv', 'k_only', 'high'), ('k_only', 'kv', 'high', 'high', 'kv', 'k_only'), ('kv', 'high', 'k_only', 'k_only', 'high', 'kv')), 'samples': 20, 'replays': 10, 'warmup_seconds': 2.0}
+CASE n256_c1 {'case': 'n256_c1', 'fixture': {'name': 'n256', 'batch_size': 1, 'sequence_length': 256, 'num_query_heads': 32, 'num_kv_heads': 4, 'head_dim': 64, 'block_size': 16, 'k_sel': 8, 'seed': 20261113}, 'count_histogram': [0, 1024], 'logical_block_iterations': 1024, 'cross_iteration_opportunities': 0, 'input_sha256': {'q': '4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85', 'k': '3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887', 'v': 'a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628', 'block_ids': '7ff29f1a78f55238d09db8b7c946c2f509ea177d369fb8eb05f8fa76fd3bc355', 'valid_count': 'bbddeafcfd3170bd6f6ce9e912a0dae026d243f2364b3d76791e06e0881c397c'}, 'addresses': {'q': 73054355456, 'k': 73055404032, 'v': 73055535104, 'block_ids': 73055690752, 'valid_count': 73055756288, 'o': 73056387072, 'lse': 73055764480}, 'status': 'STARTED'}
+oracles_output_rtol=1e-05, oracles_output_atol=1e-06
+oracles_output_mismatch_count=0
+oracles_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracles_output_max_abs_error=1.78813934e-07
+oracles_output_max_rel_error=1.41152125e-02
+oracles_lse_rtol=1e-05, oracles_lse_atol=1e-06
+oracles_lse_mismatch_count=0
+oracles_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracles_lse_max_abs_error=4.76837158e-07
+oracles_lse_max_rel_error=2.34860308e-05
+high_direct_o_rtol=0.02, high_direct_o_atol=0.02
+high_direct_o_mismatch_count=0
+high_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_direct_o_max_abs_error=5.63740730e-04
+high_direct_o_max_rel_error=1.75893524e+02
+high_direct_lse_rtol=0.02, high_direct_lse_atol=0.02
+high_direct_lse_mismatch_count=0
+high_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_direct_lse_max_abs_error=4.76837158e-07
+high_direct_lse_max_rel_error=1.05761908e-04
+high_graph_o_rtol=0.02, high_graph_o_atol=0.02
+high_graph_o_mismatch_count=0
+high_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_o_max_abs_error=5.63740730e-04
+high_graph_o_max_rel_error=1.75893524e+02
+high_graph_lse_rtol=0.02, high_graph_lse_atol=0.02
+high_graph_lse_mismatch_count=0
+high_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_lse_max_abs_error=4.76837158e-07
+high_graph_lse_max_rel_error=1.05761908e-04
+high_graph_vs_direct_o_rtol=0.02, high_graph_vs_direct_o_atol=0.02
+high_graph_vs_direct_o_mismatch_count=0
+high_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_vs_direct_o_max_abs_error=0.00000000e+00
+high_graph_vs_direct_o_max_rel_error=0.00000000e+00
+high_graph_vs_direct_lse_rtol=0.02, high_graph_vs_direct_lse_atol=0.02
+high_graph_vs_direct_lse_mismatch_count=0
+high_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+high_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_direct_o_rtol=0.02, k_only_direct_o_atol=0.02
+k_only_direct_o_mismatch_count=0
+k_only_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_direct_o_max_abs_error=5.63740730e-04
+k_only_direct_o_max_rel_error=1.75893524e+02
+k_only_direct_lse_rtol=0.02, k_only_direct_lse_atol=0.02
+k_only_direct_lse_mismatch_count=0
+k_only_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_direct_lse_max_abs_error=4.76837158e-07
+k_only_direct_lse_max_rel_error=1.05761908e-04
+k_only_graph_o_rtol=0.02, k_only_graph_o_atol=0.02
+k_only_graph_o_mismatch_count=0
+k_only_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_o_max_abs_error=5.63740730e-04
+k_only_graph_o_max_rel_error=1.75893524e+02
+k_only_graph_lse_rtol=0.02, k_only_graph_lse_atol=0.02
+k_only_graph_lse_mismatch_count=0
+k_only_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_lse_max_abs_error=4.76837158e-07
+k_only_graph_lse_max_rel_error=1.05761908e-04
+k_only_graph_vs_direct_o_rtol=0.02, k_only_graph_vs_direct_o_atol=0.02
+k_only_graph_vs_direct_o_mismatch_count=0
+k_only_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_vs_direct_o_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_o_max_rel_error=0.00000000e+00
+k_only_graph_vs_direct_lse_rtol=0.02, k_only_graph_vs_direct_lse_atol=0.02
+k_only_graph_vs_direct_lse_mismatch_count=0
+k_only_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+kv_direct_o_rtol=0.02, kv_direct_o_atol=0.02
+kv_direct_o_mismatch_count=0
+kv_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_direct_o_max_abs_error=5.63740730e-04
+kv_direct_o_max_rel_error=1.75893524e+02
+kv_direct_lse_rtol=0.02, kv_direct_lse_atol=0.02
+kv_direct_lse_mismatch_count=0
+kv_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_direct_lse_max_abs_error=4.76837158e-07
+kv_direct_lse_max_rel_error=1.05761908e-04
+kv_graph_o_rtol=0.02, kv_graph_o_atol=0.02
+kv_graph_o_mismatch_count=0
+kv_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_o_max_abs_error=5.63740730e-04
+kv_graph_o_max_rel_error=1.75893524e+02
+kv_graph_lse_rtol=0.02, kv_graph_lse_atol=0.02
+kv_graph_lse_mismatch_count=0
+kv_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_lse_max_abs_error=4.76837158e-07
+kv_graph_lse_max_rel_error=1.05761908e-04
+kv_graph_vs_direct_o_rtol=0.02, kv_graph_vs_direct_o_atol=0.02
+kv_graph_vs_direct_o_mismatch_count=0
+kv_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_vs_direct_o_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_o_max_rel_error=0.00000000e+00
+kv_graph_vs_direct_lse_rtol=0.02, kv_graph_vs_direct_lse_atol=0.02
+kv_graph_vs_direct_lse_mismatch_count=0
+kv_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_vs_high_o_rtol=0.02, k_only_vs_high_o_atol=0.02
+k_only_vs_high_o_mismatch_count=0
+k_only_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high_o_max_abs_error=0.00000000e+00
+k_only_vs_high_o_max_rel_error=0.00000000e+00
+k_only_vs_high_lse_rtol=0.02, k_only_vs_high_lse_atol=0.02
+k_only_vs_high_lse_mismatch_count=0
+k_only_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high_lse_max_abs_error=0.00000000e+00
+k_only_vs_high_lse_max_rel_error=0.00000000e+00
+kv_vs_high_o_rtol=0.02, kv_vs_high_o_atol=0.02
+kv_vs_high_o_mismatch_count=0
+kv_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high_o_max_abs_error=0.00000000e+00
+kv_vs_high_o_max_rel_error=0.00000000e+00
+kv_vs_high_lse_rtol=0.02, kv_vs_high_lse_atol=0.02
+kv_vs_high_lse_mismatch_count=0
+kv_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high_lse_max_abs_error=0.00000000e+00
+kv_vs_high_lse_max_rel_error=0.00000000e+00
+n256_c1 {'cycle': 1, 'block': 1, 'variant': 'high', 'warmup_replays': 68512, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '13', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '51', 'power.draw': '37.29', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '55', 'power.draw': '75.96', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 25.702399015426636, 'median_us': 25.79360008239746, 'p90_us': 26.705919504165653, 'min_us': 25.676798820495605, 'max_us': 28.569599986076355, 'n': 20}
+n256_c1 {'cycle': 1, 'block': 2, 'variant': 'k_only', 'warmup_replays': 71520, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '55', 'power.draw': '75.96', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '56', 'power.draw': '77.79', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 24.770880043506622, 'median_us': 24.855999648571014, 'p90_us': 24.883200228214264, 'min_us': 24.76480007171631, 'max_us': 25.600001215934753, 'n': 20}
+n256_c1 {'cycle': 1, 'block': 3, 'variant': 'kv', 'warmup_replays': 65056, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '56', 'power.draw': '77.79', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '56', 'power.draw': '75.28', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 27.237758934497833, 'median_us': 27.238398790359497, 'p90_us': 27.340799570083618, 'min_us': 27.225598692893982, 'max_us': 28.26240062713623, 'n': 20}
+n256_c1 {'cycle': 1, 'block': 4, 'variant': 'kv', 'warmup_replays': 65024, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '56', 'power.draw': '75.28', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '57', 'power.draw': '74.52', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 27.238398790359497, 'median_us': 27.340799570083618, 'p90_us': 27.414719462394714, 'min_us': 27.238398790359497, 'max_us': 27.430400252342224, 'n': 20}
+n256_c1 {'cycle': 1, 'block': 5, 'variant': 'k_only', 'warmup_replays': 71648, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '57', 'power.draw': '74.52', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '57', 'power.draw': '77.93', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 24.849919974803925, 'median_us': 24.883200228214264, 'p90_us': 26.8176007270813, 'min_us': 24.780799448490143, 'max_us': 29.174399375915527, 'n': 20}
+n256_c1 {'cycle': 1, 'block': 6, 'variant': 'high', 'warmup_replays': 68224, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '57', 'power.draw': '77.93', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '58', 'power.draw': '76.53', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 25.777280926704407, 'median_us': 25.804799795150757, 'p90_us': 25.907200574874878, 'min_us': 25.702399015426636, 'max_us': 25.907200574874878, 'n': 20}
+n256_c1 {'cycle': 2, 'block': 1, 'variant': 'k_only', 'warmup_replays': 71680, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '58', 'power.draw': '76.53', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '59', 'power.draw': '78.50', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 24.780799448490143, 'median_us': 24.883200228214264, 'p90_us': 24.89088013768196, 'min_us': 24.780799448490143, 'max_us': 26.624000072479248, 'n': 20}
+n256_c1 {'cycle': 2, 'block': 2, 'variant': 'kv', 'warmup_replays': 65088, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '59', 'power.draw': '78.50', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '59', 'power.draw': '75.51', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 27.32767879962921, 'median_us': 27.340799570083618, 'p90_us': 28.152001202106476, 'min_us': 27.238398790359497, 'max_us': 29.286399483680725, 'n': 20}
+n256_c1 {'cycle': 2, 'block': 3, 'variant': 'high', 'warmup_replays': 68160, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '59', 'power.draw': '75.51', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '60', 'power.draw': '77.27', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 25.78815907239914, 'median_us': 25.804799795150757, 'p90_us': 25.894720554351807, 'min_us': 25.673601031303406, 'max_us': 25.907200574874878, 'n': 20}
+n256_c1 {'cycle': 2, 'block': 4, 'variant': 'high', 'warmup_replays': 68064, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '60', 'power.draw': '77.27', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '60', 'power.draw': '77.54', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 25.702399015426636, 'median_us': 25.804799795150757, 'p90_us': 26.09471917152405, 'min_us': 25.702399015426636, 'max_us': 28.15999984741211, 'n': 20}
+n256_c1 {'cycle': 2, 'block': 5, 'variant': 'kv', 'warmup_replays': 64960, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '59', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '60', 'power.draw': '74.87', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '61', 'power.draw': '76.05', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 27.238398790359497, 'median_us': 27.340799570083618, 'p90_us': 28.17023992538452, 'min_us': 27.238398790359497, 'max_us': 31.334400177001953, 'n': 20}
+n256_c1 {'cycle': 2, 'block': 6, 'variant': 'k_only', 'warmup_replays': 71264, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '61', 'power.draw': '75.20', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '62', 'power.draw': '79.29', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 24.780159443616867, 'median_us': 24.780799448490143, 'p90_us': 25.90528100728989, 'min_us': 24.67840015888214, 'max_us': 28.87679934501648, 'n': 20}
+n256_c1 {'cycle': 3, 'block': 1, 'variant': 'kv', 'warmup_replays': 64800, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '85', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '62', 'power.draw': '79.29', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '62', 'power.draw': '75.94', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 27.238398790359497, 'median_us': 27.276799082756042, 'p90_us': 30.341120362281803, 'min_us': 27.219200134277344, 'max_us': 32.66560137271881, 'n': 20}
+n256_c1 {'cycle': 3, 'block': 2, 'variant': 'high', 'warmup_replays': 68224, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '62', 'power.draw': '75.94', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '87', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '78.13', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 25.702399015426636, 'median_us': 25.801600515842438, 'p90_us': 27.975999116897583, 'min_us': 25.702399015426636, 'max_us': 28.460800647735596, 'n': 20}
+n256_c1 {'cycle': 3, 'block': 3, 'variant': 'k_only', 'warmup_replays': 71328, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '87', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '78.13', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '80.33', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 24.780799448490143, 'median_us': 24.883200228214264, 'p90_us': 28.349120318889618, 'min_us': 24.780799448490143, 'max_us': 34.12480056285858, 'n': 20}
+n256_c1 {'cycle': 3, 'block': 4, 'variant': 'k_only', 'warmup_replays': 71264, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '80.33', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '80.21', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 24.777919501066208, 'median_us': 24.780799448490143, 'p90_us': 26.610878705978397, 'min_us': 24.67840015888214, 'max_us': 28.361600637435913, 'n': 20}
+n256_c1 {'cycle': 3, 'block': 5, 'variant': 'high', 'warmup_replays': 68352, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '80.21', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '79.41', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 25.702399015426636, 'median_us': 25.785599648952484, 'p90_us': 25.84575980901718, 'min_us': 25.702399015426636, 'max_us': 30.822399258613586, 'n': 20}
+n256_c1 {'cycle': 3, 'block': 6, 'variant': 'kv', 'warmup_replays': 64832, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '79.41', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '64', 'power.draw': '77.66', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 27.238398790359497, 'median_us': 27.3391991853714, 'p90_us': 29.08160001039505, 'min_us': 27.215999364852905, 'max_us': 32.66240060329437, 'n': 20}
+CASE n256_c2 {'case': 'n256_c2', 'fixture': {'name': 'n256', 'batch_size': 1, 'sequence_length': 256, 'num_query_heads': 32, 'num_kv_heads': 4, 'head_dim': 64, 'block_size': 16, 'k_sel': 8, 'seed': 20261113}, 'count_histogram': [0, 64, 960], 'logical_block_iterations': 1984, 'cross_iteration_opportunities': 960, 'input_sha256': {'q': '4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85', 'k': '3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887', 'v': 'a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628', 'block_ids': '91c9cbd5badc1adbfc4d6e8ac0ec6fd1abf3615690ac07be0d4f25e20a5ab9f5', 'valid_count': 'faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0'}, 'addresses': {'q': 73054355456, 'k': 73055404032, 'v': 73055535104, 'block_ids': 73055690752, 'valid_count': 73055756288, 'o': 73056387072, 'lse': 73055764480}, 'status': 'STARTED'}
+oracles_output_rtol=1e-05, oracles_output_atol=1e-06
+oracles_output_mismatch_count=0
+oracles_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracles_output_max_abs_error=1.78813934e-07
+oracles_output_max_rel_error=8.06261003e-02
+oracles_lse_rtol=1e-05, oracles_lse_atol=1e-06
+oracles_lse_mismatch_count=0
+oracles_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracles_lse_max_abs_error=4.76837158e-07
+oracles_lse_max_rel_error=1.66946438e-06
+high_direct_o_rtol=0.02, high_direct_o_atol=0.02
+high_direct_o_mismatch_count=0
+high_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_direct_o_max_abs_error=3.31938267e-04
+high_direct_o_max_rel_error=7.23846130e+01
+high_direct_lse_rtol=0.02, high_direct_lse_atol=0.02
+high_direct_lse_mismatch_count=0
+high_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_direct_lse_max_abs_error=4.76837158e-07
+high_direct_lse_max_rel_error=2.14459965e-06
+high_graph_o_rtol=0.02, high_graph_o_atol=0.02
+high_graph_o_mismatch_count=0
+high_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_o_max_abs_error=3.31938267e-04
+high_graph_o_max_rel_error=7.23846130e+01
+high_graph_lse_rtol=0.02, high_graph_lse_atol=0.02
+high_graph_lse_mismatch_count=0
+high_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_lse_max_abs_error=4.76837158e-07
+high_graph_lse_max_rel_error=2.14459965e-06
+high_graph_vs_direct_o_rtol=0.02, high_graph_vs_direct_o_atol=0.02
+high_graph_vs_direct_o_mismatch_count=0
+high_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_vs_direct_o_max_abs_error=0.00000000e+00
+high_graph_vs_direct_o_max_rel_error=0.00000000e+00
+high_graph_vs_direct_lse_rtol=0.02, high_graph_vs_direct_lse_atol=0.02
+high_graph_vs_direct_lse_mismatch_count=0
+high_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+high_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_direct_o_rtol=0.02, k_only_direct_o_atol=0.02
+k_only_direct_o_mismatch_count=0
+k_only_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_direct_o_max_abs_error=3.31938267e-04
+k_only_direct_o_max_rel_error=7.23846130e+01
+k_only_direct_lse_rtol=0.02, k_only_direct_lse_atol=0.02
+k_only_direct_lse_mismatch_count=0
+k_only_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_direct_lse_max_abs_error=4.76837158e-07
+k_only_direct_lse_max_rel_error=2.14459965e-06
+k_only_graph_o_rtol=0.02, k_only_graph_o_atol=0.02
+k_only_graph_o_mismatch_count=0
+k_only_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_o_max_abs_error=3.31938267e-04
+k_only_graph_o_max_rel_error=7.23846130e+01
+k_only_graph_lse_rtol=0.02, k_only_graph_lse_atol=0.02
+k_only_graph_lse_mismatch_count=0
+k_only_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_lse_max_abs_error=4.76837158e-07
+k_only_graph_lse_max_rel_error=2.14459965e-06
+k_only_graph_vs_direct_o_rtol=0.02, k_only_graph_vs_direct_o_atol=0.02
+k_only_graph_vs_direct_o_mismatch_count=0
+k_only_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_vs_direct_o_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_o_max_rel_error=0.00000000e+00
+k_only_graph_vs_direct_lse_rtol=0.02, k_only_graph_vs_direct_lse_atol=0.02
+k_only_graph_vs_direct_lse_mismatch_count=0
+k_only_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+kv_direct_o_rtol=0.02, kv_direct_o_atol=0.02
+kv_direct_o_mismatch_count=0
+kv_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_direct_o_max_abs_error=3.31938267e-04
+kv_direct_o_max_rel_error=7.23846130e+01
+kv_direct_lse_rtol=0.02, kv_direct_lse_atol=0.02
+kv_direct_lse_mismatch_count=0
+kv_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_direct_lse_max_abs_error=4.76837158e-07
+kv_direct_lse_max_rel_error=2.14459965e-06
+kv_graph_o_rtol=0.02, kv_graph_o_atol=0.02
+kv_graph_o_mismatch_count=0
+kv_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_o_max_abs_error=3.31938267e-04
+kv_graph_o_max_rel_error=7.23846130e+01
+kv_graph_lse_rtol=0.02, kv_graph_lse_atol=0.02
+kv_graph_lse_mismatch_count=0
+kv_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_lse_max_abs_error=4.76837158e-07
+kv_graph_lse_max_rel_error=2.14459965e-06
+kv_graph_vs_direct_o_rtol=0.02, kv_graph_vs_direct_o_atol=0.02
+kv_graph_vs_direct_o_mismatch_count=0
+kv_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_vs_direct_o_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_o_max_rel_error=0.00000000e+00
+kv_graph_vs_direct_lse_rtol=0.02, kv_graph_vs_direct_lse_atol=0.02
+kv_graph_vs_direct_lse_mismatch_count=0
+kv_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_vs_high_o_rtol=0.02, k_only_vs_high_o_atol=0.02
+k_only_vs_high_o_mismatch_count=0
+k_only_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high_o_max_abs_error=0.00000000e+00
+k_only_vs_high_o_max_rel_error=0.00000000e+00
+k_only_vs_high_lse_rtol=0.02, k_only_vs_high_lse_atol=0.02
+k_only_vs_high_lse_mismatch_count=0
+k_only_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high_lse_max_abs_error=0.00000000e+00
+k_only_vs_high_lse_max_rel_error=0.00000000e+00
+kv_vs_high_o_rtol=0.02, kv_vs_high_o_atol=0.02
+kv_vs_high_o_mismatch_count=0
+kv_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high_o_max_abs_error=0.00000000e+00
+kv_vs_high_o_max_rel_error=0.00000000e+00
+kv_vs_high_lse_rtol=0.02, kv_vs_high_lse_atol=0.02
+kv_vs_high_lse_mismatch_count=0
+kv_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high_lse_max_abs_error=0.00000000e+00
+kv_vs_high_lse_max_rel_error=0.00000000e+00
+n256_c2 {'cycle': 1, 'block': 1, 'variant': 'high', 'warmup_replays': 51168, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '14', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '61', 'power.draw': '40.01', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '65', 'power.draw': '87.02', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.70688045024872, 'median_us': 34.7135990858078, 'p90_us': 34.81599986553192, 'min_us': 34.703999757766724, 'max_us': 34.81599986553192, 'n': 20}
+n256_c2 {'cycle': 1, 'block': 2, 'variant': 'k_only', 'warmup_replays': 51232, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '65', 'power.draw': '87.02', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '65', 'power.draw': '88.98', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.5088005065918, 'median_us': 34.5088005065918, 'p90_us': 34.68512088060379, 'min_us': 34.5088005065918, 'max_us': 35.32800078392029, 'n': 20}
+n256_c2 {'cycle': 1, 'block': 3, 'variant': 'kv', 'warmup_replays': 45760, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '65', 'power.draw': '86.95', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '66', 'power.draw': '84.67', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 39.010881185531616, 'median_us': 39.051198959350586, 'p90_us': 39.11679983139038, 'min_us': 38.91200125217438, 'max_us': 39.11679983139038, 'n': 20}
+n256_c2 {'cycle': 1, 'block': 4, 'variant': 'kv', 'warmup_replays': 42368, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '66', 'power.draw': '83.16', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '66', 'power.draw': '80.27', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 39.01439905166626, 'median_us': 39.11360055208206, 'p90_us': 39.11679983139038, 'min_us': 39.01439905166626, 'max_us': 39.19360041618347, 'n': 20}
+n256_c2 {'cycle': 1, 'block': 5, 'variant': 'k_only', 'warmup_replays': 48128, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '74', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '66', 'power.draw': '79.11', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '66', 'power.draw': '86.58', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.59967911243439, 'median_us': 34.69599932432175, 'p90_us': 37.11775928735733, 'min_us': 34.5088005065918, 'max_us': 37.97760009765625, 'n': 20}
+n256_c2 {'cycle': 1, 'block': 6, 'variant': 'high', 'warmup_replays': 47648, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '66', 'power.draw': '85.50', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '67', 'power.draw': '83.28', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.7135990858078, 'median_us': 34.81599986553192, 'p90_us': 34.82623994350433, 'min_us': 34.7135990858078, 'max_us': 35.020801424980164, 'n': 20}
+n256_c2 {'cycle': 2, 'block': 1, 'variant': 'k_only', 'warmup_replays': 48064, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '81', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '67', 'power.draw': '83.28', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '92', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '67', 'power.draw': '85.11', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.5088005065918, 'median_us': 34.61120128631592, 'p90_us': 34.78495925664902, 'min_us': 34.5088005065918, 'max_us': 35.43039858341217, 'n': 20}
+n256_c2 {'cycle': 2, 'block': 2, 'variant': 'kv', 'warmup_replays': 42016, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '92', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '67', 'power.draw': '85.11', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '84', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '67', 'power.draw': '79.47', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 39.086400270462036, 'median_us': 39.11519944667816, 'p90_us': 39.475200474262245, 'min_us': 39.01439905166626, 'max_us': 42.80320107936859, 'n': 20}
+n256_c2 {'cycle': 2, 'block': 3, 'variant': 'high', 'warmup_replays': 47680, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '84', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '67', 'power.draw': '79.47', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '93', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '84.58', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.799359142780304, 'median_us': 34.81599986553192, 'p90_us': 34.91840064525604, 'min_us': 34.7135990858078, 'max_us': 34.91840064525604, 'n': 20}
+n256_c2 {'cycle': 2, 'block': 4, 'variant': 'high', 'warmup_replays': 47584, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '93', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '84.58', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '84.25', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.7135990858078, 'median_us': 34.81599986553192, 'p90_us': 36.52384042739868, 'min_us': 34.7135990858078, 'max_us': 42.793598771095276, 'n': 20}
+n256_c2 {'cycle': 2, 'block': 5, 'variant': 'kv', 'warmup_replays': 41984, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '84.25', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '80.08', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 39.1100811958313, 'median_us': 39.19999897480011, 'p90_us': 40.0560000538826, 'min_us': 39.01439905166626, 'max_us': 44.64640021324158, 'n': 20}
+n256_c2 {'cycle': 2, 'block': 6, 'variant': 'k_only', 'warmup_replays': 47872, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '80.08', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '86.09', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.591999650001526, 'median_us': 34.61120128631592, 'p90_us': 34.784320294857025, 'min_us': 34.49920117855072, 'max_us': 35.839998722076416, 'n': 20}
+n256_c2 {'cycle': 3, 'block': 1, 'variant': 'kv', 'warmup_replays': 41888, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '86.09', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '80.73', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 39.11679983139038, 'median_us': 39.155200123786926, 'p90_us': 39.22784060239792, 'min_us': 39.11679983139038, 'max_us': 45.46560049057007, 'n': 20}
+n256_c2 {'cycle': 3, 'block': 2, 'variant': 'high', 'warmup_replays': 47616, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '80.73', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '84.60', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.794239699840546, 'median_us': 34.81599986553192, 'p90_us': 34.97343987226486, 'min_us': 34.7135990858078, 'max_us': 40.243199467659, 'n': 20}
+n256_c2 {'cycle': 3, 'block': 3, 'variant': 'k_only', 'warmup_replays': 47872, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '84.60', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '86.70', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.58847910165787, 'median_us': 34.61120128631592, 'p90_us': 36.24959886074066, 'min_us': 34.5088005065918, 'max_us': 36.96640133857727, 'n': 20}
+n256_c2 {'cycle': 3, 'block': 4, 'variant': 'k_only', 'warmup_replays': 48160, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '86.70', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '87.02', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.5088005065918, 'median_us': 34.61120128631592, 'p90_us': 34.68768090009689, 'min_us': 34.5088005065918, 'max_us': 34.7135990858078, 'n': 20}
+n256_c2 {'cycle': 3, 'block': 5, 'variant': 'high', 'warmup_replays': 48288, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '84.96', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '86.14', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 34.79007959365845, 'median_us': 34.81599986553192, 'p90_us': 35.31776070594788, 'min_us': 34.7135990858078, 'max_us': 43.007999658584595, 'n': 20}
+n256_c2 {'cycle': 3, 'block': 6, 'variant': 'kv', 'warmup_replays': 41984, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '72', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '84.41', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '81.62', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 39.01439905166626, 'median_us': 39.11679983139038, 'p90_us': 39.58719938993454, 'min_us': 39.01439905166626, 'max_us': 43.110400438308716, 'n': 20}
+CASE n256_c8 {'case': 'n256_c8', 'fixture': {'name': 'n256', 'batch_size': 1, 'sequence_length': 256, 'num_query_heads': 32, 'num_kv_heads': 4, 'head_dim': 64, 'block_size': 16, 'k_sel': 8, 'seed': 20261113}, 'count_histogram': [0, 64, 64, 64, 64, 64, 64, 64, 576], 'logical_block_iterations': 6400, 'cross_iteration_opportunities': 5376, 'input_sha256': {'q': '4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85', 'k': '3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887', 'v': 'a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628', 'block_ids': 'fc4d028668e34768c0753453ade05e67fce52c24ed58f046824e245ea12146d6', 'valid_count': 'b0c5360ae8e0a5b9f4b8282cbd0bc518212af881aa74cda518038a7b55015788'}, 'addresses': {'q': 73054355456, 'k': 73055404032, 'v': 73055535104, 'block_ids': 73055690752, 'valid_count': 73055756288, 'o': 73056387072, 'lse': 73055764480}, 'status': 'STARTED'}
+oracles_output_rtol=1e-05, oracles_output_atol=1e-06
+oracles_output_mismatch_count=0
+oracles_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracles_output_max_abs_error=1.78813934e-07
+oracles_output_max_rel_error=7.58600682e-02
+oracles_lse_rtol=1e-05, oracles_lse_atol=1e-06
+oracles_lse_mismatch_count=0
+oracles_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracles_lse_max_abs_error=9.53674316e-07
+oracles_lse_max_rel_error=1.66946438e-06
+high_direct_o_rtol=0.02, high_direct_o_atol=0.02
+high_direct_o_mismatch_count=0
+high_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_direct_o_max_abs_error=3.31938267e-04
+high_direct_o_max_rel_error=6.97214584e+01
+high_direct_lse_rtol=0.02, high_direct_lse_atol=0.02
+high_direct_lse_mismatch_count=0
+high_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_direct_lse_max_abs_error=9.53674316e-07
+high_direct_lse_max_rel_error=2.14459965e-06
+high_graph_o_rtol=0.02, high_graph_o_atol=0.02
+high_graph_o_mismatch_count=0
+high_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_o_max_abs_error=3.31938267e-04
+high_graph_o_max_rel_error=6.97214584e+01
+high_graph_lse_rtol=0.02, high_graph_lse_atol=0.02
+high_graph_lse_mismatch_count=0
+high_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_lse_max_abs_error=9.53674316e-07
+high_graph_lse_max_rel_error=2.14459965e-06
+high_graph_vs_direct_o_rtol=0.02, high_graph_vs_direct_o_atol=0.02
+high_graph_vs_direct_o_mismatch_count=0
+high_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_vs_direct_o_max_abs_error=0.00000000e+00
+high_graph_vs_direct_o_max_rel_error=0.00000000e+00
+high_graph_vs_direct_lse_rtol=0.02, high_graph_vs_direct_lse_atol=0.02
+high_graph_vs_direct_lse_mismatch_count=0
+high_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+high_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_direct_o_rtol=0.02, k_only_direct_o_atol=0.02
+k_only_direct_o_mismatch_count=0
+k_only_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_direct_o_max_abs_error=3.31938267e-04
+k_only_direct_o_max_rel_error=6.97214584e+01
+k_only_direct_lse_rtol=0.02, k_only_direct_lse_atol=0.02
+k_only_direct_lse_mismatch_count=0
+k_only_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_direct_lse_max_abs_error=9.53674316e-07
+k_only_direct_lse_max_rel_error=2.14459965e-06
+k_only_graph_o_rtol=0.02, k_only_graph_o_atol=0.02
+k_only_graph_o_mismatch_count=0
+k_only_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_o_max_abs_error=3.31938267e-04
+k_only_graph_o_max_rel_error=6.97214584e+01
+k_only_graph_lse_rtol=0.02, k_only_graph_lse_atol=0.02
+k_only_graph_lse_mismatch_count=0
+k_only_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_lse_max_abs_error=9.53674316e-07
+k_only_graph_lse_max_rel_error=2.14459965e-06
+k_only_graph_vs_direct_o_rtol=0.02, k_only_graph_vs_direct_o_atol=0.02
+k_only_graph_vs_direct_o_mismatch_count=0
+k_only_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_vs_direct_o_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_o_max_rel_error=0.00000000e+00
+k_only_graph_vs_direct_lse_rtol=0.02, k_only_graph_vs_direct_lse_atol=0.02
+k_only_graph_vs_direct_lse_mismatch_count=0
+k_only_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+kv_direct_o_rtol=0.02, kv_direct_o_atol=0.02
+kv_direct_o_mismatch_count=0
+kv_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_direct_o_max_abs_error=3.31938267e-04
+kv_direct_o_max_rel_error=6.97214584e+01
+kv_direct_lse_rtol=0.02, kv_direct_lse_atol=0.02
+kv_direct_lse_mismatch_count=0
+kv_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_direct_lse_max_abs_error=9.53674316e-07
+kv_direct_lse_max_rel_error=2.14459965e-06
+kv_graph_o_rtol=0.02, kv_graph_o_atol=0.02
+kv_graph_o_mismatch_count=0
+kv_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_o_max_abs_error=3.31938267e-04
+kv_graph_o_max_rel_error=6.97214584e+01
+kv_graph_lse_rtol=0.02, kv_graph_lse_atol=0.02
+kv_graph_lse_mismatch_count=0
+kv_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_lse_max_abs_error=9.53674316e-07
+kv_graph_lse_max_rel_error=2.14459965e-06
+kv_graph_vs_direct_o_rtol=0.02, kv_graph_vs_direct_o_atol=0.02
+kv_graph_vs_direct_o_mismatch_count=0
+kv_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_vs_direct_o_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_o_max_rel_error=0.00000000e+00
+kv_graph_vs_direct_lse_rtol=0.02, kv_graph_vs_direct_lse_atol=0.02
+kv_graph_vs_direct_lse_mismatch_count=0
+kv_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_vs_high_o_rtol=0.02, k_only_vs_high_o_atol=0.02
+k_only_vs_high_o_mismatch_count=0
+k_only_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high_o_max_abs_error=0.00000000e+00
+k_only_vs_high_o_max_rel_error=0.00000000e+00
+k_only_vs_high_lse_rtol=0.02, k_only_vs_high_lse_atol=0.02
+k_only_vs_high_lse_mismatch_count=0
+k_only_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high_lse_max_abs_error=0.00000000e+00
+k_only_vs_high_lse_max_rel_error=0.00000000e+00
+kv_vs_high_o_rtol=0.02, kv_vs_high_o_atol=0.02
+kv_vs_high_o_mismatch_count=0
+kv_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high_o_max_abs_error=0.00000000e+00
+kv_vs_high_o_max_rel_error=0.00000000e+00
+kv_vs_high_lse_rtol=0.02, kv_vs_high_lse_atol=0.02
+kv_vs_high_lse_mismatch_count=0
+kv_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high_lse_max_abs_error=0.00000000e+00
+kv_vs_high_lse_max_rel_error=0.00000000e+00
+n256_c8 {'cycle': 1, 'block': 1, 'variant': 'high', 'warmup_replays': 22304, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '17', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '65', 'power.draw': '41.98', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '94.64', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 77.79359757900238, 'median_us': 77.86400020122528, 'p90_us': 77.93599784374237, 'min_us': 77.72160172462463, 'max_us': 78.02879810333252, 'n': 20}
+n256_c8 {'cycle': 1, 'block': 2, 'variant': 'k_only', 'warmup_replays': 22144, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '79', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '93.19', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '96.38', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 78.54080200195312, 'median_us': 78.63360047340393, 'p90_us': 78.74559760093689, 'min_us': 78.53119969367981, 'max_us': 78.84799838066101, 'n': 20}
+n256_c8 {'cycle': 1, 'block': 3, 'variant': 'kv', 'warmup_replays': 19744, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '96.38', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '90.16', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 88.88319730758667, 'median_us': 89.02399837970734, 'p90_us': 89.08799886703491, 'min_us': 88.88319730758667, 'max_us': 89.17760252952576, 'n': 20}
+n256_c8 {'cycle': 1, 'block': 4, 'variant': 'kv', 'warmup_replays': 19680, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '90.16', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '90.06', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 88.97535800933838, 'median_us': 88.98559808731079, 'p90_us': 89.09567892551422, 'min_us': 88.88319730758667, 'max_us': 89.9071991443634, 'n': 20}
+n256_c8 {'cycle': 1, 'block': 5, 'variant': 'k_only', 'warmup_replays': 22208, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '90.06', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '97.85', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 78.54080200195312, 'median_us': 78.64320278167725, 'p90_us': 78.82655918598175, 'min_us': 78.54080200195312, 'max_us': 117.04319715499878, 'n': 20}
+n256_c8 {'cycle': 1, 'block': 6, 'variant': 'high', 'warmup_replays': 22368, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '95.70', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '94.78', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 77.78784155845642, 'median_us': 77.90560126304626, 'p90_us': 78.00863862037659, 'min_us': 77.72160172462463, 'max_us': 126.46399736404419, 'n': 20}
+n256_c8 {'cycle': 2, 'block': 1, 'variant': 'k_only', 'warmup_replays': 22144, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '81', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '94.78', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '97.51', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 78.53056192398071, 'median_us': 78.64320278167725, 'p90_us': 80.71167826652527, 'min_us': 78.438401222229, 'max_us': 92.26239919662476, 'n': 20}
+n256_c8 {'cycle': 2, 'block': 2, 'variant': 'kv', 'warmup_replays': 19680, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '97.51', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '91.06', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 88.96384060382843, 'median_us': 89.02239799499512, 'p90_us': 89.2796790599823, 'min_us': 88.88319730758667, 'max_us': 90.52159786224365, 'n': 20}
+n256_c8 {'cycle': 2, 'block': 3, 'variant': 'high', 'warmup_replays': 22368, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '91.06', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '96.55', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 77.72160172462463, 'median_us': 77.82400250434875, 'p90_us': 78.02879810333252, 'min_us': 77.72160172462463, 'max_us': 78.13119888305664, 'n': 20}
+n256_c8 {'cycle': 2, 'block': 4, 'variant': 'high', 'warmup_replays': 22368, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '94.22', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '95.23', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 77.82400250434875, 'median_us': 77.91999876499176, 'p90_us': 78.1168007850647, 'min_us': 77.72160172462463, 'max_us': 78.13119888305664, 'n': 20}
+n256_c8 {'cycle': 2, 'block': 5, 'variant': 'kv', 'warmup_replays': 19680, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '95.23', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '90.97', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 88.88319730758667, 'median_us': 89.03039991855621, 'p90_us': 89.09535884857178, 'min_us': 88.88319730758667, 'max_us': 90.93120098114014, 'n': 20}
+n256_c8 {'cycle': 2, 'block': 6, 'variant': 'k_only', 'warmup_replays': 22240, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '90.97', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '98.80', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 78.54080200195312, 'median_us': 78.64320278167725, 'p90_us': 81.96095764636993, 'min_us': 78.54080200195312, 'max_us': 83.66079926490784, 'n': 20}
+n256_c8 {'cycle': 3, 'block': 1, 'variant': 'kv', 'warmup_replays': 19680, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '98.80', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '91.73', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 88.94943714141846, 'median_us': 89.08799886703491, 'p90_us': 89.1731208562851, 'min_us': 88.88319730758667, 'max_us': 135.98719835281372, 'n': 20}
+n256_c8 {'cycle': 3, 'block': 2, 'variant': 'high', 'warmup_replays': 22432, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '91.73', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '97.00', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 77.71936178207397, 'median_us': 77.82400250434875, 'p90_us': 78.57152163982391, 'min_us': 77.59360074996948, 'max_us': 81.10079765319824, 'n': 20}
+n256_c8 {'cycle': 3, 'block': 3, 'variant': 'k_only', 'warmup_replays': 22144, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '71', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '94.65', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '99.08', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 78.54080200195312, 'median_us': 78.64320278167725, 'p90_us': 78.74272227287292, 'min_us': 78.54080200195312, 'max_us': 78.74559760093689, 'n': 20}
+n256_c8 {'cycle': 3, 'block': 4, 'variant': 'k_only', 'warmup_replays': 22144, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '96', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '97.75', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '98.69', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 78.54080200195312, 'median_us': 78.64320278167725, 'p90_us': 78.74559760093689, 'min_us': 78.54080200195312, 'max_us': 78.74559760093689, 'n': 20}
+n256_c8 {'cycle': 3, 'block': 5, 'variant': 'high', 'warmup_replays': 22304, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '98.69', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '97.30', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 77.72160172462463, 'median_us': 77.82400250434875, 'p90_us': 77.93503761291504, 'min_us': 77.72160172462463, 'max_us': 131.26399517059326, 'n': 20}
+n256_c8 {'cycle': 3, 'block': 6, 'variant': 'kv', 'warmup_replays': 19648, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '97.30', 'pstate': 'P2', 'memory.used': '1500'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '92.11', 'pstate': 'P2', 'memory.used': '1500'}, 'p10_us': 88.96384060382843, 'median_us': 88.98559808731079, 'p90_us': 89.08799886703491, 'min_us': 88.86719942092896, 'max_us': 89.19039964675903, 'n': 20}
+CASE n130_c8 {'case': 'n130_c8', 'fixture': {'name': 'n256', 'batch_size': 1, 'sequence_length': 130, 'num_query_heads': 32, 'num_kv_heads': 4, 'head_dim': 64, 'block_size': 16, 'k_sel': 8, 'seed': 20261113}, 'count_histogram': [0, 64, 64, 64, 64, 64, 64, 64, 72], 'logical_block_iterations': 2368, 'cross_iteration_opportunities': 1848, 'input_sha256': {'q': '265193eaf28f12879807336d07df2181b30b215c9d4b6e8b743dd02a622d26d0', 'k': 'b1490f0029f5bf50a645f13fb4d9fa17999ebed36596a741f061cef096203129', 'v': '6977257b5fe3407814bfe4d2f341ef55801e821ae5f644da72898183d3271dbc', 'block_ids': '17f4b006637edfc4c1bbc59d5f64ace0b74182737b11341c435bcfed2ad5db54', 'valid_count': 'aab81a32f632eb608624468887ce6e6b543729d456f49298ef1355671525d5c9'}, 'addresses': {'q': 73054355456, 'k': 73054887936, 'v': 73054954496, 'block_ids': 73055034368, 'valid_count': 73055067648, 'o': 73055072256, 'lse': 73055604736}, 'status': 'STARTED'}
+oracles_output_rtol=1e-05, oracles_output_atol=1e-06
+oracles_output_mismatch_count=0
+oracles_output_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+oracles_output_max_abs_error=1.78813934e-07
+oracles_output_max_rel_error=3.35863158e-02
+oracles_lse_rtol=1e-05, oracles_lse_atol=1e-06
+oracles_lse_mismatch_count=0
+oracles_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+oracles_lse_max_abs_error=9.53674316e-07
+oracles_lse_max_rel_error=4.83534268e-06
+high_direct_o_rtol=0.02, high_direct_o_atol=0.02
+high_direct_o_mismatch_count=0
+high_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_direct_o_max_abs_error=6.30140305e-04
+high_direct_o_max_rel_error=3.57816086e+01
+high_direct_lse_rtol=0.02, high_direct_lse_atol=0.02
+high_direct_lse_mismatch_count=0
+high_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_direct_lse_max_abs_error=9.53674316e-07
+high_direct_lse_max_rel_error=4.54590918e-06
+high_graph_o_rtol=0.02, high_graph_o_atol=0.02
+high_graph_o_mismatch_count=0
+high_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_o_max_abs_error=6.30140305e-04
+high_graph_o_max_rel_error=3.57816086e+01
+high_graph_lse_rtol=0.02, high_graph_lse_atol=0.02
+high_graph_lse_mismatch_count=0
+high_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_lse_max_abs_error=9.53674316e-07
+high_graph_lse_max_rel_error=4.54590918e-06
+high_graph_vs_direct_o_rtol=0.02, high_graph_vs_direct_o_atol=0.02
+high_graph_vs_direct_o_mismatch_count=0
+high_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_vs_direct_o_max_abs_error=0.00000000e+00
+high_graph_vs_direct_o_max_rel_error=0.00000000e+00
+high_graph_vs_direct_lse_rtol=0.02, high_graph_vs_direct_lse_atol=0.02
+high_graph_vs_direct_lse_mismatch_count=0
+high_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+high_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_direct_o_rtol=0.02, k_only_direct_o_atol=0.02
+k_only_direct_o_mismatch_count=0
+k_only_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_direct_o_max_abs_error=6.30140305e-04
+k_only_direct_o_max_rel_error=3.57816086e+01
+k_only_direct_lse_rtol=0.02, k_only_direct_lse_atol=0.02
+k_only_direct_lse_mismatch_count=0
+k_only_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_direct_lse_max_abs_error=9.53674316e-07
+k_only_direct_lse_max_rel_error=4.54590918e-06
+k_only_graph_o_rtol=0.02, k_only_graph_o_atol=0.02
+k_only_graph_o_mismatch_count=0
+k_only_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_o_max_abs_error=6.30140305e-04
+k_only_graph_o_max_rel_error=3.57816086e+01
+k_only_graph_lse_rtol=0.02, k_only_graph_lse_atol=0.02
+k_only_graph_lse_mismatch_count=0
+k_only_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_lse_max_abs_error=9.53674316e-07
+k_only_graph_lse_max_rel_error=4.54590918e-06
+k_only_graph_vs_direct_o_rtol=0.02, k_only_graph_vs_direct_o_atol=0.02
+k_only_graph_vs_direct_o_mismatch_count=0
+k_only_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_vs_direct_o_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_o_max_rel_error=0.00000000e+00
+k_only_graph_vs_direct_lse_rtol=0.02, k_only_graph_vs_direct_lse_atol=0.02
+k_only_graph_vs_direct_lse_mismatch_count=0
+k_only_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+kv_direct_o_rtol=0.02, kv_direct_o_atol=0.02
+kv_direct_o_mismatch_count=0
+kv_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_direct_o_max_abs_error=6.30140305e-04
+kv_direct_o_max_rel_error=3.57816086e+01
+kv_direct_lse_rtol=0.02, kv_direct_lse_atol=0.02
+kv_direct_lse_mismatch_count=0
+kv_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_direct_lse_max_abs_error=9.53674316e-07
+kv_direct_lse_max_rel_error=4.54590918e-06
+kv_graph_o_rtol=0.02, kv_graph_o_atol=0.02
+kv_graph_o_mismatch_count=0
+kv_graph_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_o_max_abs_error=6.30140305e-04
+kv_graph_o_max_rel_error=3.57816086e+01
+kv_graph_lse_rtol=0.02, kv_graph_lse_atol=0.02
+kv_graph_lse_mismatch_count=0
+kv_graph_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_lse_max_abs_error=9.53674316e-07
+kv_graph_lse_max_rel_error=4.54590918e-06
+kv_graph_vs_direct_o_rtol=0.02, kv_graph_vs_direct_o_atol=0.02
+kv_graph_vs_direct_o_mismatch_count=0
+kv_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_vs_direct_o_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_o_max_rel_error=0.00000000e+00
+kv_graph_vs_direct_lse_rtol=0.02, kv_graph_vs_direct_lse_atol=0.02
+kv_graph_vs_direct_lse_mismatch_count=0
+kv_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_vs_high_o_rtol=0.02, k_only_vs_high_o_atol=0.02
+k_only_vs_high_o_mismatch_count=0
+k_only_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high_o_max_abs_error=0.00000000e+00
+k_only_vs_high_o_max_rel_error=0.00000000e+00
+k_only_vs_high_lse_rtol=0.02, k_only_vs_high_lse_atol=0.02
+k_only_vs_high_lse_mismatch_count=0
+k_only_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high_lse_max_abs_error=0.00000000e+00
+k_only_vs_high_lse_max_rel_error=0.00000000e+00
+kv_vs_high_o_rtol=0.02, kv_vs_high_o_atol=0.02
+kv_vs_high_o_mismatch_count=0
+kv_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high_o_max_abs_error=0.00000000e+00
+kv_vs_high_o_max_rel_error=0.00000000e+00
+kv_vs_high_lse_rtol=0.02, kv_vs_high_lse_atol=0.02
+kv_vs_high_lse_mismatch_count=0
+kv_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high_lse_max_abs_error=0.00000000e+00
+kv_vs_high_lse_max_rel_error=0.00000000e+00
+n130_c8 {'cycle': 1, 'block': 1, 'variant': 'high', 'warmup_replays': 44800, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '14', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '43.35', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '84.19', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 37.15968042612076, 'median_us': 37.26079910993576, 'p90_us': 37.39648133516312, 'min_us': 37.06879913806915, 'max_us': 37.58080005645752, 'n': 20}
+n130_c8 {'cycle': 1, 'block': 2, 'variant': 'k_only', 'warmup_replays': 40768, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '73', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '82.89', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '80.80', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 40.65279960632324, 'median_us': 40.79840034246445, 'p90_us': 41.75615906715393, 'min_us': 40.63679873943329, 'max_us': 42.1887993812561, 'n': 20}
+n130_c8 {'cycle': 1, 'block': 3, 'variant': 'kv', 'warmup_replays': 41632, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '80.80', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '81.78', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 39.62880074977875, 'median_us': 39.72000032663345, 'p90_us': 39.895039498806, 'min_us': 39.52639997005463, 'max_us': 42.58880019187927, 'n': 20}
+n130_c8 {'cycle': 1, 'block': 4, 'variant': 'kv', 'warmup_replays': 41920, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '82', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '81.78', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '82.03', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 39.628480672836304, 'median_us': 39.718399941921234, 'p90_us': 39.984319508075714, 'min_us': 39.612799882888794, 'max_us': 44.03199851512909, 'n': 20}
+n130_c8 {'cycle': 1, 'block': 5, 'variant': 'k_only', 'warmup_replays': 40928, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '82.03', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '81.72', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 40.73055952787399, 'median_us': 40.84160029888153, 'p90_us': 41.687041223049164, 'min_us': 40.65279960632324, 'max_us': 41.77919924259186, 'n': 20}
+n130_c8 {'cycle': 1, 'block': 6, 'variant': 'high', 'warmup_replays': 44416, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '89', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '81.72', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '83.63', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 37.15232044458389, 'median_us': 37.171199917793274, 'p90_us': 37.273600697517395, 'min_us': 37.06879913806915, 'max_us': 37.4783992767334, 'n': 20}
+n130_c8 {'cycle': 2, 'block': 1, 'variant': 'k_only', 'warmup_replays': 40768, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '83.63', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '81.42', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 40.65279960632324, 'median_us': 40.79519957304001, 'p90_us': 41.75328105688095, 'min_us': 40.55039882659912, 'max_us': 41.77919924259186, 'n': 20}
+n130_c8 {'cycle': 2, 'block': 2, 'variant': 'kv', 'warmup_replays': 41760, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '81.42', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '81.89', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 39.62880074977875, 'median_us': 39.72160071134567, 'p90_us': 39.83359932899475, 'min_us': 39.52639997005463, 'max_us': 45.260798931121826, 'n': 20}
+n130_c8 {'cycle': 2, 'block': 3, 'variant': 'high', 'warmup_replays': 45120, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '90', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '81.89', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '92', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '84.51', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 37.06879913806915, 'median_us': 37.1616005897522, 'p90_us': 37.273600697517395, 'min_us': 37.05280125141144, 'max_us': 37.36000061035156, 'n': 20}
+n130_c8 {'cycle': 2, 'block': 4, 'variant': 'high', 'warmup_replays': 44544, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '92', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '84.51', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '83.61', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 37.06879913806915, 'median_us': 37.171199917793274, 'p90_us': 38.99712026119232, 'min_us': 37.05280125141144, 'max_us': 40.748798847198486, 'n': 20}
+n130_c8 {'cycle': 2, 'block': 5, 'variant': 'kv', 'warmup_replays': 41600, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '83.61', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '82.15', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 39.60415989160538, 'median_us': 39.67200070619583, 'p90_us': 39.830718636512756, 'min_us': 39.51680064201355, 'max_us': 39.9071991443634, 'n': 20}
+n130_c8 {'cycle': 2, 'block': 6, 'variant': 'k_only', 'warmup_replays': 41088, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '91', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '80.33', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '94', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '81.83', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 40.65279960632324, 'median_us': 40.75520038604736, 'p90_us': 41.84063941240311, 'min_us': 40.55039882659912, 'max_us': 43.084800243377686, 'n': 20}
+n130_c8 {'cycle': 3, 'block': 1, 'variant': 'kv', 'warmup_replays': 43008, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '72', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '80.47', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '84.05', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 39.61567997932434, 'median_us': 39.665600657463074, 'p90_us': 39.83359932899475, 'min_us': 39.52639997005463, 'max_us': 40.44800102710724, 'n': 20}
+n130_c8 {'cycle': 3, 'block': 2, 'variant': 'high', 'warmup_replays': 47040, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '83.20', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '85.97', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 37.06879913806915, 'median_us': 37.164801359176636, 'p90_us': 37.25919991731644, 'min_us': 37.049600481987, 'max_us': 37.376001477241516, 'n': 20}
+n130_c8 {'cycle': 3, 'block': 3, 'variant': 'k_only', 'warmup_replays': 42016, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '85', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '85.97', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '82.91', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 40.651839673519135, 'median_us': 40.75520038604736, 'p90_us': 40.75520038604736, 'min_us': 40.63040018081665, 'max_us': 43.52000057697296, 'n': 20}
+n130_c8 {'cycle': 3, 'block': 4, 'variant': 'k_only', 'warmup_replays': 40896, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '82.91', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '85', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '81.30', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 40.65279960632324, 'median_us': 40.83839952945709, 'p90_us': 41.68544143438339, 'min_us': 40.63040018081665, 'max_us': 41.77919924259186, 'n': 20}
+n130_c8 {'cycle': 3, 'block': 5, 'variant': 'high', 'warmup_replays': 47840, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '85', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '81.30', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '86.90', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 37.06879913806915, 'median_us': 37.20960021018982, 'p90_us': 41.03168100118637, 'min_us': 37.06879913806915, 'max_us': 46.592000126838684, 'n': 20}
+n130_c8 {'cycle': 3, 'block': 6, 'variant': 'kv', 'warmup_replays': 42784, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '86.90', 'pstate': 'P2', 'memory.used': '1476'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '97', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '83.63', 'pstate': 'P2', 'memory.used': '1476'}, 'p10_us': 39.62880074977875, 'median_us': 39.66720104217529, 'p90_us': 39.98719930648804, 'min_us': 39.62880074977875, 'max_us': 44.94079947471619, 'n': 20}
+CASE n4096_c2 {'case': 'n4096_c2', 'fixture': {'name': 'n256', 'batch_size': 1, 'sequence_length': 4096, 'num_query_heads': 32, 'num_kv_heads': 4, 'head_dim': 64, 'block_size': 16, 'k_sel': 8, 'seed': 20261113}, 'count_histogram': [0, 64, 16320], 'logical_block_iterations': 32704, 'cross_iteration_opportunities': 16320, 'input_sha256': {'q': '61e55e9b0c4096ae8239567e650400390a3d1eb16c0d21846fe1db74dd2fb04c', 'k': '8bda65eeddc72c91c6a2b818affe64ae8c0a8fb5001a86b943ee43e900d88ae0', 'v': 'b92e834faec82b9de70339b522b0f5b8340f6023e54d52cb31b74b6efabdc4c6', 'block_ids': 'be36b68bdb7e7f3074a9081ace33a182da6f89a5482ad3a22e604589c29c2746', 'valid_count': '094a4a5a26eb9118bcaacf232ffb77ecd725e7b0b913d5588e9affd92dd5df5c'}, 'addresses': {'q': 73148661760, 'k': 73058484224, 'v': 73060581376, 'block_ids': 73054748672, 'valid_count': 73055797248, 'o': 73094135808, 'lse': 73079455744}, 'status': 'STARTED'}
+high_graph_vs_direct_o_rtol=0.02, high_graph_vs_direct_o_atol=0.02
+high_graph_vs_direct_o_mismatch_count=0
+high_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_vs_direct_o_max_abs_error=0.00000000e+00
+high_graph_vs_direct_o_max_rel_error=0.00000000e+00
+high_graph_vs_direct_lse_rtol=0.02, high_graph_vs_direct_lse_atol=0.02
+high_graph_vs_direct_lse_mismatch_count=0
+high_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+high_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_graph_vs_direct_o_rtol=0.02, k_only_graph_vs_direct_o_atol=0.02
+k_only_graph_vs_direct_o_mismatch_count=0
+k_only_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_vs_direct_o_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_o_max_rel_error=0.00000000e+00
+k_only_graph_vs_direct_lse_rtol=0.02, k_only_graph_vs_direct_lse_atol=0.02
+k_only_graph_vs_direct_lse_mismatch_count=0
+k_only_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+kv_graph_vs_direct_o_rtol=0.02, kv_graph_vs_direct_o_atol=0.02
+kv_graph_vs_direct_o_mismatch_count=0
+kv_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_vs_direct_o_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_o_max_rel_error=0.00000000e+00
+kv_graph_vs_direct_lse_rtol=0.02, kv_graph_vs_direct_lse_atol=0.02
+kv_graph_vs_direct_lse_mismatch_count=0
+kv_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_vs_high_o_rtol=0.02, k_only_vs_high_o_atol=0.02
+k_only_vs_high_o_mismatch_count=0
+k_only_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high_o_max_abs_error=0.00000000e+00
+k_only_vs_high_o_max_rel_error=0.00000000e+00
+k_only_vs_high_lse_rtol=0.02, k_only_vs_high_lse_atol=0.02
+k_only_vs_high_lse_mismatch_count=0
+k_only_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high_lse_max_abs_error=0.00000000e+00
+k_only_vs_high_lse_max_rel_error=0.00000000e+00
+kv_vs_high_o_rtol=0.02, kv_vs_high_o_atol=0.02
+kv_vs_high_o_mismatch_count=0
+kv_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high_o_max_abs_error=0.00000000e+00
+kv_vs_high_o_max_rel_error=0.00000000e+00
+kv_vs_high_lse_rtol=0.02, kv_vs_high_lse_atol=0.02
+kv_vs_high_lse_mismatch_count=0
+kv_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high_lse_max_abs_error=0.00000000e+00
+kv_vs_high_lse_max_rel_error=0.00000000e+00
+n4096_c2 {'cycle': 1, 'block': 1, 'variant': 'high', 'warmup_replays': 3488, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '32', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '41.53', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '67', 'power.draw': '108.27', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 520.9922981262207, 'median_us': 521.7727899551392, 'p90_us': 522.1683168411255, 'min_us': 520.8960056304932, 'max_us': 557.7727794647217, 'n': 20}
+n4096_c2 {'cycle': 1, 'block': 2, 'variant': 'k_only', 'warmup_replays': 3552, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '67', 'power.draw': '108.27', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '111.77', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 510.5663776397705, 'median_us': 510.66880226135254, 'p90_us': 515.5311822891236, 'min_us': 510.56318283081055, 'max_us': 583.5775852203369, 'n': 20}
+n4096_c2 {'cycle': 1, 'block': 3, 'variant': 'kv', 'warmup_replays': 3072, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '111.77', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '68', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '99.45', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 593.7017726898193, 'median_us': 593.8176155090332, 'p90_us': 631.8284893035889, 'min_us': 593.6927795410156, 'max_us': 642.8671836853027, 'n': 20}
+n4096_c2 {'cycle': 1, 'block': 4, 'variant': 'kv', 'warmup_replays': 3072, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '68', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '99.45', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '103.43', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 593.612813949585, 'median_us': 593.7151908874512, 'p90_us': 640.588493347168, 'min_us': 593.5103893280029, 'max_us': 641.6384220123291, 'n': 20}
+n4096_c2 {'cycle': 1, 'block': 5, 'variant': 'k_only', 'warmup_replays': 3552, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '103.43', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '113.16', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 510.4640007019043, 'median_us': 510.5663776397705, 'p90_us': 515.491819381714, 'min_us': 509.9520206451416, 'max_us': 559.5136165618896, 'n': 20}
+n4096_c2 {'cycle': 1, 'block': 6, 'variant': 'high', 'warmup_replays': 3488, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '113.16', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '110.54', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 520.8985471725464, 'median_us': 521.8080043792725, 'p90_us': 526.5612745285035, 'min_us': 520.8064079284668, 'max_us': 568.5247898101807, 'n': 20}
+n4096_c2 {'cycle': 2, 'block': 1, 'variant': 'k_only', 'warmup_replays': 3584, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '107.85', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '112.26', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 510.55166244506836, 'median_us': 510.66880226135254, 'p90_us': 516.0345697402955, 'min_us': 510.15682220458984, 'max_us': 558.3871841430664, 'n': 20}
+n4096_c2 {'cycle': 2, 'block': 2, 'variant': 'kv', 'warmup_replays': 3072, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '112.26', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '104.84', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 593.612813949585, 'median_us': 593.7151908874512, 'p90_us': 598.9759922027589, 'min_us': 593.612813949585, 'max_us': 641.8208122253418, 'n': 20}
+n4096_c2 {'cycle': 2, 'block': 3, 'variant': 'high', 'warmup_replays': 3488, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '71', 'power.draw': '104.84', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '111.62', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 520.9836721420288, 'median_us': 521.8240022659302, 'p90_us': 522.6793527603149, 'min_us': 520.908784866333, 'max_us': 556.822395324707, 'n': 20}
+n4096_c2 {'cycle': 2, 'block': 4, 'variant': 'high', 'warmup_replays': 3488, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '111.62', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '111.98', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 520.8979225158691, 'median_us': 521.830415725708, 'p90_us': 527.0515394210817, 'min_us': 520.8064079284668, 'max_us': 568.2176113128662, 'n': 20}
+n4096_c2 {'cycle': 2, 'block': 5, 'variant': 'kv', 'warmup_replays': 3072, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '111.98', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '105.88', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 593.6080169677734, 'median_us': 593.7151908874512, 'p90_us': 598.9990568161012, 'min_us': 593.5103893280029, 'max_us': 640.3071880340576, 'n': 20}
+n4096_c2 {'cycle': 2, 'block': 6, 'variant': 'k_only', 'warmup_replays': 3552, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '80', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '103.90', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '115.87', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 510.544638633728, 'median_us': 510.66880226135254, 'p90_us': 516.3520097732545, 'min_us': 510.25919914245605, 'max_us': 558.5919857025146, 'n': 20}
+n4096_c2 {'cycle': 3, 'block': 1, 'variant': 'kv', 'warmup_replays': 3072, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '82', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '113.89', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '75', 'power.draw': '106.45', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 593.612813949585, 'median_us': 593.7072038650513, 'p90_us': 599.1219186782838, 'min_us': 593.5103893280029, 'max_us': 640.5119895935059, 'n': 20}
+n4096_c2 {'cycle': 3, 'block': 2, 'variant': 'high', 'warmup_replays': 3488, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '75', 'power.draw': '106.45', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '76', 'power.draw': '113.06', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 520.908784866333, 'median_us': 521.8224048614502, 'p90_us': 522.0630550384521, 'min_us': 520.8064079284668, 'max_us': 569.0176010131836, 'n': 20}
+n4096_c2 {'cycle': 3, 'block': 3, 'variant': 'k_only', 'warmup_replays': 3552, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '76', 'power.draw': '113.06', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '76', 'power.draw': '117.17', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 510.5561399459839, 'median_us': 510.66880226135254, 'p90_us': 516.6080141067506, 'min_us': 510.4640007019043, 'max_us': 557.1584224700928, 'n': 20}
+n4096_c2 {'cycle': 3, 'block': 4, 'variant': 'k_only', 'warmup_replays': 3584, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '76', 'power.draw': '117.17', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '117.65', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 510.5663776397705, 'median_us': 510.66880226135254, 'p90_us': 516.6726350784303, 'min_us': 510.5663776397705, 'max_us': 559.0015888214111, 'n': 20}
+n4096_c2 {'cycle': 3, 'block': 5, 'variant': 'high', 'warmup_replays': 3488, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '117.65', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '114.19', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 520.8927965164185, 'median_us': 521.7632055282593, 'p90_us': 521.8406534194946, 'min_us': 520.4895973205566, 'max_us': 568.4224128723145, 'n': 20}
+n4096_c2 {'cycle': 3, 'block': 6, 'variant': 'kv', 'warmup_replays': 3072, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '114.19', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '106.50', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 593.612813949585, 'median_us': 593.7151908874512, 'p90_us': 639.4777631759644, 'min_us': 593.5103893280029, 'max_us': 641.2288188934326, 'n': 20}
+CASE n4096_c8 {'case': 'n4096_c8', 'fixture': {'name': 'n256', 'batch_size': 1, 'sequence_length': 4096, 'num_query_heads': 32, 'num_kv_heads': 4, 'head_dim': 64, 'block_size': 16, 'k_sel': 8, 'seed': 20261113}, 'count_histogram': [0, 64, 64, 64, 64, 64, 64, 64, 15936], 'logical_block_iterations': 129280, 'cross_iteration_opportunities': 112896, 'input_sha256': {'q': '61e55e9b0c4096ae8239567e650400390a3d1eb16c0d21846fe1db74dd2fb04c', 'k': '8bda65eeddc72c91c6a2b818affe64ae8c0a8fb5001a86b943ee43e900d88ae0', 'v': 'b92e834faec82b9de70339b522b0f5b8340f6023e54d52cb31b74b6efabdc4c6', 'block_ids': 'b72d45daeed53b9ca3fd9b4a2c09854736aa639218edce91ac20fb5e47c8f2a7', 'valid_count': 'c24b6bd295b6a31954f3ddb42c7488fd21dc02e145667f2b1a5b4da797062c0b'}, 'addresses': {'q': 73094135808, 'k': 73058484224, 'v': 73060581376, 'block_ids': 73054748672, 'valid_count': 73055797248, 'o': 73110913024, 'lse': 73079455744}, 'status': 'STARTED'}
+high_graph_vs_direct_o_rtol=0.02, high_graph_vs_direct_o_atol=0.02
+high_graph_vs_direct_o_mismatch_count=0
+high_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+high_graph_vs_direct_o_max_abs_error=0.00000000e+00
+high_graph_vs_direct_o_max_rel_error=0.00000000e+00
+high_graph_vs_direct_lse_rtol=0.02, high_graph_vs_direct_lse_atol=0.02
+high_graph_vs_direct_lse_mismatch_count=0
+high_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+high_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+high_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_graph_vs_direct_o_rtol=0.02, k_only_graph_vs_direct_o_atol=0.02
+k_only_graph_vs_direct_o_mismatch_count=0
+k_only_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_graph_vs_direct_o_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_o_max_rel_error=0.00000000e+00
+k_only_graph_vs_direct_lse_rtol=0.02, k_only_graph_vs_direct_lse_atol=0.02
+k_only_graph_vs_direct_lse_mismatch_count=0
+k_only_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+k_only_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+kv_graph_vs_direct_o_rtol=0.02, kv_graph_vs_direct_o_atol=0.02
+kv_graph_vs_direct_o_mismatch_count=0
+kv_graph_vs_direct_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_graph_vs_direct_o_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_o_max_rel_error=0.00000000e+00
+kv_graph_vs_direct_lse_rtol=0.02, kv_graph_vs_direct_lse_atol=0.02
+kv_graph_vs_direct_lse_mismatch_count=0
+kv_graph_vs_direct_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_graph_vs_direct_lse_max_abs_error=0.00000000e+00
+kv_graph_vs_direct_lse_max_rel_error=0.00000000e+00
+k_only_vs_high_o_rtol=0.02, k_only_vs_high_o_atol=0.02
+k_only_vs_high_o_mismatch_count=0
+k_only_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+k_only_vs_high_o_max_abs_error=0.00000000e+00
+k_only_vs_high_o_max_rel_error=0.00000000e+00
+k_only_vs_high_lse_rtol=0.02, k_only_vs_high_lse_atol=0.02
+k_only_vs_high_lse_mismatch_count=0
+k_only_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+k_only_vs_high_lse_max_abs_error=0.00000000e+00
+k_only_vs_high_lse_max_rel_error=0.00000000e+00
+kv_vs_high_o_rtol=0.02, kv_vs_high_o_atol=0.02
+kv_vs_high_o_mismatch_count=0
+kv_vs_high_o_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 4), dtype=torch.int64)
+kv_vs_high_o_max_abs_error=0.00000000e+00
+kv_vs_high_o_max_rel_error=0.00000000e+00
+kv_vs_high_lse_rtol=0.02, kv_vs_high_lse_atol=0.02
+kv_vs_high_lse_mismatch_count=0
+kv_vs_high_lse_mismatch_indices_first_16=tensor([], device='cuda:0', size=(0, 3), dtype=torch.int64)
+kv_vs_high_lse_max_abs_error=0.00000000e+00
+kv_vs_high_lse_max_rel_error=0.00000000e+00
+n4096_c8 {'cycle': 1, 'block': 1, 'variant': 'high', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '42', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '63', 'power.draw': '43.94', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '110.19', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.3488292694092, 'median_us': 1411.4815711975098, 'p90_us': 1459.0259647369385, 'min_us': 1411.1743927001953, 'max_us': 1459.507179260254, 'n': 20}
+n4096_c8 {'cycle': 1, 'block': 2, 'variant': 'k_only', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '68', 'power.draw': '110.19', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '114.48', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.8911743164062, 'median_us': 1412.0304107666016, 'p90_us': 1460.027847290039, 'min_us': 1411.8656158447266, 'max_us': 1460.1216316223145, 'n': 20}
+n4096_c8 {'cycle': 1, 'block': 3, 'variant': 'kv', 'warmup_replays': 1120, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '114.48', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '103.53', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1648.4105491638184, 'median_us': 1648.5376358032227, 'p90_us': 1695.8566093444824, 'min_us': 1648.3264923095703, 'max_us': 1701.478385925293, 'n': 20}
+n4096_c8 {'cycle': 1, 'block': 4, 'variant': 'kv', 'warmup_replays': 1120, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '70', 'power.draw': '101.14', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '79', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '101.71', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1648.4208297729492, 'median_us': 1648.6400604248047, 'p90_us': 1696.1917114257812, 'min_us': 1648.2303619384766, 'max_us': 1698.7136840820312, 'n': 20}
+n4096_c8 {'cycle': 1, 'block': 5, 'variant': 'k_only', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '79', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '69', 'power.draw': '98.84', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '115.00', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.8889331817627, 'median_us': 1412.3008251190186, 'p90_us': 1460.870704650879, 'min_us': 1411.7888450622559, 'max_us': 1486.3360404968262, 'n': 20}
+n4096_c8 {'cycle': 1, 'block': 6, 'variant': 'high', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '115.00', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '113.36', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.3689994812012, 'median_us': 1411.5839958190918, 'p90_us': 1458.7996768951416, 'min_us': 1411.2480163574219, 'max_us': 1459.712028503418, 'n': 20}
+n4096_c8 {'cycle': 2, 'block': 1, 'variant': 'k_only', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '72', 'power.draw': '113.36', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '117.18', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.7888450622559, 'median_us': 1412.0384216308594, 'p90_us': 1460.0294494628906, 'min_us': 1411.7631912231445, 'max_us': 1460.2239608764648, 'n': 20}
+n4096_c8 {'cycle': 2, 'block': 2, 'variant': 'kv', 'warmup_replays': 1120, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '117.18', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '105.46', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1648.4249687194824, 'median_us': 1648.6400604248047, 'p90_us': 1700.58744430542, 'min_us': 1648.2303619384766, 'max_us': 1737.727928161621, 'n': 20}
+n4096_c8 {'cycle': 2, 'block': 3, 'variant': 'high', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '84', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '73', 'power.draw': '103.86', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '93', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '114.11', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.3792419433594, 'median_us': 1414.4512176513672, 'p90_us': 1459.1078186035156, 'min_us': 1411.3792419433594, 'max_us': 1459.4752311706543, 'n': 20}
+n4096_c8 {'cycle': 2, 'block': 4, 'variant': 'high', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '93', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '74', 'power.draw': '114.11', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '75', 'power.draw': '115.18', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.351661682129, 'median_us': 1412.6591682434082, 'p90_us': 1459.8655796051025, 'min_us': 1411.2768173217773, 'max_us': 1463.8079643249512, 'n': 20}
+n4096_c8 {'cycle': 2, 'block': 5, 'variant': 'kv', 'warmup_replays': 1120, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '75', 'power.draw': '115.18', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '75', 'power.draw': '106.78', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1648.4352111816406, 'median_us': 1648.625659942627, 'p90_us': 1695.4368591308594, 'min_us': 1648.3327865600586, 'max_us': 1695.8463668823242, 'n': 20}
+n4096_c8 {'cycle': 2, 'block': 6, 'variant': 'k_only', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '75', 'power.draw': '105.16', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '76', 'power.draw': '118.80', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.7888450622559, 'median_us': 1412.0960235595703, 'p90_us': 1460.234203338623, 'min_us': 1411.6864204406738, 'max_us': 1462.6815795898438, 'n': 20}
+n4096_c8 {'cycle': 3, 'block': 1, 'variant': 'kv', 'warmup_replays': 1120, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '76', 'power.draw': '118.80', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '76', 'power.draw': '107.25', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1648.432331085205, 'median_us': 1648.6127853393555, 'p90_us': 1695.4471015930176, 'min_us': 1648.3327865600586, 'max_us': 1695.7439422607422, 'n': 20}
+n4096_c8 {'cycle': 3, 'block': 2, 'variant': 'high', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '76', 'power.draw': '104.64', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '114.65', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.3792419433594, 'median_us': 1411.5327835083008, 'p90_us': 1459.7119808197021, 'min_us': 1411.2768173217773, 'max_us': 1462.3744010925293, 'n': 20}
+n4096_c8 {'cycle': 3, 'block': 3, 'variant': 'k_only', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '95', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '114.65', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '120.71', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.7881965637207, 'median_us': 1411.9935989379883, 'p90_us': 1460.673885345459, 'min_us': 1411.6703987121582, 'max_us': 1461.1455917358398, 'n': 20}
+n4096_c8 {'cycle': 3, 'block': 4, 'variant': 'k_only', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '77', 'power.draw': '120.71', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '79', 'power.draw': '120.92', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.7888450622559, 'median_us': 1411.9935989379883, 'p90_us': 1460.1421070098877, 'min_us': 1411.6864204406738, 'max_us': 1460.3263854980469, 'n': 20}
+n4096_c8 {'cycle': 3, 'block': 5, 'variant': 'high', 'warmup_replays': 1312, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '98', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '79', 'power.draw': '120.92', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '79', 'power.draw': '117.95', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1411.358404159546, 'median_us': 1411.5839958190918, 'p90_us': 1458.86079788208, 'min_us': 1411.2480163574219, 'max_us': 1460.428810119629, 'n': 20}
+n4096_c8 {'cycle': 3, 'block': 6, 'variant': 'kv', 'warmup_replays': 1120, 'gpu_before_warmup': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '79', 'power.draw': '117.95', 'pstate': 'P2', 'memory.used': '1842'}, 'gpu_after_samples': {'index': '0', 'uuid': 'GPU-a49b4ec3-cf69-ea89-f2c0-c3753a7681d0', 'name': 'NVIDIA RTX A4000', 'utilization.gpu': '99', 'clocks.current.sm': '1200', 'clocks.current.memory': '6500', 'temperature.gpu': '79', 'power.draw': '108.08', 'pstate': 'P2', 'memory.used': '1842'}, 'p10_us': 1648.4134674072266, 'median_us': 1648.6224174499512, 'p90_us': 1695.7541847229004, 'min_us': 1648.2271194458008, 'max_us': 1696.2560653686523, 'n': 20}
+EXECUTION_PASS_PERFORMANCE_UNREVIEWED
