@@ -154,3 +154,5 @@
 
 - 从昨日已归档 final_20261128T151530Z 的 N128 K-only SASS 开头实际行讲解 Cubin→nvdisasm→SASS（静态，不需 GPU）与 NCU runtime counters 的区别。CUDA 12.8 官方工具说明：https://docs.nvidia.com/cuda/archive/12.8.2/cuda-binary-utilities/index.html 。`-g` 依赖实际 line info；当前文件抽查未见 Python 源码行关联，不能依靠 `-g` 保证定位。`-lrm count` 的 GPR/PRED/UGPR/UPRED 分列不可相加当 num_regs；真实 `.sectioninfo SHI_REGISTERS=128` 与逐 PC GPR live count 是不同量。Peak live 为静态 CFG 相关分析，不是 runtime sample；allocated 决定驻留资源需求（还受分配粒度与其他资源约束），不会随指令位置动态归还 CTA 寄存器。分配与 peak 的差不能直接归因为浪费，需考虑操作数/控制流/调度等约束。
 - 首读动作：在四个既有 SASS 中按右侧第一列 GPR # 找峰值与 PC/指令，查看峰值附近指令；对比 N128/N130 两个变体的 peak 与 allocated 方向。此轮只教学工具/最小读取命令，未先提取目标峰值或宣称 learner 掌握，未执行 GPU、未修改 Kernel。S04 active，专题收口后回归实际预取指令验证。
+
+- 2026-11-29 工具阅读支架：learner 反馈 SASS 全文阅读负担较重，改为问题驱动的局部窗口。实际 N128 K-only PC 0810–0880：IADD3/LEA/LEA.HI.X 构造地址，@P4 LDG.E.64 R6,[R4.64] 读取 R4/R5 地址、写 R6/R7 数据，另一次 @P0 LDG.E.64 R12,[R10.64]；GPR live count 13/14/15/15/16/15/13/11。只说明 def-use 与地址临时值死亡的可能关系，不从总数断言具体寄存器死亡，也未确认属于 Q/K/V 哪一项。教学后用现有四份 SASS 的第一列 GPR count 定位首次峰值并取局部指令窗口，learner 首读峰值方向及指令类别；不要求通读全文、不新增 GPU 实验。昨日 nvdisasm 安装为 ~/.local/cuda-nvdisasm-12.8/bin/nvdisasm，直接命令需 PATH 或绝对路径；之前示例 kernel.cubin 不是实际文件名。
