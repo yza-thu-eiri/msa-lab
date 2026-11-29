@@ -7,7 +7,11 @@ base=runs/p3_c05_s05_prefetch_performance
 reference="$base/run_20261129T065506Z_yOJSDxqK"
 push=0
 if [[ "${1:-}" == --push ]]; then push=1; shift; fi
-[[ "$#" == 0 ]] || { echo "ERROR: only --push supported"; exit 2; }
+remaining=0
+if [[ "${1:-}" == --remaining ]]; then remaining=1; shift; fi
+[[ "$#" == 0 ]] || { echo "ERROR: usage [--push] [--remaining]"; exit 2; }
+expected=15
+if [[ "$remaining" == 1 ]]; then expected=4; fi
 pwd; git branch --show-current; git status --short --branch; git worktree list
 [[ -d .git && "$(git branch --show-current)" == "$branch" ]] || { echo "ERROR: checkout/branch"; exit 2; }
 [[ -z "$(git status --porcelain)" ]] || { echo "ERROR: dirty checkout"; exit 2; }
@@ -104,6 +108,12 @@ PY
  done
  for case in n256_c1 n256_c2 n256_c8 n4096_c2 n4096_c8; do
    for variant in high k_only kv; do
+     if [[ "$remaining" == 1 ]]; then
+       case "$case:$variant" in
+         n4096_c2:kv|n4096_c8:*) ;;
+         *) continue ;;
+       esac
+     fi
      stem="$run/${case}_${variant}"
      device_snapshot > "${stem}_device_before.txt" 2>&1 || true
      cmd=(ncu --kernel-name-base function --kernel-name 'regex:sparse_main_gluon_kernel' --launch-skip 10 --launch-count 1 --replay-mode kernel --clock-control none --cache-control all --import-source yes "${section_args[@]}" --export "$stem" .venv/bin/python -u "$run/profile_one.py" "$case" "$variant" "$reference")
@@ -124,8 +134,8 @@ PY
      device_snapshot > "${stem}_device_after.txt" 2>&1 || true
    done
  done
- [[ "$(find "$run" -maxdepth 1 -name '*.ncu-rep' | wc -l)" == 15 ]]
- echo "COLLECTION_COMPLETE=15"
+ [[ "$(find "$run" -maxdepth 1 -name '*.ncu-rep' | wc -l)" == "$expected" ]]
+ echo "COLLECTION_COMPLETE=$expected"
 ) 2>&1 | tee "$run/stdout_stderr.log"
 statuses=("${PIPESTATUS[@]}")
 set -e
