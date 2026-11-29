@@ -149,3 +149,8 @@
 ## 2026-11-28 · S04 编译证据前的资源反转假设
 
 - Learner 在阅读新 IR 前提出：K-only 的 mask 可能一直存活到 V convert_layout，且 n256 V 变大使 KV 额外状态压倒 metadata 重算成本。Coach 区分全局 Tensor 与 CTA Tile：三个 fixture N/Hq/Hkv/Ksel 分别 34/4/2/2、256/32/4/2、130/32/4/8，均 M16/N16/D64，单块 V/K 与 mask 的逻辑 shape 恒为 16×64；G 与 N 不直接增加单 Tile 的存储，Ksel 也不等于并存 Tile 数。源码 mask 最后消费者为对应 gl.load，而非 convert_layout；物理 predicate/address liveness 与调度仍待证。K-only 的 current V metadata 临时值与 KV 的额外 next V live range 是合理竞争机制，但不能直接解释跨 fixture 反转。n256/n130k8 同 G 且反转，优先核对 stride/参数特化及 lowering（仅候选，不宣称原因）。Learner 首读 TTGIR 仍待完成，未修改 Kernel 或代跑。
+
+## 2026-11-29 · S04 nvdisasm 工具补学（尚待 learner 首读峰值）
+
+- 从昨日已归档 final_20261128T151530Z 的 N128 K-only SASS 开头实际行讲解 Cubin→nvdisasm→SASS（静态，不需 GPU）与 NCU runtime counters 的区别。CUDA 12.8 官方工具说明：https://docs.nvidia.com/cuda/archive/12.8.2/cuda-binary-utilities/index.html 。`-g` 依赖实际 line info；当前文件抽查未见 Python 源码行关联，不能依靠 `-g` 保证定位。`-lrm count` 的 GPR/PRED/UGPR/UPRED 分列不可相加当 num_regs；真实 `.sectioninfo SHI_REGISTERS=128` 与逐 PC GPR live count 是不同量。Peak live 为静态 CFG 相关分析，不是 runtime sample；allocated 决定驻留资源需求（还受分配粒度与其他资源约束），不会随指令位置动态归还 CTA 寄存器。分配与 peak 的差不能直接归因为浪费，需考虑操作数/控制流/调度等约束。
+- 首读动作：在四个既有 SASS 中按右侧第一列 GPR # 找峰值与 PC/指令，查看峰值附近指令；对比 N128/N130 两个变体的 peak 与 allocated 方向。此轮只教学工具/最小读取命令，未先提取目标峰值或宣称 learner 掌握，未执行 GPU、未修改 Kernel。S04 active，专题收口后回归实际预取指令验证。
