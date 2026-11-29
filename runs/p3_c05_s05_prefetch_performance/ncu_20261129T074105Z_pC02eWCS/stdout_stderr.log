@@ -1,0 +1,101 @@
+COLLECT n256_c1 high
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 678445 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c1", "variant": "high", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "7ff29f1a78f55238d09db8b7c946c2f509ea177d369fb8eb05f8fa76fd3bc355", "valid_count": "bbddeafcfd3170bd6f6ce9e912a0dae026d243f2364b3d76791e06e0881c397c"}, "count_histogram": [0, 1024]}
+{"cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 678445
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c1_high.ncu-rep
+COLLECT n256_c1 k_only
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 678674 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c1", "variant": "k_only", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "7ff29f1a78f55238d09db8b7c946c2f509ea177d369fb8eb05f8fa76fd3bc355", "valid_count": "bbddeafcfd3170bd6f6ce9e912a0dae026d243f2364b3d76791e06e0881c397c"}, "count_histogram": [0, 1024]}
+{"cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 678674
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c1_k_only.ncu-rep
+COLLECT n256_c1 kv
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 678835 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c1", "variant": "kv", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "7ff29f1a78f55238d09db8b7c946c2f509ea177d369fb8eb05f8fa76fd3bc355", "valid_count": "bbddeafcfd3170bd6f6ce9e912a0dae026d243f2364b3d76791e06e0881c397c"}, "count_histogram": [0, 1024]}
+{"cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 678835
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c1_kv.ncu-rep
+COLLECT n256_c2 high
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 678986 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c2", "variant": "high", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "91c9cbd5badc1adbfc4d6e8ac0ec6fd1abf3615690ac07be0d4f25e20a5ab9f5", "valid_count": "faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0"}, "count_histogram": [0, 64, 960]}
+{"cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 678986
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c2_high.ncu-rep
+COLLECT n256_c2 k_only
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 679163 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c2", "variant": "k_only", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "91c9cbd5badc1adbfc4d6e8ac0ec6fd1abf3615690ac07be0d4f25e20a5ab9f5", "valid_count": "faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0"}, "count_histogram": [0, 64, 960]}
+{"cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 679163
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c2_k_only.ncu-rep
+COLLECT n256_c2 kv
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 679315 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c2", "variant": "kv", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "91c9cbd5badc1adbfc4d6e8ac0ec6fd1abf3615690ac07be0d4f25e20a5ab9f5", "valid_count": "faa6e8d985c76f845d35794ec0c86d303d8ccf73f356d7ee6e9cbf16cdf5a3d0"}, "count_histogram": [0, 64, 960]}
+{"cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 679315
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c2_kv.ncu-rep
+COLLECT n256_c8 high
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 679466 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c8", "variant": "high", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "fc4d028668e34768c0753453ade05e67fce52c24ed58f046824e245ea12146d6", "valid_count": "b0c5360ae8e0a5b9f4b8282cbd0bc518212af881aa74cda518038a7b55015788"}, "count_histogram": [0, 64, 64, 64, 64, 64, 64, 64, 576]}
+{"cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 679466
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c8_high.ncu-rep
+COLLECT n256_c8 k_only
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 679619 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c8", "variant": "k_only", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "fc4d028668e34768c0753453ade05e67fce52c24ed58f046824e245ea12146d6", "valid_count": "b0c5360ae8e0a5b9f4b8282cbd0bc518212af881aa74cda518038a7b55015788"}, "count_histogram": [0, 64, 64, 64, 64, 64, 64, 64, 576]}
+{"cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 679619
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c8_k_only.ncu-rep
+COLLECT n256_c8 kv
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 679798 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c8", "variant": "kv", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "fc4d028668e34768c0753453ade05e67fce52c24ed58f046824e245ea12146d6", "valid_count": "b0c5360ae8e0a5b9f4b8282cbd0bc518212af881aa74cda518038a7b55015788"}, "count_histogram": [0, 64, 64, 64, 64, 64, 64, 64, 576]}
+{"cubin_sha256": "fb552e9a61ef7b49fb8720e324eaa6d23d535801b9db9422b915fd0a273dcf25", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 679798
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c8_kv.ncu-rep
+COLLECT n4096_c2 high
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 679949 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n4096_c2", "variant": "high", "input_sha256": {"q": "61e55e9b0c4096ae8239567e650400390a3d1eb16c0d21846fe1db74dd2fb04c", "k": "8bda65eeddc72c91c6a2b818affe64ae8c0a8fb5001a86b943ee43e900d88ae0", "v": "b92e834faec82b9de70339b522b0f5b8340f6023e54d52cb31b74b6efabdc4c6", "block_ids": "be36b68bdb7e7f3074a9081ace33a182da6f89a5482ad3a22e604589c29c2746", "valid_count": "094a4a5a26eb9118bcaacf232ffb77ecd725e7b0b913d5588e9affd92dd5df5c"}, "count_histogram": [0, 64, 16320]}
+{"cubin_sha256": "1f993cfd4cb7474514b1a5937064905f5b86ef1c17a6a42efe7912b266867bea", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 679949
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n4096_c2_high.ncu-rep
+COLLECT n4096_c2 k_only
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 680119 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n4096_c2", "variant": "k_only", "input_sha256": {"q": "61e55e9b0c4096ae8239567e650400390a3d1eb16c0d21846fe1db74dd2fb04c", "k": "8bda65eeddc72c91c6a2b818affe64ae8c0a8fb5001a86b943ee43e900d88ae0", "v": "b92e834faec82b9de70339b522b0f5b8340f6023e54d52cb31b74b6efabdc4c6", "block_ids": "be36b68bdb7e7f3074a9081ace33a182da6f89a5482ad3a22e604589c29c2746", "valid_count": "094a4a5a26eb9118bcaacf232ffb77ecd725e7b0b913d5588e9affd92dd5df5c"}, "count_histogram": [0, 64, 16320]}
+{"cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 680119
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n4096_c2_k_only.ncu-rep
+COLLECT n4096_c2 kv
+==ERROR== The application returned an error code (11).

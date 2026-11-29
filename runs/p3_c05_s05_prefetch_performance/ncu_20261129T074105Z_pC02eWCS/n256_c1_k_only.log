@@ -1,0 +1,8 @@
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 678674 (/home/ziang/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/bin/python3.12)
+{"case": "n256_c1", "variant": "k_only", "input_sha256": {"q": "4e0886ba57624def210668b38798c7360827743e6e43633afbaf7a3bda436f85", "k": "3e10a8c458b1c1f9eb5246ffda1c46e67ec8f9c8f95456af8326bb5aef0a0887", "v": "a0d6923b52beec614ad42bed3bfae0675172b4869d99250747b6cd8085dca628", "block_ids": "7ff29f1a78f55238d09db8b7c946c2f509ea177d369fb8eb05f8fa76fd3bc355", "valid_count": "bbddeafcfd3170bd6f6ce9e912a0dae026d243f2364b3d76791e06e0881c397c"}, "count_histogram": [0, 1024]}
+{"cubin_sha256": "1ae1df2c9b2e2e39b987e58b847fa751f4fd1d18069c8e56a19d7883e1e161e3", "reference_match": true}
+==PROF== Profiling "sparse_main_gluon_kernel": 0%....50%....100% - 37 passes
+profile_target_completed=True
+==PROF== Disconnected from process 678674
+==PROF== Report: /home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074105Z_pC02eWCS/n256_c1_k_only.ncu-rep
