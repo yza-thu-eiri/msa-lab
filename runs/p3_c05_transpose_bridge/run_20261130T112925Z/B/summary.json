@@ -1,0 +1,17 @@
+{
+  "triton": "3.6.0",
+  "mode": "gpu",
+  "target": "GPUTarget(backend='cuda', arch=86, warp_size=32)",
+  "correctness": true,
+  "shared_bytes": 4096,
+  "registers_per_thread": 24,
+  "spills_reported": 0,
+  "static_ptx_instruction_counts": {
+    "ld.global": 8,
+    "st.global": 8,
+    "ld.shared": 8,
+    "st.shared": 8,
+    "bar.sync": 1,
+    "shfl.sync": 0
+  }
+}

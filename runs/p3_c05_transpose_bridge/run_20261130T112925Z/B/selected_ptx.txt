@@ -1,0 +1,44 @@
+ld.global
+ld.global.b32 { %r1 }, [ %rd1 + 0 ];
+ld.global.b32 { %r2 }, [ %rd2 + 0 ];
+ld.global.b32 { %r3 }, [ %rd3 + 0 ];
+ld.global.b32 { %r4 }, [ %rd4 + 0 ];
+ld.global.b32 { %r5 }, [ %rd5 + 0 ];
+ld.global.b32 { %r6 }, [ %rd6 + 0 ];
+ld.global.b32 { %r7 }, [ %rd7 + 0 ];
+ld.global.b32 { %r8 }, [ %rd8 + 0 ];
+
+st.global
+st.global.b32 [ %rd9 + 0 ], { %r9 };
+st.global.b32 [ %rd10 + 0 ], { %r10 };
+st.global.b32 [ %rd11 + 0 ], { %r11 };
+st.global.b32 [ %rd12 + 0 ], { %r12 };
+st.global.b32 [ %rd13 + 0 ], { %r13 };
+st.global.b32 [ %rd14 + 0 ], { %r14 };
+st.global.b32 [ %rd15 + 0 ], { %r15 };
+st.global.b32 [ %rd16 + 0 ], { %r16 };
+
+ld.shared
+ld.shared.b32 	%r9, [%r45];
+ld.shared.b32 	%r10, [%r47];
+ld.shared.b32 	%r11, [%r49];
+ld.shared.b32 	%r12, [%r51];
+ld.shared.b32 	%r13, [%r53];
+ld.shared.b32 	%r14, [%r55];
+ld.shared.b32 	%r15, [%r57];
+ld.shared.b32 	%r16, [%r59];
+
+st.shared
+st.shared.b32 	[%r27], %r1;
+st.shared.b32 	[%r29+512], %r2;
+st.shared.b32 	[%r31+1024], %r3;
+st.shared.b32 	[%r33+1536], %r4;
+st.shared.b32 	[%r35+2048], %r5;
+st.shared.b32 	[%r37+2560], %r6;
+st.shared.b32 	[%r39+3072], %r7;
+st.shared.b32 	[%r41+3584], %r8;
+
+bar.sync
+bar.sync 	0;
+
+shfl.sync
