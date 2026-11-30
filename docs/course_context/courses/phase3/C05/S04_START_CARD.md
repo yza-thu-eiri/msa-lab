@@ -1,67 +1,32 @@
 # P3-C05 · S04 Start Card — Structural Optimization Design & Implementation
 
-2026-11-28 learner 明确授权关闭 S03、同步状态并进入 S04；本卡为独立新对话入口。动态状态唯一以 [CURRENT_STATE](../../../CURRENT_STATE.md) 为准；范围与 Gate 以 [TASK](TASK.md) 为准。S03 已收口；本次不修改源码或运行实验。
+> 2026-11-30 learner 确认教学改革。本页唯一有效续学教案；旧教案在 Git 历史 afeeff69961179f2fc72303bc34c722d5d0386c5，不能作为当前指令。动态状态以 [CURRENT_STATE](../../../CURRENT_STATE.md)、范围与 Gate 以 [TASK](TASK.md)、通用教学以 [COACHING_PROTOCOL](../../../../learning/COACHING_PROTOCOL.md) 为准。
 
-## 研究问题与真实起点
+## 当前问题和起点
 
-针对 Q Hoisted High 的实际访存依赖暴露，在保持 Sparse Main 数学/数值/ownership 合同下，能否用有限额外状态实现可验证的结构优化？基线 `runs/p3_c05_gluon_sparse_main/sparse_main_gluon_q_hoisted.py`（blob d7e4fb6d42a3490b0928cab477f7bd837d67f62e）。S03 工程证据见 [S03 Review](S03_REVIEW.md)，本轮自主设计过程见 [Learner Notes](../../../../learning/phase3/C05_LEARNER_NOTES.md) 和 [findings](findings.md)。
+在保持 Sparse Attention 语义下，独立组织计算、数据分布和生命周期，预测物理动作并用真实证据核对，最终判断现有 Prefetch 取舍。S03 已关闭；Q Hoisted High 为基线。首轮 K-only/KV Prefetch 已有 count 1–8 O/LSE parity、编译/资源、hot benchmark、NCU、W/L/A 与 opcode 证据。count=0 defensive 尚待完成。完整 Gluon baseline 由 coach 提供，learner 自主修改关键变体；独立 Gluon 正向组织与证据选择尚待补桥，不重开 C01–C04。详细设计、教学审计及未证边界见 [findings](findings.md)、[progress](progress.md)、[S03 Review](S03_REVIEW.md)、[Learner Notes](../../../../learning/phase3/C05_LEARNER_NOTES.md)。
 
-K8 High 原 SASS：K 两个主要直接消费者 Long Scoreboard All Samples 4664+493=5157，V 四个对应 PRMT 直接消费者为0；支持 K 暴露依赖而非 V 整条路径无压力。该结果不是访存服务时延、关键路径贡献或预期加速值。既有热计时/NCU 不替代新变体测量。
+## 当前有效路径（仅三个环节）
 
-## 已确认的首轮设计（learner 提出，coach 审查）
+| 环节 | 核心能力、先修与材料 | 实际停止条件 |
+|---|---|---|
+| 1 正向桥接 | **一个小型二维 transpose 数据组织问题**。复用 C01 的 `benchmarks/gpu/coalescing_probe.py` 中连续/跨步访问，以及 C02 的 Tile/mask 经验。先借真实 CUDA thread-centric 代码说明为什么同一线程映射可让一端连续、另一端跨步；再用隔离小例教授线程内、warp 内、跨 warp 数据交换和 Gluon 的 Layout/convert_layout。已有知识直接复用；若 thread/shared/sync 仍阻塞，才经确认补一个最小 CUDA 实践，不展开完整 CUDA/C++。正向练习候选：32×32 FP32 row-major transpose，4 warps/CTA；先教独立示例，之后 learner 自己设计直接路径与有布局决策的变式，允许查 API；不提前提供目标实现。 | learner 能解释线程 ownership、读写地址、为何需要/不需要通信；亲手完成一个有布局决策的有限变式，正确性对照与至少一项编译证据核验预期；已有等价独立证据可抵扣。无需加速、无需新 profiler 大矩阵，不增 Gate。 |
+| 2 迁移 High | 固定 N4096/C8/High：K/Q load→Operand 准备与 QK MMA→Reduction/Online state→PV/写回。先补最小 MMA fragment 消费约束，再解释 dot layout 转换；不按 SASS 顺序。按需复用 shape/stride/mask、softmax 和生命周期。真实源码 `runs/p3_c05_gluon_sparse_main/sparse_main_gluon_q_hoisted.py`；真实编译证据 `runs/p3_c05_s05_prefetch_performance/run_20261129T065506Z_yOJSDxqK/n4096_c8/high.ttgir`、`high.ptx`，SASS `runs/p3_c05_s05_prefetch_performance/ncu_20261129T074808Z_fyf2xZgy/n4096_c8_high_sass.txt`，按问题选择并核对 cubin 身份、GUI 行号/PC。 | 能说明整体物理数据流，代表性修改会怎样影响搬运、计算、通信、资源；能自主选择、定位和核对一项适当原始证据并说明局限，允许文档/API/机械定位辅助，不要求每项重复做实验。 |
+| 3 回归工程 | 复用既有 Prefetch 证据，先完成 count=0 defensive 正确性边界与 S04 收口，经 learner 确认进入 S05 完成最终取舍。保持原设计预测、语义、测量合同与反证边界。 | S04 原任务及 count=0 证据、必要个人能力与 Review 完成后经确认收口；S05/Gate 仍按 TASK 单独启动、验收。未证微观根因留档，不要求新加速。 |
 
-- K-only 单级跨迭代预取。先首块 Load；稳态消费 current K 并在其消费前发射 next K；尾块单独消费。逻辑 carried state 为 k_cur 与 blk_cur，另保留原 m/l/acc。learner 最终确认保存 blk，避免重复读取 block ID；V 同轮加载，派生 metadata 可重算。无需手工 shared ping-pong 或 cp.async 作为第一版前提。
-- valid_count=0 不读首/末块并保持原空支持语义；=1 跳过稳态；一般 N>=1 有 N-1 次稳态及一次尾部消费；奇偶均支持。保持 selected-only、causal/tail、O/LSE、遍历顺序、dtype、CTA ownership、layout 与 frozen Oracle。各轮 K/blk 必须匹配。
-- 预测（待证）：K consumer 暴露等待减少；逻辑 K/V/Block ID 读取和 HMMA 工作不增加（实际计数核验）；额外 K live range、地址重算、MOV、静态代码及寄存器/occupancy/spill 可能抵消收益；V 等待可能重新暴露。时延不保证下降。
-- 纸面设计已审查，不是实现、编译证据或性能 PASS；不预置完整模块树/代码或强制下一优化对象。
+环节是有限知识/工程主题而非固定回复数；每轮一个机制。初次完整示范→共同分析→有限自主应用；导师负责机械定位/统计和必要工具解释，随后撤除支架，learner 负责设计、核心实现、亲自运行及原始证据初判。不得把导师演示当独立能力。具体 Gate 在正式验收前按 TASK G01–G07 确定，不新增验收范围。
 
-## 2026-11-28 历史 Teaching Progression / 实际第一步（初次启动）
+## 实际第一段（直接开始，不重复计划）
 
-1. 新对话直接接续 **learner 主导实现拆解**：从实际基线入口和调用链出发，让 learner 提出变体文件与接口、核心函数组织、数据流及边界处理、最小正确性验证。必要时 coach 先用独立最小例讲清 Gluon loop-carried Tensor、动态分支/类型 layout 一致性或 jit helper；不把已掌握的 DAG/流水线重新讲一遍，不用陌生 API 猜题。先审查 learner 方案，核心实现由 learner 完成。
-2. learner 亲手实现、调试，先做独立 Oracle O/LSE 与基线 parity；覆盖 0/1/2/奇数/多块、causal/tail 和有效前缀等合同允许的边界，先核对 fixture 能否合法表达空支持，不制造非法输入。保留代码身份、失败、命令和原始输出；不修改 C04/Reference/C03 或现有 High 基线。
-3. correctness 成立后检查真实编译产物：TTGIR carried values、PTX/SASS 实际 Load 与 consumer 的位置、回跳与尾部；资源与动态工作预测。由 learner 首读和解释，coach 辅助核验。性能计量及完整归因按 TASK S05，经明确同意才启动该单元；本单元可以收集必要编译/诊断证据，不提前宣布 Milestone B。
-4. 本人要求优化到能力边界，而非仅做够最低次数。首轮完整工程闭环后，以真实证据及新增机制学习价值决定是否修订/新增候选；若局部知识/API 缺口可补则先教后继续，若需要大规模后续领域或边际学习价值低则收口。不承诺固定次数、速度收益或任意扩大章节；不把预审候选作为必须完成清单。S04/S05 的阶段切换和追加实践按实际进度及 learner 确认办理。
+读取 C01 `benchmarks/gpu/coalescing_probe.py` 的 `load_contiguous` / `load_stride32`，从同一个 32×32 FP32 Tile 的两个真实地址映射出发：相邻 lane 读连续元素或跨步元素，但两者都连续写出。用几个 lane 展示转置时直接选定输出 owner 为何导致一端跨步；这次只讲“逻辑转置与读写 ownership 的矛盾”，不是重讲 cache/sector 全章。随后再教跨线程交换能怎样改变物理访问组织；CUDA 片段仅作为线程视角，不把它扩成语言课。小例与 High 真实数据流衔接。若已熟悉第一段则简短确认并直接接数据交换。后续停点按真实学习记录，不重新从头。
 
-## 权限与证据
+## 禁止扩张与权限
 
-网页导师负责机制、审查和证据归因支架；本地 Codex 可协助授权的机械脚手架、API、集成和归档。核心设计/实现、GPU 与 Profiler 运行、原始输出初判归 learner；本次无代跑或修改 learner-owned 源码授权。冻结 baseline/Oracle，保留现有 runs。导师侧预审内容保密，不读取/披露给 learner 作为提前答案。S05/C05 Gate/C06 未激活；Gate 仍以 TASK G01–G07 为准，实际验收前再确定细则。
+- 不逐条翻译 PTX/SASS、不追常量 bank offset/全量寄存器 def-use、不穷举 opcode、完整 CFG/DAG 或 ptxas 调度；IR 按问题选择，若来源映射不确定则明确限定。
+- 暂停 W/Stall 微观归因和新 Attention 优化候选；仅在能改变现有工程判断且经确认时恢复。不得披露封存导师候选或提前官方 MSA 答案。
+- 冻结 C04/Reference、High 基线及历史 runs；不代跑 GPU、不修改 learner-owned Kernel。新小例由 learner 在独立路径实现，先确认具体练习合同和执行权限；不得将小例视为完整 CUDA 实践或新增 Gate。
+- count=0 不以 count 1–8 证据替代；不自动关闭 S04、激活 S05/C05 Gate/C06。达到当前停点则推进；反馈不懂/太深/偏题按协议即时纠偏，第二次同类摩擦暂停支线。
 
-## 历史独立启动提示（初次启动，不用于当前续学）
+## 独立续学提示
 
-> 请正式启动 P3-C05-S04（Structural Optimization Design & Implementation）。先核验 yza-thu-eiri/msa-lab 的 learn/phase3 最新远端 HEAD，依次读取 AGENTS.md、docs/course_context/CURRENT_STATE.md、docs/learning/COACHING_PROTOCOL.md、C05 TASK 与 S04_START_CARD.md；按需回读 S03_REVIEW、Learner Notes、findings/progress、实际 Q Hoisted 源码及原始 NCU/SASS。S03 已关闭，不重讲。首轮 K-only Prefetch 的纸面方案已由我提出并经审查，直接进入我主导的实现拆解：代码组织、接口、跨轮状态、边界、最小正确性证据；不要代写核心实现或代跑实验。先补必要的局部 API/机制再让我设计，不重复已完成的推导。遵循 Start Card 的教学推进；完成首轮工程闭环后依据真实数据和学习增量决定是否进一步深入，不规定优化次数、不强求加速。保密导师预审候选，不提前给出后续优化答案或官方实现。及时归档实际进展；S05、C05 Gate、C06 不自动激活。
-
-## 2026-11-30 续学教案 · Gluon → Physical Execution（当前入口）
-
-本节替代上方历史启动提示作为**续学**入口，不回滚 S04、不另设 Study Unit 或 Gate。Learner 已做 Prefetch 结构修改并参与实测与归因；统计/原始数据与边界见 [findings](findings.md)、[progress](progress.md)、[Learner Notes](../../../../learning/phase3/C05_LEARNER_NOTES.md)。当前暂停 W 的细粒度归因和新优化设计；不是重新学习已掌握的 Occupancy、Scoreboard、单条指令或 Attention 数学。
-
-**实际先修缺口**：learner 刚建立初步 Gluon 表达与单条指令阅读能力；从高级操作到线程/寄存器数据分布、物理动作、lowering、指令组的对应尚不稳固。此前导师从 NCU 热点直接要求判断冗余/优化，跳过此桥接，且局部深挖过长。这是教学设计缺口，不算 learner 未通过已教内容。
-
-**能力边界**：能从源码预测物理操作类别、使用真实 TTGIR/PTX/SASS 核对代表性操作组、追踪对当前问题有用的局部数据依赖、联系 NCU 成本与源码可控性。可查阅文档和工具。无需脑内生成精确 SASS、穷举每条指令、构建完整 kernel 的 register-level DAG、预测 ptxas 精确调度或学习完整编译器内部实现。区分源码语义依赖、实际寄存器/内存依赖和动态发射/等待。现有 C05 TASK G01–G07 原样保留，具体 Gate 在实际验收前另定。
-
-### Teaching Progression（按知识依赖，非一次回复目录）
-
-| 顺序 | 核心机制、真实教材与能力停点 |
-|---|---|
-| A 数据分布 | 从 High 的 K tile 和已有 BlockedLayout、SliceLayout 出发，沿一个小 tile/若干 lane 解释 shape、register/lane/warp ownership、重复/广播；能由 layout 判断代表性元素归属与跨线程动作，不要求手算全部元素。 |
-| B Layout Conversion | 延续同一 K tile 到 permute/convert_layout(dot_b)，区分逻辑转置、分布改变、寄存器内重排、warp shuffle 与 shared bridge；借真实 TTGIR/PTX/SASS 说明该次实际 lowering，不假定每种转换均产生全部动作。 |
-| C MMA | 同一 QK 的 mma_v2、mma_layout、DotOperandLayout、accumulator、scale；说明物理 MMA shape、warp fragment、K 分段、累加与逻辑 tile 的关系；核对代表性 PTX/SASS 指令组，不逐条穷举。 |
-| D Reduction / Online Softmax | 延续 scores→max/sum/exp→m/l/acc 的代表性段，解释线程内、warp 内及必要跨 warp 归约与数据分布、状态更新，核对真实指令组及同步条件。 |
-| E 地址/Mask/控制流 | 从实际 block ID、ktokens、stride、token_valid、valid_score 出发，解释标量/分布式索引、broadcast、predicate、循环与编译特化，区分必要计算和可疑重复，借实际 IR 核验。 |
-| F 综合迁移 | 先由导师完整示范一组，再共同读同类一组，最后 learner 借资料独立分析一个规模有限的新操作组：语义→物理动作→真实 IR/指令→关键依赖→成本和控制边界。代表性小案例即可；不设额外形式化 Gate。 |
-| G 回归现有 Prefetch | 使用已归档 W/L/A、opcode 差异和 producer/consumer 证据，从已学机制出发判别必要工作、可能冗余与可控性。若存在可信修改才由 learner 自主设计并在获授权后实施/验证；若没有则保留失败结论，停止深挖。 |
-
-A–E 是主题而非必须逐项重讲的课表；已熟悉的局部机制直接复用。每轮只讲一个连贯机制，不以目录、术语、长统计表或考试代替实际教学；陌生机制导师先示范，不让 learner 猜。机械统计与定位由导师/Codex 辅助；新实验、核心设计、实施及原始输出初判仍按协议分工。优先用已有证据，不主动重采集。
-
-### 实际第一段教学
-
-先读 `runs/p3_c05_gluon_sparse_main/sparse_main_gluon_q_hoisted.py` 的真实 layout 声明和 K load→QK 段，从 K tile 的逻辑 shape 与 BlockedLayout 如何分配给 warp/lane/register 开始讲。选一个最小可核的真实例子解释元素归属，后续再接 permute/convert_layout 和 MMA；不要第一轮倾倒整条 lowering 链。以 High 作为首次教学基线，K-only 留作对照与迁移。旧 `ir_dumps_q_hoisted/n256/` 等产物可按需读取，真实匹配条件先核对；NCU Source/SASS 使用已归档 run，禁止把不同配置/二进制强行对应为同一个实测。若缺所需产物，明确标教学示例或报告缺口，不伪造 lowering。
-
-### 收口边界
-
-- count=0 defensive 路径仍待完成，不能用 count 1–8 parity 代替。
-- S04 尚未关闭；现有性能证据提前采集并归档，不代表 S05 已正式激活。完成必要教学、正确性边界及实际能力核验后，按 TASK 与 learner 确认收口/切换。
-- 不要求新方案一定加速；不因指令计数增量自动认定可消除；不展开封存的导师候选、官方 MSA 方案或未来章节。
-
-### 当前独立续学提示
-
-> 继续 P3-C05-S04，按本卡 2026-11-30 续学教案执行 Gluon → Physical Execution 知识桥接。先核实 yza-thu-eiri/msa-lab 的 learn/phase3 最新 HEAD，依次读取 AGENTS.md、CURRENT_STATE.md、COACHING_PROTOCOL.md、C05 TASK 与本卡，回读必要 findings/progress/Learner Notes 和 High 源码/真实产物。保留此前 Prefetch 的全部工程证据，暂停 W 的微观归因和新优化设计，不重复宏观 W/L/A、单条 SASS 和已讲清的 Stall。我的 Gluon 编程和单条指令阅读仅初步建立，尚不能可靠从源码解释物理指令组；导师先按 A 的实际第一段开始讲授真实 K tile 的 layout/ownership，而不是重新给计划或要求我分析陌生指令。每轮一个机制，先讲具体过程，熟悉后共同分析再独立迁移。机械统计由导师负责。目标是源码到物理执行的可核对理解与工程判断，不是人肉编译器或完整 SASS DAG。保留 count=0 待办，不修改 Kernel、不代跑 GPU，不自动激活 S05/Gate/C06。
+> 继续 P3-C05-S04。核验 learn/phase3 最新远端 HEAD，依次读 AGENTS、CURRENT_STATE、COACHING_PROTOCOL、C05 TASK 与本卡。按本卡唯一有效三环节从真实停点直接教学：先正向二维 transpose 桥接，再回 N4096/C8/High，最后按原合同收口 Prefetch。不要汇报计划、不通读 PTX/SASS、不重学已掌握知识。导师先讲陌生机制，小例练习归 learner；真实证据按问题选择。只补阻塞前置、达到停点即推进；保留已有成果及 count=0 待办，不代跑、不改 Kernel、不自动激活后续。

@@ -168,6 +168,6 @@ tree/blob 回读完成，避免为回写同一 commit SHA 再制造第二个文�
 辅助数据、可接收后续 GUI CSV 的聚合脚本、离线测试与最小人工导出步骤。Producer
 逐指令值、Top 20 和分类表保持 `N/A`，未用 consumer 或自制依赖搜索补位。
 
-## 2026-11-30 · 当前续学 checkpoint：补足 Gluon → Physical Execution
+## 2026-11-30 · 当前续学入口（已批准教学纠偏）
 
-现有 Prefetch 首轮实测及诊断已保留，宏观 W/L/A 账和动态 opcode 差异已建立，微观归因与新设计暂停；见 findings/progress。GUI 已取得合并 Long/Short producer attribution，Short-only 不可分，旧接口审计仍有效。Learner 提出当前无法从 Gluon 解释底层指令组的必要性；先修复教学桥接，再回到 W。具体教学顺序、真实教材、第一段讲授、支架撤除和能力边界全部维护于 [S04 Start Card 的 2026-11-30 续学教案](S04_START_CARD.md)，此处不复制第二套教案。导师先完整示范真实小操作区间，继而共同分析、有限独立迁移；不要求完整 SASS DAG 或精确调度。之后基于现有证据决定是否继续新优化，未获得可信候选时可收口，不强求速度收益。原 GUI 附件的字节级归档尚待本地补齐（见 progress），不阻塞学习。count=0 defensive 待完成。未关闭 S04、未激活 S05/Gate/C06；TASK 与总纲不改。
+当前唯一有效教案见 [S04 Start Card](S04_START_CARD.md)，动态状态以 CURRENT_STATE 为准；不复制另一套路径。首轮 Prefetch 工程/编译/NCU/W/L/A 证据保持，微观归因暂停；原 GUI 附件字节级归档待本地补齐，不阻塞教学。count=0 defensive 待完成。S04 active，S05/Gate/C06 未激活。旧教学设计及审计见 findings/Git 历史；正式 TASK 与总纲不变。

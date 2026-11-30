@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S04_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-30 S04 active；首轮 Prefetch count 1–8 correctness/parity、真实编译/资源、hot benchmark 与 NCU 证据已保留；宏观 W/L/A 及动态 opcode 差异已建立，微观归因暂停。按 S04 Start Card 2026-11-30 续学教案，从 High K tile layout/ownership 补 Gluon→物理执行→lowering 知识桥接，后回归优化取舍；count=0 defensive 未完成；S05/C05 Gate/C06 未激活。
+current_checkpoint: 2026-11-30 S04 active；首轮 Prefetch count 1–8 correctness/parity、真实编译/资源、hot benchmark 与 NCU 证据已保留；宏观 W/L/A 及动态 opcode 差异已建立，微观归因暂停。按 S04 Start Card 唯一有效三环节续学教案，从 C01 真实二维访问例补正向 Gluon 物理组织，迁移 N4096/C8/High，后回归优化取舍；count=0 defensive 未完成；S05/C05 Gate/C06 未激活。
 status: p3_c05_s04_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
@@ -49,7 +49,7 @@ flashattention_algorithm_bridge: complete_initial
 
 - 2026-11-28：S03 / Milestone A 正式关闭，保留 Q Hoisted High；工程证据及自主探索与辅助边界见 [S03 Review](courses/phase3/C05/S03_REVIEW.md)。Learner 明确授权 S04 启动与文档状态维护；当前 [S04 Start Card](courses/phase3/C05/S04_START_CARD.md)，从已确认 K-only 纸面设计进入 learner 自主实现拆解，不重讲。无源码修改或代跑授权；首轮新性能待证，后续深度按证据和学习价值决定，预审候选不公开。S05/C05 Gate/C06 未激活。
 
-- 2026-11-30：learner 明确要求纠正教学深度并准备续学；现有性能调查成果及未证边界已汇总至 [findings](courses/phase3/C05/findings.md) / [progress](courses/phase3/C05/progress.md)。当前仍为 S04；使用 [S04 Start Card](courses/phase3/C05/S04_START_CARD.md) 的 2026-11-30 续学教案，先讲源码到物理执行的映射，不重新启动或回滚 S04，不将提前采集的性能证据解释为 S05 激活。无新实验或 Kernel 修改。
+- 2026-11-30：learner 明确要求纠正教学深度并准备续学；现有性能调查成果及未证边界已汇总至 [findings](courses/phase3/C05/findings.md) / [progress](courses/phase3/C05/progress.md)。当前仍为 S04；原逐指令桥接教案已被同日 learner 确认的执行改革替代，唯一有效入口为 [S04 Start Card](courses/phase3/C05/S04_START_CARD.md) 的三环节路径（正向小例→High 迁移→工程收口）。本次仅更新文档与教学入口，不回滚 S04、不将提前采集的性能证据解释为 S05 激活。无新实验或 Kernel 修改，教学效果待验证。
 
 ## 正式路线与恢复边界
 
