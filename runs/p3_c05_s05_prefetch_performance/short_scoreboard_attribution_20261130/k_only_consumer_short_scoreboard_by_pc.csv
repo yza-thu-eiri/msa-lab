@@ -1,0 +1,77 @@
+sass_address_pc,sass_instruction,opcode,source_file,source_line,warp_stall_sampling_short_scoreboard_all,warp_stall_sampling_short_scoreboard_not_issued
+0x1100ce63c0,"IMAD.U32 R4, RZ, RZ, UR19",IMAD.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,56,5,1
+0x1100ce63f0,"IABS R5, R3",IABS,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,56,13,7
+0x1100ce6410,"I2F.RP R0, UR20",I2F.RP,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,25,7
+0x1100ce6450,"MUFU.RCP R0, R0",MUFU.RCP,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,13,8
+0x1100ce6460,"IADD3 R2, R0, 0xffffffe, RZ",IADD3,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,73,26
+0x1100ce6470,"I2F.RP R0, UR21",I2F.RP,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,56,35,21
+0x1100ce6490,"MUFU.RCP R0, R0",MUFU.RCP,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,56,3,2
+0x1100ce64a0,"R2UR UR5, R2",R2UR,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,26,14
+0x1100ce64b0,"I2F.RP R2, UR22",I2F.RP,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,22,10
+0x1100ce64c0,"UIADD3 UR6, URZ, -UR5, URZ",UIADD3,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,98,41
+0x1100ce64d0,"MUFU.RCP R2, R2",MUFU.RCP,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,2,0
+0x1100ce6530,"IADD3 R3, R2, 0xffffffe, RZ",IADD3,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,4,2
+0x1100ce65c0,"R2UR UR7, R5",R2UR,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,10,3
+0x1100ce6650,"UIADD3 UR4, URZ, -UR7, URZ",UIADD3,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,19,5
+0x1100ce66f0,"S2R R2, SR_TID.X",S2R,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,61,1,0
+0x1100ce6710,"CS2R R6, SRZ",CS2R,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,67,5,3
+0x1100ce6720,"UIADD3 UR4, URZ, -UR5, URZ",UIADD3,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,56,24,13
+0x1100ce6730,"UIMAD.WIDE.U32 UR6, UR7, UR12, URZ",UIMAD.WIDE.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,57,60,24
+0x1100ce6740,"SHF.R.U32.HI R80, RZ, 0x3, R2",SHF.R.U32.HI,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,61,14,5
+0x1100ce6e90,"UIADD3 UR27, UP0, UR12, -0x1, URZ",UIADD3,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,104,68,26
+0x1100ce6ea0,"UIADD3.X UR20, UR13, -0x1, URZ, UP0, !UPT",UIADD3.X,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,104,20,9
+0x1100ce71d0,"LOP3.LUT R3, R2, 0x10, RZ, 0xc0, !PT",LOP3.LUT,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,89,17,9
+0x1100ce7250,"IMAD R6, R86, 0x20, R3",IMAD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,183,2,1
+0x1100ce77d0,"CS2R R6, SRZ",CS2R,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,104,1,1
+0x1100ce7ba0,"IMAD R43, R49, c[0x0][0x1d0], RZ",IMAD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,118,46,17
+0x1100ce7bf0,"UIMAD UR8, UR13, UR14, URZ",UIMAD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,107,145,79
+0x1100ce7c20,"UIMAD.WIDE.U32 UR14, UR12, UR14, URZ",UIMAD.WIDE.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,107,31,15
+0x1100ce7e60,"PRMT R40, R47, 0x7610, R45",PRMT,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,123,566,240
+0x1100ce7ee0,"IMAD.MOV.U32 R40, RZ, RZ, R70",IMAD.MOV.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,126,617,274
+0x1100ce7ef0,"IMAD.MOV.U32 R41, RZ, RZ, R72",IMAD.MOV.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,126,294,161
+0x1100ce7f10,"MOV R75, R44",MOV,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,126,256,143
+0x1100ce7f30,"HMMA.16816.F32 R40, R24, R40, RZ",HMMA.16816.F32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,126,162,85
+0x1100ce7fa0,"MOV R82, R70",MOV,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,126,163,88
+0x1100ce8070,"IMAD.MOV.U32 R44, RZ, RZ, R78",IMAD.MOV.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,126,26,15
+0x1100ce80b0,"IMAD.MOV.U32 R83, RZ, RZ, R72",IMAD.MOV.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,126,60,38
+0x1100ce8420,"FMNMX R79, R47, R72, !PT",FMNMX,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,170,392,195
+0x1100ce8450,"FMNMX R71, R73, R78, !PT",FMNMX,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,170,298,135
+0x1100ce8470,"FMNMX R41, R79, R72, !PT",FMNMX,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,170,389,175
+0x1100ce84b0,"FMNMX R78, R71, R78, !PT",FMNMX,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,170,169,94
+0x1100ce86d0,"@!P3  FMUL R48, R48, R48",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,139,164,65
+0x1100ce8720,"@!P5  FMUL R51, R51, R51",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,139,7,4
+0x1100ce8740,"FMUL R78, R40, 1.4426950216293334961",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,139,159,63
+0x1100ce8800,"FADD R74, R48, R51",FADD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,263,69,30
+0x1100ce8880,"@!P5  FMUL R43, R43, R43",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,139,5,1
+0x1100ce88a0,"FMUL R70, R41, 1.4426950216293334961",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,135,141,70
+0x1100ce8950,"PRMT R49, R46, 0x5410, R45",PRMT,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,147,4,3
+0x1100ce8990,"@!P3  FMUL R75, R75, R75",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,139,24,12
+0x1100ce89e0,"@!P5  FMUL R78, R78, R78",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,139,10,5
+0x1100ce8a60,"LDS R82, [R104+0x180]",LDS,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,144,68,31
+0x1100ce8a90,"LDS R70, [R103+0x180]",LDS,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,144,14,2
+0x1100ce8aa0,"@!P3  FMUL R79, R79, R79",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,135,21,7
+0x1100ce8b70,"PRMT R49, R83, 0x5410, R82",PRMT,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,147,65,31
+0x1100ce8c20,"PRMT R49, R71, 0x5410, R70",PRMT,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,147,1,1
+0x1100ce8de0,"PRMT R48, R82, 0x5410, R49",PRMT,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,147,220,93
+0x1100ce8e00,"PRMT R49, R51, 0x5410, R50",PRMT,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,147,172,95
+0x1100ce8e40,"FADD R71, R74, R47",FADD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,263,19,11
+0x1100ce8f50,"FADD R82, R71, R82",FADD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,263,271,84
+0x1100ce8f60,"FADD R70, R47, R70",FADD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,263,185,70
+0x1100ce9290,"IMAD.MOV.U32 R40, RZ, RZ, R53",IMAD.MOV.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,164,72,32
+0x1100ce9380,"IMAD.MOV.U32 R40, RZ, RZ, R78",IMAD.MOV.U32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,167,6,5
+0x1100ce93a0,"MOV R41, R74",MOV,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,167,3,3
+0x1100ce93b0,"HMMA.16816.F32 R40, R24, R40, RZ",HMMA.16816.F32,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,167,176,100
+0x1100ce9810,"FMNMX R31, R28, R31, !PT",FMNMX,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,170,37,18
+0x1100ce9830,"FMNMX R29, R30, R29, !PT",FMNMX,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,170,39,18
+0x1100ce9850,"FMNMX R53, R31, R32, !PT",FMNMX,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,170,43,17
+0x1100ce9890,"FMNMX R33, R29, R28, !PT",FMNMX,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,170,28,14
+0x1100ce99e0,"@!P6  FMUL R33, R33, R33",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,178,27,11
+0x1100ce9a30,"@!P1  FMUL R30, R30, R30",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,178,2,1
+0x1100ce9ae0,"@!P6  FMUL R32, R32, R32",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,178,11,6
+0x1100ce9cd0,"@!P1  FMUL R26, R26, R26",FMUL,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,178,6,0
+0x1100ce9ce0,"FADD R27, R31, R32",FADD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,263,20,5
+0x1100ce9fc0,"LOP3.LUT R54, R54, 0x7, RZ, 0xc0, !PT",LOP3.LUT,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,62,51,28
+0x1100cea010,"FADD R25, R25, R24",FADD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,263,7,5
+0x1100cea160,"FADD R27, R27, R26",FADD,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/.venv/lib/python3.12/site-packages/triton/language/standard.py,263,1,0
+0x1100ceab70,"IADD3 R8, R21, -R20, RZ",IADD3,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,192,235,124
+0x1100ceb1a0,"STG.E [R2.64], R5",STG.E,/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_gluon_sparse_main/sparse_main_gluon_k_prefetch.py,204,38,14

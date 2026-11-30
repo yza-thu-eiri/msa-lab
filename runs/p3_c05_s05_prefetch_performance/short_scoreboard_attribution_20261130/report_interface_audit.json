@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "scope": "offline report interface audit; no kernel launch or profiling",
+  "ncu_executable": "/home/ziang/.local/opt/nvidia/nsight-compute-2025.1.1/ncu",
+  "ncu_version": "NVIDIA (R) Nsight Compute Command Line Profiler\nCopyright (c) 2018-2025 NVIDIA Corporation\nVersion 2025.1.1.0 (build 35528883) (public-release)",
+  "python_report_interface_module": "/home/ziang/.local/opt/nvidia/nsight-compute-2025.1.1/extras/python/ncu_report.py",
+  "producer_attribution_extracted": false,
+  "producer_attribution_blocker": "Loaded actions expose no metric whose name identifies Attributed Stalls; consumer Warp Stall Sampling data is exported separately and is not substituted.",
+  "reports": [
+    {
+      "report": "high",
+      "path": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074808Z_fyf2xZgy/n4096_c8_high.ncu-rep",
+      "sha256": "c4bb7a415d3219b9b20a9d4af32ec08ceae6cd949a2d81c8a1e04a21ddcc437d",
+      "kernel": "sparse_main_gluon_kernel",
+      "metric_count": 1193,
+      "producer_attribution_metric_candidates": [],
+      "producer_attribution_extracted": false,
+      "consumer": {
+        "all": {
+          "metric_name": "smsp__pcsamp_warps_issue_stalled_short_scoreboard",
+          "unit": "warp",
+          "total": 4484,
+          "instance_sum": 4484,
+          "nonzero_instances": 53
+        },
+        "not_issued": {
+          "metric_name": "smsp__pcsamp_warps_issue_stalled_short_scoreboard_not_issued",
+          "unit": "warp",
+          "total": 2526,
+          "instance_sum": 2526,
+          "nonzero_instances": 50
+        },
+        "nonzero_union_rows": 53
+      }
+    },
+    {
+      "report": "k_only",
+      "path": "/home/ziang/src/work/msa_lab_seed_v0.2/msa_lab_seed_v0_2/runs/p3_c05_s05_prefetch_performance/ncu_20261129T074808Z_fyf2xZgy/n4096_c8_k_only.ncu-rep",
+      "sha256": "03a6efb59357091bae407f38c07a40bab630b07b949e0136cd4cad27398ed65b",
+      "kernel": "sparse_main_gluon_kernel",
+      "metric_count": 1193,
+      "producer_attribution_metric_candidates": [],
+      "producer_attribution_extracted": false,
+      "consumer": {
+        "all": {
+          "metric_name": "smsp__pcsamp_warps_issue_stalled_short_scoreboard",
+          "unit": "warp",
+          "total": 6595,
+          "instance_sum": 6595,
+          "nonzero_instances": 76
+        },
+        "not_issued": {
+          "metric_name": "smsp__pcsamp_warps_issue_stalled_short_scoreboard_not_issued",
+          "unit": "warp",
+          "total": 3071,
+          "instance_sum": 3071,
+          "nonzero_instances": 72
+        },
+        "nonzero_union_rows": 76
+      }
+    }
+  ]
+}

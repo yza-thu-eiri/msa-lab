@@ -186,3 +186,21 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
 
 - learner 明确同意结束寄存器专题。四个 exact cubin 的静态峰值已由 learner 首读并经 coach 回读复核；参见 Learner Notes 2026-11-29 与 f6bd0c4。N 的 16 整除性与 score predicate lowering、静态 GPR live peak 及 allocation 变化已证，具体 ptxas 调度和反转根因未完全归因，不再展开。通用的不整除可能影响向量访存、地址运算、mask、padding、调度及 occupancy；本次 K-only PTX global load 数量/宽度未变，不将通用可能性冒充实测。
 - 恢复 S04 物理预取核验：真实 K-only 源码 L94/101 首块 blk/K，L104–112 稳态 next blk/K load，L120 current V，L126 QK，L147 PV，L152–153 carried 更新，L161/167 尾块。N128 K-only PTX 已回读确认 .loc 112 对应两条 ld.global.v2.b32，位于 loop header $L__BB0_3 之后且 .loc 126 QK MMA 之前；这仅是 PTX 静态顺序。现有 exact SASS 稳态 .L_x_3，回跳 PC 2cb0；loop 中 1750 标量 64-bit load、1a50/1a70/1ac0/1ad0 四条 predicated 64-bit load，尚需 learner 依据地址来源区分 next K/current V、核对跨 backedge def-use 与 consumer。不能仅凭 LDG 位置、指令间距或静态代码声称实际延迟隐藏；动态 stall/性能留 S05。当前只读已有产物，未新跑 GPU/NCU，未改 Kernel，count=0 防御路径仍未完成。
+
+## 2026-11-30 · Producer Attribution 离线提取辅助任务
+
+- 先 fast-forward 同步并核对远端 `learn/phase3`、原始 Local checkout、clean baseline、
+  `CURRENT_STATE`/TASK/S04 Start Card/Learner Notes/Coaching Protocol；本轮不改变课程状态。
+- 只读 High/K-only 两份 N4096/cap8 `.ncu-rep`。使用 NCU 2025.1.1 CLI source import、
+  官方 `ncu_report`、本机 API/FileFormat 与 NVIDIA 版本文档实查；确认当前受支持接口
+  不暴露 GUI `Attributed Stalls — Short Scoreboard` Producer Attribution。没有重跑
+  Kernel/profiling，没有用 consumer 或简单寄存器回溯伪造 producer。
+- 新增 `runs/p3_c05_s05_prefetch_performance/short_scoreboard_attribution_20261130/`：
+  extraction report、完整 2386 行 metric inventory、两份真实 consumer 逐 PC CSV、
+  interface audit JSON、GUI CSV 后处理/Producer 分类脚本及纯离线测试。Consumer totals
+  4484/2526 与 6595/3071 均与任务给定值闭合；Producer 表及 residual 明确为 N/A。
+- `.venv/bin/python -m unittest .../test_extract_short_scoreboard.py` 观察 2 tests OK；
+  两个脚本 `py_compile` exit 0。合成 CSV 只验证精度、opcode 分类、Other 不误并和聚合
+  平衡，不作为实验数据。本轮继续完成 Git 提交、推送和远端 tree/blob 回读，最终证据
+  以远端 commit 为准；S04 仍 active，未激活或关闭 S05/Gate/C06，未修改
+  learner-owned Kernel。

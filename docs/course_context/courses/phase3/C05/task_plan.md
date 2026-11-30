@@ -144,3 +144,26 @@ emVkIGJ5IHRoaXMgbWVtby4=
 - 历史预审 payload 原样保留，仅供导师侧提示梯度，不复述、不规定 learner 路线。S03 工程对照及补充自主探索收于 [S03 Review](S03_REVIEW.md)，其历史“未激活”描述不再是当前状态。
 - Learner 明确批准 S04，当前入口 [S04 Start Card](S04_START_CARD.md)。K-only 纸面设计已确认；首轮由 learner 自主拆解、实现、正确性/编译核验。性能完整闭环依 TASK 进入 S05 后完成，不自动启动。
 - 本人要求进一步优化至当前能力与学习价值边界；局部缺口先补机制/API，不以数量或保证加速验收，不以封存候选为任务清单。进一步迭代依据真实证据、适用范围及本人确认。未改源码、未新跑 GPU、未验收 S04/S05/Gate。
+
+## 2026-11-30 · Short Scoreboard Producer Attribution 离线提取（辅助数据处理）
+
+本轮经 learner 明确授权，只处理既有
+`runs/p3_c05_s05_prefetch_performance/ncu_20261129T074808Z_fyf2xZgy/`
+中的 N4096/cap8 High 与 K-only `.ncu-rep`。它不激活或关闭 S05，不修改
+`CURRENT_STATE.md`，不运行 Kernel、不重新采集 profiling、不修改 learner-owned Kernel，
+也不替 learner 做性能根因判断。
+
+执行阶段：
+
+1. 核验 Local checkout、远端 `learn/phase3`、输入报告身份/SHA-256，以及本机 NCU 版本与离线导入能力。
+2. 实际探查 NCU CLI、`ncu_report`/Nsight Compute Python 接口及已安装的官方报告读取组件，确认 GUI Source → SASS 的 `Attributed Stalls — Short Scoreboard` 是否可由支持接口读取；Consumer Warp Stall Sampling 必须单列，不能冒充 Producer Attribution。
+3. 若能读取真实 Producer Attribution：保存逐指令非零 CSV、Top 20、Producer Opcode 全量聚合与 High/K-only 对比，并核对聚合前后总量、与 Consumer Not-issued Samples 的差值；若不能读取：保留接口探查证据，形成明确阻塞与最小 GUI 人工导出步骤，不生成伪造 attribution。
+4. 用仓库 `.venv/bin/python` 对辅助脚本做最窄离线验证；只验证解析、统计、精度与不变量，不运行 GPU/Kernel。
+5. 更新 `findings.md` / `progress.md` 与 extraction report，提交到 `learn/phase3`、推送，并从远端回读 commit/tree/关键文件完整性。
+
+当前 checkpoint：阶段 1–4 已完成；阶段 5 由本轮最终 Git commit、push 与远端
+tree/blob 回读完成，避免为回写同一 commit SHA 再制造第二个文档提交。
+实际结论走第二条完成路径：本机 NCU 2025.1.1 的 CLI / Python Report Interface
+均不暴露 GUI Producer Attribution；已交付完整 metric inventory、真实 consumer 逐 PC
+辅助数据、可接收后续 GUI CSV 的聚合脚本、离线测试与最小人工导出步骤。Producer
+逐指令值、Top 20 和分类表保持 `N/A`，未用 consumer 或自制依赖搜索补位。

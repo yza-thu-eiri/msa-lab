@@ -155,3 +155,25 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - K8 Q Hoisted SASS 原始证据：`runs/p3_c05_s03_reuse_performance/ncu_c05_standard_20261124T133146Z/n4096k8_q_hoisted_sass.txt`。f7e0/f7f0 LDG 写 R38–39/R36–37，f900/f910 消费 R39/R36，Long SB All Samples 4664/493；f8b0/f8c0 V LDG 写 R44–47，701a0/701c0/701e0/70210 PRMT 对应 Long SB All Samples 0。直接 def-use 与 stall 类型相容，但未读完整 scoreboard control bits，不能定位每次等待的唯一物理请求；sample counts 非 cycles。K 等待可能也覆盖 V 延迟。
 - K8 Baseline→Hoisted 总动态 warp 指令 197125120→198045696（+0.47%），更正旧“总指令减少”表述；普通 MOV 计数不含全部 move-like 指令。Q LDSM 减少与总体指令增加不矛盾。
 - 首轮待证假设：单级 K-only 预取使 K producer/consumer 跨迭代、减少暴露等待；保持逻辑工作量、原数值合同，增加 K live range 和相关 metadata。资源、静态代码、重算/MOV、occupancy/spill、V 新暴露和 wall-time 均待新编译/实测；不预报收益。设计与教学证据见 S03 Review §5、S04 Start Card；本条不是新实验。
+
+### 2026-11-30 · Short Scoreboard Producer Attribution 接口边界
+
+- 两份原始报告 SHA-256：High
+  `c4bb7a415d3219b9b20a9d4af32ec08ceae6cd949a2d81c8a1e04a21ddcc437d`，
+  K-only `03a6efb59357091bae407f38c07a40bab630b07b949e0136cd4cad27398ed65b`。
+  本机唯一 NCU 为 `2025.1.1.0 (build 35528883)`。
+- NCU CLI report import 的 Source/SASS CSV 只有 Warp Stall Sampling consumer 列与
+  `stall_short_sb` All/Not-issued；官方 `ncu_report` 对每份报告实际读取 1 range、
+  1 action、1193 metrics，Producer `Attributed Stalls` 候选为 0。公开 action API
+  只有 metric、SASS/PTX/source correlation 等，不提供 GUI scoreboard attribution。
+- NVIDIA release notes 显示 SASS scoreboard dependencies 在 2025.2 加入 Source 页，
+  instruction mix / scoreboard dependencies table 在 2025.3 加入；当前文档定义
+  `Attributed Stalls` 为将 long/short scoreboard 的 not-issued warp stall samples
+  归到 producer location。它是 GUI 派生分析，不是本机报告 action 的普通 metric。
+- Consumer 独立核验闭合：High All/NI 为 4484/2526，instance sums 相同，非零 PC
+  53/50；K-only 为 6595/3071，非零 PC 76/72。API 单位为 `warp`，语义是 sampled
+  warp count；不是 cycle 或 wall time，且 consumer 位置不能冒充 producer。
+- 因真实 Producer 输入未取得，Producer 非零记录数、分类总量、Top 20 与 consumer
+  residual 均保持 `N/A`。最小恢复动作是在 2025.3+ GUI 中以 SASS、Absolute、Full
+  precision 启用 `Attributed Stalls — Short Scoreboard`，用页面 Export→CSV 各导出一次，
+  再运行已归档脚本。此结论只是数据接口/证据边界，不是性能根因判断。
