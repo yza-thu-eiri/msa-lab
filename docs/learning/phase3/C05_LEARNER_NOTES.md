@@ -258,3 +258,9 @@ Learner 理解 BlockedLayout 基础覆盖 [16,32] 对 K[16,64] 的重复，明�
 ### 2026-11-30 · count=0 合同边界修订
 
 Learner 明确认为合法输入不应有 count=0，并同意以 Host 拒绝校验替代 GPU defensive 分支。实际回读 C04 `validate_sparse_main_inputs`，检查每 row 1 <= count <= Ksel、有效前缀一致、local block 存在；C05 High/K-only/KV `forward` 在 launch 前均调用该 validator。源码证据成立，尚未执行本轮非法输入负例，不宣称动态验证 PASS。按批准修改 S04 Start Card / CURRENT_STATE / task_plan 的现行边界，不修改 TASK/Gate、历史记录或 Kernel；不关闭 S04，不激活后续。Learner 询问是否仍需优化，需明确 Prefetch 阶段取舍不等于 Kernel 已最优；新增实验方向需先获同意。
+
+### 2026-11-30 · 正向 Kernel 设计方法的教学复盘
+
+Learner 明确要求学习正规的设计逻辑，并要求反思此前为何没有先做该分析。观察：在固定 High M16/N16/D64、mma m16n8k16、warps_per_cta=[4,1] 的共同分析中，learner 从 Q/K/V ownership、M/N 独立输出、K partial sum/归约、Softmax 跨 warp 代价及完整 operand 数据量逐步理解物理分工；主动提出 split-K 与横切，主动要求逐项量化而非凭直觉选方案，并最终总结先 tile/指令粒度、再计算与数据分工、搬运、寄存器及维度失配成本。导师之前直接提供 Gluon baseline，未先教并审查 MMA tile 与 warp 覆盖匹配；此前过早围绕现有代码的 stall/prefetch 做逆向调查，不能以工程结果替代正向设计能力。现有理论成本账是带引导的共同推导，尚未独立设计或新编译验证。
+
+建议将现有 COACHING_PROTOCOL 的 Architecture-to-Code Design Rehearsal 内核专属细化为可检查的前置设计账：数学 tile/有效工作→硬件指令粒度→CTA/warp 计算 ownership（padding/replication/重复/reduction）→各 producer/consumer 数据 ownership、访问与转换→dtype/同时 live 的资源及 occupancy→实现/证据反证。不是另一套通用流程或新增 Gate；实际针对显式物理控制的非平凡 Kernel，用有限 ledger 支撑 design review，不能仅列术语。新领域先示范独立小例，真实目标由 learner 自己算及选，导师不先给答案。区分逻辑 replication、静态/动态 MMA、理论 payload 与真实 allocation；已有 High 为冻结基线，1W/2W/4W 候选未实测，不能预宣称加速。此为反思与建议归档；正式协议/Start Card 未改，新增实验具体范围待确认，Host count=0 负例仍待运行，S04 active，S05/Gate/C06 未激活。
