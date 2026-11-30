@@ -241,3 +241,8 @@
 ### 2026-11-30 · SliceLayout 与 expand_dims：区分逻辑轴和显式布局约束
 
 Learner 已正确判断 A→C 仅改变 warp 内 lane 顺序（本例 warp 覆盖不变）；随后反复追问相同 arange 值为何不能共用、既然后续 `[:, None]` / `[None, :]` 已声明轴为何还要 SliceLayout。此为合理的编译器设计问题，不是 broadcasting 不会。Coach 前几轮重复解释物理分布却未回答为何需要显式声明，且错误声称 Gluon arange 必须指定 layout。实读 Triton v3.6.0 `python/triton/experimental/gluon/language/_core.py` / `_semantic.py`：arange(layout=None) 默认 AutoLayout；expand_dims 接受 SliceLayout/AutoLayout/CoalescedLayout，具体 SliceLayout 必须与插入轴匹配；`set_auto_layout` 可将 AutoLayout 约束为具体布局。对显式 Layout A，r/c 数值及 shape 一致但各线程生成值不同；expand_dims 声明逻辑轴并恢复匹配 parent，而非将任意已有分布自动重排。AutoLayout 允许延后布局约束；可用独立 r/c auto arange，broadcast 后 set_auto_layout(offsets, layout_a) 表达最终物理目标（源码级教学示例，未编译）。不将同一个 AutoLayout SSA 值同时沿不同轴扩展且要求不同物理分布的写法保证可编译。此处没有数据搬运的必然性；规则索引可由线程编号生成。下一步回到小型正向练习，不展开 AutoLayout solver 或 SASS。未核验独立实践、未改 Kernel 或运行 GPU。
+
+
+### 2026-11-30 · Transpose 正向桥接：协同设计及编译阻塞
+
+32×32 FP32 / 4 warps / 1 CTA。Learner 能区分逻辑地址配对与物理持有者，明确直接 scatter 式写入正确但可能低效，主动提出线程内批量写及 Global 中转并判断中转成本偏高，正确指出转换后 Store 地址数值不变但布局必须匹配。Coach 提供 input BlockedLayout([1,1],[1,32],[4,1],[1,0])、output BlockedLayout([1,1],[32,1],[1,4],[0,1]) 及完整示例；learner 明确要求本轮代写/编译，不将协同设计视为独立实现。A 直接 load(r*32+c)→store(c*32+r)；B 在同样逻辑坐标下 convert_layout(value, output layout)，用 output SliceLayout 重建地址，再 store。无需 permute。理论上 A store 相邻 lane 跨步 32 FP32，B 连续；B 的跨 Warp 交换需真实编译核对。独立沙箱生成 gluon_transpose_probe.py，Python 语法检查通过，实际编译尝试因 ModuleNotFoundError: triton 失败；环境 PyTorch 2.10.0+cpu、无 GPU/CUDA 工具链，未安装依赖。提供 learner 在原 checkout 的 .venv 运行的脚本，默认执行 exact transpose 检查和导出 TTGIR/PTX/cubin、资源、静态 PTX 分类；--offline 是编译专用备选（未验证，不同指针对齐特化可能产生不同二进制）。无 GPU 正确性/编译/性能实证；不将静态预测算实测、不重跑旧 Attention、不修改既有 Kernel、不关闭 S04 或激活 S05/Gate/C06。待真实产物后只核对通信路径、资源及地址分布；尚无独立 Gluon 小变式实施证据，后续按自然消费者有限补足，不另设 Gate。
