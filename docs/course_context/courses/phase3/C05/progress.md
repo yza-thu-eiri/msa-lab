@@ -204,3 +204,10 @@ learner 反映 S01 学得异常费力、主线混乱。对照 TASK、Start Card�
   平衡，不作为实验数据。本轮继续完成 Git 提交、推送和远端 tree/blob 回读，最终证据
   以远端 commit 为准；S04 仍 active，未激活或关闭 S05/Gate/C06，未修改
   learner-owned Kernel。
+
+## 2026-11-30 · Prefetch 调查暂停点与教学修正
+
+- 已有热计时与15份 NCU 原始报告在 `runs/p3_c05_s05_prefetch_performance/`；N4096/c8 三版重点报告及 raw CSV/SASS 在 `ncu_20261129T074808Z_fyf2xZgy/`，其余主要配置在 `ncu_20261129T074105Z_pC02eWCS/`。二进制报告不能由网页 GitHub 文本接口直接解析；先前核查范围为文本导出/日志，Codex 独立本机读取见 extraction report。
+- Learner 已亲自读取 NCU、提出 reg/occupancy 假设、分析 W/L/A 与等待变化，并提供 GUI high.csv、konly.csv。Coach 负责机械聚合；数值、解释及证据限度见 findings 和 Learner Notes（a743351、79d3d9c、4190927、f23751f、cf97992、0765f07）。本轮回读原 timing summary，并对两份附件再次按实际 SASS 表头及 PC 逐行汇总，核对归因计数、指令总量、consumer 样本一致。
+- 原始 GUI 文件 SHA256：high.csv ebc08e799afedafb6e56fd8492d425221d4917e9e461aa4005ed93432ff8ea7e；konly.csv 56793811df7f990b1754d6a0790bb4b29d6e54c8019d93a27a724808d5aa26c1。会话附件已打包 C05_N4096_cap8_GUI_raw_20261130.zip，ZIP SHA256 1e600fc7568a26d4ca51c694b7ef060da5b63f82f5ddf1476f5dd42218e3b35e；两成员与原文件逐字节一致。原 CSV 尚未进入 Git（网页执行环境到 GitHub 写接口无已确认原始字节传输链路）；后续由本地 Codex 将两份原文件及 SHA256SUMS 存入既有 short_scoreboard_attribution_20261130/gui_raw/，哈希核验后提交；不影响续学。不得伪称原附件已经远端备份。
+- Learner 明确反馈教学跳过中间层、冗长；已更新 S04 Start Card 的 2026-11-30 续学教案，旧初次启动提示历史保留。下一实际动作为 High K tile layout/ownership 的主动教学；不是继续 W hotspot 调查。尚未讲授新桥接，不计为掌握或验收。无 Kernel 修改、新 GPU/NCU、S04 收口或阶段激活。count=0 防御边界未完成。
