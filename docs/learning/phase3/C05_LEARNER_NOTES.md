@@ -254,3 +254,7 @@ Learner 本地执行并提交 `2e545ecd7137ebe03d2323b0473d54a1f89a2549`，证�
 ### 2026-11-30 · High Operand 数据流迁移与 Prefetch 取舍
 
 Learner 理解 BlockedLayout 基础覆盖 [16,32] 对 K[16,64] 的重复，明确每 Thread 两组 4 FP16；理解 MMA B fragment 的 intra-/inter-warp 交换、B operand replication、普通 v2.b32 搬运宽度、RAW/WAR 同步。High N4096/C8 实际 PTX 102/108/111 源码映射：2 predicated LDG.v2.b32 → 2 ST.shared.v2.b32 → barrier → 8 LD.shared.v2.b32 → MMA，B operand 每 Thread 8→32 FP16，逻辑载荷非 DRAM 或寄存器活跃峰值。前置 barrier 精确依赖未归因。Learner 主动指出不应只关注 LDG，Shared preparation/sync 亦可能进入流水线，并提出以瓶颈判断 Global vs Shared；理解实际 K-only/KV 仅提前原始 tile，主动准确指出 K-only 128 regs/thread 临界值，提前完成 operand conversion 若提高实际寄存器数可能降低 resident warps 进而反而减速。High/K-only/KV 实测 1412.22/1412.08/1648.61 us，118/128/161 regs/thread，NCU register limit 4/4/3 CTA/SM，shared 4096B 一致。下一块 K 8→32 FP16 相当于 4→16 b32 载荷寄存器，额外 12 仅是假定完整同时存活的账，不预测实际编译数。未新增实验或设计实施授权，不将新流水线假设当作已验证。S04 仍 active，count=0 defensive 待收口，未激活 S05/Gate/C06。
+
+### 2026-11-30 · count=0 合同边界修订
+
+Learner 明确认为合法输入不应有 count=0，并同意以 Host 拒绝校验替代 GPU defensive 分支。实际回读 C04 `validate_sparse_main_inputs`，检查每 row 1 <= count <= Ksel、有效前缀一致、local block 存在；C05 High/K-only/KV `forward` 在 launch 前均调用该 validator。源码证据成立，尚未执行本轮非法输入负例，不宣称动态验证 PASS。按批准修改 S04 Start Card / CURRENT_STATE / task_plan 的现行边界，不修改 TASK/Gate、历史记录或 Kernel；不关闭 S04，不激活后续。Learner 询问是否仍需优化，需明确 Prefetch 阶段取舍不等于 Kernel 已最优；新增实验方向需先获同意。

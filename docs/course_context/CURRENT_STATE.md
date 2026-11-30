@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S04_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-30 S04 active；首轮 Prefetch count 1–8 correctness/parity、真实编译/资源、hot benchmark 与 NCU 证据已保留；宏观 W/L/A 及动态 opcode 差异已建立，微观归因暂停。按 S04 Start Card 唯一有效三环节续学教案，从 C01 真实二维访问例补正向 Gluon 物理组织，迁移 N4096/C8/High，后回归优化取舍；count=0 defensive 未完成；S05/C05 Gate/C06 未激活。
+current_checkpoint: 2026-11-30 S04 active；首轮 Prefetch count 1–8 correctness/parity、真实编译/资源、hot benchmark 与 NCU 证据已保留；宏观 W/L/A 及动态 opcode 差异已建立，微观归因暂停。按 S04 Start Card 唯一有效三环节续学教案，从 C01 真实二维访问例补正向 Gluon 物理组织，迁移 N4096/C8/High，后回归优化取舍；learner 已确认 count=0 非法，Host 校验源码已核对，拒绝负例待实测；S05/C05 Gate/C06 未激活。
 status: p3_c05_s04_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
