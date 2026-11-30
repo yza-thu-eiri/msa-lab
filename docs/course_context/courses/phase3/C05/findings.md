@@ -246,3 +246,11 @@ S01 原计划普通 Triton 控制与 GQA，11-22 扩大到 Gluon；S02 完整 Gl
 可观察停点（非正式 Gate）：改变 blocked layout 能判断代表性 lane/warp ownership、每线程数据、连续与合并访问；给源/目标分布能判断通信层级及同步；给 GEMM 与 MMA shape 能估算名义工作及 padding/replication；给归约轴与 layout 能预测协作范围；给两轮 load/use 能解释 live range、依赖与资源代价；给明确性能假设能选择最相关 TTGIR/PTX/SASS/NCU/计时证据，核对并说明局限。自然消费者与有限陌生变式即可，不新增逐项考试。已懂则跳过；卡住只补阻塞前置。向下深挖前明确结果会改变何种正确性、设计或性能判断；不能改变则停止。导师先示范，逐渐撤除支架；不将示范计为独立掌握。最终依 G01–G07 正式验收，count=0 仍待处理。
 
 后续建议：先批准仅修改 S04 教案并实测教学效果，不先重排 P3–P7；后续 hybrid autograd、KV state、backward ownership、runtime/graph、通信各为自然复用消费者。若出现跨章必要先修缺口，再评估依赖/收益/成本并获批准。保留 CUDA C++ 代表性实践及 compiler/IR 真实读用要求。本轮仅归档研究建议；不修改 TASK/Start Card/CURRENT_STATE/协议/总纲/未来计划，不改 Kernel、不代跑 GPU、不关闭或激活单元；教学效果未验证。
+
+### 2026-11-30 · 独立复审结论：有条件认可，教案实施前需收敛
+
+基线 a3c16a87e6dbe9a114c6f33029154487266f73f0。核对 AGENTS/CURRENT_STATE/COACHING_PROTOCOL/C05 TASK/S04 Start Card/总纲、既有 findings；额外实读 CUDA_PERFORMANCE_INVESTIGATION_PLAYBOOK、KNOWLEDGE_RETENTION_MATRIX、C01/C02 Chapter Review、S02/S03 Review。外部本轮实际回查 Gluon Layouts、NVIDIA CUDA Best Practices §2.2–2.3、NCU User Guide（网页当前版本不是本机版本；不作全量外部文献或未来课程审计）。
+
+审计发现：A01 C05 由 Triton/GQA 扩到 Gluon 与指令专项，深度漂移（高）；A02 完整 Gluon baseline 为导师提供，个人从较小问题自主组织显式 layout/协作的能力尚缺充分证据（高，不等于确认不会）；A03 将定向 compiler/profiler 证据工具变为主线（高；热点驱动调查本身有效，但不宜替代必要机制教学）；A04 工程成果、引导式分析、独立迁移须分开（中高）；A05 CUDA thread-centric 视角可能值得前移最小实践，C01 有 CUDA/NVRTC coalescing 实证但脚本非 learner 独立从零实现（中高，不证明 CUDA 是 Gluon 硬前置）；A06 协议及领域手册已有先教、提示梯度、范围止损、learner 自主调查规则，反复未落实（高，非缺少更多通用规则）。
+
+原 A–G 提案有条件通过，需修正：(1) 不把所有 D3–D4 能力或 A–G 主题都变成 S04 新必修；深度区分全课程目标、当前 C05 必要能力与后续自然复用。(2) 不能只听模型、看证据；需要至少一个有真实设计选择的有限正向 Gluon 实践作为建议补桥，例如独立组织小型 layout-sensitive copy/transpose 或同等已有任务变式；具体题面及标准待确认，不强制每主题新 kernel/考试，不要求重写 Sparse Main。(3) 先以已有 C01/C02 代码恢复 thread/warp/地址/协作视角；若不能独立表达，建议把总纲已有 CUDA C++ 代表性实践中的最小 thread/shared/sync 机制前移或先做短桥接，需 learner 批准；不把一次小练习自动算完成总纲全部 CUDA 实践。(4) 从 High/K-only 提取明确问题，隔离小例讲授后回真实消费者；按需选 IR，导师示范必要 opcode 再撤支架，最终 learner 主动选证据、定位原文并解释，不能永久由导师选证据。(5) 每个主题先定有限停点与未来消费者，不再开放式深挖；机制讲清并能应用于代表性变式即停止，未知细节不改变判断则留档。(6) 正式 Gate G01–G07 原样；当前工程缺口 count=0，S05 工程取舍、个人独立能力尚待确认。无证据支持把 W 微观根因全部破解、新加速或完整 SASS 阅读列为阻塞。(7) 教学与工程支线分离：不重新跑已匹配历史实验，新增小实践待批准且由 learner 实施；未来任务备课复用先修/深度边界而非现在全盘重写。建议先修订 S04 Start Card 与对应入口（待批准），协议若需变更只考虑落实机制，不复制规则；总体 P3–P7 暂保留，未逐章深审未来全部合同。此为文档与证据审计，不是能力实测/教学效果验证或 Gate PASS。未改 Kernel、未代跑 GPU、未修改正式教案/状态/总纲/协议，S04 active。
