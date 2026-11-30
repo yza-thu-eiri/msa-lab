@@ -186,3 +186,51 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
 - Codex 37de0d2 的旧版 CLI/Python 接口阻塞已由 learner GUI export 部分解除。2026-11-30 原始 high.csv/konly.csv 的 SASS 表分别864/1272行；上方高级源码表不重复统计。此轮重新核验附件哈希及实际内容：GUI Attributed Stalls 未按 Long/Short 拆分，合并 producer 归因 High→K-only：LDG7427→2373、STS1087→3244、LDS954→1883、BAR800→1688、LDSM538→865、SHFL1340→943、MUFU280→341、其他390→473，合计12816→11810。consumer Long/Short not-issued 4889/2526→1836/3071，与原始 NCU 一致。合计不守恒，不可当作唯一采样或时间，也不能将非LDG都当成Short。Short-only producer 仍未知。原报告及接口审计保留，不覆盖原历史。
 - 动态 executed warp instructions 三版198045696/212179456/202614784。K-only 净增14133760 (+7.14% 约数)，主要 IMAD +3947264、PRMT +3873792、ISETP +2840576、NOP +2257920；其余完整分解见 Learner Notes f23751f。核心 HMMA、FFMA、FADD、FMUL、FMNMX、SHFL、LDG/LDS/STS 执行次数相同，不证明相同数据路径或访问模式。opcode 差异尚未建立源码语义级必要性、可控性或真实收益。
 - 工程判断暂缓：证据足以解释大方向，不足以宣称明确可实施的新优化或最终选择。教学先补源码→物理执行→lowering→指令组的知识桥接，再依据真实证据判断是否值得继续。详见 S04 Start Card 当前续学教案。S04 active、count=0 defensive 未完成，S05/Gate/C06 未激活。
+
+
+## 2026-11-30 · 教学深度、先修与路线再审查（研究备忘，待 learner 审议，不是执行合同）
+
+### 范围与证据
+
+Learner 要求在连续教学摩擦后重新研究培养目标、先修依赖、深度和实际学习路径，先归档再讨论是否修改计划。远端审查基线 `45e26f5788e44670787b78faf23e8a0539226295`；已核对 AGENTS、CURRENT_STATE、COACHING_PROTOCOL、AI_INFRA_CURRICULUM（§1、§4 P3、§5）、LEARNER_CURRICULUM_PROFILE（11-01、11-18 等）、C05 TASK G01–G07、S04 Start Card、S03 Review、C02 Handoff、C05 progress/findings 与 Learner Notes。历史教学反馈已在 Learner Notes 的 e29d0ff、45e26f5 留存；本节不重复造动态状态。
+
+事实：C02 已亲手完成 Reduction/Dense FA2、4W/8W 编译和测量对照（带引导归因）；C05 已亲手实现 Q Hoisting、Low-Reuse 与首轮 Prefetch，S03 工程收口；S04 已有 count 1–8 O/LSE parity、资源扫描、NCU 与 W/L/A / opcode 分析。C05 S03 Review 明确完整 CTA/Tile/MMA 工作账、后段 NCU 归因有导师支架，跨周独立保持未验证。K-only 设计是 learner 自主探索并经教练审查，不冒称完全无提示。现有工程成果不能替代个人掌握证据。Count 0 defensive 未完成；当前仍 S04 active。原 GUI CSV 字节归档待本地补齐；当前不阻塞教学。
+
+教学事实：learner 反复要求不要长篇抽象讲授、固定正在看的 N4096/C8/High、需要知道指令对应如何建立但不想成为 instruction 专家；逐条 SASS 和 PTX 导致明显挫败。之前导师先从热点直接要求归因，再补 layout 却以同一复杂 kernel 的地址/常量偏移/远距离寄存器 def-use 为连续课堂任务，违反了已有深度与先修约束。不是 learner 已学机制不合格的证据。不能简单把此前四个主题声明为已熟练，也不能由此重开历史 Gate。
+
+### 外部参照与限度
+
+- Stanford CS149 2025 lecture index: https://gfxcourses.stanford.edu/cs149/fall25/lecture/ ，工作分配、locality/communication、GPU/CUDA、data-parallel patterns、DNN 映射等组织顺序；非该课程每项作业的独立完整审查。
+- NVIDIA CUDA Best Practices §2.2 APOD: https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html ，先定位高影响问题再增量优化与验证，不要求事前掌握全部优化方法。
+- Triton Gluon official tutorial https://triton-lang.org/main/getting-started/tutorials/gluon/layouts.html ，并通过 GitHub 实读本仓库锁定 v3.6.0 的 https://github.com/triton-lang/triton/blob/v3.6.0/python/tutorials/gluon/02-layouts.py (blob 537b580e0b3e8fbf78216bc31f220ddaf9b583b2) 与 https://github.com/triton-lang/triton/blob/v3.6.0/python/tutorials/gluon/03-async-copy.py (blob 0abe84359d0e2dea579635104be9c1a82e9ad999)。前者由 memcpy/transpose 的访问连续性进入转换及 shared bank，后者由 elementwise add 进入 async copy、commit/wait、多缓冲。v3.6.0 Ampere API `python/triton/experimental/gluon/language/nvidia/ampere/__init__.py` (blob 38b012f017bfef9be182d70b4e6fe768565bfc1e) 确认 mma_v2 可用。使用版本固定代码，不复制 Hopper/Blackwell 或官方 MSA 实现。
+- NVIDIA PTX ISA SM86 相关 warp-level MMA fragment 参考 https://docs.nvidia.com/cuda/archive/11.5.2/parallel-thread-execution/index.html；用于按需查阅 mma.m16n8k16，而非学习整套 ISA。Nsight Compute https://docs.nvidia.com/nsight-compute/NsightCompute/index.html 与 https://docs.nvidia.com/nsight-compute/ComputeTriage/ （后者仅检索摘要，全文未取到）；Source correlation 与 register dependency 是按需诊断工具，最新版 UI 不承诺本机 NCU 2025.1.1 有相同功能。GPU MODE https://github.com/gpu-mode/lectures 仅用于专题资源索引，不宣称逐讲审计。
+- 教学研究 Sweller et al. (2019) Cognitive Architecture and Instructional Design: 20 Years Later, https://doi.org/10.1007/s10648-019-09465-5；Renkl & Atkinson 等关于 fading worked solutions, https://doi.org/10.1023/B:TRUC.0000021815.74806.f6；编程场景研究 https://doi.org/10.1177/07356331231174454 。支持针对新领域先示范再撤除支架的一般原则；不等于已验证针对本 learner 的最优教学效果。
+
+### 培养目标与深度合同建议
+
+总纲主线 P3→P4→P5→P6→P7 及 C05 G01–G07 无证据需要降低或重排；要补的是物理执行模型与工具能力，不把 SASS 逆向作为新增 Gate。核心六项：计算组织（数学→Tensor→Tile/CTA/Warp）、数据组织（ownership/layout/storage/reuse）、执行组织（依赖/同步/liveness/overlap）、成本建模（有效/名义工作、访问与资源）、实验诊断（控制变量/证据选择/反证）、工程决策（设计实现、正确性、收益适用范围与取舍）。以未来能独立实现/审查/修复核心机制为目标。
+
+必修独立能力：shape/stride/address/mask 正确性；CTA/warp/lane 数据归属、代表性 layout 分布与 replication；线程内/warp 内/跨 warp 数据移动与同步必要性；coalescing/向量访问和 shared layout/bank 的机制与取舍；MMA 逻辑 tile/warp fragment/instruction shape/名义工作与 padding、累计状态；reduction/online state 的协作和生命周期；pipeline 的 producer/consumer、buffer reuse、资源反作用；用资源/计数/计时/Oracle 核验一项工程假设。精确 SASS 不作为前置。
+按需工具能力：TTGIR 读 type/shape/layout、关键 op 和 loop-carried state；PTX 读最小常用句型、.loc、ld/st、predicate、bar/shfl/mma，能定位局部问题；SASS 识别有工程意义的指令族、关键 producer/consumer、静态 vs 动态计数，借文档/NCU/AI 对关键操作交叉核验。无需同时通读三个层级，不考寄存器编号、常量参数 offset、opcode 全表或完整 CFG/DAG、手工指令调度、完整 MLIR/LLVM/ptxas。源码/TTGIR/PTX/SASS/NCU 分别回答不同问题，证据不充分时承认不确定，不能让工具输出代替个人因果判断。
+延期专项：复杂 swizzle 精确优化、手写 PTX/SASS、compiler passes、架构专有极限调优等，仅真实研究消费者触发；CUDA C++ 的代表性亲手实现仍是总纲要求，不因降低汇编深度删除。是否前移一个最小显式 CUDA 桥接需要 learner 同意并依据必要性判定，不自动新增语言课。
+
+### 先修依赖与建议路径（尚未激活）
+
+真实缺口有三类：Tensor→thread 视角、硬件机制→Gluon 控制、预测→证据工具。数学/shape、CTA、online softmax、GPU 层级已有实践，按需复用；不把已学与独立熟练混同。实际推进先用独立可控最小案例（不等于替 learner 写目标代码；可纸面/阅读，真实 GPU 运行仍由 learner 且需授权），再回真实 High/K-only。小例的价值在于隔离单一变化、可手算、可核证，而不是退回从零学 CUDA。
+
+| 段 | 新机制与必要先修 | 教材/实践及能力停点 |
+|---|---|---|
+| A 线程执行与数据分布 | thread id、FP16/FP32字节和寄存器、shape/stride、warp/CTA、向量与合并访存；复用既有 GPU 和 Layout | 1D/2D copy 小例，两种 BlockedLayout；手推少量 lane 地址/ownership，解释向量宽度与 coalescing 的差别、重复映射；回 High K load，核两条 LDG.E.64 及0x40，不追全地址整数树。已理解者直接跳过重复讲授。 |
+| B 数据交换和 Layout Conversion | 线程私有寄存器、warp shuffle、CTA shared、barrier、bank 基础 | 先用小型 transpose/布局变化，区分 logical permute 与 physical redistribution；展示同线程、warp 内、跨 warp 的具体数据搬运，理解何时需要同步和资源；回 High K→dot_b，用 TTGIR trans/convert 和 SASS STS/BAR/LDS 证明本次路径；若不懂目标 fragment，先补 C 的最小 warp MMA 接口，再返回，不强求线性背诵。 |
+| C Tensor Core | 矩阵分块、warp collective、fragment；SM86 mma_v2 以16x8x16为代表 | 一个 warp 的小 GEMM（A/B/C fragment 语义与几何，查官方 fragment 图），再 High QK/PV；分清几何覆盖与实际 warp replication、padding/有效工作，核 archived HMMA 动态数；不手算全部 lane-register 地址或背 fragment 公式。 |
+| D Reduction/状态 | 局部值、warp shuffle、shared 跨 warp 合并、同步；复用既有 softmax | 1D sum 或小二维 row max/sum，判断归约轴是否跨 lane/warp、输出 ownership；复用 C02 产物，回 High scores→m/l/acc，理解通信量和精度/状态；不重复全部 online softmax 数学。 |
+| E 执行依赖与生命周期 | producer/consumer、loop-carried state、地址/Mask/predicate 最小知识、寄存器预算 | 用两轮独立 load/use 小例比较串行与提前 load，画数据生命区间，区别逻辑 prefetch、实际调度与异步 shared copy；回已有 K-only 与 KV 实测。Async copy 的路径/commit/wait 与 buffer reuse 按实际需要补，不新增必须实现的优化。 |
+| F 证据与独立迁移 | 前述物理模型与工具最小语法 | 每段按需用真实 IR/NCU 核证；最后在代表性陌生小操作上由 learner 选择所需证据、解释机制、提出反事实并判断可控性，允许查资料及机械定位辅助。导师完整示范→共同分析→有限独立迁移；不是新增 Gate 或编译器逆向考试。 |
+| G 工程收口 | 复用真实 Prefetch W/L/A、opcode 和资源 | 问额外工作是否已影响决策、是否有可验证且可控的新假设、是否值得继续。未证微观根因保留；不强求新加速、不重复全矩阵。count=0 仍需处理，S04/S05/Gate 依原合同和 learner 明确确认。 |
+
+教学执行：每轮一个工程问题，先源码/小例→手画物理执行→导师示范最少证据→一项有意义的预测/同类变式→自然停顿；不要先发完整 IR、逐行 SASS、大统计表或答案式讲义。练习要与前面知识同类且有明确下一消费者；对未教知识直接补。优先使用当前 N4096/C8/High 已匹配 cubin SHA 的产物与已有 C02 小例，必要时才另做 micro-kernel/实验；任何新增核心实现归 learner。工具层按问题选：layout/ownership 查 TTGIR/可视化；指令宽度、async/MMA 查少量 PTX/SASS；真实动态工作/等待查 NCU；时延用公平 benchmark。检查 source/cubin/输入/指标范围，避免 source correlation 当精确语义映射。导师机械定位/统计，learner 解释和决定；不能把导师演示计为自主证据。
+深度止损：能解释机制、预测可控变化、选择/核对一份有效证据并说出局限即可转向下一主题；若仍无法理解，先判断是物理模型、DSL API、工具语法或题面缺口，补最小前置，不展开整条指令链。低层调查仅在其可能改变当前 correctness/性能/设计决策时开展；若无法区分假设或收益上界很小，记录未证并停止。无需要求每一机制都做新 GPU 实验、每轮考试或固定时长，保留自然迁移与独立性验收。
+
+### 变更建议与未批准项
+
+建议选项 A 继续既有复杂 kernel 逐条 walkthrough（不推荐，已有失败）；B 保留总纲/TASK，仅在确认后修订 S04 Start Card 的教学主线与实际入口（推荐，优先用小例补模型并回真实 High）；C 若小例仍不能建立 thread 视角，经 learner 同意插入短显式 CUDA C++ 桥接（条件方案，保留总纲代表性 CUDA 实践，不把整个 CUDA 课提前）；D 大范围重排 P3/P4（目前无证据支持）。正式改动若批准：Start Card 为唯一实际教案、task_plan 仅更新指针/必要 checkpoint，CURRENT_STATE 仅在确认后的实际入口变化时维护，通用 COACHING_PROTOCOL 已有相应原则不必立即重写，profile 仅在复盘确认后提炼长期偏好，TASK/Gate/总纲不因本次纠偏降低或增加范围。当前仅归档研究与建议；未改 Start Card/task_plan/CURRENT_STATE/TASK/总纲/协议、未运行新 GPU 或改 Kernel、未重新激活/关闭任何单元。方案效果尚待真实教学与独立迁移验证。
