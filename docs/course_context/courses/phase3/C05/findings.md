@@ -234,3 +234,15 @@ Learner 要求在连续教学摩擦后重新研究培养目标、先修依赖、
 ### 变更建议与未批准项
 
 建议选项 A 继续既有复杂 kernel 逐条 walkthrough（不推荐，已有失败）；B 保留总纲/TASK，仅在确认后修订 S04 Start Card 的教学主线与实际入口（推荐，优先用小例补模型并回真实 High）；C 若小例仍不能建立 thread 视角，经 learner 同意插入短显式 CUDA C++ 桥接（条件方案，保留总纲代表性 CUDA 实践，不把整个 CUDA 课提前）；D 大范围重排 P3/P4（目前无证据支持）。正式改动若批准：Start Card 为唯一实际教案、task_plan 仅更新指针/必要 checkpoint，CURRENT_STATE 仅在确认后的实际入口变化时维护，通用 COACHING_PROTOCOL 已有相应原则不必立即重写，profile 仅在复盘确认后提炼长期偏好，TASK/Gate/总纲不因本次纠偏降低或增加范围。当前仅归档研究与建议；未改 Start Card/task_plan/CURRENT_STATE/TASK/总纲/协议、未运行新 GPU 或改 Kernel、未重新激活/关闭任何单元。方案效果尚待真实教学与独立迁移验证。
+
+### 2026-11-30 · 续审补充：教学架构与可观察停点（研究建议，未批准）
+
+在 db5a742 复审及 ad40f7a Learner Notes 指针基础上补充，不另建教案。实读 C02 HANDOFF、C05 S01/S02/S03 REVIEW 与当前合同。独立回查 CS149 2025 lecture index、NVIDIA APOD §2.2–2.3、Gluon Layouts 正文、Nsight Compute 文档、Sweller et al. 2019、Renkl & Atkinson 2004 及 programming worked examples review（https://eric.ed.gov/?id=EJ1381113）。NCU Compute Triage 全文未获取，仅摘要；外部材料是参照，不是个体教学效果证据。
+
+S01 原计划普通 Triton 控制与 GQA，11-22 扩大到 Gluon；S02 完整 Gluon baseline 由导师提供，learner 自主修改关键变体；S03 工作账及后段归因有支架。故不可把复杂 Gluon baseline 的存在当作独立构建能力，也不可要求通过逐条反汇编补回该实践。C02 已完成 masked load、reduction、FA2 及 4/8W 实测，不重开。实际缺口是改变消费约束后重建物理数据流、控制表达及证据选择，而非 opcode 记忆。
+
+正向模型：语义→任务/ownership→物理数据和计算组织→依赖/资源→成本/实测/决策。IR/Profiler 是横向证据层，不是必须依次通读的课程层级。正向预测与定向证据反查均必修，后者允许工具，但不能接受 AI 黑箱归因。建议先以熟悉 High 的工程问题引入；若卡在机制，用一个隔离变量的最小例（copy、transpose、warp MMA、row reduction、两轮 pipeline）补足后马上回 High。可纸面或复用 C02，不新增必跑套件。若线程视角仍阻塞，经 learner 同意可用最小 CUDA C++ 桥接，不默认前移总纲 CUDA 实践。讲 dot_b 前按需给足目标 fragment 的最小知识。
+
+可观察停点（非正式 Gate）：改变 blocked layout 能判断代表性 lane/warp ownership、每线程数据、连续与合并访问；给源/目标分布能判断通信层级及同步；给 GEMM 与 MMA shape 能估算名义工作及 padding/replication；给归约轴与 layout 能预测协作范围；给两轮 load/use 能解释 live range、依赖与资源代价；给明确性能假设能选择最相关 TTGIR/PTX/SASS/NCU/计时证据，核对并说明局限。自然消费者与有限陌生变式即可，不新增逐项考试。已懂则跳过；卡住只补阻塞前置。向下深挖前明确结果会改变何种正确性、设计或性能判断；不能改变则停止。导师先示范，逐渐撤除支架；不将示范计为独立掌握。最终依 G01–G07 正式验收，count=0 仍待处理。
+
+后续建议：先批准仅修改 S04 教案并实测教学效果，不先重排 P3–P7；后续 hybrid autograd、KV state、backward ownership、runtime/graph、通信各为自然复用消费者。若出现跨章必要先修缺口，再评估依赖/收益/成本并获批准。保留 CUDA C++ 代表性实践及 compiler/IR 真实读用要求。本轮仅归档研究建议；不修改 TASK/Start Card/CURRENT_STATE/协议/总纲/未来计划，不改 Kernel、不代跑 GPU、不关闭或激活单元；教学效果未验证。
