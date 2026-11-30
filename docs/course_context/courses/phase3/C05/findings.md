@@ -177,3 +177,12 @@ Learner 自主建议：每 CTA 从 (b,qtoken,hkv)（C04 高组内复用）改为
   residual 均保持 `N/A`。最小恢复动作是在 2025.3+ GUI 中以 SASS、Absolute、Full
   precision 启用 `Attributed Stalls — Short Scoreboard`，用页面 Export→CSV 各导出一次，
   再运行已归档脚本。此结论只是数据接口/证据边界，不是性能根因判断。
+
+## 2026-11-30 · Prefetch 调查阶段性证据账（暂停微观归因）
+
+- Hot CUDA Graph 同地址单次调用 GPU event，见 `runs/p3_c05_s05_prefetch_performance/run_20261129T065506Z_yOJSDxqK/summary.csv`。N256 c1/c2/c8 与 N4096 c2/c8 的 K-only 相对 High 延迟分别 −3.70%/−0.55%/+1.00%/−2.14%/−0.01%，KV +5.87%/+12.43%/+14.34%/+13.78%/+16.74%。cap1 无跨轮预取；微小差异不宣称统计显著；N130 c8 是不同编译资源专题，单列 K-only +9.70%、KV +6.73%，不混入 aligned 机制归因。
+- N4096/c8：High/K-only/KV 的 registers/thread 118/128/161；SM86 四 warp CTA 的寄存器分配取整后理论 CTA 驻留 4/4/3，achieved occupancy 32.8312/32.8452/24.6022%。NCU W(issued warp instructions) 198121451/212254180/202688665，L(warp active cycles per issued inst) 6.441780/6.014312/5.513763，A(active warps per scheduler cycle) 3.939587/3.937876/2.950553；NCU duration 1410.688/1411.616/1648.384 us。T≈W·L/(S·f·A) 为宏观核算关系，不是独立因果模型。K-only 的 L 改善与 W 增长抵消；KV 的驻留下降是重要已证代价，不能称为唯一根因。
+- K-only Long SB per-issued 0.843898→0.357561，Short 0.366831→0.511104；合计下降约28.25%，MIO throttle 0.496192→0.266145，Barrier 0.691787→0.642436。Wait/Short/Dispatch 等部分增加；局部 MMA accumulator RAW 和 shared 依赖相容，不证明 compiler regression、shared 饱和、单一微观根因或可消除等待。
+- Codex 37de0d2 的旧版 CLI/Python 接口阻塞已由 learner GUI export 部分解除。2026-11-30 原始 high.csv/konly.csv 的 SASS 表分别864/1272行；上方高级源码表不重复统计。此轮重新核验附件哈希及实际内容：GUI Attributed Stalls 未按 Long/Short 拆分，合并 producer 归因 High→K-only：LDG7427→2373、STS1087→3244、LDS954→1883、BAR800→1688、LDSM538→865、SHFL1340→943、MUFU280→341、其他390→473，合计12816→11810。consumer Long/Short not-issued 4889/2526→1836/3071，与原始 NCU 一致。合计不守恒，不可当作唯一采样或时间，也不能将非LDG都当成Short。Short-only producer 仍未知。原报告及接口审计保留，不覆盖原历史。
+- 动态 executed warp instructions 三版198045696/212179456/202614784。K-only 净增14133760 (+7.14% 约数)，主要 IMAD +3947264、PRMT +3873792、ISETP +2840576、NOP +2257920；其余完整分解见 Learner Notes f23751f。核心 HMMA、FFMA、FADD、FMUL、FMNMX、SHFL、LDG/LDS/STS 执行次数相同，不证明相同数据路径或访问模式。opcode 差异尚未建立源码语义级必要性、可控性或真实收益。
+- 工程判断暂缓：证据足以解释大方向，不足以宣称明确可实施的新优化或最终选择。教学先补源码→物理执行→lowering→指令组的知识桥接，再依据真实证据判断是否值得继续。详见 S04 Start Card 当前续学教案。S04 active、count=0 defensive 未完成，S05/Gate/C06 未激活。
