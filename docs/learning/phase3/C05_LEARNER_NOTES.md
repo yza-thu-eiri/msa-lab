@@ -264,3 +264,7 @@ Learner 明确认为合法输入不应有 count=0，并同意以 Host 拒绝校�
 Learner 明确要求学习正规的设计逻辑，并要求反思此前为何没有先做该分析。观察：在固定 High M16/N16/D64、mma m16n8k16、warps_per_cta=[4,1] 的共同分析中，learner 从 Q/K/V ownership、M/N 独立输出、K partial sum/归约、Softmax 跨 warp 代价及完整 operand 数据量逐步理解物理分工；主动提出 split-K 与横切，主动要求逐项量化而非凭直觉选方案，并最终总结先 tile/指令粒度、再计算与数据分工、搬运、寄存器及维度失配成本。导师之前直接提供 Gluon baseline，未先教并审查 MMA tile 与 warp 覆盖匹配；此前过早围绕现有代码的 stall/prefetch 做逆向调查，不能以工程结果替代正向设计能力。现有理论成本账是带引导的共同推导，尚未独立设计或新编译验证。
 
 建议将现有 COACHING_PROTOCOL 的 Architecture-to-Code Design Rehearsal 内核专属细化为可检查的前置设计账：数学 tile/有效工作→硬件指令粒度→CTA/warp 计算 ownership（padding/replication/重复/reduction）→各 producer/consumer 数据 ownership、访问与转换→dtype/同时 live 的资源及 occupancy→实现/证据反证。不是另一套通用流程或新增 Gate；实际针对显式物理控制的非平凡 Kernel，用有限 ledger 支撑 design review，不能仅列术语。新领域先示范独立小例，真实目标由 learner 自己算及选，导师不先给答案。区分逻辑 replication、静态/动态 MMA、理论 payload 与真实 allocation；已有 High 为冻结基线，1W/2W/4W 候选未实测，不能预宣称加速。此为反思与建议归档；正式协议/Start Card 未改，新增实验具体范围待确认，Host count=0 负例仍待运行，S04 active，S05/Gate/C06 未激活。
+
+### 2026-11-30 · 通用设计方法教学正式确认
+
+Learner 要求提升到跨领域能力培养，并批准落盘，强调设计出来必须有人实际使用。正式调整归入现有总纲贯穿能力、COACHING_PROTOCOL 高优先级执行入口/备课/原 design review、S04 Start Card 当前实际停点及状态指针，不另建模板/流程。设计方法先教、目标设计由 learner、实现前审查可比方案与代价、事后核对预测与迁移证据；不要求所有局部任务走重流程。现有共同推导非独立设计证据，尚未验证新规则的实际教学效果。S04 继续通信/SM 驻留账及自主应用，实际新增变体需具体确认；Host 负例待实测，不改 TASK/Gate/Kernel，不激活后续。

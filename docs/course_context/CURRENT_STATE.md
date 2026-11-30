@@ -10,7 +10,7 @@ active_phase: P3
 active_chapter: P3-C05
 active_task: docs/course_context/courses/phase3/C05/S04_START_CARD.md
 active_planning: docs/course_context/courses/phase3/C05/
-current_checkpoint: 2026-11-30 S04 active；首轮 Prefetch count 1–8 correctness/parity、真实编译/资源、hot benchmark 与 NCU 证据已保留；宏观 W/L/A 及动态 opcode 差异已建立，微观归因暂停。按 S04 Start Card 唯一有效三环节续学教案，从 C01 真实二维访问例补正向 Gluon 物理组织，迁移 N4096/C8/High，后回归优化取舍；learner 已确认 count=0 非法，Host 校验源码已核对，拒绝负例待实测；S05/C05 Gate/C06 未激活。
+current_checkpoint: 2026-11-30 S04 active；首轮 Prefetch count 1–8 correctness/parity、真实编译/资源、hot benchmark 与 NCU 证据已保留；宏观 W/L/A 及动态 opcode 差异已建立，微观归因暂停。按 S04 Start Card 当前续学停点继续：transpose 带支架、High 物理机制及 MMA/operand 账本共同推导已完成，下一步通信与 SM 驻留成本、learner 自主设计审查及定向证据；新增实际变体须明确确认；learner 已确认 count=0 非法，Host 校验源码已核对，拒绝负例待实测；S05/C05 Gate/C06 未激活。
 status: p3_c05_s04_active
 prepared_next_chapter: null
 p1_gate: complete_and_frozen
@@ -40,6 +40,8 @@ flashattention_algorithm_bridge: complete_initial
 本文件是动态学习状态的唯一真源，只保留当前入口、权限边界、冻结结论和稳定交接指针；逐轮实验、学习过程与历史时态由各章 Handoff / Notes / findings / progress 保存。课程批准不等于 Chapter 完成。
 
 ## 当前入口与权限
+
+- 2026-11-30：learner 批准将专业设计方法上升为贯穿能力，按现有 COACHING_PROTOCOL 执行入口、Teaching Progression 与 Architecture-to-Code 前置设计审查落实；总纲目标和当前 Start Card 同步。既有课程顺序、TASK/Gate 不变；无源码修改/代跑授权或新阶段激活。
 
 - 2026-11-18：P3-C04 经 learner 完成七阶段复盘并明确确认 Gate PASS；冻结入口为 [C04 Handoff](courses/phase3/C04/HANDOFF.md) 与 [C04 Learner Notes](../learning/phase3/C04_LEARNER_NOTES.md)。
 - 2026-11-19：C05-S00 备课完成，learner 随后授权启动 C05-S01；该单元于 2026-11-23 应 learner 要求完成教学/纸面设计收尾，见 [S01 Review](courses/phase3/C05/S01_REVIEW.md)。2026-11-23 learner 明确要求进入 S02，当时读 [C05 TASK](courses/phase3/C05/TASK.md)、[S02 Start Card](courses/phase3/C05/S02_START_CARD.md) 和本章 planning。

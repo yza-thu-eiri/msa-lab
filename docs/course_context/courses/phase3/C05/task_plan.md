@@ -170,4 +170,4 @@ tree/blob 回读完成，避免为回写同一 commit SHA 再制造第二个文�
 
 ## 2026-11-30 · 当前续学入口（已批准教学纠偏）
 
-当前唯一有效教案见 [S04 Start Card](S04_START_CARD.md)，动态状态以 CURRENT_STATE 为准；不复制另一套路径。首轮 Prefetch 工程/编译/NCU/W/L/A 证据保持，微观归因暂停；原 GUI 附件字节级归档待本地补齐，不阻塞教学。count=0 非法输入的 Host 拒绝验证待完成（2026-11-30 learner 确认不新增 GPU 分支）。S04 active，S05/Gate/C06 未激活。旧教学设计及审计见 findings/Git 历史；正式 TASK 与总纲不变。
+当前唯一有效教案见 [S04 Start Card](S04_START_CARD.md)，动态状态以 CURRENT_STATE 为准；不复制另一套路径。首轮 Prefetch 工程/编译/NCU/W/L/A 证据保持，微观归因暂停；原 GUI 附件字节级归档待本地补齐，不阻塞教学。count=0 非法输入的 Host 拒绝验证待完成（2026-11-30 learner 确认不新增 GPU 分支）。S04 active，S05/Gate/C06 未激活。旧教学设计及审计见 findings/Git 历史；正式 TASK/Gate 和总纲顺序不变。总纲已补贯穿设计能力，执行规则由 COACHING_PROTOCOL 维护；本章真实下一教学动作见 Start Card「当前续学停点」，不复制账本或重开历史环节。
