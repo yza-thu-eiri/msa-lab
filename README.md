@@ -1,4 +1,14 @@
-# msa_lab seed v0.2
+# MSA Lab
+
+A personal research and learning workspace exploring sparse attention, from mathematical correctness to training and GPU execution.
+
+**New here? Start with [MSA Systems Lab](https://github.com/yza-thu-eiri/msa-systems-lab).** It contains selected technical investigations, reference implementations, and documented experiments from this same project.
+
+This repository preserves the ongoing development process. The default `main` branch is the historical seed, not a summary of current progress. Selected results are curated separately when ready for release.
+
+---
+
+## Historical seed v0.2 (main)
 
 `msa_lab` is a learning-first repository that will evolve continuously through MSA Phases 1–4.
 
