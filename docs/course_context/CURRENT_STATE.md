@@ -39,6 +39,12 @@ flashattention_algorithm_bridge: complete_initial
 
 本文件是动态学习状态的唯一真源，只保留当前入口、权限边界、冻结结论和稳定交接指针；逐轮实验、学习过程与历史时态由各章 Handoff / Notes / findings / progress 保存。课程批准不等于 Chapter 完成。
 
+## 2026-12-22 · 项目分工
+
+[MSA2_Ampere](https://github.com/yza-thu-eiri/MSA2_Ampere) 承接新的 SM86 前向实现与性能研究。本库保留 MSA1 学习现场，暂停常规推进。上方 active 字段表示本课程内的续学位置。S04 仍未完成，保留原始实验、未决问题和 Gate 状态。
+
+需要解释 Q 外提、预取、寄存器或布局时，可回查 C05 的原始条件和证据。主动恢复本课程时从 S04 卡片的 E3 独立复算接续。新算子在新库建立独立基线，旧数据仅作假设来源。
+
 ## 当前入口与权限
 
 - 2026-11-30：learner 批准将专业设计方法上升为贯穿能力，按现有 COACHING_PROTOCOL 执行入口、Teaching Progression 与 Architecture-to-Code 前置设计审查落实；总纲目标和当前 Start Card 同步。既有课程顺序、TASK/Gate 不变；无源码修改/代跑授权或新阶段激活。
