@@ -4,7 +4,9 @@ A personal research and learning workspace exploring sparse attention, from math
 
 **New here? Start with [MSA Systems Lab](https://github.com/yza-thu-eiri/msa-systems-lab).** It contains selected technical investigations, reference implementations, and documented experiments from this same project.
 
-This repository preserves the ongoing development process. The default `main` branch is the historical seed, not a summary of current progress. Selected results are curated separately when ready for release.
+**Current GPU project · 2026-12-22** — [MSA2 on Ampere](https://github.com/yza-thu-eiri/MSA2_Ampere) owns the SM86 forward implementation and new benchmarks. The [Phase 3 workspace](https://github.com/yza-thu-eiri/msa-lab/blob/learn/phase3/docs/course_context/CURRENT_STATE.md) preserves the MSA1 experiments and their exact resume point. Revisit them for a specific comparison or learning question.
+
+This repository preserves the original development process. The default `main` branch is the historical seed, not a summary of current progress. Selected results are curated separately when ready for release.
 
 ---
 
